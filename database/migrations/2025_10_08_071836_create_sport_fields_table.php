@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('capacity')->nullable();
             $table->decimal('hourly_rate', 8, 2)->nullable();
             $table->json('opening_hours')->nullable();
-            $table->unsignedSmallInteger('min_booking_duration')->nullable(); //saved in minutes
+            $table->unsignedSmallInteger('min_booking_duration')->nullable(); // saved in minutes
             $table->unsignedSmallInteger('max_booking_duration')->nullable();
             $table->text('contact_information')->nullable();
             $table->text('rules')->nullable();
