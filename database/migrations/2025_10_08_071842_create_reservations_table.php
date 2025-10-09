@@ -17,8 +17,7 @@ return new class extends Migration
             $table->morphs('reserver');
             $table->dateTime('start_time');
             $table->dateTime('end_time');
-            $table->string('status')->default('pending');
-            $table->text('notes');
+            $table->text('notes')->nullable();
             $table->decimal('total_cost', 8, 2)->default(0);
             $table->timestamps();
         });

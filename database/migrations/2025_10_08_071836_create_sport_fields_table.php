@@ -21,7 +21,7 @@ return new class extends Migration
             $table->json('opening_hours')->nullable();
             $table->unsignedSmallInteger('min_booking_duration')->nullable(); // saved in minutes
             $table->unsignedSmallInteger('max_booking_duration')->nullable();
-            $table->text('contact_information')->nullable();
+            $table->json('contact_information')->nullable();
             $table->text('rules')->nullable();
             $table->timestamps();
         });

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('sport_field_id')->constrained()->cascadeOnDelete();
             $table->dateTime('start_time');
             $table->dateTime('end_time');
-            $table->text('reason');
+            $table->text('reason')->nullable();
             $table->timestamps();
         });
     }
