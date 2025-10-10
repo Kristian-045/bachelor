@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Role extends Model
 {
     use HasFactory;
+
     protected $guarded = ['id'];
 
     public function permissions(): BelongsToMany

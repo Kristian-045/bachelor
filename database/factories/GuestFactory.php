@@ -17,9 +17,9 @@ class GuestFactory extends Factory
     public function definition(): array
     {
         return [
-            'name'=>$this->faker->name(),
-            'email'=>$this->faker->safeEmail(),
-            'phone'=>$this->faker->phoneNumber(),
+            'name' => $this->faker->name(),
+            'email' => $this->faker->safeEmail(),
+            'phone' => $this->faker->phoneNumber(),
         ];
     }
 }

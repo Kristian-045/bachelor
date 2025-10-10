@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class Guest extends Model
 {
     use HasFactory;
+
     protected $guarded = ['id'];
 
     public function reservations(): MorphMany

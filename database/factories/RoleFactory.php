@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\Group;
-use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,9 +19,9 @@ class RoleFactory extends Factory
     public function definition(): array
     {
         return [
-            'name'=>$this->faker->word(),
-            'group_id'=>Group::inRandomOrder()->first(),
-            'description'=>$this->faker->sentence(),
+            'name' => $this->faker->word(),
+            'group_id' => Group::inRandomOrder()->first(),
+            'description' => $this->faker->sentence(),
         ];
     }
 }

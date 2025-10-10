@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SportFieldUnavailability extends Model
 {
     use HasFactory;
+
     protected $guarded = ['id'];
 
     public function sportField(): BelongsTo

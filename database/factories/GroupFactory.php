@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class GroupFactory extends Factory
 {
-
     /**
      * Define the model's default state.
      *
@@ -18,7 +17,7 @@ class GroupFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->words(2,true),
+            'name' => $this->faker->words(2, true),
             'description' => $this->faker->text(),
             'contact_information' => [
                 'name' => $this->faker->name(),
@@ -26,10 +25,10 @@ class GroupFactory extends Factory
                 'email' => $this->faker->email(),
             ],
             'rules' => $this->faker->text(),
-            'created_by' => 1,
+            'created_by' => null,
             'created_at' => now(),
             'is_public' => true,
-            'parent_id'=>null
+            'parent_id' => null,
         ];
     }
 }

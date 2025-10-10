@@ -18,27 +18,27 @@ class SportFieldFactory extends Factory
     public function definition(): array
     {
         return [
-            'name'=>$this->faker->word(),
-            'description'=>$this->faker->sentences(4,true),
-            'capacity'=>$this->faker->numberBetween(2,50),
-            'hourly_rate'=>$this->faker->numberBetween(1,15),
-            'opening_hours'=>[
-                ['8:00','18:00'],
-                ['8:00','16:00'],
-                ['8:00','17:00'],
-                ['8:00','18:00'],
-                ['8:00','18:00'],
-                ['8:00','18:00'],
-                ['8:00','18:00'],
+            'name' => $this->faker->word(),
+            'description' => $this->faker->sentences(4, true),
+            'capacity' => $this->faker->numberBetween(2, 50),
+            'hourly_rate' => $this->faker->numberBetween(1, 15),
+            'opening_hours' => [
+                ['8:00', '18:00'],
+                ['8:00', '16:00'],
+                ['8:00', '17:00'],
+                ['8:00', '18:00'],
+                ['8:00', '18:00'],
+                ['8:00', '18:00'],
+                ['8:00', '18:00'],
             ],
-            'min_booking_duration'=> $this->faker->randomElement([30,60]),
-            'max_booking_duration'=> $this->faker->randomElement([60,120]),
-            'contact_information' =>[
+            'min_booking_duration' => $this->faker->randomElement([30, 60]),
+            'max_booking_duration' => $this->faker->randomElement([60, 120]),
+            'contact_information' => [
                 'name' => $this->faker->name(),
                 'phone' => $this->faker->phoneNumber(),
                 'email' => $this->faker->email(),
             ],
-            'rules'=>$this->faker->sentences(4,true),
+            'rules' => $this->faker->sentences(4, true),
         ];
     }
 }

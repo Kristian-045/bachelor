@@ -3,18 +3,23 @@
 namespace Database\Seeders;
 
 use App\Models\Group;
+use App\Models\Permission;
+use App\Models\RecurringReservation;
+use App\Models\Reservation;
 use Illuminate\Database\Seeder;
 
 class GroupSeeder extends Seeder
 {
-    public static $admin_group = [
-        'name' => 'admins',
+    public static $system_group_data = [
+        'name' => 'system',
         'is_public' => false,
     ];
 
-    public static $manager_group = [
-        'name' => 'Managers',
-        'is_public' => false,
+    public static $group_names = [
+        'Volleyball club',
+        'Football club',
+        'Tennis club',
+        'Basketball club',
     ];
 
     /**
@@ -22,12 +27,42 @@ class GroupSeeder extends Seeder
      */
     public function run(): void
     {
-        Group::factory()->create(self::$admin_group);
-        Group::factory()->create(self::$manager_group);
-        Group::factory()->create(['name' => 'Volleyball club']);
-        Group::factory()->create(['name' => 'Football club']);
-        Group::factory()->create(['name' => 'Tennis club']);
-        Group::factory()->create(['name' => 'Basketball club']);
-        Group::factory()->create(['name' => 'Youth', 'parent_id' => 4]);
+        $system_group = Group::factory()->create(self::$system_group_data);
+        $this->createSystemRoles($system_group);
+
+        foreach (self::$group_names as $group_name) {
+            $group = Group::factory()
+                ->has(Reservation::factory()->count(4))
+                ->has(RecurringReservation::factory()->count(2))
+                ->create(['name' => $group_name]);
+            $this->createDefaultRoles($group);
+        }
+        $group = Group::factory()->create(['name' => 'Youth', 'parent_id' => 4]);
+        $this->createDefaultRoles($group);
+    }
+
+    public function createSystemRoles($system_group): void
+    {
+        $admin_role = $system_group->roles()->create([
+            'name' => 'admin',
+        ]);
+        $permissions = Permission::all();
+        $admin_role->permissions()->attach($permissions->pluck('id'));
+
+        $manager_role = $system_group->roles()->create([
+            'name' => 'manager',
+        ]);
+        $permissions = Permission::where('code', 'like', '%group_global')
+            ->orWhere('code', 'like', '%reservation_global');
+        $manager_role->permissions()->attach($permissions->pluck('id'));
+    }
+
+    public function createDefaultRoles($group)
+    {
+        $group_roles = $group->roles()->create([
+            'name' => 'admin',
+        ]);
+        $permissions = Permission::where('code', 'like', '%_group');
+        $group_roles->permissions()->attach($permissions->pluck('id'));
     }
 }

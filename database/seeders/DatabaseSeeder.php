@@ -12,15 +12,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            UserSeeder::class,
-            GroupSeeder::class,
-            GuestSeeder::class,
-            PermissionSeeder::class,
             SportFieldSeeder::class,
-            RecurringReservationSeeder::class,
-            ReservationSeeder::class,
-            RoleSeeder::class,
-            SportFieldUnavailabilitySeeder::class
+            SportFieldUnavailabilitySeeder::class,
+            PermissionSeeder::class,
+            GroupSeeder::class,
+            UserSeeder::class,
+            GuestSeeder::class,
         ]);
     }
 }

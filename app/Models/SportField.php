@@ -12,10 +12,6 @@ class SportField extends Model
 
     protected $guarded = ['id'];
 
-//    protected $casts =[
-//        'is_public' => 'boolean',
-//        'contact_information'=>'array',
-//    ];
     protected $casts = [
         'opening_hours' => 'array',
         'contact_information' => 'array',

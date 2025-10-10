@@ -2,10 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Group;
-use App\Models\Guest;
+use App\Models\Reservation;
 use App\Models\SportField;
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -14,6 +12,10 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ReservationFactory extends Factory
 {
+    private static $lastEndTime = null;
+
+    private static $sportFieldId = null;
+
     /**
      * Define the model's default state.
      *
@@ -21,23 +23,52 @@ class ReservationFactory extends Factory
      */
     public function definition(): array
     {
-        $reserver = collect([
-            fn() => User::inRandomOrder()->first(),
-            fn() => Group::where('is_public', true)->inRandomOrder()->first(),
-            fn() => Guest::inRandomOrder()->first(),
-        ])->random()();
+        //        $sportFieldId = $this->faker->optional(0)->passthrough ??
+        //            SportField::inRandomOrder()->first()?->id;
+        $sportFieldId = 1;
 
-        $start = Carbon::today()->addDays(rand(0,7))->addHours(rand(6, 20));
-        $duration = $this->faker->randomElement([30, 60, 90]);
-        $end = $start->copy()->addMinutes($duration);
+        $start = $this->getStartTime($sportFieldId);
+        $end = $start->copy()->addMinutes($this->faker->randomElement([30, 60, 90]));
+
+        self::$lastEndTime = $end->copy();
 
         return [
-            'sport_field_id'=> SportField::inRandomOrder()->first(),
-            'reserver_id'=>$reserver->id,
-            'reserver_type'=>get_class($reserver),
-            'start_time'=> $start,
-            'end_time'=> $end,
-            'total_cost'=>random_int(6,15),
+            'sport_field_id' => $sportFieldId,
+            'start_time' => $start,
+            'end_time' => $end,
+            'total_cost' => random_int(6, 15),
         ];
+    }
+
+    private function getStartTime($sportFieldId)
+    {
+        // get last reservation on sport_field
+        if (self::$sportFieldId !== $sportFieldId) {
+            self::$sportFieldId = $sportFieldId;
+            self::$lastEndTime = null;
+        }
+
+        if (self::$lastEndTime === null) {
+            $lastReservation = Reservation::where('sport_field_id', $sportFieldId)
+                ->orderBy('end_time', 'desc')
+                ->first();
+            $start = $lastReservation ? $lastReservation->end_time : Carbon::now()->setMinutes(0)->setSeconds(0);
+        } else {
+            $start = self::$lastEndTime;
+        }
+
+        // add gap
+        $start = $this->faker->boolean ? $start->addMinutes(30) : $start;
+
+        // get opening hours of facility
+        [$open_hour, $close_hour] = SportField::findOrFail($sportFieldId)->opening_hours[$start->dayOfWeek];
+        $close_date_time = $start->copy()->setTimeFromTimeString($close_hour);
+
+        if ($start->diffInMinutes($close_date_time, false) < 90) {
+            [$open_hour, $close_hour] = SportField::findOrFail($sportFieldId)->opening_hours[$start->addDay()->dayOfWeek];
+            $start = $start->addDay()->setTimeFromTimeString($open_hour);
+        }
+
+        return $start;
     }
 }

@@ -2,26 +2,26 @@
 
 namespace Database\Seeders;
 
+use App\Models\Group;
+use App\Models\Reservation;
 use App\Models\User;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
 {
     public static array $admin_user = [
         'name' => 'admin',
-        'email'=>'admin@gmail.com',
+        'email' => 'admin@gmail.com',
     ];
 
     public static array $manager = [
         'name' => 'manager',
-        'email'=>'manager@gmail.com',
+        'email' => 'manager@gmail.com',
     ];
 
     public static array $user = [
         'name' => 'user',
-        'email'=>'user@gmail.com'
+        'email' => 'user@gmail.com',
     ];
 
     /**
@@ -29,9 +29,24 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create(self::$admin_user);
-        User::factory()->create(self::$manager);
-        User::factory()->create(self::$user);
-        User::factory()->count(10)->create();
+        User::factory()
+            ->has(Reservation::factory()->count(4))
+            ->hasAttached(Group::find(1), ['role_id' => 1])
+            ->create(self::$admin_user);
+
+        User::factory()
+            ->has(Reservation::factory()->count(4))
+            ->hasAttached(Group::find(1), ['role_id' => 2])
+            ->create(self::$manager);
+
+        User::factory()
+            ->has(Reservation::factory()->count(4))
+            ->hasAttached(Group::find(3), ['role_id' => 1])
+            ->create(self::$user);
+
+        User::factory()
+            ->has(Reservation::factory()->count(1))
+            ->hasAttached(Group::inRandomOrder()->first(), ['role_id' => 1])
+            ->count(10)->create();
     }
 }
