@@ -11,7 +11,8 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('test', function () {
-    return 'test';
+    // for testing
+    return response()->json(\App\Models\User::all());
 });
 
 
