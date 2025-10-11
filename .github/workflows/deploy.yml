@@ -24,7 +24,7 @@ jobs:
         env:
           heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
         run: |
-          heroku run "php artisan migrate:fresh --seed" -a bakalarka-kk-2
+          heroku run "php artisan migrate:fresh --seed --force" -a bakalarka-kk-2
       - name: Run build
         env:
           heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
