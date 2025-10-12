@@ -30,23 +30,32 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::factory()
+            ->withoutTwoFactor()
             ->has(Reservation::factory()->count(4))
             ->hasAttached(Group::find(1), ['role_id' => 1])
             ->create(self::$admin_user);
 
         User::factory()
+            ->withoutTwoFactor()
             ->has(Reservation::factory()->count(4))
             ->hasAttached(Group::find(1), ['role_id' => 2])
             ->create(self::$manager);
 
         User::factory()
+            ->withoutTwoFactor()
             ->has(Reservation::factory()->count(4))
-            ->hasAttached(Group::find(3), ['role_id' => 1])
+            ->hasAttached(Group::find(3),  ['role_id' => Group::find(3)->roles->first()->id])
             ->create(self::$user);
 
         User::factory()
+            ->withoutTwoFactor()
             ->has(Reservation::factory()->count(1))
-            ->hasAttached(Group::inRandomOrder()->first(), ['role_id' => 1])
-            ->count(10)->create();
+            ->count(10)
+            ->create()
+            ->each(function ($user) {
+                $group = Group::inRandomOrder()->with('roles')->first();
+                $roleId = $group->roles->random()->id;
+                $user->groups()->attach($group->id, ['role_id' => $roleId]);
+            });
     }
 }

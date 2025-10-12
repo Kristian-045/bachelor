@@ -11,17 +11,13 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use phpDocumentor\Reflection\Types\Collection;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'email',
@@ -29,21 +25,11 @@ class User extends Authenticatable
         'password',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -52,15 +38,31 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Get the user's initials
-     */
+
+    public function can($abilities, $arguments = []): bool
+    {
+        $global_permissions = \Auth::user()?->getGlobalPermissions();
+        if (is_string($abilities) && $global_permissions->contains($abilities)) {
+            return true;
+        }
+
+        return parent::can($abilities, $arguments);
+    }
+
+    public function getGlobalPermissions(): \Illuminate\Support\Collection
+    {
+        return Permission::whereHas('roles.users', function ($query) {
+            $query->where('users.id', $this->id);
+        })->get()->pluck('code');
+    }
+
+
     public function initials(): string
     {
         return Str::of($this->name)
             ->explode(' ')
             ->take(2)
-            ->map(fn ($word) => Str::substr($word, 0, 1))
+            ->map(fn($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
 

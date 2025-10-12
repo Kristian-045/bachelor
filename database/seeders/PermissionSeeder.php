@@ -119,6 +119,11 @@ class PermissionSeeder extends Seeder
             'section' => 'group',
         ],
         [
+            'name' => 'Vidieť skryté skupiny',
+            'code' => 'view_all_group_global',
+            'section' => 'group',
+        ],
+        [
             'name' => 'Vytvoriť skupinu globálne',
             'code' => 'create_group_global',
             'section' => 'group',

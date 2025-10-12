@@ -23,6 +23,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'phone' => [],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
@@ -64,6 +65,15 @@ new #[Layout('components.layouts.auth')] class extends Component {
             required
             autocomplete="email"
             placeholder="email@example.com"
+        />
+
+        <flux:input
+            wire:model="phone"
+            :label="__('Phone number')"
+            type="text"
+            required
+            autocomplete="phone"
+            placeholder="+420 123 456 789"
         />
 
         <!-- Password -->

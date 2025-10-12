@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -44,5 +46,13 @@ class Group extends Model
     public function roles()
     {
         return $this->hasMany(Role::class);
+    }
+
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user = null): void
+    {
+        if (!$user?->can('view_all_group_global')){
+            $query->where('is_public',true);
+        }
     }
 }
