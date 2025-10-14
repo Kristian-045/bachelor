@@ -44,7 +44,7 @@ class UserSeeder extends Seeder
         User::factory()
             ->withoutTwoFactor()
             ->has(Reservation::factory()->count(4))
-            ->hasAttached(Group::find(3),  ['role_id' => Group::find(3)->roles->first()->id])
+            ->hasAttached(Group::find(3), ['role_id' => Group::find(3)->roles->first()->id])
             ->create(self::$user);
 
         User::factory()
