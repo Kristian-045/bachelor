@@ -10,7 +10,16 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Volt::route('group','group.view-all')->middleware(['auth', 'verified']);
+Route::prefix('group')->name('group.')->group(function () {
+    Volt::route('/', 'group.view-all')->name('view-all');
+    Volt::route('{group}/show', 'group.view')->name('view');
+    Volt::route('create', 'group.form')->name('create');
+
+    Route::name('role.')->group(function () {
+        Volt::route('{group}/role/create', 'role.form')->name('create');
+        Volt::route('{group}/role/{role}/edit', 'role.form')->name('edit');
+    });
+});
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])

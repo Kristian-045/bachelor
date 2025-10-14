@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<head>
+    @include('partials.head')
+</head>
+<body class="min-h-screen bg-white dark:bg-zinc-800">
+
+@php
+    $links = [
+        ['route'=>'','name'=>__('nav.my_reservations')],
+        ['route'=>route('group.view-all'),'name'=>__('nav.groups')],
+        ['route'=>'','name'=>__('nav.sport_fields')],
+    ];
+@endphp
+
+<flux:navbar class="box-padding justify-between block! sm:flex! sticky top-0 bg-white dark:bg-zinc-800 z-10"
+             x-data="{ open: false }">
+    <div class="sm:hidden flex justify-between w-full relative z-10 bg-white dark:bg-zinc-800 ">
+        <a href="{{ route('dashboard') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse">
+            <x-app-logo/>
+        </a>
+        <button
+            @click="open = !open"
+            class="ml-2 lg:hidden flex items-center justify-center w-10 h-10 rounded-md border
+            border-zinc-300 dark:border-zinc-600 cursor-pointer"
+        >
+            <flux:icon name="bars-2"/>
+        </button>
+    </div>
+    {{--    links desktop--}}
+    <div class="hidden sm:flex">
+        <a href="{{ route('dashboard') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
+            <x-app-logo/>
+        </a>
+        @foreach($links as $link)
+            <flux:navbar.item href="{{$link['route']}}" wire:navigate>{{$link['name']}}</flux:navbar.item>
+        @endforeach
+    </div>
+    {{--    user desktop--}}
+    <div class="hidden sm:flex">
+        @if(auth()->user())
+            <flux:dropdown position="top" align="end">
+                <flux:profile
+                    :initials="auth()->user()->initials()"
+                    icon-trailing="chevron-down"
+                />
+                <flux:menu>
+                    <flux:menu.radio.group>
+                        <div class="p-0 text-sm font-normal">
+                            <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
+                                <span class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
+                                    <span
+                                        class="flex h-full w-full items-center justify-center rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white"
+                                    >
+                                        {{ auth()->user()->initials() }}
+                                    </span>
+                                </span>
+
+                                <div class="grid flex-1 text-start text-sm leading-tight">
+                                    <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
+                                    <span class="truncate text-xs">{{ auth()->user()->email }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </flux:menu.radio.group>
+
+                    <flux:menu.separator/>
+
+                    <flux:menu.radio.group>
+                        <flux:menu.item :href="route('profile.edit')" icon="cog-6-tooth" icon:variant="outline">
+                            {{ __('Settings') }}
+                        </flux:menu.item>
+                    </flux:menu.radio.group>
+
+                    <flux:menu.separator/>
+
+                    <form method="POST" action="{{ route('logout') }}" class="w-full">
+                        @csrf
+                        <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full"
+                                        data-test="logout-button">
+                            {{ __('Log Out') }}
+                        </flux:menu.item>
+                    </form>
+                </flux:menu>
+            </flux:dropdown>
+        @else
+            <flux:navbar.item href="{{route('login')}}">{{__('nav.login')}}</flux:navbar.item>
+            <flux:navbar.item href="{{route('register')}}">{{__('nav.register')}}</flux:navbar.item>
+        @endif
+    </div>
+
+    {{--    links mobile--}}
+    <div
+        class="sm:hidden absolute top-full bg-white dark:bg-zinc-800 z-5 w-full left-0
+        flex flex-col"
+        x-show="open"
+        x-cloak
+        x-show="open"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 -translate-y-10"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 -translate-y-10">
+        @foreach($links as $link)
+            <flux:navlist.item href="{{$link['route']}}" wire:navigate>{{$link['name']}}</flux:navlist.item>
+        @endforeach
+
+        <flux:separator></flux:separator>
+        @if(auth()->user())
+            <flux:navlist.item>
+                <div class="p-0 text-sm font-normal">
+                    <div class="flex items-center gap-2 py-1.5 text-start text-sm">
+                                <span class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
+                                    <span class="flex h-full w-full items-center justify-center rounded-lg
+                                    bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
+                                        {{ auth()->user()->initials() }}
+                                    </span>
+                                </span>
+
+                        <div class="grid flex-1 text-start text-sm leading-tight">
+                            <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
+                            <span class="truncate text-xs">{{ auth()->user()->email }}</span>
+                        </div>
+                    </div>
+                </div>
+            </flux:navlist.item>
+
+            <flux:navlist.item :href="route('profile.edit')" icon="cog-6-tooth" wire:navigate>
+                {{ __('Settings') }}
+            </flux:navlist.item>
+
+            <form method="POST" action="{{ route('logout') }}" class="w-full">
+                @csrf
+                <flux:navlist.item as="button" type="submit" icon="arrow-right-start-on-rectangle"
+                                   class="w-full cursor-pointer" data-test="logout-button">
+                    {{ __('Log Out') }}
+                </flux:navlist.item>
+            </form>
+        @else
+            <flux:navlist.item href="{{route('login')}}" wire:navigate>{{__('nav.login')}}</flux:navlist.item>
+            <flux:navlist.item href="{{route('register')}}" wire:navigate>{{__('nav.register')}}</flux:navlist.item>
+        @endif
+    </div>
+
+</flux:navbar>
+
+{{ $slot }}
+
+@fluxScripts
+</body>
+</html>

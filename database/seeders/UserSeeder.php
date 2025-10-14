@@ -10,17 +10,17 @@ use Illuminate\Database\Seeder;
 class UserSeeder extends Seeder
 {
     public static array $admin_user = [
-        'name' => 'admin',
+        'name' => 'Admin',
         'email' => 'admin@gmail.com',
     ];
 
     public static array $manager = [
-        'name' => 'manager',
+        'name' => 'Manager',
         'email' => 'manager@gmail.com',
     ];
 
     public static array $user = [
-        'name' => 'user',
+        'name' => 'User',
         'email' => 'user@gmail.com',
     ];
 
