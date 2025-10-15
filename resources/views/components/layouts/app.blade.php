@@ -1,3 +1,5 @@
 <x-layouts.app.main :title="$title ?? null">
-    {{ $slot }}
+    <div class="pt-2">
+        {{ $slot }}
+    </div>
 </x-layouts.app.main>

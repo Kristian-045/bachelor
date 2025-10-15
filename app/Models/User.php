@@ -39,19 +39,38 @@ class User extends Authenticatable
 
     public function can($abilities, $arguments = []): bool
     {
-        $global_permissions = \Auth::user()?->getGlobalPermissions();
-        if (is_string($abilities) && $global_permissions->contains($abilities)) {
+        if (!is_string($abilities)) {
+            return false;
+        }
+
+        $global_permissions = $this->getGlobalPermissions();
+        if ($global_permissions->contains($abilities)) {
             return true;
         }
 
-        return parent::can($abilities, $arguments);
+        if (!empty($arguments) && $arguments[0] instanceof Group) {
+            $group_permissions= $this->getGroupPermission($arguments[0]);
+            if ($group_permissions->contains($abilities)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getGlobalPermissions(): \Illuminate\Support\Collection
     {
-        return Permission::whereHas('roles.users', function ($query) {
-            $query->where('users.id', $this->id);
-        })->get()->pluck('code');
+        return Permission::where('code', 'like', '%_global')
+            ->whereHas('roles.users', function ($query) {
+                $query->where('users.id', $this->id);
+            })->get()->pluck('code');
+    }
+
+    public function getGroupPermission(Group $group)
+    {
+        return $this->roles()->wherePivot('group_id',$group->id)->first()
+            ?->permissions()->where('code', 'like', '%_group')
+            ->get()->pluck('code');
     }
 
     public function initials(): string
@@ -59,7 +78,7 @@ class User extends Authenticatable
         return Str::of($this->name)
             ->explode(' ')
             ->take(2)
-            ->map(fn ($word) => Str::substr($word, 0, 1))
+            ->map(fn($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
 
@@ -75,12 +94,14 @@ class User extends Authenticatable
 
     public function groups(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class);
+        return $this->belongsToMany(Group::class)
+            ->withPivot('role_id');
     }
 
     public function roles(): BelongsToMany
     {
-        return $this->belongsToMany(Role::class, 'group_user');
+        return $this->belongsToMany(Role::class, 'group_user')
+            ->withPivot('group_id');
     }
 
     public function createdGroups(): HasMany

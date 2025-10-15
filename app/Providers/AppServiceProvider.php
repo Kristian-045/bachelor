@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Group;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,5 +25,7 @@ class AppServiceProvider extends ServiceProvider
     {
         URL::forceHttps($this->app->isProduction());
         App::setLocale('cz');
+
+        Route::model('group', Group::class);
     }
 }

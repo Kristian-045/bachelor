@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Group;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -7,11 +9,17 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+Route::get('test',function(){
+   return response()->json(User::find(1)->getGroupPermission(Group::find(1)));
+});
+
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');
     Volt::route('{group}/show', 'group.view')->name('view');
-    Volt::route('create', 'group.form')->name('create');
-
+    Volt::route('create', 'group.form')->name('create')
+        ->can('create', Group::class);
+    Volt::route('{group}/edit', 'group.form')->name('edit')
+        ->can('update', 'group');
     Route::name('role.')->group(function () {
         Volt::route('{group}/role/create', 'role.form')->name('create');
         Volt::route('{group}/role/{role}/edit', 'role.form')->name('edit');
@@ -22,5 +30,5 @@ Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-require __DIR__.'/settings.php';
-require __DIR__.'/auth.php';
+require __DIR__ . '/settings.php';
+require __DIR__ . '/auth.php';

@@ -7,9 +7,9 @@
 
 @php
     $links = [
-        ['route'=>'','name'=>__('nav.my_reservations')],
-        ['route'=>route('group.view-all'),'name'=>__('nav.groups')],
-        ['route'=>'','name'=>__('nav.sport_fields')],
+        ['route'=>'','name'=>__('My reservations')],
+        ['route'=>route('group.view-all'),'name'=>__('Groups')],
+        ['route'=>'','name'=>__('Sport fields')],
     ];
 @endphp
 
@@ -84,8 +84,8 @@
                 </flux:menu>
             </flux:dropdown>
         @else
-            <flux:navbar.item href="{{route('login')}}">{{__('nav.login')}}</flux:navbar.item>
-            <flux:navbar.item href="{{route('register')}}">{{__('nav.register')}}</flux:navbar.item>
+            <flux:navbar.item href="{{route('login')}}">{{__('Login')}}</flux:navbar.item>
+            <flux:navbar.item href="{{route('register')}}">{{__('Register')}}</flux:navbar.item>
         @endif
     </div>
 
@@ -138,8 +138,8 @@
                 </flux:navlist.item>
             </form>
         @else
-            <flux:navlist.item href="{{route('login')}}" wire:navigate>{{__('nav.login')}}</flux:navlist.item>
-            <flux:navlist.item href="{{route('register')}}" wire:navigate>{{__('nav.register')}}</flux:navlist.item>
+            <flux:navlist.item href="{{route('login')}}" wire:navigate>{{__('Login')}}</flux:navlist.item>
+            <flux:navlist.item href="{{route('register')}}" wire:navigate>{{__('Register')}}</flux:navlist.item>
         @endif
     </div>
 
