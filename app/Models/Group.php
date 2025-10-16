@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Observers\GroupObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
+#[ObservedBy([GroupObserver::class])]
 class Group extends Model
 {
     use HasFactory;
@@ -54,5 +57,10 @@ class Group extends Model
         if (! $user?->can('view_all_group_global')) {
             $query->where('is_public', true);
         }
+    }
+
+    public function groupUsers()
+    {
+        return $this->hasMany(GroupUser::class);
     }
 }

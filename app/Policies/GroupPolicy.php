@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Group;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class GroupPolicy
 {
@@ -49,19 +48,21 @@ class GroupPolicy
         return false;
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Group $group): bool
+    public function manage_users(User $user, Group $group): bool
     {
-        return false;
+        return $user->can('see_group-user_global') ||
+            $user->can('see_group-user_group', $group);
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Group $group): bool
+    public function see_roles(User $user, Group $group): bool
     {
-        return false;
+        return $user->can('see_role_global') ||
+            $user->can('see_role_group', $group);
     }
+    public function create_role(User $user, Group $group): bool
+    {
+        return $user->can('create_role_global') ||
+            $user->can('create_role_group', $group);
+    }
+
 }

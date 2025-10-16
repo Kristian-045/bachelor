@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\Group;
-use App\Models\User;
+use App\Models\Permission;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -9,9 +9,10 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::get('test',function(){
-   return response()->json(User::find(1)->getGroupPermission(Group::find(1)));
+Route::get('test', function () {
+    return Permission::scope('group')->get();
 });
+Route::get('{group}/table',\App\Livewire\GroupUserTable::class);
 
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');
@@ -30,5 +31,5 @@ Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-require __DIR__ . '/settings.php';
-require __DIR__ . '/auth.php';
+require __DIR__.'/settings.php';
+require __DIR__.'/auth.php';

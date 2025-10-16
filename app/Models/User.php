@@ -49,7 +49,7 @@ class User extends Authenticatable
         }
 
         if (!empty($arguments) && $arguments[0] instanceof Group) {
-            $group_permissions= $this->getGroupPermission($arguments[0]);
+            $group_permissions = $this->getGroupPermission($arguments[0]);
             if ($group_permissions->contains($abilities)) {
                 return true;
             }
@@ -60,7 +60,7 @@ class User extends Authenticatable
 
     public function getGlobalPermissions(): \Illuminate\Support\Collection
     {
-        return Permission::where('code', 'like', '%_global')
+        return Permission::scope('global')
             ->whereHas('roles.users', function ($query) {
                 $query->where('users.id', $this->id);
             })->get()->pluck('code');
@@ -68,8 +68,8 @@ class User extends Authenticatable
 
     public function getGroupPermission(Group $group)
     {
-        return $this->roles()->wherePivot('group_id',$group->id)->first()
-            ?->permissions()->where('code', 'like', '%_group')
+        return $this->roles()->wherePivot('group_id', $group->id)->first()
+            ?->permissions()->scope('group')
             ->get()->pluck('code');
     }
 

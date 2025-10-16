@@ -68,6 +68,11 @@ class PermissionSeeder extends Seeder
 
     public static array $role_permissions = [
         [
+            'name' => 'Vidieť role globálne',
+            'code' => 'see_role_global',
+            'section' => 'role',
+        ],
+        [
             'name' => 'Vytvoriť rolu globálne',
             'code' => 'create_role_global',
             'section' => 'role',
@@ -80,6 +85,11 @@ class PermissionSeeder extends Seeder
         [
             'name' => 'Vymazať rolu globálne',
             'code' => 'delete_role_global',
+            'section' => 'role',
+        ],
+        [
+            'name' => 'Vidieť role',
+            'code' => 'see_role_group',
             'section' => 'role',
         ],
         [
@@ -137,6 +147,28 @@ class PermissionSeeder extends Seeder
             'name' => 'Vymazať skupinu globálne',
             'code' => 'delete_group_global',
             'section' => 'group',
+        ],
+    ];
+    public static array $group_user_permissions = [
+        [
+            'name' => 'Vidieť členov skupiny globálne',
+            'code' => 'see_group-user_global',
+            'section' => 'group_user',
+        ],
+        [
+            'name' => 'Manažovanie členov skupiny globálne',
+            'code' => 'manage_group-user_global',
+            'section' => 'group_user',
+        ],
+        [
+            'name' => 'Vidieť členov Skupiny',
+            'code' => 'see_group-user_group',
+            'section' => 'group_user',
+        ],
+        [
+            'name' => 'Manažovanie členov Skupiny',
+            'code' => 'manage_group-user_group',
+            'section' => 'group_user',
         ],
     ];
 
@@ -217,6 +249,7 @@ class PermissionSeeder extends Seeder
             ...self::$group_permissions,
             ...self::$reservation_permissions,
             ...self::$recurring_reservation_permissions,
+            ...self::$group_user_permissions,
         ]);
     }
 }

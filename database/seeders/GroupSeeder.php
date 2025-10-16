@@ -6,6 +6,8 @@ use App\Models\Group;
 use App\Models\Permission;
 use App\Models\RecurringReservation;
 use App\Models\Reservation;
+use App\Services\RoleService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 
 class GroupSeeder extends Seeder
@@ -27,18 +29,21 @@ class GroupSeeder extends Seeder
      */
     public function run(): void
     {
-        $system_group = Group::factory()->create(self::$system_group_data);
-        $this->createSystemRoles($system_group);
+        // prevent running observer
+        Model::withoutEvents(function () {
+            $system_group = Group::factory()->create(self::$system_group_data);
+            $this->createSystemRoles($system_group);
 
-        foreach (self::$group_names as $group_name) {
-            $group = Group::factory()
-                ->has(Reservation::factory()->count(4))
-                ->has(RecurringReservation::factory()->count(2))
-                ->create(['name' => $group_name]);
+            foreach (self::$group_names as $group_name) {
+                $group = Group::factory()
+                    ->has(Reservation::factory()->count(4))
+                    ->has(RecurringReservation::factory()->count(2))
+                    ->create(['name' => $group_name]);
+                $this->createDefaultRoles($group);
+            }
+            $group = Group::factory()->create(['name' => 'Youth', 'parent_id' => 4]);
             $this->createDefaultRoles($group);
-        }
-        $group = Group::factory()->create(['name' => 'Youth', 'parent_id' => 4]);
-        $this->createDefaultRoles($group);
+        });
     }
 
     public function createSystemRoles($system_group): void
@@ -59,10 +64,6 @@ class GroupSeeder extends Seeder
 
     public function createDefaultRoles($group)
     {
-        $group_roles = $group->roles()->create([
-            'name' => 'admin',
-        ]);
-        $permissions = Permission::where('code', 'like', '%_group');
-        $group_roles->permissions()->attach($permissions->pluck('id'));
+       RoleService::createDefaultRolesForGroup($group);
     }
 }

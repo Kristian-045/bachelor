@@ -16,6 +16,8 @@ return new class extends Migration
             $table->foreignId('group_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
+            $table->boolean('default')->default(false);
+
             $table->timestamps();
         });
     }

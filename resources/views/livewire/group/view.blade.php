@@ -9,7 +9,7 @@ state([
 ]);
 
 mount(function (Group $group) {
-    $this->group = $group->load('roles.permissions');
+    $this->group = $group;
 });
 
 ?>
@@ -17,29 +17,37 @@ mount(function (Group $group) {
 <div class="">
     <h1 class="text-3xl first-letter:uppercase">{{$group->name}}</h1>
     <div>
-        <flux:dropdown class="" position="bottom" align="start">
-            <flux:button icon:trailing="chevron-down">Manage roles</flux:button>
+        @can('update', $group)
+            <flux:button href="{{route('group.edit',$group)}}" wire:navigate>
+                {{__('Edit group information')}}
+            </flux:button>
+        @endcan
 
-            <flux:menu class="w-[220px]">
-                <flux:menu.item href="{{route('group.role.create',$group->id)}}" icon="plus-circle">Add new role
-                </flux:menu.item>
-                <flux:menu.separator/>
-                @foreach($group->roles as $role)
-                    <flux:menu.item href="{{route('group.role.edit',[$group->id,$role->id])}}"
-                                    icon="pencil-square">Edit: {{$role->name}}</flux:menu.item>
-                @endforeach
-            </flux:menu>
-        </flux:dropdown>
-        @foreach($group->roles as $role)
-            <div>
-                {{--                <p>{{$role->name}}</p>--}}
-                {{--                <div>--}}
-                {{--                    @foreach($role->permissions as $permission)--}}
-                {{--                        <p>{{$permission->name}}</p>--}}
-                {{--                    @endforeach--}}
-                {{--                </div>--}}
-            </div>
+        @can('manage_users',$group)
+            <flux:modal.trigger name="manage-users">
+                <flux:button>
+                    {{__('Manage users')}}
+                </flux:button>
+            </flux:modal.trigger>
+            <livewire:group.manage-users :group="$group"></livewire:group.manage-users>
+        @endcan
+        @can('see_roles',$group)
+            <flux:dropdown class="" position="bottom" align="start">
+                <flux:button icon:trailing="chevron-down">Manage roles</flux:button>
+                <flux:menu class="w-[220px]">
+                    <flux:menu.item href="{{route('group.role.create',$group->id)}}" icon="plus-circle">Add new role
+                    </flux:menu.item>
+                    <flux:menu.separator/>
+                    @foreach($group->roles as $role)
+                        <flux:menu.item href="{{route('group.role.edit',[$group->id,$role->id])}}"
+                                        icon="pencil-square">Edit: {{$role->name}}</flux:menu.item>
+                    @endforeach
+                </flux:menu>
+            </flux:dropdown>
+        @endcan
+        <div>
 
-        @endforeach
+            {{json_encode($group)}}
+        </div>
     </div>
 </div>

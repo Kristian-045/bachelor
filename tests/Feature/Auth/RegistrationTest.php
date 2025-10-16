@@ -12,7 +12,7 @@ test('new users can register', function () {
     $response = Volt::test('auth.register')
         ->set('name', 'Test User')
         ->set('email', 'test@example.com')
-        ->set('phone','+420 123 456 789')
+        ->set('phone', '+420 123 456 789')
         ->set('password', 'password')
         ->set('password_confirmation', 'password')
         ->call('register');
