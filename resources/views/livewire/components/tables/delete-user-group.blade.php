@@ -1,0 +1,34 @@
+<?php
+
+use App\Models\Group;
+use App\Models\GroupUser;
+use App\Models\Role;
+use Illuminate\Database\Eloquent\Collection;
+use Livewire\Volt\Component;
+use Mary\Traits\Toast;
+
+new class extends Component {
+    use Toast;
+
+    public GroupUser $groupUser;
+
+    public function mount(GroupUser $groupUser): void
+    {
+
+    }
+
+    public function groupUserDeleted(): void
+    {
+        GroupUser::findOrFail($this->groupUser->id)->delete();
+        $this->dispatch('user-group-deleted');
+        $this->success(__('User deleted from group.'));
+    }
+};
+?>
+
+<div>
+    <x-mary-button icon="o-trash"
+                   wire:click="groupUserDeleted()"
+                   spinner
+                   class="btn-sm"/>
+</div>

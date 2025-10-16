@@ -23578,6 +23578,21 @@ namespace Livewire {
             }
     }
 
+namespace Mary\Facades {
+    /**
+     */
+    class Mary {
+        /**
+         * @static
+         */
+        public static function hello()
+        {
+            return \Mary\Mary::hello();
+        }
+
+            }
+    }
+
 namespace Illuminate\Http {
     /**
      */
@@ -28687,14 +28702,10 @@ namespace  {
     class Vite extends \Illuminate\Support\Facades\Vite {}
     class Flux extends \Flux\Flux {}
     class Livewire extends \Livewire\Livewire {}
+    class Mary extends \Mary\Facades\Mary {}
 }
 
 
-namespace Facades\Livewire\Features\SupportFileUploads {
-    /**
-     * @mixin \Livewire\Features\SupportFileUploads\GenerateSignedUploadUrl     */
-    class GenerateSignedUploadUrl extends \Livewire\Features\SupportFileUploads\GenerateSignedUploadUrl {}
-}
 
 
 

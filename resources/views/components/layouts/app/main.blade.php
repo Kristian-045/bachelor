@@ -147,6 +147,7 @@
 
 {{ $slot }}
 
+<x-mary-toast position="toast-bottom toast-end" class="fixed z-[9999]" />
 @fluxScripts
 </body>
 </html>

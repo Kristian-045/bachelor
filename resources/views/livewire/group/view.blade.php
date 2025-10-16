@@ -2,17 +2,19 @@
 
 use App\Models\Group;
 use Livewire\Volt\Component;
-use function Livewire\Volt\{mount, state};
+use Mary\Traits\Toast;
 
-state([
-    'group' => Group::class
-]);
+new class extends Component {
+    use Toast;
 
-mount(function (Group $group) {
-    $this->group = $group;
-});
+    public Group $group;
 
-?>
+    public function mount(Group $group): void
+    {
+        $this->group = $group;
+    }
+
+}; ?>
 
 <div class="">
     <h1 class="text-3xl first-letter:uppercase">{{$group->name}}</h1>
@@ -24,11 +26,13 @@ mount(function (Group $group) {
         @endcan
 
         @can('manage_users',$group)
-{{--            <flux:modal.trigger name="manage-users">--}}
-                <flux:button>
-                    {{__('Manage users')}}
-                </flux:button>
-{{--            </flux:modal.trigger>--}}
+            {{--            <flux:modal.trigger name="manage-users">--}}
+            {{--                <flux:button>--}}
+            {{--                    {{__('Manage users')}}--}}
+            {{--                </flux:button>--}}
+            {{--            </flux:modal.trigger>--}}
+
+            <livewire:group.manage-users :group="$group"></livewire:group.manage-users>
         @endcan
         @can('see_roles',$group)
             <flux:dropdown class="" position="bottom" align="start">
@@ -45,7 +49,6 @@ mount(function (Group $group) {
             </flux:dropdown>
         @endcan
         <div>
-
             {{json_encode($group)}}
         </div>
     </div>

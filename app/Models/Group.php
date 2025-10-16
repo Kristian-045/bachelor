@@ -51,6 +51,11 @@ class Group extends Model
         return $this->hasMany(Role::class);
     }
 
+    public function groupUsers()
+    {
+        return $this->hasMany(GroupUser::class);
+    }
+
     #[Scope]
     protected function visibleTo(Builder $query, ?User $user = null): void
     {
