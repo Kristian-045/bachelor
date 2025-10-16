@@ -12,7 +12,6 @@ Route::get('/', function () {
 Route::get('test', function () {
     return Permission::scope('group')->get();
 });
-Route::get('{group}/table',\App\Livewire\GroupUserTable::class);
 
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');

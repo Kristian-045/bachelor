@@ -59,8 +59,4 @@ class Group extends Model
         }
     }
 
-    public function groupUsers()
-    {
-        return $this->hasMany(GroupUser::class);
-    }
 }

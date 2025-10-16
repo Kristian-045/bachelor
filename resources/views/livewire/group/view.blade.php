@@ -24,12 +24,11 @@ mount(function (Group $group) {
         @endcan
 
         @can('manage_users',$group)
-            <flux:modal.trigger name="manage-users">
+{{--            <flux:modal.trigger name="manage-users">--}}
                 <flux:button>
                     {{__('Manage users')}}
                 </flux:button>
-            </flux:modal.trigger>
-            <livewire:group.manage-users :group="$group"></livewire:group.manage-users>
+{{--            </flux:modal.trigger>--}}
         @endcan
         @can('see_roles',$group)
             <flux:dropdown class="" position="bottom" align="start">
