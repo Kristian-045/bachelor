@@ -30,5 +30,5 @@ new class extends Component {
     <x-mary-button icon="o-trash"
                    wire:click="groupUserDeleted()"
                    spinner
-                   class="btn-sm"/>
+                   class=""/>
 </div>

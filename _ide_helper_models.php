@@ -36,22 +36,21 @@ namespace App\Models{
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $users
  * @property-read int|null $users_count
  * @method static \Database\Factories\GroupFactory factory($count = null, $state = [])
- * @method static Builder<static>|Group newModelQuery()
- * @method static Builder<static>|Group newQuery()
- * @method static Builder<static>|Group query()
- * @method static Builder<static>|Group visibleTo(?\App\Models\User $user = null)
- * @method static Builder<static>|Group whereContactInformation($value)
- * @method static Builder<static>|Group whereCreatedAt($value)
- * @method static Builder<static>|Group whereCreatedBy($value)
- * @method static Builder<static>|Group whereDescription($value)
- * @method static Builder<static>|Group whereId($value)
- * @method static Builder<static>|Group whereImageUrl($value)
- * @method static Builder<static>|Group whereIsPublic($value)
- * @method static Builder<static>|Group whereName($value)
- * @method static Builder<static>|Group whereParentId($value)
- * @method static Builder<static>|Group whereRules($value)
- * @method static Builder<static>|Group whereUpdatedAt($value)
- * @mixin \Eloquent
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group visibleTo(?\App\Models\User $user = null)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereContactInformation($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereImageUrl($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereIsPublic($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereParentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereRules($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Group whereUpdatedAt($value)
  */
 	class Group extends \Eloquent {}
 }
@@ -67,17 +66,16 @@ namespace App\Models{
  * @property-read \App\Models\Group $group
  * @property-read \App\Models\Role|null $role
  * @property-read \App\Models\User $user
- * @method static Builder<static>|GroupUser forGroup($group_id)
- * @method static Builder<static>|GroupUser newModelQuery()
- * @method static Builder<static>|GroupUser newQuery()
- * @method static Builder<static>|GroupUser query()
- * @method static Builder<static>|GroupUser whereCreatedAt($value)
- * @method static Builder<static>|GroupUser whereGroupId($value)
- * @method static Builder<static>|GroupUser whereId($value)
- * @method static Builder<static>|GroupUser whereRoleId($value)
- * @method static Builder<static>|GroupUser whereUpdatedAt($value)
- * @method static Builder<static>|GroupUser whereUserId($value)
- * @mixin \Eloquent
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser forGroup($group_id)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser whereRoleId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupUser whereUserId($value)
  */
 	class GroupUser extends \Eloquent {}
 }
@@ -102,7 +100,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest wherePhone($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest whereUpdatedAt($value)
- * @mixin \Eloquent
  */
 	class Guest extends \Eloquent {}
 }
@@ -118,18 +115,17 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Role> $roles
  * @property-read int|null $roles_count
- * @method static Builder<static>|Permission newModelQuery()
- * @method static Builder<static>|Permission newQuery()
- * @method static Builder<static>|Permission query()
- * @method static Builder<static>|Permission scope(string $scope)
- * @method static Builder<static>|Permission whereCode($value)
- * @method static Builder<static>|Permission whereCreatedAt($value)
- * @method static Builder<static>|Permission whereDescription($value)
- * @method static Builder<static>|Permission whereId($value)
- * @method static Builder<static>|Permission whereName($value)
- * @method static Builder<static>|Permission whereSection($value)
- * @method static Builder<static>|Permission whereUpdatedAt($value)
- * @mixin \Eloquent
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission scope(string $scope)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereSection($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereUpdatedAt($value)
  */
 	class Permission extends \Eloquent {}
 }
@@ -148,7 +144,7 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\User|null $createdBy
- * @property-read Model|\Eloquent $reserver
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $reserver
  * @property-read \App\Models\SportField $sportField
  * @method static \Database\Factories\RecurringReservationFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringReservation newModelQuery()
@@ -165,7 +161,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringReservation whereSportFieldId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringReservation whereStartTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringReservation whereUpdatedAt($value)
- * @mixin \Eloquent
  */
 	class RecurringReservation extends \Eloquent {}
 }
@@ -182,7 +177,7 @@ namespace App\Models{
  * @property string $total_cost
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read Model|\Eloquent $reserver
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $reserver
  * @property-read \App\Models\SportField $sportField
  * @method static \Database\Factories\ReservationFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Reservation newModelQuery()
@@ -198,7 +193,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Reservation whereStartTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Reservation whereTotalCost($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Reservation whereUpdatedAt($value)
- * @mixin \Eloquent
  */
 	class Reservation extends \Eloquent {}
 }
@@ -228,7 +222,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role whereUpdatedAt($value)
- * @mixin \Eloquent
  */
 	class Role extends \Eloquent {}
 }
@@ -271,7 +264,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SportField whereOpeningHours($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SportField whereRules($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SportField whereUpdatedAt($value)
- * @mixin \Eloquent
  */
 	class SportField extends \Eloquent {}
 }
@@ -297,7 +289,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SportFieldUnavailability whereSportFieldId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SportFieldUnavailability whereStartTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SportFieldUnavailability whereUpdatedAt($value)
- * @mixin \Eloquent
  */
 	class SportFieldUnavailability extends \Eloquent {}
 }
@@ -346,7 +337,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTwoFactorRecoveryCodes($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTwoFactorSecret($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUpdatedAt($value)
- * @mixin \Eloquent
  */
 	class User extends \Eloquent {}
 }
