@@ -1,4 +1,5 @@
 <?php
+
 use App\Models\Group;
 use App\Models\GroupUser;
 use App\Models\Role;
@@ -19,7 +20,7 @@ new class extends Component {
         $this->headers = [
             ['key' => 'user_name', 'label' => __('User name')],
             ['key' => 'user_email', 'label' => __('User email')],
-            ['key' => 'role.name', 'label' => __('Role'),'sortable' => false],
+            ['key' => 'role.name', 'label' => __('Role'), 'sortable' => false],
         ];
     }
 
@@ -33,14 +34,14 @@ new class extends Component {
     public function getGroupUsers(): Collection
     {
         return GroupUser::query()
-            ->withAggregate('user','name')
-            ->withAggregate('user','email')
+            ->withAggregate('user', 'name')
+            ->withAggregate('user', 'email')
             ->where('group_id', $this->group->id)
             ->orderBy(...array_values($this->sortBy))
             ->get();
     }
 
-    #[On('user-group-deleted')]
+    #[On('user-group-refresh')]
     public function loadGroupUsers(): void
     {
         $this->dispatch('$refresh');
@@ -53,19 +54,22 @@ new class extends Component {
         {{__('Manage users')}}
     </flux:button>
 
-    <x-mary-modal wire:model="manageUsersModal" box-class="md:w-[1000px] max-w-200!">
-        <div class="space-y-6">
+    <x-mary-modal wire:model="manageUsersModal" without-trap-focus
+                  box-class="md:w-[1000px] max-w-200!">
+        <div class="space-y-6" x-data="{ showCreateForm: false }">
             <flux:heading size="xl">{{__('Users in group')}}</flux:heading>
+
+            <livewire:components.manage-users.create-user-group :group="$group"/>
 
             <x-mary-table :headers="$headers" :rows="$groupUsers" :sort-by="$sortBy">
                 @scope('cell_role.name', $row)
-                <livewire:components.tables.edit-role-select
+                <livewire:components.manage-users.edit-role-select
                     :groupUser="$row"
                     :key="uniqid('', true)"/>
                 @endscope
 
                 @scope('actions', $row)
-                <livewire:components.tables.delete-user-group
+                <livewire:components.manage-users.delete-user-group
                     :groupUser="$row"
                     :key="uniqid('', true)"/>
                 @endscope

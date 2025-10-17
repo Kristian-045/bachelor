@@ -11,6 +11,7 @@ new class extends Component {
     use Toast;
 
     public GroupUser $groupUser;
+    public bool $loading = false;
 
     public function mount(GroupUser $groupUser): void
     {
@@ -20,7 +21,7 @@ new class extends Component {
     public function groupUserDeleted(): void
     {
         GroupUser::findOrFail($this->groupUser->id)->delete();
-        $this->dispatch('user-group-deleted');
+        $this->dispatch('user-group-refresh');
         $this->success(__('User deleted from group.'));
     }
 };
@@ -30,5 +31,8 @@ new class extends Component {
     <x-mary-button icon="o-trash"
                    wire:click="groupUserDeleted()"
                    spinner
-                   class=""/>
+                   x-data="{ disabled: false }"
+                   x-on:click="disabled = true"
+                   x-bind:disabled="disabled"
+    />
 </div>

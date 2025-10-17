@@ -26,12 +26,6 @@ new class extends Component {
         @endcan
 
         @can('manage_users',$group)
-            {{--            <flux:modal.trigger name="manage-users">--}}
-            {{--                <flux:button>--}}
-            {{--                    {{__('Manage users')}}--}}
-            {{--                </flux:button>--}}
-            {{--            </flux:modal.trigger>--}}
-
             <livewire:group.manage-users :group="$group"></livewire:group.manage-users>
         @endcan
         @can('see_roles',$group)
