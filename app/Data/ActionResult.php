@@ -5,9 +5,12 @@ namespace App\Data;
 class ActionResult
 {
     public function __construct(
-        public string $status,
+        public string  $status,
         public ?string $message = null,
-    ) {}
+        public ?string $redirect = null,
+    )
+    {
+    }
 
     public static function success(?string $message = null): self
     {
@@ -22,6 +25,12 @@ class ActionResult
     public static function warning(?string $message = null): self
     {
         return new self('warning', $message);
+    }
+
+    public function redirectTo($redirect_url): self
+    {
+        $this->redirect = $redirect_url;
+        return $this;
     }
 
     public function toToast(): array
@@ -51,11 +60,16 @@ class ActionResult
 
         $preset = $styles[$this->status] ?? $styles['info'];
 
-        return [
+        $toast = [
             'type' => $this->status,
             'title' => $this->message,
             'icon' => $preset['icon'],
             'css' => $preset['css'],
         ];
+        if ($this->redirect) {
+            $toast['redirectTo'] = $this->redirect;
+        }
+
+        return $toast;
     }
 }

@@ -11,7 +11,6 @@ new class extends Component {
 
     public function mount(Group $group): void
     {
-        $this->group = $group;
     }
 
 }; ?>

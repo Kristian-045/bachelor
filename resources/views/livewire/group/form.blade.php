@@ -1,74 +1,86 @@
 <?php
 
 use App\Models\Group;
-use function Livewire\Volt\{state, mount, layout, rules, usesFileUploads};
+use App\Services\GroupService;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\Volt\Component;
+use Livewire\WithFileUploads;
+use Mary\Traits\Toast;
 
-usesFileUploads();
+new class extends Component {
+    use WithFileUploads, Toast;
 
-state([
-    'group' => null,
-    'id' => null,
-    'name' => '',
-    'image_url' => null,
-    'is_public' => true,
-    'description' => '',
-    'rules' => '',
-    'contact_name' => '',
-    'contact_email' => '',
-    'contact_phone' => '',
-]);
+    public ?Group $group = null;
 
-rules([
-    'name' => 'required|string|max:255',
-    'image_url' => 'nullable|image|max:4096',
-    'is_public' => 'boolean',
-    'description' => 'nullable|string',
-    'rules' => 'nullable|string',
-    'contact_name' => 'nullable|string|max:255',
-    'contact_email' => 'nullable|email|max:255',
-    'contact_phone' => 'nullable|string|max:20',
-]);
+    public ?int $id = null;
+    public string $name = '';
+    public ?TemporaryUploadedFile $image_url = null;
+    public bool $is_public = true;
+    public string $description = '';
+    public string $rules = '';
+    public string $contact_name = '';
+    public string $contact_email = '';
+    public string $contact_phone = '';
 
-mount(function () {
-    $group = request()->route('group');
-    if ($group) {
-        $this->group = $group;
-        foreach (['id', 'name', 'is_public', 'description', 'rules'] as $field) {
-            $this->$field = $this->group->$field;
+    protected function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'image_url' => 'nullable|image|max:4096',
+            'is_public' => 'boolean',
+            'description' => 'nullable|string',
+            'rules' => 'nullable|string',
+            'contact_name' => 'nullable|string|max:255',
+            'contact_email' => 'nullable|email|max:255',
+            'contact_phone' => 'nullable|string|max:20',
+        ];
+    }
+
+    public function mount(?Group $group): void
+    {
+        if ($group && $group?->exists) {
+            $this->group = $group;
+            $this->id = $group->id;
+            $this->name = $group->name;
+            $this->is_public = $group->is_public;
+            $this->description = $group->description ?? '';
+            $this->rules = $group->rules ?? '';
+
+            $this->contact_name = $group->contact_information['name'] ?? '';
+            $this->contact_email = $group->contact_information['email'] ?? '';
+            $this->contact_phone = $group->contact_information['phone'] ?? '';
         }
-        $this->contact_name = $this->group->contact_information['name'] ?? '';
-        $this->contact_email = $this->group->contact_information['email'] ?? '';
-        $this->contact_phone = $this->group->contact_information['phone'] ?? '';
     }
-});
 
-$save = function () {
-    $this->validate();
-    $data = [
-        'name' => $this->name,
-        'is_public' => $this->is_public,
-        'description' => $this->description,
-        'rules' => $this->rules,
-        'contact_information' => [
-            'name' => $this->contact_name,
-            'email' => $this->contact_email,
-            'phone' => $this->contact_phone,
-        ],
-    ];
-    if ($this->image_url) {
-        if ($this->id && $this->group->image_url) {
-            Storage::disk('public')->delete($this->group->image_url);
-        }
-        $data['image_url'] = $this->image_url->store('groups', 'public');
+    public function save(): void
+    {
+        $this->validate();
+
+        $data = $this->prepareData();
+
+        $result = $this->id
+            ? GroupService::update($this->group, $data, $this->image_url)
+            : GroupService::create($data, $this->image_url);
+
+        $this->toast(...$result->toToast());
     }
-    if ($this->id) {
-        $this->group->update($data);
-        redirect()->route('group.view', $this->id);
-    } else {
-        $newGroup = Group::create($data);
-        redirect()->route('group.view', $newGroup->id);
+    private function prepareData(): array
+    {
+        return [
+            'name' => $this->name,
+            'is_public' => $this->is_public,
+            'description' => $this->description,
+            'rules' => $this->rules,
+            'contact_information' => [
+                'name' => $this->contact_name,
+                'email' => $this->contact_email,
+                'phone' => $this->contact_phone,
+            ],
+        ];
     }
-};
+}
+
 ?>
 
 <div class="box-padding">

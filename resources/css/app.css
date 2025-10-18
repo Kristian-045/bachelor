@@ -115,7 +115,7 @@ a[data-current]:after {
     --color-base-content: #111827;
 }
 
-span, td {
+td {
     color: var(--color-base-content);
 }
 
