@@ -56,7 +56,7 @@ class GroupSeeder extends Seeder
 
         $manager_role = $system_group->roles()->create([
             'name' => 'manager',
-            'default'=>true
+            'default' => true,
         ]);
         $permissions = Permission::where('code', 'like', '%group_global')
             ->orWhere('code', 'like', '%reservation_global');
@@ -65,6 +65,6 @@ class GroupSeeder extends Seeder
 
     public function createDefaultRoles($group)
     {
-       RoleService::createDefaultRolesForGroup($group);
+        RoleService::createDefaultRolesForGroup($group);
     }
 }

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class GroupUser extends Model
 {
     protected $table = 'group_user';
+
     protected $guarded = ['id'];
 
     public function user(): BelongsTo

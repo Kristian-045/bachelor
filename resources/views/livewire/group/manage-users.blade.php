@@ -48,7 +48,6 @@ new class extends Component {
     }
 };
 ?>
-
 <div class="inline-block">
     <flux:button @click="$wire.manageUsersModal = true">
         {{__('Manage users')}}
@@ -56,7 +55,7 @@ new class extends Component {
 
     <x-mary-modal wire:model="manageUsersModal" without-trap-focus
                   box-class="md:w-[1000px] max-w-200!">
-        <div class="space-y-6" x-data="{ showCreateForm: false }">
+        <div class="space-y-6 min-h-100" x-data="{ showCreateForm: false }">
             <flux:heading size="xl">{{__('Users in group')}}</flux:heading>
 
             <livewire:components.manage-users.create-user-group :group="$group"/>

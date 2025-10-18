@@ -149,6 +149,7 @@ class PermissionSeeder extends Seeder
             'section' => 'group',
         ],
     ];
+
     public static array $group_user_permissions = [
         [
             'name' => 'Vidieť členov skupiny globálne',

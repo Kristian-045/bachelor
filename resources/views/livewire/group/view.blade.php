@@ -28,6 +28,7 @@ new class extends Component {
         @can('manage_users',$group)
             <livewire:group.manage-users :group="$group"></livewire:group.manage-users>
         @endcan
+
         @can('see_roles',$group)
             <flux:dropdown class="" position="bottom" align="start">
                 <flux:button icon:trailing="chevron-down">Manage roles</flux:button>
@@ -42,7 +43,8 @@ new class extends Component {
                 </flux:menu>
             </flux:dropdown>
         @endcan
-        <div>
+
+        <div class="overflow-hidden">
             {{json_encode($group)}}
         </div>
     </div>

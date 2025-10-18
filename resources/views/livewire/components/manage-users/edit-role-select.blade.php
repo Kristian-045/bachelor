@@ -3,6 +3,7 @@
 use App\Models\Group;
 use App\Models\GroupUser;
 use App\Models\Role;
+use App\Services\GroupUserService;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
@@ -20,14 +21,14 @@ new class extends Component {
         $this->selectedRoleId = $groupUser->role_id;
     }
 
-    public function updatedSelectedRoleId($value): void
+    public function updatedSelectedRoleId($role_id): void
     {
-        $this->groupUser->update(['role_id' => $value]);
-        $this->success(__('Role updated'));
+        $result = GroupUserService::updateRole($this->groupUser, $role_id);
+        $this->toast(...$result->toToast());
     }
 };
 ?>
-<div>
+<div class="min-w-30">
     <flux:select
         wire:model.live="selectedRoleId"
         wire:loading.attr="disabled">

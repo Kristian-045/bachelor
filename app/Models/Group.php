@@ -63,5 +63,4 @@ class Group extends Model
             $query->where('is_public', true);
         }
     }
-
 }

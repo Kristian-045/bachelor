@@ -3,6 +3,7 @@
 use App\Models\Group;
 use App\Models\GroupUser;
 use App\Models\User;
+use App\Services\GroupUserService;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
@@ -39,41 +40,36 @@ new class extends Component {
 
     public function attachUsers(): void
     {
-        $default_role_id = $this->group->roles()->where('default', true)->first()->id;
-        $users_with_role = collect($this->user_searchable_ids)
-            ->mapWithKeys(fn($id) => [$id => ['role_id' => $default_role_id]])
-            ->toArray();
-        $this->group->users()->attach($users_with_role);
+        $result = GroupUserService::attachUsers($this->group, $this->user_searchable_ids);
 
         $this->user_searchable_ids = [];
         $this->dispatch('user-group-refresh');
-        $this->success(__('User deleted from group.'));
+        // calling toast
+        $this->toast(...$result->toToast());
+
         $this->search();
     }
 }
 ?>
-
 <div class="">
-    <flux:text class="pb-2"> {{__('Add users to group')}}</flux:text>
-    <x-mary-choices
-        class="w-full"
+    @can('manage_users',$group)
+        <flux:text class="pb-2"> {{__('Add users to group')}}</flux:text>
+        <x-mary-choices
+            class="w-full"
 
-        wire:model="user_searchable_ids"
-        :options="$usersSearchable"
-        option-label="name"
-        option-sub-label="email"
-        placeholder="Search ..."
-        searchable
-        :no-autofocus="true"
-    >
-        <x-slot:append>
-            <x-mary-button wire:click="attachUsers()"
-                           :label="__('Append')" icon="o-plus" class="join-item " />
-        </x-slot:append>
-    </x-mary-choices>
-
-
-
-
+            wire:model="user_searchable_ids"
+            :options="$usersSearchable"
+            option-label="name"
+            option-sub-label="email"
+            placeholder="Search ..."
+            searchable
+            :no-autofocus="true"
+        >
+            <x-slot:append>
+                <x-mary-button wire:click="attachUsers()"
+                               :label="__('Append')" icon="o-plus" class="join-item "/>
+            </x-slot:append>
+        </x-mary-choices>
+    @endcan
 </div>
 

@@ -71,12 +71,13 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-@layer components{
-    .box-padding{
+@layer components {
+    .box-padding {
         @apply md:px-5 px-3
     }
 }
-a[data-current]:after{
+
+a[data-current]:after {
     bottom: -4px;
 }
 
@@ -101,6 +102,10 @@ a[data-current]:after{
 
 /* Override variables */
 :root {
+    --radius-box: var(--radius-lg);
+    --radius-field: var(--radius-lg);
+    --radius-selector: var(--radius-lg);
+
     --color-accent: var(--color-neutral-800);
     --color-accent-content: var(--color-neutral-800);
     --color-accent-foreground: var(--color-white);
@@ -109,9 +114,11 @@ a[data-current]:after{
     --color-base-200: var(--color-zinc-100);
     --color-base-content: #111827;
 }
-span,td{
+
+span, td {
     color: var(--color-base-content);
 }
+
 .dark {
     --color-accent: var(--color-white);
     --color-accent-content: var(--color-white);
@@ -121,5 +128,6 @@ span,td{
     --color-base-200: var(--color-zinc-700);
     --color-base-content: #f9fafb;
 }
+
 
 

@@ -18,9 +18,17 @@ class GroupPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, Group $group): bool
+    public function view(?User $user, Group $group): bool
     {
-        return true;
+//        dd('test');
+        if ($group->is_public) {
+            return true;
+        }
+        if ($user === null) {
+            return false;
+        }
+        return $user->can('view_all_group_global');
+
     }
 
     /**
@@ -59,10 +67,10 @@ class GroupPolicy
         return $user->can('see_role_global') ||
             $user->can('see_role_group', $group);
     }
+
     public function create_role(User $user, Group $group): bool
     {
         return $user->can('create_role_global') ||
             $user->can('create_role_group', $group);
     }
-
 }

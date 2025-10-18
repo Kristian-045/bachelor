@@ -3,8 +3,6 @@
 namespace App\Observers;
 
 use App\Models\Group;
-use App\Models\Permission;
-use App\Models\Role;
 use App\Services\RoleService;
 
 class GroupObserver
@@ -14,9 +12,8 @@ class GroupObserver
      */
     public function created(Group $group): void
     {
-       RoleService::createDefaultRolesForGroup($group);
+        RoleService::createDefaultRolesForGroup($group);
     }
-
 
     /**
      * Handle the Group "updated" event.

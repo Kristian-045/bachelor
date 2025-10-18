@@ -39,7 +39,7 @@ class User extends Authenticatable
 
     public function can($abilities, $arguments = []): bool
     {
-        if (!is_string($abilities)) {
+        if (! is_string($abilities)) {
             return false;
         }
 
@@ -48,7 +48,7 @@ class User extends Authenticatable
             return true;
         }
 
-        if (!empty($arguments) && $arguments[0] instanceof Group) {
+        if (! empty($arguments) && $arguments[0] instanceof Group) {
             $group_permissions = $this->getGroupPermission($arguments[0]);
             if ($group_permissions->contains($abilities)) {
                 return true;
@@ -78,7 +78,7 @@ class User extends Authenticatable
         return Str::of($this->name)
             ->explode(' ')
             ->take(2)
-            ->map(fn($word) => Str::substr($word, 0, 1))
+            ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
 
