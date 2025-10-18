@@ -73,18 +73,8 @@ class PermissionSeeder extends Seeder
             'section' => 'role',
         ],
         [
-            'name' => 'Vytvoriť rolu globálne',
-            'code' => 'create_role_global',
-            'section' => 'role',
-        ],
-        [
-            'name' => 'Editovať rolu globálne',
-            'code' => 'edit_role_global',
-            'section' => 'role',
-        ],
-        [
-            'name' => 'Vymazať rolu globálne',
-            'code' => 'delete_role_global',
+            'name' => 'Manažovať role globálne',
+            'code' => 'manage_role_global',
             'section' => 'role',
         ],
         [
@@ -93,25 +83,15 @@ class PermissionSeeder extends Seeder
             'section' => 'role',
         ],
         [
-            'name' => 'Vytvoriť rolu',
-            'code' => 'create_role_group',
-            'section' => 'role',
-        ],
-        [
-            'name' => 'Editovať rolu',
-            'code' => 'edit_role_group',
-            'section' => 'role',
-        ],
-        [
-            'name' => 'Vymazať rolu',
-            'code' => 'delete_role_group',
+            'name' => 'Manažovať rolu',
+            'code' => 'manage_role_group',
             'section' => 'role',
         ],
     ];
 
     public static array $permissions_permissions = [
         [
-            'name' => 'Editovať rolu globálne',
+            'name' => 'Editovať povolenie globálne',
             'code' => 'edit_permission_global',
             'section' => 'permission',
         ],

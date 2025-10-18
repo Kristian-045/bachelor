@@ -58,8 +58,8 @@ class GroupPolicy
 
     public function manage_users(User $user, Group $group): bool
     {
-        return $user->can('see_group-user_global') ||
-            $user->can('see_group-user_group', $group);
+        return $user->can('manage_group-user_global') ||
+            $user->can('manage_group-user_group', $group);
     }
 
     public function see_roles(User $user, Group $group): bool
