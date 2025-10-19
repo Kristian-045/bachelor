@@ -4,19 +4,16 @@ namespace App\Services;
 
 use App\Data\ActionResult;
 use Throwable;
-use function Laravel\Prompts\select;
-
 
 abstract class BaseService
 {
     protected static string $unauthorizedMessage = 'You do not have permission.';
 
     protected static function tryAction(
-        callable              $callback,
+        callable $callback,
         string|array|callable $success,
-        string|array          $error
-    ): ActionResult
-    {
+        string|array $error
+    ): ActionResult {
         try {
             $result = $callback();
 
@@ -28,8 +25,7 @@ abstract class BaseService
                 $success = $success($result);
             }
 
-
-            return new  ActionResult(
+            return new ActionResult(
                 ...['status' => 'success', ...$success],
             );
         } catch (Throwable $e) {
@@ -39,11 +35,9 @@ abstract class BaseService
 
             report($e);
 
-            return new  ActionResult(
+            return new ActionResult(
                 ...['status' => 'error', ...$error],
             );
         }
     }
-
-
 }

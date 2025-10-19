@@ -1,0 +1,29 @@
+<?php
+
+return [
+
+    // Sections
+    'user' => 'Uživatel',
+    'sport_field' => 'Sportoviště',
+    'sport_field_unavailabilities' => 'Nedostupnost sportoviště',
+    'role' => 'Role',
+    'permission' => 'Oprávnění',
+    'group' => 'Skupina',
+    'group_user' => 'Členové skupiny',
+    'reservation' => 'Rezervace',
+    'recurring_reservation' => 'Opakující se rezervace',
+
+    // Actions
+    'view' => 'Zobrazit',
+    'update' => 'Upravit',
+    'delete' => 'Smazat',
+    'create' => 'Vytvořit',
+    'manage' => 'Spravovat',
+    'see' => 'Zobrazit',
+    'manage_role' => 'Spravovat roli',
+
+    // Scopes
+    'none' => 'Žádný',
+    'global' => 'Globálně',
+
+];

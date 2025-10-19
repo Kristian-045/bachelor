@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Data\ActionResult;
 use App\Models\Group;
 use App\Models\Permission;
+use App\Models\Role;
+use Gate;
 
-class RoleService
+class RoleService extends BaseService
 {
     public static function createDefaultRolesForGroup(Group $group): void
     {
@@ -35,4 +38,56 @@ class RoleService
             }
         }
     }
+
+    public static function create(array $data, array $permissions_ids): ActionResult
+    {
+        if (Gate::denies('manage_roles', Group::findOrFail($data['group_id']))) {
+            return ActionResult::error(self::$unauthorizedMessage);
+        }
+
+        return self::tryAction(
+            static fn()=>Role::create($data)->permissions()->sync($permissions_ids),
+            [
+                'message' => __('Role created successfully'),
+                'redirect' => route('group.view', $data['group_id']),
+            ],
+            __('Failed to create role')
+        );
+    }
+
+    public static function update(Role $role, array $data, array $permissions_ids): ActionResult
+    {
+        if (Gate::denies('manage_roles', $role->group)) {
+            return ActionResult::error(self::$unauthorizedMessage);
+        }
+
+        return self::tryAction(
+            static function () use ($role, $data, $permissions_ids) {
+                $role->update($data);
+                $role->permissions()->sync($permissions_ids);
+            },
+            [
+                'message' => __('Role updated successfully'),
+                'redirect' => route('group.view', $role->group->id),
+            ],
+            __('Failed to update role')
+        );
+    }
+
+    public static function delete(Role $role): ActionResult
+    {
+        if (Gate::denies('manage_roles', $role->group)) {
+            return ActionResult::error(self::$unauthorizedMessage);
+        }
+
+        return self::tryAction(
+            static fn()=>$role->delete(),
+            [
+                'message' => __('Role deleted successfully'),
+                'redirect' => route('group.view', $role['group_id']),
+            ],
+            __('Failed to create role')
+        );
+    }
+
 }

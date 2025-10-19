@@ -20,13 +20,13 @@ class GroupPolicy
      */
     public function view(?User $user, Group $group): bool
     {
-//        dd('test');
         if ($group->is_public) {
             return true;
         }
         if ($user === null) {
             return false;
         }
+
         return $user->can('view_all_group_global');
 
     }
@@ -44,8 +44,8 @@ class GroupPolicy
      */
     public function update(User $user, Group $group): bool
     {
-        return $user->can('edit_group_global') ||
-            $user->can('edit_group_group', $group);
+        return $user->can('update_group_global') ||
+            $user->can('update_group_group', $group);
     }
 
     /**
@@ -68,9 +68,9 @@ class GroupPolicy
             $user->can('see_role_group', $group);
     }
 
-    public function create_role(User $user, Group $group): bool
+    public function manage_roles(User $user, Group $group): bool
     {
-        return $user->can('create_role_global') ||
-            $user->can('create_role_group', $group);
+        return $user->can('manage_role_global') ||
+            $user->can('manage_role_group', $group);
     }
 }

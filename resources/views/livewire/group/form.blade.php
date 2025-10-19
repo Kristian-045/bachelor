@@ -89,9 +89,9 @@ new class extends Component {
         <div class="w-full max-w-[930px] mb-5">
             <flux:heading size="xl">
                 @if($id)
-                    {{__('Edit')}} {{$name}}
+                    {{__('Edit group')}}: {{$name}}
                 @else
-                    {{__('Create')}}
+                    {{__('Create group')}}
                 @endif
             </flux:heading>
         </div>

@@ -15,6 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('code')->unique();
+            $table->string('action');
+            $table->string('model');
+            $table->string('scope');
             $table->string('section');
             $table->text('description')->nullable();
             $table->timestamps();

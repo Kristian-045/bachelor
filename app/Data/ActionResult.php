@@ -5,12 +5,10 @@ namespace App\Data;
 class ActionResult
 {
     public function __construct(
-        public string  $status,
+        public string $status,
         public ?string $message = null,
         public ?string $redirect = null,
-    )
-    {
-    }
+    ) {}
 
     public static function success(?string $message = null): self
     {
@@ -30,6 +28,7 @@ class ActionResult
     public function redirectTo($redirect_url): self
     {
         $this->redirect = $redirect_url;
+
         return $this;
     }
 

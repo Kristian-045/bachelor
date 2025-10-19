@@ -26,7 +26,7 @@ state([
 
         @foreach($groups as $group)
             <a href="{{route('group.view',$group->id)}}" wire:navigate.hover>
-                <x-card wire:key="{{$group->id}}" class="border h-full">
+                <x-card wire:key="{{$group->id}}" class="border h-full" hoverable>
                     @if($group->image_url)
                         <img src="{{asset('storage/'.$group->image_url)}}" alt="group image"
                              class="aspect-3/2 w-full object-cover rounded-lg">

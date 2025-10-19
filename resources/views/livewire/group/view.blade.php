@@ -23,12 +23,11 @@ new class extends Component {
                 {{__('Edit group information')}}
             </flux:button>
         @endcan
-
         @can('manage_users',$group)
             <livewire:group.manage-users :group="$group"></livewire:group.manage-users>
         @endcan
 
-        @can('see_roles',$group)
+        @can('manage_roles',$group)
             <flux:dropdown class="" position="bottom" align="start">
                 <flux:button icon:trailing="chevron-down">Manage roles</flux:button>
                 <flux:menu class="w-[220px]">

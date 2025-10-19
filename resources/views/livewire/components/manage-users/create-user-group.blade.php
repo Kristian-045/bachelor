@@ -61,7 +61,7 @@ new class extends Component {
             :options="$usersSearchable"
             option-label="name"
             option-sub-label="email"
-            placeholder="Search ..."
+            :placeholder="__('Search ...')"
             searchable
             :no-autofocus="true"
         >

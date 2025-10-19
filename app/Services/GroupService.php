@@ -10,7 +10,6 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class GroupService extends BaseService
 {
-
     public static function create(array $data, ?TemporaryUploadedFile $image): ActionResult
     {
         if (Gate::denies('create', Group::class)) {
@@ -22,17 +21,18 @@ class GroupService extends BaseService
                 if ($image) {
                     $data['image_url'] = $image->store('groups', 'public');
                 }
+
                 return Group::create($data);
             },
-            static fn($group) => [
+            static fn ($group) => [
                 'message' => __('Group created successfully'),
-                'redirect' => route('group.view', $group->id)
+                'redirect' => route('group.view', $group->id),
             ],
             __('Failed to create group')
         );
     }
 
-    public static function update(Group $group, array $data, ?TemporaryUploadedFile $image):ActionResult
+    public static function update(Group $group, array $data, ?TemporaryUploadedFile $image): ActionResult
     {
         if (Gate::denies('update', $group)) {
             return ActionResult::error(self::$unauthorizedMessage);
@@ -50,10 +50,9 @@ class GroupService extends BaseService
             },
             [
                 'message' => __('Group updated successfully'),
-                'redirect' => route('group.view', $group->id)
+                'redirect' => route('group.view', $group->id),
             ],
             __('Failed to update group')
         );
     }
-
 }
