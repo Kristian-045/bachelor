@@ -59,7 +59,7 @@ class Group extends Model
     #[Scope]
     protected function visibleTo(Builder $query, ?User $user = null): void
     {
-        if (! $user?->can('view_all_group_global')) {
+        if (! $user?->can('view-all_group_global')) {
             $query->where('is_public', true);
         }
     }

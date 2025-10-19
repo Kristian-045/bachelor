@@ -15,6 +15,7 @@ return [
 
     // Actions
     'view' => 'Zobrazit',
+    'view-all' => 'Zobrazit vše',
     'update' => 'Upravit',
     'delete' => 'Smazat',
     'create' => 'Vytvořit',

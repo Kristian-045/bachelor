@@ -22,8 +22,10 @@ Route::prefix('group')->name('group.')->group(function () {
     Volt::route('{group}/edit', 'group.form')->name('edit')
         ->can('update', 'group');
     Route::name('role.')->group(function () {
-        Volt::route('{group}/role/create', 'role.form')->name('create');
-        Volt::route('{group}/role/{role}/edit', 'role.form')->name('edit');
+        Volt::route('{group}/role/create', 'role.form')->name('create')
+            ->can('manage_roles', 'group');
+        Volt::route('{group}/role/{role}/edit', 'role.form')->name('edit')
+            ->can('manage_roles', 'group');
     });
 });
 

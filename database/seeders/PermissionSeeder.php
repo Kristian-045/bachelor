@@ -100,7 +100,7 @@ class PermissionSeeder extends Seeder
     public static array $group_permissions = [
         [
             'name' => 'Vidieť skryté skupiny globálne',
-            'code' => 'view_all_group_global',
+            'code' => 'view-all_group_global',
             'section' => 'group',
         ],
         [

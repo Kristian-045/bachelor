@@ -27,7 +27,7 @@ class GroupPolicy
             return false;
         }
 
-        return $user->can('view_all_group_global');
+        return $user->can('view-all_group_global');
 
     }
 
