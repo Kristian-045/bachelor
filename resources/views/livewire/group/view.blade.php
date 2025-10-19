@@ -29,14 +29,14 @@ new class extends Component {
 
         @can('manage_roles',$group)
             <flux:dropdown class="" position="bottom" align="start">
-                <flux:button icon:trailing="chevron-down">Manage roles</flux:button>
+                <flux:button icon:trailing="chevron-down">{{__('Manage roles')}}</flux:button>
                 <flux:menu class="w-[220px]">
-                    <flux:menu.item href="{{route('group.role.create',$group->id)}}" icon="plus-circle">Add new role
+                    <flux:menu.item href="{{route('group.role.create',$group->id)}}" icon="plus-circle">{{__('Add new role')}}
                     </flux:menu.item>
                     <flux:menu.separator/>
                     @foreach($group->roles as $role)
                         <flux:menu.item href="{{route('group.role.edit',[$group->id,$role->id])}}"
-                                        icon="pencil-square">Edit: {{$role->name}}</flux:menu.item>
+                                        icon="pencil-square">{{__('Edit')}}: {{$role->name}}</flux:menu.item>
                     @endforeach
                 </flux:menu>
             </flux:dropdown>
