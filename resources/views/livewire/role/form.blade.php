@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PermissionOrder;
 use App\Models\Group;
 use App\Models\Permission;
 use App\Models\Role;
@@ -30,16 +31,11 @@ new class extends Component {
 
     public function mount(Group $group, ?Role $role): void
     {
-        $this->permissionModels = Permission::all()->groupBy(['model', 'action'])
-            ->sortByDesc(fn($actionsByAction) => count($actionsByAction))
-            ->map(function ($actionsByAction) {
-                return collect($actionsByAction)->map(function ($permissions, $action) {
-                    return collect($permissions)
-                        ->sortByDesc('scope')
-                        ->values()
-                        ->toArray();
-                });
-            })->toArray();
+        $this->permissionModels = Permission::all()
+            ->groupBy(['model', 'action'])
+            ->map(fn($actions) => $actions->map(fn($permissions) => $permissions->sortByDesc('scope')->values()))
+            ->toArray();
+
 
         $this->id = $role?->id;
         if ($role && $role->exists) {
@@ -159,7 +155,7 @@ new class extends Component {
 
             <div class="grid gap-6 w-full">
                 @foreach($permissionModels as $model => $permissionModel)
-                    <div class="w-full">
+                    <div @class(['w-full','row-span-2'=>count($permissionModel) > 2])>
                         <x-card class="flex flex-col gap-y-3 ">
                             <flux:heading size="lg" class="text-center">{{__('role.'.$model)}}</flux:heading>
                             @foreach($permissionModel as $action=>$permissions)

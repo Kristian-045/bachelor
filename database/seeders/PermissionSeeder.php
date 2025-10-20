@@ -14,13 +14,6 @@ class PermissionSeeder extends Seeder
     // Permissions structure: name, code (action_model_scope), action, model, scope
     public static array $user_permissions = [
         [
-            'name' => 'Vidieť iného uživateľa',
-            'code' => 'view_user_global',
-            'action' => 'view',
-            'model' => 'user',
-            'scope' => 'global',
-        ],
-        [
             'name' => 'Manažovať iného uživateľa',
             'code' => 'manage_user_global',
             'action' => 'manage',
@@ -175,15 +168,15 @@ class PermissionSeeder extends Seeder
     public function run(): void
     {
         $all = array_merge(
+            self::$group_permissions,
+            self::$role_permissions,
+            self::$group_user_permissions,
+            self::$reservation_permissions,
+            self::$recurring_reservation_permissions,
             self::$user_permissions,
             self::$sport_field_permissions,
             self::$sport_field_unavailabilities,
-            self::$role_permissions,
             self::$permissions_permissions,
-            self::$group_permissions,
-            self::$reservation_permissions,
-            self::$recurring_reservation_permissions,
-            self::$group_user_permissions
         );
 
         Permission::insert($all);
