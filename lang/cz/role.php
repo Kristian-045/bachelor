@@ -22,6 +22,7 @@ return [
     'manage' => 'Spravovat',
     'see' => 'Zobrazit',
     'manage_role' => 'Spravovat roli',
+    'view_hidden'=>'Vidieť skryté',
 
     // Scopes
     'none' => 'Žádný',

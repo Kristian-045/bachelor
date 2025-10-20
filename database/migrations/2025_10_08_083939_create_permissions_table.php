@@ -18,7 +18,6 @@ return new class extends Migration
             $table->string('action');
             $table->string('model');
             $table->string('scope');
-            $table->string('section');
             $table->text('description')->nullable();
             $table->timestamps();
         });

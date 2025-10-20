@@ -13,7 +13,7 @@ new class extends Component {
     public Group $group;
     public ?Role $role;
     public ?int $id = null;
-    public array $permissionSections;
+    public array $permissionModels;
     public array $selectedGroups = [];
     public string $name = '';
     public bool $default = false;
@@ -30,7 +30,7 @@ new class extends Component {
 
     public function mount(Group $group, ?Role $role): void
     {
-        $this->permissionSections = Permission::all()->groupBy(['section', 'action'])
+        $this->permissionModels = Permission::all()->groupBy(['model', 'action'])
             ->sortByDesc(fn($actionsByAction) => count($actionsByAction))
             ->map(function ($actionsByAction) {
                 return collect($actionsByAction)->map(function ($permissions, $action) {
@@ -59,7 +59,7 @@ new class extends Component {
             $role_permissions = array_flip($role_permissions);
         }
 
-        foreach ($this->permissionSections as $section => $permissionsByAction) {
+        foreach ($this->permissionModels as $model => $permissionsByAction) {
             foreach ($permissionsByAction as $action => $permissions) {
 
                 $is_role_selected = false;
@@ -67,13 +67,13 @@ new class extends Component {
 
                     if (isset($role_permissions[$permission['id']])) {
                         $is_role_selected = true;
-                        $this->selectedGroups[$section][$action] = $permission['id'];
+                        $this->selectedGroups[$model][$action] = $permission['id'];
                     }
                     //translate permission scope
-                    $this->permissionSections[$section][$action][$index]['scope'] = __('role.' . $permission['scope']);
+                    $this->permissionModels[$model][$action][$index]['scope'] = __('role.' . $permission['scope']);
                 }
                 if (!$is_role_selected) {
-                    $this->selectedGroups[$section][$action] = 0;
+                    $this->selectedGroups[$model][$action] = 0;
                 }
             }
         }
@@ -158,17 +158,17 @@ new class extends Component {
             </div>
 
             <div class="grid gap-6 w-full">
-                @foreach($permissionSections as $section => $permission_section)
+                @foreach($permissionModels as $model => $permissionModel)
                     <div class="w-full">
                         <x-card class="flex flex-col gap-y-3 ">
-                            <flux:heading size="lg" class="text-center">{{__('role.'.$section)}}</flux:heading>
-                            @foreach($permission_section as $action=>$permissions)
+                            <flux:heading size="lg" class="text-center">{{__('role.'.$model)}}</flux:heading>
+                            @foreach($permissionModel as $action=>$permissions)
                                 <div wire:key="action-{{ $action }}">
                                     <flux:separator class="mb-3"/>
                                     <div class="flex flex-wrap justify-between gap-y-2 gap-x-5 items-center">
                                         <flux:text class="">{{__('role.'.$action)}}</flux:text>
                                         <x-mary-group
-                                            wire:model="selectedGroups.{{ $section }}.{{$action}}"
+                                            wire:model="selectedGroups.{{ $model }}.{{$action}}"
                                             :options="[[
                                                 'scope'=>__('role.none'),
                                                 'id'=>0,
