@@ -27,7 +27,7 @@ class GroupPolicy
             return false;
         }
 
-        return $user->can('view-all_group_global');
+        return $user->can('view_hidden_group_global');
 
     }
 
@@ -58,8 +58,8 @@ class GroupPolicy
 
     public function manage_users(User $user, Group $group): bool
     {
-        return $user->can('manage_group-user_global') ||
-            $user->can('manage_group-user_group', $group);
+        return $user->can('manage_group_user_global') ||
+            $user->can('manage_group_user_group', $group);
     }
 
     public function see_roles(User $user, Group $group): bool
