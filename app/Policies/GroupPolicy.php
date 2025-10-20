@@ -27,8 +27,7 @@ class GroupPolicy
             return false;
         }
 
-        return $user->can('view_hidden_group_global');
-
+        return $user->canPerform('view_hidden', 'group', $group);
     }
 
     /**
@@ -36,7 +35,7 @@ class GroupPolicy
      */
     public function create(User $user): bool
     {
-        return $user->can('create_group_global');
+        return $user->canPerform('create', 'group');
     }
 
     /**
@@ -44,8 +43,7 @@ class GroupPolicy
      */
     public function update(User $user, Group $group): bool
     {
-        return $user->can('update_group_global') ||
-            $user->can('update_group_group', $group);
+        return $user->canPerform('update', 'group', $group);
     }
 
     /**
@@ -58,19 +56,12 @@ class GroupPolicy
 
     public function manage_users(User $user, Group $group): bool
     {
-        return $user->can('manage_group_user_global') ||
-            $user->can('manage_group_user_group', $group);
+        return $user->canPerform('manage', 'group_user', $group);
     }
 
-    public function see_roles(User $user, Group $group): bool
-    {
-        return $user->can('see_role_global') ||
-            $user->can('see_role_group', $group);
-    }
 
     public function manage_roles(User $user, Group $group): bool
     {
-        return $user->can('manage_role_global') ||
-            $user->can('manage_role_group', $group);
+        return $user->canPerform('manage', 'role', $group);
     }
 }

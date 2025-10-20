@@ -20,7 +20,7 @@ class RoleService extends BaseService
                 'permissions' => Permission::scope('group')->pluck('id'),
             ],
             [
-                'name' => 'Member',
+                'name' => 'Člen',
                 'default' => true,
                 'attach_user' => false,
                 'permissions' => [],

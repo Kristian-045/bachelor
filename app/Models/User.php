@@ -37,6 +37,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function canPerform(string $action, string $model_name, Group $group = null): bool{
+        return $this->can("{$action}_{$model_name}_global") ||
+            $this->can("{$action}_{$model_name}_group", $group);
+    }
+
     public function can($abilities, $arguments = []): bool
     {
         if (! is_string($abilities)) {

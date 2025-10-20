@@ -31,7 +31,8 @@ new class extends Component {
             <flux:dropdown class="" position="bottom" align="start">
                 <flux:button icon:trailing="chevron-down">{{__('Manage roles')}}</flux:button>
                 <flux:menu class="w-[220px]">
-                    <flux:menu.item href="{{route('group.role.create',$group->id)}}" icon="plus-circle">{{__('Add new role')}}
+                    <flux:menu.item href="{{route('group.role.create',$group->id)}}"
+                                    icon="plus-circle">{{__('Add new role')}}
                     </flux:menu.item>
                     <flux:menu.separator/>
                     @foreach($group->roles as $role)
