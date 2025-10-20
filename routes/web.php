@@ -10,7 +10,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('test', function () {
-    return Permission::scope('group')->get();
+    return auth()->user()->canPerform('update', 'group', Group::find(3));
 });
 
 Route::prefix('group')->name('group.')->group(function () {
@@ -33,5 +33,5 @@ Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-require __DIR__.'/settings.php';
-require __DIR__.'/auth.php';
+require __DIR__ . '/settings.php';
+require __DIR__ . '/auth.php';

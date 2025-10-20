@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\HasPermissions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,8 +15,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasPermissions;
 
     protected $fillable = [
         'name',
@@ -37,11 +37,6 @@ class User extends Authenticatable
         ];
     }
 
-    public function canPerform(string $action, string $model_name, Group $group = null): bool{
-        return $this->can("{$action}_{$model_name}_global") ||
-            $this->can("{$action}_{$model_name}_group", $group);
-    }
-
     public function can($abilities, $arguments = []): bool
     {
         if (! is_string($abilities)) {
@@ -53,31 +48,15 @@ class User extends Authenticatable
             return true;
         }
 
-        if (! empty($arguments) && $arguments[0] instanceof Group) {
-            $group_permissions = $this->getGroupPermission($arguments[0]);
-            if ($group_permissions->contains($abilities)) {
+        if ($arguments instanceof Group) {
+            $group_permissions = $this->getGroupPermission($arguments);
+            if ($group_permissions?->contains($abilities)) {
                 return true;
             }
         }
 
         return false;
     }
-
-    public function getGlobalPermissions(): \Illuminate\Support\Collection
-    {
-        return Permission::scope('global')
-            ->whereHas('roles.users', function ($query) {
-                $query->where('users.id', $this->id);
-            })->get()->pluck('code');
-    }
-
-    public function getGroupPermission(Group $group)
-    {
-        return $this->roles()->wherePivot('group_id', $group->id)->first()
-            ?->permissions()->scope('group')
-            ->get()->pluck('code');
-    }
-
     public function initials(): string
     {
         return Str::of($this->name)

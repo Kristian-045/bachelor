@@ -41,12 +41,13 @@ class RoleService extends BaseService
 
     public static function create(array $data, array $permissions_ids): ActionResult
     {
-        if (Gate::denies('manage_roles', Group::findOrFail($data['group_id']))) {
+        if (Gate::denies('manage_roles', Group::findOrFail($data['group_id'])) ||
+            self::checkAttachPermissions($permissions_ids)) {
             return ActionResult::error(self::$unauthorizedMessage);
         }
 
         return self::tryAction(
-            static fn()=>Role::create($data)->permissions()->sync($permissions_ids),
+            static fn() => Role::create($data)->permissions()->sync($permissions_ids),
             [
                 'message' => __('Role created successfully'),
                 'redirect' => route('group.view', $data['group_id']),
@@ -57,7 +58,8 @@ class RoleService extends BaseService
 
     public static function update(Role $role, array $data, array $permissions_ids): ActionResult
     {
-        if (Gate::denies('manage_roles', $role->group)) {
+        if (Gate::denies('manage_roles', $role->group) ||
+            self::checkAttachPermissions($permissions_ids)) {
             return ActionResult::error(self::$unauthorizedMessage);
         }
 
@@ -74,6 +76,15 @@ class RoleService extends BaseService
         );
     }
 
+    public static function checkAttachPermissions(array $permissions_id): bool
+    {
+        $user_global_permissions = auth()->user()->getGlobalPermission_ids();
+        return Permission::whereIn('id', $permissions_id)
+            ->where('scope', 'global')
+            ->whereNotIn('id',$user_global_permissions)
+            ->exists();
+    }
+
     public static function delete(Role $role): ActionResult
     {
         if (Gate::denies('manage_roles', $role->group)) {
@@ -81,7 +92,7 @@ class RoleService extends BaseService
         }
 
         return self::tryAction(
-            static fn()=>$role->delete(),
+            static fn() => $role->delete(),
             [
                 'message' => __('Role deleted successfully'),
                 'redirect' => route('group.view', $role['group_id']),

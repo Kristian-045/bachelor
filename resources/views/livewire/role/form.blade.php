@@ -1,15 +1,15 @@
 <?php
 
-use App\Enums\PermissionOrder;
 use App\Models\Group;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Services\RoleService;
 use Livewire\Volt\Component;
+use Mary\Traits\Toast;
 use function Livewire\Volt\{layout, state};
 
 new class extends Component {
-    use \Mary\Traits\Toast;
+    use Toast;
 
     public Group $group;
     public ?Role $role;
@@ -31,7 +31,12 @@ new class extends Component {
 
     public function mount(Group $group, ?Role $role): void
     {
-        $this->permissionModels = Permission::all()
+        $user_global_permissions=auth()->user()->getGlobalPermissions();
+
+        $this->permissionModels = Permission::
+            whereIn('code',$user_global_permissions)
+            ->orWhere('scope','group')
+            ->get()
             ->groupBy(['model', 'action'])
             ->map(fn($actions) => $actions->map(fn($permissions) => $permissions->sortByDesc('scope')->values()))
             ->toArray();
@@ -60,7 +65,6 @@ new class extends Component {
 
                 $is_role_selected = false;
                 foreach ($permissions as $index => $permission) {
-
                     if (isset($role_permissions[$permission['id']])) {
                         $is_role_selected = true;
                         $this->selectedGroups[$model][$action] = $permission['id'];
@@ -153,7 +157,7 @@ new class extends Component {
                 <flux:heading size="xl" class="text-center">{{__('Permissions')}}</flux:heading>
             </div>
 
-            <div class="grid gap-6 w-full">
+            <div class="grid md:grid-cols-2 gap-6 w-full">
                 @foreach($permissionModels as $model => $permissionModel)
                     <div @class(['w-full','row-span-2'=>count($permissionModel) > 2])>
                         <x-card class="flex flex-col gap-y-3 ">
