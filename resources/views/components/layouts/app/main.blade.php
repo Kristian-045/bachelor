@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 </head>
-<body class="min-h-screen bg-white dark:bg-zinc-800">
+<body class="min-h-screen bg-white dark:bg-zinc-800 flex flex-col">
 
 @php
     $links = [
@@ -13,7 +13,8 @@
     ];
 @endphp
 
-<flux:navbar class="box-padding justify-between block! sm:flex! sticky top-0 bg-white dark:bg-zinc-800 z-10"
+<flux:navbar class="box-padding justify-between block! sm:flex! sticky top-0 bg-white dark:bg-zinc-800 z-10
+shadow-md"
              x-data="{ open: false }">
     <div class="sm:hidden flex justify-between w-full relative z-10 bg-white dark:bg-zinc-800 ">
         <a href="{{ route('dashboard') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse">
@@ -92,7 +93,7 @@
     {{--    links mobile--}}
     <div
         class="sm:hidden absolute top-full bg-white dark:bg-zinc-800 z-5 w-full left-0
-        flex flex-col"
+        border-b dark:border-b-zinc-600 border-b-zinc-200 flex flex-col"
         x-show="open"
         x-cloak
         x-show="open"
@@ -147,7 +148,7 @@
 
 {{ $slot }}
 
-<x-mary-toast position="toast-bottom toast-end" class="fixed z-[9999]" />
+<x-mary-toast position="toast-bottom toast-end" class="fixed z-[9999]"/>
 @fluxScripts
 </body>
 </html>

@@ -127,6 +127,19 @@ td {
     --color-base-100: var(--color-zinc-800);
     --color-base-200: var(--color-zinc-700);
     --color-base-content: #f9fafb;
+
+}
+
+@layer components {
+    .dark .shadow-sm,
+    .dark .shadow,
+    .dark .shadow-md,
+    .dark .shadow-lg,
+    .dark .shadow-xl,
+    .dark .shadow-2xl,
+    .dark .shadow-inner {
+        @apply shadow-zinc-400/17;
+    }
 }
 
 

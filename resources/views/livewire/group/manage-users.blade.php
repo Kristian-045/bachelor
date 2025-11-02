@@ -48,8 +48,8 @@ new class extends Component {
     }
 };
 ?>
-<div class="inline-block">
-    <flux:button @click="$wire.manageUsersModal = true">
+<div class="">
+    <flux:button class="w-full" @click="$wire.manageUsersModal = true">
         {{__('Manage users')}}
     </flux:button>
 
