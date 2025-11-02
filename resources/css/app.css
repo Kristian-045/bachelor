@@ -130,17 +130,3 @@ td {
 
 }
 
-@layer components {
-    .dark .shadow-sm,
-    .dark .shadow,
-    .dark .shadow-md,
-    .dark .shadow-lg,
-    .dark .shadow-xl,
-    .dark .shadow-2xl,
-    .dark .shadow-inner {
-        @apply shadow-zinc-400/17;
-    }
-}
-
-
-

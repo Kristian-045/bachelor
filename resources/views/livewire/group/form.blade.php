@@ -113,7 +113,7 @@ new class extends Component {
                 />
                 <flux:field
                     class="shrink min-w-[80px]">
-                    <flux:label>{{__('Public')}}</flux:label>
+                    <flux:label class="pb-2">{{__('Public')}}</flux:label>
                     <flux:switch wire:model="is_public"/>
                 </flux:field>
             </div>
