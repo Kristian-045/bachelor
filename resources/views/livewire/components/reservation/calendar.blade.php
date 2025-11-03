@@ -14,7 +14,6 @@ new class extends Component {
     public function mount(GroupUser $groupUser): void
     {
         $this->calendar_days = $this->getCurrentWeekDays();
-//        dd($this->getTimeHours());
         $this->time_hours = $this->getTimeHours();
     }
 
@@ -61,14 +60,13 @@ new class extends Component {
     border-x border-zinc-400">
         @foreach($calendar_days as $day)
             <div class="grid grid-cols-1 ">
-                <div class="text-center pb-2 border-b border-b-zinc-400 border-dashed ">
+                <div class="text-center pb-2 border-b border-b-zinc-400 sticky top-0 bg-base-100">
                     <flux:text size="xl">{{__($day['day_name'])}}</flux:text>
                     <flux:text size="lg">{{__($day['date'])}}</flux:text>
                 </div>
                 @for ($i = 0; $i < count($time_hours)-1; $i++)
                     <div class="h-15 border-b border-dashed border-zinc-400
-                    grid grid-cols-1 divide-y divide-dashed divide-zinc-200 dark:divide-zinc-600 "
-                    >
+                    grid grid-cols-1 divide-y divide-dashed divide-zinc-200 dark:divide-zinc-600 ">
                         <div></div>
                         <div></div>
                     </div>
