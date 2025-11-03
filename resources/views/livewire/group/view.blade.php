@@ -36,6 +36,9 @@ class extends Component {
         </div>
     </x-slot:sidebar>
     <x-slot:content>
-        <p>{{json_encode($group)}}</p>
+        <div class="pt-2">
+            <livewire:components.reservation.calendar></livewire:components.reservation.calendar>
+        </div>
+        {{--        <p>{{json_encode($group)}}</p>--}}
     </x-slot:content>
 </div>

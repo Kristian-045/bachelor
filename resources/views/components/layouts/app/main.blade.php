@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 </head>
-<body class="min-h-screen bg-white dark:bg-zinc-800 flex flex-col">
+<body class="h-screen bg-white dark:bg-zinc-800 flex flex-col">
 
 @php
     $links = [
