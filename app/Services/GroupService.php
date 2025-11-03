@@ -25,10 +25,10 @@ class GroupService extends BaseService
                 return Group::create($data);
             },
             static fn ($group) => [
-                'message' => __('Group created successfully'),
+                'message' => __('toast.group_created_successfully'),
                 'redirect' => route('group.view', $group->id),
             ],
-            __('Failed to create group')
+            __('toast.failed_to_create_group')
         );
     }
 
@@ -49,10 +49,10 @@ class GroupService extends BaseService
                 $group->update($data);
             },
             [
-                'message' => __('Group updated successfully'),
+                'message' => __('toast.group_updated_successfully'),
                 'redirect' => route('group.view', $group->id),
             ],
-            __('Failed to update group')
+            __('toast.failed_to_update_group')
         );
     }
 }

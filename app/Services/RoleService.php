@@ -49,10 +49,10 @@ class RoleService extends BaseService
         return self::tryAction(
             static fn() => Role::create($data)->permissions()->sync($permissions_ids),
             [
-                'message' => __('Role created successfully'),
+                'message' => __('toast.role_created_successfully'),
                 'redirect' => route('group.view', $data['group_id']),
             ],
-            __('Failed to create role')
+            __('toast.failed_to_create_role')
         );
     }
 
@@ -69,10 +69,10 @@ class RoleService extends BaseService
                 $role->permissions()->sync($permissions_ids);
             },
             [
-                'message' => __('Role updated successfully'),
+                'message' => __('toast.role_updated_successfully'),
                 'redirect' => route('group.view', $role->group->id),
             ],
-            __('Failed to update role')
+            __('toast.failed_to_update_role')
         );
     }
 
@@ -94,10 +94,10 @@ class RoleService extends BaseService
         return self::tryAction(
             static fn() => $role->delete(),
             [
-                'message' => __('Role deleted successfully'),
+                'message' => __('toast.role_deleted_successfully'),
                 'redirect' => route('group.view', $role['group_id']),
             ],
-            __('Failed to create role')
+            __('toast.failed_to_delete_role')
         );
     }
 

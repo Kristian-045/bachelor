@@ -1,0 +1,26 @@
+<?php
+
+return [
+    // GroupService
+    'group_created_successfully' => 'Skupina byla úspěšně vytvořena',
+    'failed_to_create_group' => 'Nepodařilo se vytvořit skupinu',
+    'group_updated_successfully' => 'Skupina byla úspěšně aktualizována',
+    'failed_to_update_group' => 'Nepodařilo se aktualizovat skupinu',
+
+    // GroupUserService
+    'no_users_provided' => 'Nebyli poskytnuti žádní uživatelé',
+    'no_default_role_configured' => 'Není nastavena výchozí role',
+    'users_added_to_group' => 'Uživatelé byli přidáni do skupiny',
+    'failed_to_attach_users' => 'Nepodařilo se připojit uživatele',
+    'role_updated' => 'Role byla aktualizována',
+    'failed_to_update_role' => 'Nepodařilo se aktualizovat roli',
+    'user_removed_from_group' => 'Uživatel byl odebrán ze skupiny',
+    'failed_to_remove_user_from_group' => 'Nepodařilo se odebrat uživatele ze skupiny',
+
+    // RoleService
+    'role_created_successfully' => 'Role byla úspěšně vytvořena',
+    'failed_to_create_role' => 'Nepodařilo se vytvořit roli',
+    'role_updated_successfully' => 'Role byla úspěšně aktualizována',
+    'role_deleted_successfully' => 'Role byla úspěšně odstraněna',
+    'failed_to_delete_role' => 'Nepodařilo se odstranit roli',
+];

@@ -12,7 +12,7 @@ class GroupUserService extends BaseService
     public static function attachUsers(Group $group, array $users_ids): ActionResult
     {
         if (empty($users_ids)) {
-            return ActionResult::warning(__('No users provided'));
+            return ActionResult::warning(__('toast.no_users_provided'));
         }
 
         if (Gate::denies('manage_users', $group)) {
@@ -21,7 +21,7 @@ class GroupUserService extends BaseService
 
         $default_role_id = $group->roles()->where('default', true)->first()?->id;
         if (! $default_role_id) {
-            return ActionResult::error(__('No default role configured'));
+            return ActionResult::error(__('toast.no_default_role_configured'));
         }
 
         $users = collect($users_ids)
@@ -30,8 +30,8 @@ class GroupUserService extends BaseService
 
         return self::tryAction(
             static fn () => $group->users()->syncWithoutDetaching($users),
-            __('Users added to group'),
-            __('Failed to attach users')
+            __('toast.users_added_to_group'),
+            __('toast.failed_to_attach_users')
         );
     }
 
@@ -43,8 +43,8 @@ class GroupUserService extends BaseService
 
         return self::tryAction(
             static fn () => $group_user->update(['role_id' => $role_id]),
-            __('Role updated'),
-            __('Failed to update role')
+            __('toast.role_updated'),
+            __('toast.failed_to_update_role')
         );
     }
 
@@ -56,8 +56,8 @@ class GroupUserService extends BaseService
 
         return self::tryAction(
             static fn () => $group_user->delete(),
-            __('User removed from group'),
-            __('Failed to remove user from group')
+            __('toast.user_removed_from_group'),
+            __('toast.failed_to_remove_user_from_group')
         );
     }
 }
