@@ -5,7 +5,7 @@
             {{ $sidebar }}
         </div>
         <div class="w-full lg:overflow-y-auto lg:h-[calc(100vh-70px)]">
-            <div class="pt-3 box-padding">
+            <div class="pt-3">
                 {{ $content }}
             </div>
         </div>

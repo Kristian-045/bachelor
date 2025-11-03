@@ -46,21 +46,21 @@ new class extends Component {
 ?>
 
 <div class="flex gap-2">
-    <div class="w-12 relative">
-        <div class="pt-12 absolute">
+    <div class="w-8 md:w-10 relative">
+        <div class="pt-[50px] md:pt-12 absolute">
             @foreach($time_hours as $hours)
                 <div class="h-15">
-                    <p class="text-right">{{$hours}}:00</p>
+                    <flux:text class="text-right md:text-[14px] text-[12px]">{{$hours}}:00</flux:text>
                 </div>
             @endforeach
         </div>
     </div>
-    <div class="flex-1 grid grid-cols-7 mb-4
+    <div class="flex-1 grid grid-cols-7 mb-4 relative
     divide-x divide-zinc-400
     border-x border-zinc-400">
         @foreach($calendar_days as $day)
-            <div class="grid grid-cols-1 ">
-                <div class="text-center pb-2 border-b border-b-zinc-400 sticky top-0 bg-base-100">
+            <div class="grid grid-cols-1">
+                <div class="text-center pb-2 border-b border-b-zinc-400 sticky lg:top-0 top-16 bg-base-100">
                     <flux:text size="xl">{{__($day['day_name'])}}</flux:text>
                     <flux:text size="lg">{{__($day['date'])}}</flux:text>
                 </div>
