@@ -6,8 +6,11 @@ use App\Models\Role;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
+use Livewire\WithPagination;
 
 new class extends Component {
+    use WithPagination;
+
     public Group $group;
     public array $headers;
     public array $sortBy = ['column' => 'user_name', 'direction' => 'asc'];
@@ -31,14 +34,14 @@ new class extends Component {
         ];
     }
 
-    public function getGroupUsers(): Collection
+    public function getGroupUsers(): \Illuminate\Pagination\LengthAwarePaginator
     {
         return GroupUser::query()
             ->withAggregate('user', 'name')
             ->withAggregate('user', 'email')
             ->where('group_id', $this->group->id)
             ->orderBy(...array_values($this->sortBy))
-            ->get();
+            ->paginate(7);
     }
 
     #[On('user-group-refresh')]
@@ -60,7 +63,7 @@ new class extends Component {
 
             <livewire:components.manage-users.create-user-group :group="$group"/>
 
-            <x-mary-table :headers="$headers" :rows="$groupUsers" :sort-by="$sortBy">
+            <x-mary-table :headers="$headers" :rows="$groupUsers" :sort-by="$sortBy" with-pagination>
                 @scope('cell_role.name', $row)
                 <livewire:components.manage-users.edit-role-select
                     :groupUser="$row"

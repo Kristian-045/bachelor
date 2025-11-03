@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
 
+/* maryUI */
+@source "../../vendor/robsontenorio/mary/src/View/Components/**/*.php";
+
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
@@ -89,15 +92,12 @@ a[data-current]:after {
     themes: light --default, dark --prefersdark;
 }
 
-/* maryUI */
-@source "../../vendor/robsontenorio/mary/src/View/Components/**/*.php";
-
 .mary-table-pagination span[aria-current="page"] > span {
-    @apply bg-primary text-base-100
+    @apply bg-zinc-600/75 text-white
 }
 
 .mary-table-pagination button {
-    @apply cursor-pointer
+    @apply cursor-pointer bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-600/75
 }
 
 /* Override variables */
@@ -113,6 +113,15 @@ a[data-current]:after {
     --color-base-100: #ffffff;
     --color-base-200: var(--color-zinc-100);
     --color-base-content: #111827;
+
+    --color-gray-200: var(--color-zinc-200);
+    --color-gray-300: var(--color-zinc-300);
+    --color-gray-400: var(--color-zinc-400);
+    --color-gray-500: var(--color-zinc-500);
+    --color-gray-600: var(--color-zinc-600);
+    --color-gray-800: var(--color-zinc-800);
+
+    --color-primary: var(--color-blue-400);
 }
 
 td {
@@ -129,4 +138,3 @@ td {
     --color-base-content: #f9fafb;
 
 }
-
