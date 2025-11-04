@@ -13,8 +13,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ReservationFactory extends Factory
 {
     private static $lastEndTime = null;
-
-    private static $sportFieldId = null;
+    protected static array $sportFieldIds = [];
+    protected static int $sportFieldId;
 
     /**
      * Define the model's default state.
@@ -23,17 +23,17 @@ class ReservationFactory extends Factory
      */
     public function definition(): array
     {
-        //        $sportFieldId = $this->faker->optional(0)->passthrough ??
-        //            SportField::inRandomOrder()->first()?->id;
-        $sportFieldId = 1;
+        self::$sportFieldId = empty(self::$sportFieldIds)
+            ? SportField::inRandomOrder()->first()?->id
+            : $this->faker->randomElement(self::$sportFieldIds);
 
-        $start = $this->getStartTime($sportFieldId);
+        $start = $this->getStartTime(self::$sportFieldId);
         $end = $start->copy()->addMinutes($this->faker->randomElement([60, 90, 120]));
 
         self::$lastEndTime = $end->copy();
 
         return [
-            'sport_field_id' => $sportFieldId,
+            'sport_field_id' => self::$sportFieldId,
             'start_time' => $start,
             'end_time' => $end,
             'total_cost' => random_int(6, 15),
@@ -58,7 +58,7 @@ class ReservationFactory extends Factory
         }
 
         // add gap
-        $start = $start->addMinutes(30*$this->faker->numberBetween(0,10));
+        $start = $start->addMinutes(30 * $this->faker->numberBetween(0, 10));
 
         // get opening hours of facility
         [$open_hour, $close_hour] = SportField::findOrFail($sportFieldId)->opening_hours[$start->dayOfWeek];
@@ -71,4 +71,11 @@ class ReservationFactory extends Factory
 
         return $start;
     }
+
+    public function forSportFields(array $ids): static
+    {
+        self::$sportFieldIds = $ids;
+        return $this;
+    }
+
 }

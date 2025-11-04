@@ -2,6 +2,8 @@
 
 use App\Models\GroupUser;
 use App\Models\Reservation;
+use App\Queries\ReservationQuery;
+use App\Services\ReservationService;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -10,75 +12,27 @@ use Livewire\Volt\Component;
 
 new class extends Component {
 
-    public string|null $reserver_type;
-    public int|null $reserver_id;
-    public int|null $facility_id;
-    public Carbon $selected_date;
-
-    public Carbon $start_date;
-    public Carbon $end_date;
-
-    public int $start_time_hour;
-    public int $end_time_hour;
-
     public array $week_reservations = [];
     public array $time_hours = [];
 
-
-    public function mount($reserver_type = null, $reserver_id = null): void
+    public function mount($reserver_type = null, $reserver_id = null, $sport_field_id = null): void
     {
-        $this->reserver_type = $reserver_type;
-        $this->reserver_id = $reserver_id;
-
-        $this->setSelectedDate();
+        $this->week_reservations = ReservationService::getCalendarReservations(
+            $reserver_type,
+            $reserver_id,
+            $sport_field_id,
+            $this->setSelectedDate()
+        );
         $this->setTimeHours();
-        $this->loadWeekReservations();
     }
 
-    #[NoReturn]
-    private function loadWeekReservations(): void
-    {
-        $reservations = $this->getReservations();
-
-        $date = $this->start_date->copy();
-        for ($i = 0; $i < 7; $i++) {
-            $formated_date = $date->format('j.n');
-
-            $this->week_reservations[$formated_date] = [
-                'date' => $formated_date,
-                'day_name' => $date->isoFormat('ddd'),
-                'active' => $date->equalTo(Carbon::today()),
-                'reservations' => $reservations[$formated_date] ?? []
-            ];
-            $date->addDay();
-        }
-    }
-
-    private function getReservations(): Collection
-    {
-        $reservations = Reservation::where('reserver_type', $this->reserver_type)
-            ->where('reserver_id', $this->reserver_id)
-            ->whereBetween('start_time', [$this->start_date, $this->end_date])
-            ->get()
-            ->map(function ($r) {
-                $r->time_slot_minutes = $r->start_time->hour * 60 + $r->start_time->minute - $this->start_time_hour * 60;
-                $r->duration_minutes = $r->start_time->diffInMinutes($r->end_time);
-                return $r;
-            })
-            ->groupBy(fn($r) => Carbon::parse($r->start_time)->format('j.n'));
-        return $reservations;
-    }
-
-    private function setSelectedDate(): void
+    private function setSelectedDate(): Carbon
     {
         $string_date = request()->query('date');
-        if ($string_date) {
-            $this->selected_date = Carbon::parse($string_date);
-        } else {
-            $this->selected_date = Carbon::today();
+        if ($string_date && strtotime($string_date) !== false) {
+            return Carbon::parse($string_date);
         }
-        $this->start_date = $this->selected_date->copy()->startOfWeek(CarbonInterface::MONDAY);
-        $this->end_date = $this->start_date->copy()->addDays(7);
+        return Carbon::today();
     }
 
     private function setTimeHours(): void
@@ -86,12 +40,12 @@ new class extends Component {
         $times = [];
         $this->start_time_hour = config('reservation.start_time_hour');
         $this->end_time_hour = config('reservation.end_time_hour');
-        for ($i = $this->start_time_hour; $i <= $this->end_time_hour; $i++) {
-            $times[] = $i;
-        }
-        $this->time_hours = $times;
-    }
 
+        $this->time_hours = range(
+            $this->start_time_hour,
+            $this->end_time_hour
+        );
+    }
 };
 ?>
 

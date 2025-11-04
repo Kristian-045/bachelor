@@ -19,6 +19,18 @@ class Reservation extends Model
         'end_time' => 'datetime',
     ];
 
+    // Minutes from the start of the day
+    public function getTimeSlotMinutesAttribute(): int
+    {
+        $calendarStartHour = 8; // or pass dynamically if needed
+        return $this->start_time->hour * 60 + $this->start_time->minute - $calendarStartHour * 60;
+    }
+
+    public function getDurationMinutesAttribute(): int
+    {
+        return $this->start_time->diffInMinutes($this->end_time);
+    }
+
     public function reserver(): MorphTo
     {
         return $this->morphTo();

@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\Permission;
 use App\Models\RecurringReservation;
 use App\Models\Reservation;
+use App\Models\SportField;
 use App\Services\RoleService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
@@ -35,8 +36,13 @@ class GroupSeeder extends Seeder
             $this->createSystemRoles($system_group);
 
             foreach (self::$group_names as $group_name) {
+                $sport_field_ids = SportField::inRandomOrder()
+                    ->take(2)
+                    ->pluck('id')
+                    ->toArray();
+
                 $group = Group::factory()
-                    ->has(Reservation::factory()->count(50))
+                    ->has(Reservation::factory()->count(70)->forSportFields($sport_field_ids))
                     ->has(RecurringReservation::factory()->count(2))
                     ->create(['name' => $group_name]);
                 $this->createDefaultRoles($group);
