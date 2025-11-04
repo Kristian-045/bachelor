@@ -3,7 +3,7 @@
 use App\Models\GroupUser;
 use App\Models\Reservation;
 use App\Queries\ReservationQuery;
-use App\Services\ReservationService;
+use App\Services\CalendarService;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -17,16 +17,18 @@ new class extends Component {
 
     public function mount($reserver_type = null, $reserver_id = null, $sport_field_id = null): void
     {
-        $this->week_reservations = ReservationService::getCalendarReservations(
-            $reserver_type,
-            $reserver_id,
-            $sport_field_id,
-            $this->setSelectedDate()
+        $calendar = new CalendarService(
+            reserver_type: $reserver_type,
+            reserver_id: $reserver_id,
+            sport_field_id: $sport_field_id,
+            selected_date: $this->getSelectedDate()
         );
+
+        $this->week_reservations = $calendar->getWeekReservations();
         $this->setTimeHours();
     }
 
-    private function setSelectedDate(): Carbon
+    private function getSelectedDate(): Carbon
     {
         $string_date = request()->query('date');
         if ($string_date && strtotime($string_date) !== false) {
