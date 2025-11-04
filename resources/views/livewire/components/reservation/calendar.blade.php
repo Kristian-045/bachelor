@@ -113,8 +113,11 @@ new class extends Component {
             <div @class([ 'grid grid-cols-1 relative',
                 'bg-base-200'=>$day_reservations['active']]
                 )>
-                <div class="text-center pb-2 border-b border-b-zinc-400
-                            sticky lg:top-0 top-16 bg-base-100 z-2">
+                <div @class(["text-center pb-2 border-b border-b-zinc-400
+                            sticky lg:top-0 top-16 bg-base-100 z-2",
+                            'bg-base-200'=>$day_reservations['active']
+                            ]
+                )>
                     <flux:text size="xl">{{__('calendar.'.$day_reservations['day_name'])}}</flux:text>
                     <flux:text size="lg">{{__($day_reservations['date'])}}</flux:text>
                 </div>
