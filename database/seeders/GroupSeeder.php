@@ -36,7 +36,7 @@ class GroupSeeder extends Seeder
 
             foreach (self::$group_names as $group_name) {
                 $group = Group::factory()
-                    ->has(Reservation::factory()->count(4))
+                    ->has(Reservation::factory()->count(50))
                     ->has(RecurringReservation::factory()->count(2))
                     ->create(['name' => $group_name]);
                 $this->createDefaultRoles($group);

@@ -28,7 +28,7 @@ class ReservationFactory extends Factory
         $sportFieldId = 1;
 
         $start = $this->getStartTime($sportFieldId);
-        $end = $start->copy()->addMinutes($this->faker->randomElement([30, 60, 90]));
+        $end = $start->copy()->addMinutes($this->faker->randomElement([60, 90, 120]));
 
         self::$lastEndTime = $end->copy();
 
@@ -52,13 +52,13 @@ class ReservationFactory extends Factory
             $lastReservation = Reservation::where('sport_field_id', $sportFieldId)
                 ->orderBy('end_time', 'desc')
                 ->first();
-            $start = $lastReservation ? $lastReservation->end_time : Carbon::now()->setMinutes(0)->setSeconds(0);
+            $start = $lastReservation ? $lastReservation->end_time : Carbon::now()->subDays(7)->setMinutes(0)->setSeconds(0);
         } else {
             $start = self::$lastEndTime;
         }
 
         // add gap
-        $start = $this->faker->boolean ? $start->addMinutes(30) : $start;
+        $start = $start->addMinutes(30*$this->faker->numberBetween(0,10));
 
         // get opening hours of facility
         [$open_hour, $close_hour] = SportField::findOrFail($sportFieldId)->opening_hours[$start->dayOfWeek];
@@ -66,7 +66,7 @@ class ReservationFactory extends Factory
 
         if ($start->diffInMinutes($close_date_time, false) < 90) {
             [$open_hour, $close_hour] = SportField::findOrFail($sportFieldId)->opening_hours[$start->addDay()->dayOfWeek];
-            $start = $start->addDay()->setTimeFromTimeString($open_hour);
+            $start = $start->setTimeFromTimeString($open_hour);
         }
 
         return $start;
