@@ -8,31 +8,52 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use JetBrains\PhpStorm\NoReturn;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Volt\Component;
 
 new class extends Component {
-
-    public array $week_reservations = [];
     public array $time_hours = [];
+
+    public ?string $reserver_type = null;
+    public ?int $reserver_id = null;
+    public ?int $sport_field_id = null;
+
+    #[Url]
+    public string $date = '';
+
+    #[On('calendar-refresh')]
+    public function refresh($date = null): void
+    {
+        $this->date = $date;
+    }
 
     public function mount($reserver_type = null, $reserver_id = null, $sport_field_id = null): void
     {
+        $this->reserver_type = $reserver_type;
+        $this->reserver_id = $reserver_id;
+        $this->sport_field_id = $sport_field_id;
+        $this->setTimeHours();
+    }
+
+    public function with(): array
+    {
         $calendar = new CalendarService(
-            reserver_type: $reserver_type,
-            reserver_id: $reserver_id,
-            sport_field_id: $sport_field_id,
+            reserver_type: $this->reserver_type,
+            reserver_id: $this->reserver_id,
+            sport_field_id: $this->sport_field_id,
             selected_date: $this->getSelectedDate()
         );
 
-        $this->week_reservations = $calendar->getWeekReservations();
-        $this->setTimeHours();
+        return [
+            'week_reservations' => $calendar->getWeekReservations()
+        ];
     }
 
     private function getSelectedDate(): Carbon
     {
-        $string_date = request()->query('date');
-        if ($string_date && strtotime($string_date) !== false) {
-            return Carbon::parse($string_date);
+        if ($this->date && strtotime($this->date) !== false) {
+            return Carbon::parse($this->date);
         }
         return Carbon::today();
     }

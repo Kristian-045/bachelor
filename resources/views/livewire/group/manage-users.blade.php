@@ -17,9 +17,8 @@ new class extends Component {
     public Collection $roles;
     public bool $manageUsersModal = false;
 
-    protected $listeners = [
-        'user-group-refresh' => '$refresh',
-    ];
+    #[On('user-group-refresh')]
+    public function refresh(){}
 
     public function mount(Group $group): void
     {

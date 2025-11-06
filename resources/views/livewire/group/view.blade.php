@@ -22,6 +22,7 @@ class extends Component {
     <x-slot:sidebar>
         <h1 class="text-2xl first-letter:uppercase pb-4">{{__('Group')}}: {{$group->name}}</h1>
         <div class="gap-2 grid lg:grid-cols-1 md:grid-cols-2">
+            <livewire:components.calendar.date-picker/>
             @can('update', $group)
                 <flux:button href="{{route('group.edit',$group)}}" wire:navigate>
                     {{__('Edit group information')}}
@@ -37,7 +38,7 @@ class extends Component {
     </x-slot:sidebar>
     <x-slot:content>
         <div class="pt-2 md:px-5">
-            <livewire:components.reservation.calendar
+            <livewire:components.calendar.calendar
                 :reserver_type="\App\Models\Group::class"
                 :reserver_id="$group->id" />
         </div>

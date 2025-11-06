@@ -100,7 +100,7 @@ a[data-current]:after {
 
 /*mary ui*/
 
-/** daisyUI */
+/* daisyUI */
 @plugin "daisyui" {
     themes: light --default, dark --prefersdark;
 }
