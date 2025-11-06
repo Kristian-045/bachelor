@@ -102,7 +102,7 @@ a[data-current]:after {
 
 /* daisyUI */
 @plugin "daisyui" {
-    themes: light --default, dark --prefersdark;
+    themes: light --default;
 }
 
 .mary-table-pagination span[aria-current="page"] > span {
