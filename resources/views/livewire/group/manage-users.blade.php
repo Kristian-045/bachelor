@@ -17,6 +17,10 @@ new class extends Component {
     public Collection $roles;
     public bool $manageUsersModal = false;
 
+    protected $listeners = [
+        'user-group-refresh' => '$refresh',
+    ];
+
     public function mount(Group $group): void
     {
         $this->group = $group;
@@ -42,12 +46,6 @@ new class extends Component {
             ->where('group_id', $this->group->id)
             ->orderBy(...array_values($this->sortBy))
             ->paginate(7);
-    }
-
-    #[On('user-group-refresh')]
-    public function loadGroupUsers(): void
-    {
-        $this->dispatch('$refresh');
     }
 };
 ?>
