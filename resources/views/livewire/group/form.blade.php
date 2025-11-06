@@ -83,7 +83,7 @@ new class extends Component {
 
 ?>
 
-<div class="box-padding">
+<div class="box-padding mb-3">
 
     <div class="flex flex-col items-center">
         <div class="w-full max-w-[930px] mb-5">
