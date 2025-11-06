@@ -29,6 +29,11 @@ Route::prefix('group')->name('group.')->group(function () {
     });
 });
 
+Route::prefix('reservation')->name('reservation.')->group(function () {
+    Volt::route('create', 'components.reservation.form')->name('create');
+    Volt::route('{reservation}edit', 'components.reservation.form')->name('edit');
+});
+
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
