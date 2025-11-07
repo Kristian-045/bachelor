@@ -22,7 +22,7 @@ class Reservation extends Model
     // Minutes from the start of the day
     public function getTimeSlotMinutesAttribute(): int
     {
-        $calendarStartHour = 8; // or pass dynamically if needed
+        $calendarStartHour = config('reservation.start_time_hour');
         return $this->start_time->hour * 60 + $this->start_time->minute - $calendarStartHour * 60;
     }
 
