@@ -38,7 +38,7 @@ new class extends Component {
 
     public int $config_start_time;
     public int $config_end_time;
-    public array $time_options=[];
+    public array $time_options = [];
 
     public function mount(array $reservation = []): void
     {
@@ -47,8 +47,8 @@ new class extends Component {
         $this->config_start_time = config('reservation.start_time_hour');
         $this->config_end_time = config('reservation.end_time_hour');
         for ($i = $this->config_start_time; $i < $this->config_end_time; $i++) {
-            $this->time_options[] = ['id'=>sprintf('%02d:00', $i)];
-            $this->time_options[] = ['id'=>sprintf('%02d:30', $i)];
+            $this->time_options[] = ['id' => sprintf('%02d:00', $i)];
+            $this->time_options[] = ['id' => sprintf('%02d:30', $i)];
         }
 
         $this->reserver_options = ReservationService::getReserverOptions();
@@ -61,6 +61,12 @@ new class extends Component {
     {
         return (new ReservationRequest())->rules();
     }
+
+    public function messages(): array
+    {
+        return (new ReservationRequest())->messages();
+    }
+
 
     private function setDefaultValues(): void
     {
@@ -193,7 +199,7 @@ new class extends Component {
                                    wire:model="reservation.start_time"
                                    option-label="id"
                                    :options="$time_options"
-                                   icon="o-clock" />
+                                   icon="o-clock"/>
                 </div>
                 <div class="max-w-1/2">
                     <flux:label class="pb-[5px]">{{__('End time')}}</flux:label>
@@ -201,7 +207,7 @@ new class extends Component {
                                    wire:model="reservation.end_time"
                                    :options="$time_options"
                                    option-label="id"
-                                   icon="o-clock" />
+                                   icon="o-clock"/>
                 </div>
             </div>
 

@@ -10,10 +10,6 @@ use Illuminate\Validation\Rule;
 
 class ReservationRequest extends FormRequest
 {
-    public function attributes(): array
-    {
-       
-    }
 
     public function rules(): array
     {
@@ -39,5 +35,14 @@ class ReservationRequest extends FormRequest
             $rules['guest.phone'] = ['required', 'string', 'max:20'];
         }
         return $rules;
+    }
+
+
+    public function messages(): array
+    {
+        return [
+            // todo not completed
+            'reservation.end_time.after' => __('The End time must be after the Start time.'),
+        ];
     }
 }
