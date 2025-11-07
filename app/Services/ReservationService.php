@@ -6,12 +6,18 @@ use App\Data\ActionResult;
 use App\Models\Group;
 use App\Models\Reservation;
 use App\Models\User;
+use Carbon\Carbon;
 
 class ReservationService extends BaseService
 {
     public static function create(array $data): ActionResult
     {
         //todo authorize
+
+        $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
+        $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
+        unset($data['date']);
+
         return self::tryAction(
             fn() => Reservation::create($data),
             __('toast.reservation_created_successfully'),

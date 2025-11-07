@@ -105,12 +105,12 @@ new class extends Component {
         $this->reservation['reserver_type'] = \App\Models\Guest::class;
     }
 
-    public function updatedReservationSportFieldId($value)
+    public function updatedReservationSportFieldId($value): void
     {
         $this->reservation['sport_field_id'] = (int)$value;
     }
 
-    public function updatedReserverSelectedOption($value)
+    public function updatedReserverSelectedOption($value): void
     {
         [$id, $type] = explode(':', $value);
         $this->reservation['reserver_id'] = $id;

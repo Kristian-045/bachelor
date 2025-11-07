@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\User;
+use App\Rules\TimeAvailable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,7 +18,8 @@ class ReservationRequest extends FormRequest
             'reservation.sport_field_id' => ['required', 'integer', 'exists:sport_fields,id'],
             'reservation.date' => ['required', 'date', 'after_or_equal:today'],
             'reservation.start_time' => ['required', 'date_format:H:i'],
-            'reservation.end_time' => ['required', 'date_format:H:i', 'after:reservation.start_time'],
+            'reservation.end_time' => ['required', 'date_format:H:i', 'after:reservation.start_time',
+                new TimeAvailable(),],
             'reservation.notes' => ['nullable', 'string', 'max:1000'],
         ];
 
