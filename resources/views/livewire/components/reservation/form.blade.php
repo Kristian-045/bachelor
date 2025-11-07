@@ -113,8 +113,8 @@ new class extends Component {
     public function updatedReserverSelectedOption($value)
     {
         [$id, $type] = explode(':', $value);
-        $this->reservation['reserver_id'] = $guest_id;
-        $this->reservation['reserver_type'] = \App\Models\Guest::class;
+        $this->reservation['reserver_id'] = $id;
+        $this->reservation['reserver_type'] = $type;
     }
 
 }
