@@ -29,7 +29,7 @@ abstract class BaseService
                 ...['status' => 'success', ...$success],
             );
         } catch (Throwable $e) {
-            if (isString($error)) {
+            if (is_string($error)) {
                 $error = ['message' => $error];
             }
 

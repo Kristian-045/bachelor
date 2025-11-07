@@ -85,9 +85,11 @@ new class extends Component {
     {{--    grid --}}
     <div class="flex-1 grid grid-cols-7 mb-4 relative
     divide-x divide-zinc-400
-    border-x border-zinc-400">
+    border-x border-zinc-400"
+         x-data="{start:null,end:null,col_index:null}">
         @foreach($week_reservations as $day_reservations)
-            <div @class([ 'grid grid-cols-1 relative',
+            <div :key="{{$day_reservations['date']}}"
+                @class([ 'grid grid-cols-1 relative',
                 'bg-base-200'=>$day_reservations['active']]
                 )>
                 <div @class(["text-center pb-2 border-b border-b-zinc-400
@@ -99,10 +101,21 @@ new class extends Component {
                     <flux:text size="lg">{{__($day_reservations['date'])}}</flux:text>
                 </div>
                 @for ($i = 0; $i < count($time_hours)-1; $i++)
-                    <div class="h-14 border-b border-dashed border-zinc-400
+                    <div :key="{{$day_reservations['date'].$i}}"
+                        class="h-14 border-b border-dashed border-zinc-400
                     grid grid-cols-1 divide-y divide-dashed divide-zinc-200 dark:divide-zinc-600 ">
-                        <div></div>
-                        <div></div>
+                        <div
+{{--                            data-date="{{$day_reservations['date'].'.'.$i}}:00"--}}
+{{--                             @click="start =$el.dataset.date"--}}
+{{--                             :class="$el.dataset.date == start ? 'bg-blue-800/40' : ''"--}}
+                        >
+                        </div>
+                        <div data-date="{{$i}}:30"
+{{--                            x-data="{ active: false }"--}}
+{{--                             @click="active = !active"--}}
+{{--                             :class="active ? 'bg-blue-800/40' : ''"--}}
+                        >
+                        </div>
                     </div>
                 @endfor
 

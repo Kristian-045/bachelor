@@ -52,6 +52,7 @@
     --color-primary-900: oklch(37.9% 0.146 265.522);
     --color-primary-950: oklch(28.2% 0.091 267.935);
 
+    --color-muted:var(--color-zinc-700)
 }
 
 @layer theme {
@@ -59,6 +60,8 @@
         --color-accent: var(--color-white);
         --color-accent-content: var(--color-white);
         --color-accent-foreground: var(--color-neutral-800);
+
+        --color-muted:var(--color-zinc-300)
     }
 }
 
@@ -91,7 +94,12 @@ select:focus[data-flux-control] {
     .box-padding {
         @apply md:px-5 px-3
     }
+    .mary-input-icon svg{
+        @apply !opacity-70
+    }
 }
+
+
 
 a[data-current]:after {
     bottom: -4px;

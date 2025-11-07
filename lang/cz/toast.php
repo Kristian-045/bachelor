@@ -23,4 +23,12 @@ return [
     'role_updated_successfully' => 'Role byla úspěšně aktualizována',
     'role_deleted_successfully' => 'Role byla úspěšně odstraněna',
     'failed_to_delete_role' => 'Nepodařilo se odstranit roli',
+
+    // ReservationService
+    'reservation_created_successfully' => 'Rezervace byla úspěšně vytvořena',
+    'failed_to_create_reservation' => 'Nepodařilo se vytvořit rezervaci',
+    'reservation_updated_successfully' => 'Rezervace byla úspěšně aktualizována',
+    'failed_to_update_reservation' => 'Nepodařilo se aktualizovat rezervaci',
+    'reservation_deleted_successfully' => 'Rezervace byla úspěšně odstraněna',
+    'failed_to_delete_reservation' => 'Nepodařilo se odstranit rezervaci',
 ];
