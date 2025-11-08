@@ -102,18 +102,18 @@ new class extends Component {
                 </div>
                 @for ($i = 0; $i < count($time_hours)-1; $i++)
                     <div :key="{{$day_reservations['date'].$i}}"
-                        class="h-14 border-b border-dashed border-zinc-400
+                         class="h-14 border-b border-dashed border-zinc-400
                     grid grid-cols-1 divide-y divide-dashed divide-zinc-200 dark:divide-zinc-600 ">
                         <div
-{{--                            data-date="{{$day_reservations['date'].'.'.$i}}:00"--}}
-{{--                             @click="start =$el.dataset.date"--}}
-{{--                             :class="$el.dataset.date == start ? 'bg-blue-800/40' : ''"--}}
+                            {{--                            data-date="{{$day_reservations['date'].'.'.$i}}:00"--}}
+                            {{--                             @click="start =$el.dataset.date"--}}
+                            {{--                             :class="$el.dataset.date == start ? 'bg-blue-800/40' : ''"--}}
                         >
                         </div>
                         <div data-date="{{$i}}:30"
-{{--                            x-data="{ active: false }"--}}
-{{--                             @click="active = !active"--}}
-{{--                             :class="active ? 'bg-blue-800/40' : ''"--}}
+                            {{--                            x-data="{ active: false }"--}}
+                            {{--                             @click="active = !active"--}}
+                            {{--                             :class="active ? 'bg-blue-800/40' : ''"--}}
                         >
                         </div>
                     </div>
@@ -121,12 +121,15 @@ new class extends Component {
 
                 {{-- blocks of reservations --}}
                 @foreach($day_reservations['reservations'] as $reservation)
-                    <div class="test absolute w-full pt-15 mt-[1px] ">
-                        <div class="w-full bg-primary-500 ]"
-                             style="margin-top: calc(var(--spacing)*14*{{$reservation->time_slot_minutes}}/60);
-                            height: calc(var(--spacing)*14*{{$reservation->duration_minutes}}/60 - 1px); ">
+                    <div class="test absolute w-full pt-15 mt-[1px] " style="
+                        top: calc(var(--spacing)*14*{{$reservation->time_slot_minutes}}/60);
+                        left: calc({{ $reservation->column_index }} * (100% / {{ $reservation->column_count }}));
+                        width: calc(100% / {{ $reservation->column_count }});
+                    ">
+                        <div class="w-full bg-primary-500  overflow-hidden"
+                             style="height: calc(var(--spacing)*14*{{$reservation->duration_minutes}}/60 - 1px);">
                             <div class="px-2 bg-zinc-800/15 dark:bg-zinc-800/25 shadow-md">
-                                <flux:text class="text-center text-white text-[12px] leading-[14px] md:leading-5">
+                                <flux:text class="text-center text-white text-[12px] leading-[14px] md:leading-4">
                                     {{$reservation->start_time->format('H:i')}}
                                     <span class="hidden md:inline">-</span>
                                     {{$reservation->end_time->format('H:i')}}
