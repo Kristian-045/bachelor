@@ -116,7 +116,6 @@ new class extends Component {
                 <livewire:components.calendar.drag-slot
                     :date="$day_reservations['full_date']"
                     :start_time="$start_time_hour"
-                    @reservation-created="handleReservationCreated($event.detail)"
                 />
 
                 {{-- Existing reservations --}}

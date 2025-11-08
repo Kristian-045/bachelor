@@ -37,7 +37,7 @@ new class extends Component {
             :style="`top: ${dragTop}px; height: ${dragHeight}px;`"
         >
             <div class="w-full bg-blue-500/50 border-2 border-blue-600 overflow-hidden h-full">
-                <div class="px-2 bg-zinc-800/25">
+                <div class="px-2 bg-blue-700/50 dark:bg-zinc-800/25">
                     <flux:text class="text-center text-white text-[12px] leading-[14px] md:leading-4">
                         <span x-text="dragStartTime"></span>
                         <span class="hidden md:inline">-</span>
