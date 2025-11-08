@@ -1,0 +1,146 @@
+<?php
+
+use Carbon\Carbon;
+use Livewire\Volt\Component;
+
+new class extends Component {
+
+    public int $start_time = 0;
+    public Carbon $date;
+
+    public function mount($start_time, $date): void
+    {
+    }
+}
+
+?>
+<div
+    x-ref="dragContainer"
+    class="absolute inset-0 top-[61px]"
+    @mousedown="$js.startDrag($event)"
+    @mousemove="$js.onDrag($event)"
+    @mouseup="$js.endDrag()"
+    x-data="{
+        isDragging: false,
+        dragTop: 0,
+        dragHeight: 0,
+        dragStartTime: '',
+        dragEndTime: '',
+        startTime:{{$start_time}},
+        date: '{{$date->toDateString()}}'
+    }"
+>
+    {{-- Draggable overlay --}}
+    <template x-if="isDragging">
+        <div
+            class="absolute w-full pointer-events-none"
+            :style="`top: ${dragTop}px; height: ${dragHeight}px;`"
+        >
+            <div class="w-full bg-blue-500/50 border-2 border-blue-600 overflow-hidden h-full">
+                <div class="px-2 bg-zinc-800/25">
+                    <flux:text class="text-center text-white text-[12px] leading-[14px] md:leading-4">
+                        <span x-text="dragStartTime"></span>
+                        <span class="hidden md:inline">-</span>
+                        <span x-text="dragEndTime"></span>
+                    </flux:text>
+                </div>
+            </div>
+        </div>
+    </template>
+</div>
+
+@script
+<script>
+    const CalendarMetrics = (() => {
+        const spacing = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spacing')) * 16;
+        return {
+            spacing,
+            headerHeight: 15 * spacing,
+            hourHeight: 14 * spacing,
+            intervalHeight: (14 * spacing) / 2, // 30-min interval
+        };
+    })();
+
+    $js('startDrag', (event) => {
+        const component = event.target.closest('[x-ref="dragContainer"]');
+        if (!component) return;
+
+        // Don't start drag on existing reservations
+        if (event.target.closest('.reservation-slot')) return;
+
+        const alpine = Alpine.$data(component);
+        const rect = component.getBoundingClientRect();
+        const relativeY = event.clientY - rect.top;
+
+        const startY = snapToInterval(relativeY);
+
+        alpine.isDragging = true;
+        component._dragStartY = startY;
+        component._dragCurrentY = startY;
+
+        updateDragPosition(alpine, component);
+    });
+
+    $js('onDrag', (event) => {
+        const component = event.target.closest('[x-ref="dragContainer"]');
+        if (!component || !Alpine.$data(component).isDragging) return;
+
+        const alpine = Alpine.$data(component);
+        const rect = component.getBoundingClientRect();
+        const relativeY = event.clientY - rect.top;
+
+        component._dragCurrentY = snapToInterval(relativeY);
+        updateDragPosition(alpine, component);
+    });
+
+    $js('endDrag', () => {
+        const containers = document.querySelectorAll('[x-ref="dragContainer"]');
+
+        containers.forEach(component => {
+            const alpine = Alpine.$data(component);
+
+            if (!alpine.isDragging) return;
+
+            alpine.isDragging = false;
+            const {intervalHeight} = CalendarMetrics;
+            // Minimum 30 minutes
+            if (alpine.dragHeight >= intervalHeight) {
+                Livewire.dispatch('create-reservation', {
+                    date: alpine.date,
+                    start_time: alpine.dragStartTime,
+                    end_time: alpine.dragEndTime
+                });
+            }
+
+            // Reset
+            component._dragStartY = 0;
+            component._dragCurrentY = 0;
+        });
+    });
+
+    function snapToInterval(pixels) {
+        const {headerHeight, intervalHeight} = CalendarMetrics;
+        return Math.round((pixels) / intervalHeight) * intervalHeight;
+    }
+
+    function updateDragPosition(alpine, component) {
+        const start = Math.min(component._dragStartY, component._dragCurrentY);
+        const end = Math.max(component._dragStartY, component._dragCurrentY);
+
+        alpine.dragTop = start;
+        alpine.dragHeight = end - start;
+
+        // Calculate times
+        alpine.dragStartTime = pixelsToTime(start, alpine.startTime);
+        alpine.dragEndTime = pixelsToTime(end, alpine.startTime);
+    }
+
+    function pixelsToTime(pixels, startTime) {
+        const {hourHeight} = CalendarMetrics;
+        const totalMinutes = (pixels / hourHeight) * 60;
+        const hours = Math.floor(totalMinutes / 60) + startTime;
+        const minutes = Math.round(totalMinutes % 60);
+        return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    }
+</script>
+@endscript

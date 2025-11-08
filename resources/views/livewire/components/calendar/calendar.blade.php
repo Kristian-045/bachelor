@@ -14,6 +14,7 @@ use Livewire\Volt\Component;
 
 new class extends Component {
     public array $time_hours = [];
+    public int $start_time_hour;
 
     public ?string $reserver_type = null;
     public ?int $reserver_id = null;
@@ -106,23 +107,27 @@ new class extends Component {
                     <div :key="'{{ $day_reservations['date'] . $i }}'"
                          class="h-14 border-b border-dashed border-zinc-400
                     grid grid-cols-1 divide-y divide-dashed divide-zinc-200 dark:divide-zinc-600 ">
-                        <div
-                        >
-                        </div>
-                        <div data-date="{{$i}}:30"
-                        >
-                        </div>
+                        <div></div>
+                        <div></div>
                     </div>
                 @endfor
 
+                {{-- Draggable Slot Component --}}
+                <livewire:components.calendar.drag-slot
+                    :date="$day_reservations['full_date']"
+                    :start_time="$start_time_hour"
+                    @reservation-created="handleReservationCreated($event.detail)"
+                />
+
                 {{-- Existing reservations --}}
                 @foreach($day_reservations['reservations'] as $reservation)
-                    <div class="test absolute w-full pt-15 mt-[1px] " style="
-                        top: calc(var(--spacing)*14*{{$reservation->time_slot_minutes}}/60);
+                    <div class="reservation-slot absolute w-full mt-[1px] " style="
+                        top: calc((var(--spacing)*14*{{$reservation->time_slot_minutes}}/60) + var(--spacing)*15);
                         left: calc({{ $reservation->column_index }} * (100% / {{ $reservation->column_count }}));
-                        width: calc(100% / {{ $reservation->column_count }});
-                    ">
+                        width: calc(100% / {{ $reservation->column_count }});"
+                    >
                         <div class="w-full bg-primary-500  overflow-hidden"
+                             @mousedown.stop
                              style="height: calc(var(--spacing)*14*{{$reservation->duration_minutes}}/60 - 1px);">
                             <div class="px-2 bg-zinc-800/15 dark:bg-zinc-800/25 shadow-md">
                                 <flux:text class="text-center text-white text-[12px] leading-[14px] md:leading-4">

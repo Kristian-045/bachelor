@@ -42,6 +42,7 @@ class CalendarService
             $formatted = $date->format('j.n');
             $data[$formatted] = [
                 'date' => $formatted,
+                'full_date' => $start,
                 'day_name' => $date->isoFormat('ddd'),
                 'active' => $date->isToday(),
                 'reservations' => $reservations[$formatted] ?? [],
