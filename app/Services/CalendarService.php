@@ -56,31 +56,31 @@ class CalendarService
         return $data;
     }
 
-    public function resolveOverlappingWeekReservation($week_reservations):array
+    public function resolveOverlappingWeekReservation($week_reservations): array
     {
         foreach ($week_reservations as $day_reservations) {
             $last_end_time = null;
             $columns = 1;
             $column_index = 0;
             $reservations = $day_reservations['reservations'];
-            foreach ($reservations as $index=> $reservation) {
+            foreach ($reservations as $index => $reservation) {
                 $start_time = Carbon::parse($reservation['start_time']);
 
                 if ($last_end_time && $last_end_time->greaterThan($start_time)) {
                     //overlap
                     $columns++;
                     $column_index++;
-                    $reservations->get($index-1)->column_count=$columns;
-                    $reservations->get($index)->column_count=$columns;
-                    $reservations->get($index)->column_index=$column_index;
-                }else{
+                    $reservations->get($index - 1)->column_count = $columns;
+                } else {
                     $columns = 1;
                     $column_index = 0;
-                    $reservations->get($index)->column_count=$columns;
-                    $reservations->get($index)->column_index=$column_index;
                 }
+                $reservations->get($index)->column_count = $columns;
+                $reservations->get($index)->column_index = $column_index;
 
-                $last_end_time = Carbon::parse($reservation['end_time']);
+                $last_end_time = $last_end_time
+                    ? $last_end_time->max(Carbon::parse($reservation['end_time']))
+                    : Carbon::parse($reservation['end_time']);
             }
         }
         return $week_reservations;
