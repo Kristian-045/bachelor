@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\GuestService;
 use App\Services\ReservationService;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
 
@@ -115,6 +116,14 @@ new class extends Component {
         [$id, $type] = explode(':', $value);
         $this->reservation['reserver_id'] = $id;
         $this->reservation['reserver_type'] = $type;
+    }
+
+    #[On('create-reservation')]
+    public function setReservationData($date, $start_time, $end_time): void
+    {
+        $this->reservation['date']=$date;
+        $this->reservation['start_time']=$start_time;
+        $this->reservation['end_time']=$end_time;
     }
 
 }
