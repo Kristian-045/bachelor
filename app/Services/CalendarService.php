@@ -14,7 +14,6 @@ class CalendarService
         private readonly ?int    $reserver_id = null,
         private readonly ?int    $sport_field_id = null,
         private ?Carbon          $selected_date = null,
-        private array            $week_reservations = [],
     )
     {
         $this->selected_date ??= Carbon::today();

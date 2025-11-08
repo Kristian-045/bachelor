@@ -64,4 +64,9 @@ class GroupPolicy
     {
         return $user->canPerform('manage', 'role', $group);
     }
+
+    public function manage_reservations(User $user, Group $group): bool
+    {
+        return $user->canPerform('manage', 'reservation', $group);
+    }
 }

@@ -34,6 +34,9 @@ class extends Component {
             @can('manage_roles',$group)
                 <livewire:group.manage-roles :group="$group"></livewire:group.manage-roles>
             @endcan
+            @can('manage_reservations',$group)
+                hello
+            @endcan
         </div>
     </x-slot:sidebar>
     <x-slot:content>
