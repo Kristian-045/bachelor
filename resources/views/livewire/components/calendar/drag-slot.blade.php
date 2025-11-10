@@ -111,7 +111,6 @@ new class extends Component {
                     end_time: alpine.dragEndTime
                 });
             }
-
             // Reset
             component._dragStartY = 0;
             component._dragCurrentY = 0;

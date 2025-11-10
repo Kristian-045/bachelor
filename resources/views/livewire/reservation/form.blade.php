@@ -97,6 +97,8 @@ new class extends Component {
 
         $result = ReservationService::create($this->reservation);
         $this->toast(...$result->toToast());
+
+        $this->dispatch('close-create-reservation');
     }
 
     public function createGuest(): void

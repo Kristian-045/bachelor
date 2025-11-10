@@ -42,6 +42,5 @@ class extends Component {
                 :reserver_type="\App\Models\Group::class"
                 :reserver_id="$group->id" />
         </div>
-        {{--        <p>{{json_encode($group)}}</p>--}}
     </x-slot:content>
 </div>
