@@ -32,6 +32,7 @@ class CalendarService
                 'end_time' => '<' . $end,
             ],
         ])->orderBy('start_time')
+            ->with('reserver')
             ->get()
             ->groupBy(fn($r) => $r->start_time->format('j.n'));
 

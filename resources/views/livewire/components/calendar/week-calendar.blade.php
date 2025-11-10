@@ -131,7 +131,10 @@ new class extends Component {
 
                 {{-- Existing reservations --}}
                 @foreach($day_reservations['reservations'] as $reservation)
-                  <livewire:components.calendar.reservation-slot :reservation="$reservation"/>
+                  <livewire:components.calendar.reservation-slot
+                      :key="'reservation-'.$reservation->id.'-'.$reservation->column_index.'-'.$reservation->column_count"
+                      :reservation="$reservation"
+                      />
                 @endforeach
             </div>
         @endforeach

@@ -9,6 +9,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use JetBrains\PhpStorm\NoReturn;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Reactive;
 use Livewire\Attributes\Url;
 use Livewire\Volt\Component;
 
@@ -36,6 +37,12 @@ new class extends Component {
                 <span class="hidden md:inline">-</span>
                 {{$reservation->end_time->format('H:i')}}
             </flux:heading>
+            <flux:text class="">
+                {{$reservation->reserver->name}}
+            </flux:text>
+            <flux:text class="">
+                {{$reservation->sportField->name}}
+            </flux:text>
         </div>
     </div>
 </div>
