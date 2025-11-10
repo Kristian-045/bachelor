@@ -17,15 +17,7 @@ new class extends Component {
     use Toast;
 
     public ?int $id = null;
-    public array $reservation = [
-        'reserver_id' => null,
-        'reserver_type' => null,
-        'sport_field_id' => null,
-        'date' => null,
-        'start_time' => null,
-        'end_time' => null,
-        'notes' => null,
-    ];
+    public array $reservation =[];
 
     public array $guest = [
         'name' => '',
@@ -43,7 +35,15 @@ new class extends Component {
 
     public function mount(array $reservation = []): void
     {
-        $this->reservation = array_merge($this->reservation, $reservation);
+        $this->reservation = array_merge([
+            'reserver_id' => null,
+            'reserver_type' => null,
+            'sport_field_id' => null,
+            'date' => null,
+            'start_time' => null,
+            'end_time' => null,
+            'notes' => null,
+        ], $this->reservation);
 
         $this->config_start_time = config('reservation.start_time_hour');
         $this->config_end_time = config('reservation.end_time_hour');
@@ -77,16 +77,16 @@ new class extends Component {
         if (!$this->reservation['end_time']) {
             $this->reservation['end_time'] = date('H:i', strtotime($this->reservation['start_time'] . ' +1 hour'));
         }
-        if (auth()->check() && !$this->reservation['reserver_id']) {
-            $this->reserver_selected_option = auth()->id() . ':' . User::class;
-        }
         if (!$this->reservation['sport_field_id']) {
             $this->reservation['sport_field_id'] = $this->sport_field_options[0]?->id ?? null;
         }
-        if (auth()->check()) {
+
+        if ($this->reserver_options)
+        if (!$this->reservation['reserver_id'] || !$this->reservation['reserver_type']) {
             $this->reservation['reserver_id'] = auth()->id();
             $this->reservation['reserver_type'] = User::class;
         }
+        $this->reserver_selected_option = $this->reservation['reserver_id'] . ':' . $this->reservation['reserver_type'];
     }
 
     public function save()
@@ -121,9 +121,9 @@ new class extends Component {
     #[On('create-reservation')]
     public function setReservationData($date, $start_time, $end_time): void
     {
-        $this->reservation['date']=$date;
-        $this->reservation['start_time']=$start_time;
-        $this->reservation['end_time']=$end_time;
+        $this->reservation['date'] = $date;
+        $this->reservation['start_time'] = $start_time;
+        $this->reservation['end_time'] = $end_time;
     }
 
 }

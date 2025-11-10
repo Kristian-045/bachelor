@@ -7,7 +7,7 @@ use Throwable;
 
 abstract class BaseService
 {
-    protected static string $unauthorizedMessage = 'You do not have permission.';
+    protected static string $unauthorizedMessage = 'toast.you-dont-have-permission';
 
     protected static function tryAction(
         callable $callback,

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'you-dont-have-permission'=>'Nemáš oprávnění',
     // GroupService
     'group_created_successfully' => 'Skupina byla úspěšně vytvořena',
     'failed_to_create_group' => 'Nepodařilo se vytvořit skupinu',

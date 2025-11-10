@@ -16,6 +16,7 @@ new class extends Component {
     public array $time_hours = [];
     public int $start_time_hour;
 
+    public array $auth_reservation = [];
     public ?string $reserver_type = null;
     public ?int $reserver_id = null;
     public ?int $sport_field_id = null;
@@ -33,6 +34,7 @@ new class extends Component {
 
     public function mount($reserver_type = null, $reserver_id = null, $sport_field_id = null): void
     {
+        $this->auth_reservation = [Reservation::class, ['reserver_id' => $reserver_id, 'reserver_type' => $reserver_type]];
         $this->reserver_type = $reserver_type;
         $this->reserver_id = $reserver_id;
         $this->sport_field_id = $sport_field_id;
@@ -82,13 +84,13 @@ new class extends Component {
 ?>
 
 <div class="flex gap-2">
-
-    <x-mary-modal wire:model="open_create_reservation" without-trap-focus
-                  box-class="md:w-[1000px] max-w-200!">
-{{--        todo add reserver id and type of group to form--}}
-        <livewire:reservation.form ></livewire:reservation.form>
-    </x-mary-modal>
-
+    @can('showCreate',$auth_reservation)
+        <x-mary-modal wire:model="open_create_reservation" without-trap-focus
+                      box-class="md:w-[1000px] max-w-200!">
+            {{--        todo add reserver id and type of group to form--}}
+            <livewire:reservation.form :reservation="['reserver_id'=>$reserver_id,'reserver_type'=>$reserver_type]"/>
+        </x-mary-modal>
+    @endcan
     <div class="w-8 md:w-10 relative">
         <div class="pt-[50px] md:pt-12 absolute">
             @foreach($time_hours as $hours)
@@ -128,11 +130,13 @@ new class extends Component {
                 @endfor
 
                 {{-- Draggable Slot Component --}}
-                <livewire:components.calendar.drag-slot
-                    :key="'drag-'.$day_reservations['date']"
-                    :date="$day_reservations['full_date']"
-                    :start_time="$start_time_hour"
-                />
+                @can('showCreate',$auth_reservation)
+                    <livewire:components.calendar.drag-slot
+                        :key="'drag-'.$day_reservations['date']"
+                        :date="$day_reservations['full_date']"
+                        :start_time="$start_time_hour"
+                    />
+                @endcan
 
                 {{-- Existing reservations --}}
                 @foreach($day_reservations['reservations'] as $reservation)

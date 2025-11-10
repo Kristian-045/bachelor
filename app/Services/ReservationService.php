@@ -7,11 +7,15 @@ use App\Models\Group;
 use App\Models\Reservation;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 class ReservationService extends BaseService
 {
     public static function create(array $data): ActionResult
     {
+        if(Gate::denies('create', [Reservation::class,$data])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
         //todo authorize
 
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
@@ -56,5 +60,7 @@ class ReservationService extends BaseService
 
         return array_merge($reservers, $groupOptions);
     }
+
+
 
 }
