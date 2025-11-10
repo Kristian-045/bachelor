@@ -40,11 +40,11 @@ new class extends Component {
 
             <div class="w-full bg-zinc-200 dark:bg-zinc-950/50 overflow-hidden h-full">
                 <div class="px-2">
-                    <flux:text class="text-center text-black dark:text-white text-[12px] leading-[14px] md:leading-4">
+                    <flux:heading class="text-[12px] leading-[14px] md:leading-4">
                         <span x-text="dragStartTime"></span>
                         <span class="hidden md:inline">-</span>
                         <span x-text="dragEndTime"></span>
-                    </flux:text>
+                    </flux:heading>
                 </div>
             </div>
         </div>

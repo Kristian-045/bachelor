@@ -31,11 +31,11 @@ new class extends Component {
          @mousedown.stop
          style="height: calc(var(--spacing)*14*{{$reservation->duration_minutes}}/60 - 1px);">
         <div class="px-2 ">
-            <flux:text class="text-black dark:text-white text-[12px] leading-[14px] md:leading-4">
+            <flux:heading class="text-[12px] leading-[14px] md:leading-4">
                 {{$reservation->start_time->format('H:i')}}
                 <span class="hidden md:inline">-</span>
                 {{$reservation->end_time->format('H:i')}}
-            </flux:text>
+            </flux:heading>
         </div>
     </div>
 </div>
