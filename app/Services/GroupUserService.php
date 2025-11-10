@@ -16,7 +16,7 @@ class GroupUserService extends BaseService
         }
 
         if (Gate::denies('manage_users', $group)) {
-            return ActionResult::error(self::$unauthorizedMessage);
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         $default_role_id = $group->roles()->where('default', true)->first()?->id;
@@ -38,7 +38,7 @@ class GroupUserService extends BaseService
     public static function updateRole(GroupUser $group_user, int $role_id): ActionResult
     {
         if (Gate::denies('manage_users', $group_user->group)) {
-            return ActionResult::error(self::$unauthorizedMessage);
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(
@@ -51,7 +51,7 @@ class GroupUserService extends BaseService
     public static function deleteUserGroup(GroupUser $group_user): ActionResult
     {
         if (Gate::denies('manage_users', $group_user->group)) {
-            return ActionResult::error(self::$unauthorizedMessage);
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(

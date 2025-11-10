@@ -13,7 +13,7 @@ class GroupService extends BaseService
     public static function create(array $data, ?TemporaryUploadedFile $image): ActionResult
     {
         if (Gate::denies('create', Group::class)) {
-            return ActionResult::error(self::$unauthorizedMessage);
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(
@@ -35,7 +35,7 @@ class GroupService extends BaseService
     public static function update(Group $group, array $data, ?TemporaryUploadedFile $image): ActionResult
     {
         if (Gate::denies('update', $group)) {
-            return ActionResult::error(self::$unauthorizedMessage);
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(

@@ -43,7 +43,7 @@ class RoleService extends BaseService
     {
         if (Gate::denies('manage_roles', Group::findOrFail($data['group_id'])) ||
             self::checkAttachPermissions($permissions_ids)) {
-            return ActionResult::error(self::$unauthorizedMessage);
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(
@@ -60,7 +60,7 @@ class RoleService extends BaseService
     {
         if (Gate::denies('manage_roles', $role->group) ||
             self::checkAttachPermissions($permissions_ids)) {
-            return ActionResult::error(self::$unauthorizedMessage);
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(
@@ -88,7 +88,7 @@ class RoleService extends BaseService
     public static function delete(Role $role): ActionResult
     {
         if (Gate::denies('manage_roles', $role->group)) {
-            return ActionResult::error(self::$unauthorizedMessage);
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(

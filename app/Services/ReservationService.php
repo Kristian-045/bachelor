@@ -16,7 +16,6 @@ class ReservationService extends BaseService
         if(Gate::denies('create', [Reservation::class,$data])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
-        //todo authorize
 
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
         $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
