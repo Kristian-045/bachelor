@@ -16,7 +16,7 @@ class extends Component {
     {
         $user = auth()->user();
         $groups = $user->groups()->get();
-        
+
         $this->filter_reservers[] = ['reserver_id' => $user->id, 'reserver_type' => User::class];
         foreach ($groups as $group) {
             $this->filter_reservers[] = ['reserver_id' => $group->id, 'reserver_type' => Group::class];
@@ -26,9 +26,8 @@ class extends Component {
 }; ?>
 
 <div>
-    hello
     <x-slot:sidebar>
-        {{--        <h1 class="text-2xl first-letter:uppercase pb-4">{{__('Group')}}: {{$group->name}}</h1>--}}
+        <h1 class="text-2xl first-letter:uppercase pb-4">{{__('My reservations')}}</h1>
         <div class="gap-2 grid lg:grid-cols-1 md:grid-cols-2 items-end">
             <livewire:components.calendar.date-picker/>
         </div>

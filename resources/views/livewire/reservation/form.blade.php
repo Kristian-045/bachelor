@@ -119,19 +119,10 @@ new class extends Component {
         $this->reservation['reserver_id'] = $id;
         $this->reservation['reserver_type'] = $type;
     }
-
-    #[On('create-reservation')]
-    public function setReservationData($date, $start_time, $end_time): void
-    {
-        $this->reservation['date'] = $date;
-        $this->reservation['start_time'] = $start_time;
-        $this->reservation['end_time'] = $end_time;
-    }
-
 }
 ?>
 
-<div class="box-padding mb-3">
+<div class="box-padding mb-3" wire:id="reservation-form">
     <div class="flex flex-col items-center">
         <div class="w-full max-w-[930px] mb-5">
             <flux:heading size="xl">

@@ -25,17 +25,6 @@ new class extends Component {
             'sport_field_id' => $sport_field_id
         ];
     }
-
-    #[On('create-reservation')]
-    public function handleReservation(): void
-    {
-        $this->open_create_reservation = true;
-    }
-    #[On('close-create-reservation')]
-    public function closeReservation():void
-    {
-        $this->open_create_reservation = false;
-    }
 };
 ?>
 
@@ -47,3 +36,11 @@ new class extends Component {
         </x-mary-modal>
     @endcan
 </div>
+@script
+    <script>
+        $wire.on('close-create-reservation', () => {
+            console.log('hello')
+            $wire.open_create_reservation = false;
+        });
+    </script>
+@endscript

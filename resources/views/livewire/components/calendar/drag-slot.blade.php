@@ -105,11 +105,14 @@ new class extends Component {
             const {intervalHeight} = CalendarMetrics;
             // Minimum 30 minutes
             if (alpine.dragHeight >= intervalHeight) {
-                Livewire.dispatch('create-reservation', {
-                    date: alpine.date,
-                    start_time: alpine.dragStartTime,
-                    end_time: alpine.dragEndTime
-                });
+                const reservationModal = Livewire.getByName('components.reservation.form-modal')[0];
+                const reservationForm = Livewire.getByName('reservation.form')[0];
+                if (reservationModal && reservationForm) {
+                    reservationModal.set('open_create_reservation', true);
+                    reservationForm.set('reservation.date', alpine.date)
+                    reservationForm.set('reservation.start_time', alpine.dragStartTime)
+                    reservationForm.set('reservation.end_time',alpine.dragEndTime)
+                }
             }
             // Reset
             component._dragStartY = 0;
