@@ -98,12 +98,12 @@ new class extends Component {
         @foreach($week_reservations as $day_reservations)
             <div :key="'{{ $day_reservations['date'] }}'"
                 @class([ 'grid grid-cols-1 relative',
-                'bg-base-200'=>$day_reservations['active']]
+                'bg-base-200/50'=>$day_reservations['active']]
                 )>
                 {{-- header of calendar --}}
                 <div @class(["text-center pb-2 border-b border-b-zinc-400
                             sticky lg:top-0 top-16 bg-base-100 z-2",
-                            'bg-base-200'=>$day_reservations['active']
+                            'bg-base-200/50'=>$day_reservations['active']
                             ]
                 )>
                     <flux:text size="xl">{{__('calendar.'.$day_reservations['day_name'])}}</flux:text>
@@ -131,23 +131,7 @@ new class extends Component {
 
                 {{-- Existing reservations --}}
                 @foreach($day_reservations['reservations'] as $reservation)
-                    <div class="reservation-slot absolute w-full mt-[1px] " style="
-                        top: calc((var(--spacing)*14*{{$reservation->time_slot_minutes}}/60) + var(--spacing)*15);
-                        left: calc({{ $reservation->column_index }} * (100% / {{ $reservation->column_count }}));
-                        width: calc(100% / {{ $reservation->column_count }});"
-                    >
-                        <div class="w-full bg-primary-500  overflow-hidden"
-                             @mousedown.stop
-                             style="height: calc(var(--spacing)*14*{{$reservation->duration_minutes}}/60 - 1px);">
-                            <div class="px-2 bg-zinc-800/15 dark:bg-zinc-800/25 shadow-md">
-                                <flux:text class="text-center text-white text-[12px] leading-[14px] md:leading-4">
-                                    {{$reservation->start_time->format('H:i')}}
-                                    <span class="hidden md:inline">-</span>
-                                    {{$reservation->end_time->format('H:i')}}
-                                </flux:text>
-                            </div>
-                        </div>
-                    </div>
+                  <livewire:components.calendar.reservation-slot :reservation="$reservation"/>
                 @endforeach
             </div>
         @endforeach

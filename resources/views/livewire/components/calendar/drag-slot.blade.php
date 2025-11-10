@@ -36,9 +36,11 @@ new class extends Component {
             class="absolute w-full pointer-events-none"
             :style="`top: ${dragTop}px; height: ${dragHeight}px;`"
         >
-            <div class="w-full bg-blue-500/50 border-2 border-blue-600 overflow-hidden h-full">
-                <div class="px-2 bg-blue-700/50 dark:bg-zinc-800/25">
-                    <flux:text class="text-center text-white text-[12px] leading-[14px] md:leading-4">
+            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20"/>
+
+            <div class="w-full bg-zinc-200 dark:bg-zinc-950/50 overflow-hidden h-full">
+                <div class="px-2">
+                    <flux:text class="text-center text-black dark:text-white text-[12px] leading-[14px] md:leading-4">
                         <span x-text="dragStartTime"></span>
                         <span class="hidden md:inline">-</span>
                         <span x-text="dragEndTime"></span>
@@ -111,7 +113,7 @@ new class extends Component {
                     reservationModal.set('open_create_reservation', true);
                     reservationForm.set('reservation.date', alpine.date)
                     reservationForm.set('reservation.start_time', alpine.dragStartTime)
-                    reservationForm.set('reservation.end_time',alpine.dragEndTime)
+                    reservationForm.set('reservation.end_time', alpine.dragEndTime)
                 }
             }
             // Reset
