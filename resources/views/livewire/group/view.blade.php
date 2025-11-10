@@ -40,7 +40,9 @@ class extends Component {
         <div class="pt-2 md:px-5">
             <livewire:components.calendar.calendar
                 :reserver_type="\App\Models\Group::class"
-                :reserver_id="$group->id" />
+                :reserver_id="$group->id"
+                :filter_reservers="[['reserver_type'=>\App\Models\Group::class,'reserver_id'=>$group->id]]"
+            />
         </div>
     </x-slot:content>
 </div>

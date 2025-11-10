@@ -7,7 +7,7 @@
 
 @php
     $links = [
-        ['route'=>'','name'=>__('My reservations')],
+        ['route'=>route('reservation.my-reservation'),'name'=>__('My reservations')],
         ['route'=>route('group.view-all'),'name'=>__('Groups')],
         ['route'=>'','name'=>__('Sport fields')],
     ];

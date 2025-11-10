@@ -10,6 +10,7 @@ class CalendarService
 {
 
     public function __construct(
+        private readonly ?array  $reservers = null,
         private readonly ?string $reserver_type = null,
         private readonly ?int    $reserver_id = null,
         private readonly ?int    $sport_field_id = null,
@@ -23,11 +24,9 @@ class CalendarService
     {
         $start = $this->selected_date->copy()->startOfWeek(CarbonInterface::MONDAY);
         $end = $start->copy()->addDays(7);
-
         $reservations = (new ReservationQuery())->query([
             'filter' => [
-                'reserver_id' => $this->reserver_id,
-                'reserver_type' => $this->reserver_type,
+                'reservers' => $this->reservers,
                 'sport_field_id' => $this->sport_field_id,
                 'start_time' => '>' . $start,
                 'end_time' => '<' . $end,
