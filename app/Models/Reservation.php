@@ -19,6 +19,11 @@ class Reservation extends Model
         'end_time' => 'datetime',
     ];
 
+    public function getReserverTypeNameAttribute(): string
+    {
+        return class_basename($this->reserver_type);
+    }
+
     // Minutes from the start of the day
     public function getTimeSlotMinutesAttribute(): int
     {
