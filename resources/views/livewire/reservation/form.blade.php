@@ -51,6 +51,7 @@ new class extends Component {
             $this->time_options[] = ['id' => sprintf('%02d:00', $i)];
             $this->time_options[] = ['id' => sprintf('%02d:30', $i)];
         }
+        $this->time_options[] = ['id' => sprintf('%02d:00', $this->config_end_time)];
 
         $this->reserver_options = ReservationService::getReserverOptions();
         $this->sport_field_options = SportField::all();

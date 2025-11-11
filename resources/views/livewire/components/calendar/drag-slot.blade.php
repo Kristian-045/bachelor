@@ -6,9 +6,10 @@ use Livewire\Volt\Component;
 new class extends Component {
 
     public int $start_time = 0;
+    public int $end_time = 0;
     public Carbon $date;
 
-    public function mount($start_time, $date): void
+    public function mount($start_time, $end_time, $date): void
     {
     }
 }
@@ -20,7 +21,6 @@ new class extends Component {
     @mousedown="$js.startDrag($event)"
     @mousemove="$js.onDrag($event)"
     @mouseup="$js.endDrag()"
-    {{--    @click="$js.handleTap($event)"--}}
     x-data="{
         isDragging: false,
         dragTop: 0,
@@ -28,6 +28,7 @@ new class extends Component {
         dragStartTime: '',
         dragEndTime: '',
         startTime:{{$start_time}},
+        endTime:{{$end_time}},
         date: '{{$date->toDateString()}}'
     }"
 >
@@ -106,16 +107,25 @@ new class extends Component {
 
             alpine.isDragging = false;
             const {intervalHeight} = CalendarMetrics;
-            // Minimum 30 minutes
-            if (alpine.dragHeight >= intervalHeight) {
-                const reservationModal = Livewire.getByName('components.reservation.form-modal')[0];
-                const reservationForm = Livewire.getByName('reservation.form')[0];
-                if (reservationModal && reservationForm) {
-                    reservationModal.set('open_create_reservation', true);
-                    reservationForm.set('reservation.date', alpine.date)
-                    reservationForm.set('reservation.start_time', alpine.dragStartTime)
-                    reservationForm.set('reservation.end_time', alpine.dragEndTime)
+
+            // On click set time for one hour
+            if (alpine.dragHeight < intervalHeight) {
+                let [hours, minutes] = String(alpine.dragStartTime).split(":").map(Number);
+                if(alpine.endTime === hours+1 && minutes===30){
+                    alpine.dragEndTime = `${String(hours + 1).padStart(2, "0")}:00`;
+                }else{
+                    alpine.dragEndTime = `${String(hours + 1).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
                 }
+            }
+
+            // Set data in form for reservation
+            const reservationModal = Livewire.getByName('components.reservation.form-modal')[0];
+            const reservationForm = Livewire.getByName('reservation.form')[0];
+            if (reservationModal && reservationForm) {
+                reservationModal.set('open_create_reservation', true);
+                reservationForm.set('reservation.date', alpine.date)
+                reservationForm.set('reservation.start_time', alpine.dragStartTime)
+                reservationForm.set('reservation.end_time', alpine.dragEndTime)
             }
             // Reset
             component._dragStartY = 0;
@@ -124,7 +134,7 @@ new class extends Component {
     });
 
     function snapToInterval(pixels, start = false) {
-        const {headerHeight, intervalHeight} = CalendarMetrics;
+        const {intervalHeight} = CalendarMetrics;
         const snapHour = (pixels) / intervalHeight;
         return start ? Math.floor(snapHour) * intervalHeight : Math.round(snapHour) * intervalHeight;
     }

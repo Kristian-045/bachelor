@@ -15,6 +15,7 @@ use Livewire\Volt\Component;
 new class extends Component {
     public array $time_hours = [];
     public int $start_time_hour;
+    public int $end_time_hour;
 
     public array $auth_reservation = [];
     public ?array $filter_reservers = [];
@@ -126,6 +127,7 @@ new class extends Component {
                         :key="'drag-'.$day_reservations['date']"
                         :date="$day_reservations['full_date']"
                         :start_time="$start_time_hour"
+                        :end_time="$end_time_hour"
                     />
                 @endcan
 
