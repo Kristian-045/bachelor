@@ -20,6 +20,7 @@ new class extends Component {
     @mousedown="$js.startDrag($event)"
     @mousemove="$js.onDrag($event)"
     @mouseup="$js.endDrag()"
+    {{--    @click="$js.handleTap($event)"--}}
     x-data="{
         isDragging: false,
         dragTop: 0,
@@ -74,7 +75,7 @@ new class extends Component {
         const rect = component.getBoundingClientRect();
         const relativeY = event.clientY - rect.top;
 
-        const startY = snapToInterval(relativeY);
+        const startY = snapToInterval(relativeY, true);
 
         alpine.isDragging = true;
         component._dragStartY = startY;
@@ -122,9 +123,10 @@ new class extends Component {
         });
     });
 
-    function snapToInterval(pixels) {
+    function snapToInterval(pixels, start = false) {
         const {headerHeight, intervalHeight} = CalendarMetrics;
-        return Math.round((pixels) / intervalHeight) * intervalHeight;
+        const snapHour = (pixels) / intervalHeight;
+        return start ? Math.floor(snapHour) * intervalHeight : Math.round(snapHour) * intervalHeight;
     }
 
     function updateDragPosition(alpine, component) {
@@ -143,7 +145,7 @@ new class extends Component {
         const {hourHeight} = CalendarMetrics;
         const totalMinutes = (pixels / hourHeight) * 60;
         const hours = Math.floor(totalMinutes / 60) + startTime;
-        const minutes = Math.round(totalMinutes % 60);
+        const minutes = Math.floor(totalMinutes % 60);
         return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
     }
 </script>
