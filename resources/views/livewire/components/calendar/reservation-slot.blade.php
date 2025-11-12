@@ -82,7 +82,6 @@ new class extends Component {
                 </div>
             </div>
 
-{{--           todo add translations--}}
             <div class="pt-3 border-t border-zinc-300 dark:border-zinc-700 grid grid-cols-2 gap-2">
                 <flux:button size="sm" >{{ __('Edit') }}</flux:button>
                 <flux:button size="sm" variant="danger">{{ __('Delete') }}</flux:button>

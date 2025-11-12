@@ -40,5 +40,20 @@
     "Search ...": "Hledat ...",
     "Append": "Přidat",
 
-    "Select week to show": "Vyberte týden k zobrazení"
+    "Select week to show": "Vyberte týden k zobrazení",
+    "Reservation": "Rezervace",
+    "Reservations": "Rezervace",
+    "Start time": "Čas začátku",
+    "End time": "Čas konce",
+    "Reserver": "Rezervující",
+    "Sport field": "Sportovní hřiště",
+    "Duration": "Doba trvání",
+    "Actions": "Akce",
+    "Edit reservation": "Upravit rezervaci",
+    "Delete reservation": "Smazat rezervaci",
+    "Are you sure?": "Opravdu chcete pokračovat?",
+    "Confirm": "Potvrdit",
+    "Cancel": "Zrušit",
+    "Date": "Datum",
+    "For": "Pre"
 }
