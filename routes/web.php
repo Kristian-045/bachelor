@@ -5,9 +5,7 @@ use App\Models\Permission;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Volt::route('/','home')->name('home');
 
 Route::get('test', function () {
     return auth()->user()->canPerform('update', 'group', Group::find(3));
