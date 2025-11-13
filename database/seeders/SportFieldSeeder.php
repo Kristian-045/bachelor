@@ -12,6 +12,6 @@ class SportFieldSeeder extends Seeder
      */
     public function run(): void
     {
-        SportField::factory()->count(4)->create();
+        SportField::factory()->count(8)->create();
     }
 }

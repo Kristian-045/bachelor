@@ -10,6 +10,16 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class SportFieldFactory extends Factory
 {
+    protected static array $names = [
+        'Volleyball Court',
+        'Main Gym',
+        'Tennis Court 1',
+        'Tennis Court 2',
+        'Basketball Court',
+        'Soccer Field',
+        'Swimming Pool',
+        'Fitness Studio',
+    ];
     /**
      * Define the model's default state.
      *
@@ -17,8 +27,10 @@ class SportFieldFactory extends Factory
      */
     public function definition(): array
     {
+        $name = array_shift(self::$names) ?? $this->faker->word();
+
         return [
-            'name' => $this->faker->word(),
+            'name' => $name,
             'description' => $this->faker->sentences(4, true),
             'capacity' => $this->faker->numberBetween(2, 50),
             'hourly_rate' => $this->faker->numberBetween(1, 15),

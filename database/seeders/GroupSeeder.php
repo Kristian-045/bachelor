@@ -18,11 +18,11 @@ class GroupSeeder extends Seeder
         'is_public' => false,
     ];
 
-    public static $group_names = [
-        'Volleyball club',
-        'Football club',
-        'Tennis club',
-        'Basketball club',
+    public static $group_sport_fields = [
+        'Volleyball club'  => ['Volleyball Court'],
+        'Football club'    => ['Soccer Field'],
+        'Tennis club'      => ['Tennis Court 1', 'Tennis Court 2'],
+        'Basketball club'  => ['Main Gym', 'Secondary Gym'],
     ];
 
     /**
@@ -35,9 +35,8 @@ class GroupSeeder extends Seeder
             $system_group = Group::factory()->create(self::$system_group_data);
             $this->createSystemRoles($system_group);
 
-            foreach (self::$group_names as $group_name) {
-                $sport_field_ids = SportField::inRandomOrder()
-                    ->take(2)
+            foreach (self::$group_sport_fields as $group_name => $sport_fields) {
+                $sport_field_ids = SportField::wherein('name', $sport_fields)
                     ->pluck('id')
                     ->toArray();
 
@@ -47,8 +46,6 @@ class GroupSeeder extends Seeder
                     ->create(['name' => $group_name]);
                 $this->createDefaultRoles($group);
             }
-            $group = Group::factory()->create(['name' => 'Youth', 'parent_id' => 4]);
-            $this->createDefaultRoles($group);
         });
     }
 

@@ -2,13 +2,18 @@
 
 use App\Models\Group;
 use App\Models\Permission;
+use App\Models\SportField;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Volt::route('/','home')->name('home');
+Volt::route('/', 'home')->name('home');
 
 Route::get('test', function () {
-    return auth()->user()->canPerform('update', 'group', Group::find(3));
+
+    return \App\Models\Reservation::latest('end_time')
+        ->where('sport_field_id',1)
+        ->first()
+        ?->end_time;
 });
 
 Route::prefix('group')->name('group.')->group(function () {
