@@ -9,7 +9,7 @@
     $links = [
         ['route'=>route('reservation.my-reservation'),'name'=>__('My reservations')],
         ['route'=>route('group.view-all'),'name'=>__('Groups')],
-        ['route'=>'','name'=>__('Sport fields')],
+        ['route'=>route('sport-field.view-all'),'name'=>__('Sport fields')],
     ];
 @endphp
 
@@ -17,7 +17,7 @@
 shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600"
              x-data="{ open: false }">
     <div class="sm:hidden flex justify-between w-full relative z-10 bg-white dark:bg-zinc-800 ">
-        <a href="{{ route('dashboard') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse">
+        <a href="{{ route('home') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse">
             <x-app-logo/>
         </a>
         <button
@@ -30,7 +30,7 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600"
     </div>
     {{--    links desktop--}}
     <div class="hidden sm:flex">
-        <a href="{{ route('dashboard') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
+        <a href="{{ route('home') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
             <x-app-logo/>
         </a>
         @foreach($links as $link)

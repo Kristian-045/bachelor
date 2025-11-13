@@ -15,14 +15,20 @@ new class extends Component {
     public string $search = '';
     public int $item_count;
     public bool $pagination = false;
+    public string $model;
 
     public function mount(
-        string $query_class,
-        string $route,
-        string $title,
-        ?bool  $pagination = false,
-        int    $item_count = 4)
+        string  $model,
+        string  $title,
+        ?string $query_class = null,
+        ?bool   $pagination = false,
+        int     $item_count = 4)
     {
+        $modelBase = class_basename($model);
+        $this->route = Str::kebab($modelBase);
+        if ($query_class === null) {
+            $this->query_class = 'App\\Queries\\'. $modelBase. 'Query';
+        }
     }
 
     #[Computed]
@@ -44,13 +50,14 @@ new class extends Component {
         <div class="pb-4 grid sm:flex flex-wrap items-center gap-3">
             <flux:heading size="xl">{{$title}}</flux:heading>
             <x-form.search-input wire:route.live.debounce.300ms="search"/>
-            @if(!$pagination)
+            @if($pagination)
+                @can('create',$model)
+                    <flux:button href="{{route('group.create')}}">
+                        {{__('Create new '.$route)}}
+                    </flux:button>
+                @endcan
+            @else
                 <flux:link href="{{route($route.'.view-all')}}">{{__('See all')}}</flux:link>
-            @endif
-            @if($pagination && auth()->user()?->can('create_group_global'))
-                <flux:button href="{{route('group.create')}}">
-                    {{__('Create new '.$route)}}
-                </flux:button>
             @endif
         </div>
         <div class="grid lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 gap-5">

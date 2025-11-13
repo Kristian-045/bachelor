@@ -10,10 +10,8 @@ state([
 ?>
 
 <div class="box-padding ">
-
     <livewire:components.universal.show-cards
-        :query_class="\App\Queries\GroupQuery::class"
-        route="group"
+        :model="\App\Models\Group::class"
         :title="__('Groups')"
         :item_count="12"
         :pagination="true"/>
