@@ -19,7 +19,6 @@
     "Edit": "Upravit",
     "Create group": "Vytvořit skupinu",
     "Edit group": "Upravit skupinu",
-
     "Edit role": "Upravit roli",
     "Create role": "Vytvořit roli",
     "Delete": "Smazat",
@@ -29,17 +28,14 @@
     "Edit group information": "Upravit informace o skupině",
     "Manage roles": "Spravovat role",
     "Add new role": "Přidat novou roli",
-
     "User name": "Uživatelské jméno",
     "User email": "E-mail uživatele",
     "Role": "Role",
     "Manage users": "Spravovat uživatele",
     "Users in group": "Uživatelé ve skupině",
-
     "Add users to group": "Přidat uživatele do skupiny",
     "Search ...": "Hledat ...",
     "Append": "Přidat",
-
     "Select week to show": "Vyberte týden k zobrazení",
     "Reservation": "Rezervace",
     "Reservations": "Rezervace",
@@ -56,5 +52,9 @@
     "Cancel": "Zrušit",
     "Date": "Datum",
     "For": "Pre",
-    "No data": "Žádná data"
+    "No data": "Žádná data",
+    "Showing": "Zobrazeno",
+    "to": "až",
+    "from": "z",
+    "results": "výsledků"
 }

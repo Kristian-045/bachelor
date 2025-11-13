@@ -57,9 +57,10 @@ class Group extends Model
     }
 
     #[Scope]
-    protected function visibleTo(Builder $query, ?User $user = null): void
+    protected function visibleToUser(Builder $query): void
     {
-        if (! $user?->can('view_hidden_group_global')) {
+        $user = auth()->user();
+        if (!$user?->can('view_hidden_group_global')) {
             $query->where('is_public', true);
         }
     }

@@ -4,6 +4,7 @@ namespace App\Queries;
 
 use App\Models\Group;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class GroupQuery extends BaseQuery
 {
@@ -29,5 +30,11 @@ class GroupQuery extends BaseQuery
     function allowedIncludes(): array
     {
         return [];
+    }
+
+    public function query(array $parameters = []): QueryBuilder
+    {
+        return parent::query($parameters)
+            ->visibleToUser();
     }
 }

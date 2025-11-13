@@ -27,6 +27,11 @@ Route::prefix('group')->name('group.')->group(function () {
     });
 });
 
+Route::prefix('sport-field')->name('sport-field.')->group(function () {
+    Volt::route('/', 'sport-field.view-all')->name('view-all');
+    Volt::route('{group}/show', 'sport-field.view')->name('view');
+});
+
 Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('create', 'reservation.form')->name('create');
     Volt::route('{reservation}edit', 'reservation.form')->name('edit');
