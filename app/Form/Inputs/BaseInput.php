@@ -35,6 +35,16 @@ abstract class BaseInput
         return $this->attributes;
     }
 
+    public function getPlaceholder(): string
+    {
+        return $this->attributes['placeholder'] ?? '';
+    }
+
+    public function getStyle(): string
+    {
+        return $this->attributes['style'] ?? '';
+    }
+
     public static function make(string $name, ?string $label = null): static
     {
         $instance = new static();
@@ -64,6 +74,12 @@ abstract class BaseInput
     public function readonly(bool $readonly = true): static
     {
         $this->readonly = $readonly;
+        return $this;
+    }
+
+    public function style(string $style): static
+    {
+        $this->attributes['style'] = $style;
         return $this;
     }
 

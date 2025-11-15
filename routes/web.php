@@ -11,7 +11,9 @@ Volt::route('/', 'home')->name('home');
 Route::get('test', function () {
 });
 
-Volt::route('test-form','reservation.test-form');
+
+Volt::route('test-form/{group}','reservation.test-form');
+Volt::route('test-form/','reservation.test-form');
 
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');

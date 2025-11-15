@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Data\FormSectionEnum;
+use App\Data\FormSectionLayoutEnum;
 
 class FormSection
 {
@@ -10,13 +11,14 @@ class FormSection
     protected ?string $style;
     protected array $fields = [];
     protected FormSectionEnum $type;
+    protected FormSectionLayoutEnum $layout;
 
     public function component(): string
     {
         return 'section';
     }
 
-    public static function make(FormSectionEnum $type ,array $fields): static
+    public static function make(array $fields, $type = FormSectionEnum::Default): static
     {
         $instance = new static();
         $instance->type = $type;
@@ -34,10 +36,21 @@ class FormSection
         return $this->type;
     }
 
+    public function getStyle(): string
+    {
+        return $this->style ?? '';
+    }
+
+    public function getLayout(): FormSectionLayoutEnum
+    {
+        return $this->layout;
+    }
+
     public function getHeading(): ?string
     {
         return $this->heading;
     }
+
     public function heading(string $heading): static
     {
         $this->heading = $heading;
@@ -47,6 +60,12 @@ class FormSection
     public function style(string $style): static
     {
         $this->style = $style;
+        return $this;
+    }
+
+    public function layout(FormSectionLayoutEnum $layout): static
+    {
+        $this->layout = $layout;
         return $this;
     }
 

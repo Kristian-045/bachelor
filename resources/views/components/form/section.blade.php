@@ -24,7 +24,7 @@
         $style,
         ''=> $type === FormSectionEnum::Default,
         'grid md:grid-cols-2 items-start gap-6'=> $layout === FormSectionLayoutEnum::Grid,
-        'flex' => $layout === FormSectionLayoutEnum::Flex
+        'flex gap-6 items-start' => $layout === FormSectionLayoutEnum::Flex
         ])>
         @foreach($fields as $field)
             <x-form.inputs.field :field="$field"/>

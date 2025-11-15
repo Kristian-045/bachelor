@@ -10,16 +10,16 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class GroupService extends BaseService
 {
-    public static function create(array $data, ?TemporaryUploadedFile $image): ActionResult
+    public static function create(array $data): ActionResult
     {
         if (Gate::denies('create', Group::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(
-            static function () use ($data, $image) {
-                if ($image) {
-                    $data['image_url'] = $image->store('groups', 'public');
+            static function () use ($data) {
+                if (isset($data['image'])) {
+                    $data['image_url'] = $data['image']->store('groups', 'public');
                 }
 
                 return Group::create($data);
@@ -32,19 +32,19 @@ class GroupService extends BaseService
         );
     }
 
-    public static function update(Group $group, array $data, ?TemporaryUploadedFile $image): ActionResult
+    public static function update(Group $group, array $data): ActionResult
     {
         if (Gate::denies('update', $group)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(
-            static function () use ($group, $data, $image) {
-                if ($image) {
+            static function () use ($group, $data) {
+                if (isset($data['image'])) {
                     if ($group->image_url) {
                         Storage::disk('public')->delete($group->image_url);
                     }
-                    $data['image_url'] = $image->store('groups', 'public');
+                    $data['image_url'] = $data['image']->store('groups', 'public');
                 }
                 $group->update($data);
             },

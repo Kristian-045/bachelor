@@ -1,8 +1,13 @@
 <?php
 
+use App\Data\FormSectionEnum;
+use App\Data\FormSectionLayoutEnum;
+use App\Form\FormSection;
+use App\Form\Inputs\FileUpload;
+use App\Form\Inputs\SwitchInput;
+use App\Form\Inputs\TextArea;
+use App\Form\Inputs\TextInput;
 use App\Models\Group;
-use App\Services\GroupService;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
@@ -11,153 +16,91 @@ use Mary\Traits\Toast;
 new class extends Component {
     use WithFileUploads, Toast;
 
-    public ?Group $group = null;
+    public ?Group $group;
+    public array $form_data = [];
+    public array $contact_data = [];
 
-    public ?int $id = null;
-    public string $name = '';
-    public ?TemporaryUploadedFile $image_url = null;
-    public bool $is_public = true;
-    public string $description = '';
-    public string $rules = '';
-    public string $contact_name = '';
-    public string $contact_email = '';
-    public string $contact_phone = '';
+    public bool $is_creating = true;
+
+    public function mount(?Group $group): void
+    {
+        if ($group && $group->exists) {
+            $this->form_data = $group->toArray();
+            $this->contact_data = $group->contact_information;
+            $this->is_creating = false;
+        }
+    }
 
     protected function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'image_url' => 'nullable|image|max:4096',
-            'is_public' => 'boolean',
-            'description' => 'nullable|string',
-            'rules' => 'nullable|string',
-            'contact_name' => 'nullable|string|max:255',
-            'contact_email' => 'nullable|email|max:255',
-            'contact_phone' => 'nullable|string|max:20',
+            'form_data.name' => 'required|string|max:255',
+            'form_data.image' => 'nullable|image|max:4096',
+            'form_data.is_public' => 'boolean',
+            'form_data.description' => 'nullable|string',
+            'form_data.rules' => 'nullable|string',
+            'contact_data.name' => 'nullable|string|max:255',
+            'contact_data.email' => 'nullable|email|max:255',
+            'contact_data.phone' => 'nullable|string|max:20',
         ];
     }
 
-    public function mount(?Group $group): void
+    protected function validationAttributes()
     {
-        if ($group && $group?->exists) {
-            $this->group = $group;
-            $this->id = $group->id;
-            $this->name = $group->name;
-            $this->is_public = $group->is_public;
-            $this->description = $group->description ?? '';
-            $this->rules = $group->rules ?? '';
-
-            $this->contact_name = $group->contact_information['name'] ?? '';
-            $this->contact_email = $group->contact_information['email'] ?? '';
-            $this->contact_phone = $group->contact_information['phone'] ?? '';
-        }
+        return [
+            //todo
+        ];
     }
 
-    public function save(): void
+    public function save()
     {
         $this->validate();
 
-        $data = $this->prepareData();
+        $data = $this->form_data;
+        $data['contact_information'] = $this->contact_data;
 
-        $result = $this->id
-            ? GroupService::update($this->group, $data, $this->image_url)
-            : GroupService::create($data, $this->image_url);
+        $result = $this->is_creating
+            ? \App\Services\GroupService::create($data)
+            : \App\Services\GroupService::update($this->group, $data);
 
         $this->toast(...$result->toToast());
     }
-    private function prepareData(): array
+
+    public function fields(): array
     {
         return [
-            'name' => $this->name,
-            'is_public' => $this->is_public,
-            'description' => $this->description,
-            'rules' => $this->rules,
-            'contact_information' => [
-                'name' => $this->contact_name,
-                'email' => $this->contact_email,
-                'phone' => $this->contact_phone,
-            ],
+            TextInput::make('form_data.name', __('Name'))
+                ->placeholder('Football club')
+                ->required(),
+            FormSection::make([
+                FileUpload::make('form_data.image', __('Image'))->style('truncate'),
+                SwitchInput::make('form_data.is_public', __('Public'))
+            ])->layout(FormSectionLayoutEnum::Flex),
+            TextArea::make('form_data.description', __('Description'))
+                ->placeholder(__('Description')),
+            TextArea::make('form_data.rules', __('Rules'))
+                ->placeholder(__('Rules')),
+            TextInput::make('contact_data.name',
+                __('Contact person') . ' - ' . __('Name'))
+                ->placeholder(__('John Doe')),
+            TextInput::make('contact_data.email',
+                __('Contact person') . ' - ' . __('Email'))
+                ->placeholder(__('name@example.com')),
+            TextInput::make('contact_data.phone',
+                __('Contact person') . ' - ' . __('Phone number'))
+                ->placeholder('+420 123 456 789')
         ];
     }
 }
-
 ?>
 
-<div class="box-padding mb-3">
+<div class="box-padding">
 
-    <div class="flex flex-col items-center">
-        <div class="w-full max-w-[930px] mb-5">
-            <flux:heading size="xl">
-                @if($id)
-                    {{__('Edit group')}}: {{$name}}
-                @else
-                    {{__('Create group')}}
-                @endif
-            </flux:heading>
-        </div>
-        <form wire:submit="save()"
-              class="grid md:grid-cols-2 items-start gap-6 max-w-[930px] w-full ">
-            <flux:input
-                wire:model="name"
-                :label="__('Name')"
-                type="text"
-                required
-                :placeholder="__('Football club')"
-            />
-            <div class="flex gap-6 items-start">
-                <flux:input
-                    wire:model="image_url"
-                    label="{{__('Image')}}"
-                    type="file"
-                    class="grow basis-1/2 truncate "
-                />
-                <flux:field
-                    class="shrink min-w-[80px]">
-                    <flux:label class="pb-2">{{__('Public')}}</flux:label>
-                    <flux:switch wire:model="is_public"/>
-                </flux:field>
-            </div>
-
-            <flux:textarea
-                wire:model="description"
-                :label="__('Description')"
-                type="text"
-                :placeholder="__('Description')"
-            />
-            <flux:textarea
-                wire:model="rules"
-                :label="__('Rules')"
-                type="text"
-                :placeholder="__('Rules')"
-            />
-            <flux:input
-                wire:model="contact_name"
-                :label="__('Contact person') .' - '.__('Name')"
-                type="text"
-                :placeholder="__('John Doe')"
-            />
-            <flux:input
-                wire:model="contact_email"
-                :label="__('Contact person') .' - '.__('Email')"
-                type="text"
-                :placeholder="__('name@example.com')"
-            />
-            <flux:input
-                wire:model="contact_phone"
-                :label="__('Contact person') .' - '.__('Phone number')"
-                type="text"
-                placeholder="+420 123 456 789"
-            />
-
-            <flux:button variant="primary" type="submit" class="w-full mt-[25px]">
-                @if($id)
-                    {{ __('Edit') }}
-                @else
-                    {{ __('Create') }}
-                @endif
-            </flux:button>
-
-        </form>
-
-    </div>
+    <form wire:submit="save" class="space-y-4">
+        <x-form.section :fields="$this->fields()"
+                        :type="FormSectionEnum::Main"
+                        :heading="$is_creating?__('Create group'):__('Edit group')"
+                        :button_text="$is_creating?__('Create'):__('Edit')"
+        />
+    </form>
 </div>
