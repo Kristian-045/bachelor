@@ -76,11 +76,9 @@ new class extends Component {
         const rect = component.getBoundingClientRect();
         const relativeY = event.clientY - rect.top;
 
-        const startY = snapToInterval(relativeY, true);
-
         alpine.isDragging = true;
-        component._dragStartY = startY;
-        component._dragCurrentY = startY;
+        component._dragStartY = relativeY;
+        component._dragCurrentY = relativeY;
 
         updateDragPosition(alpine, component);
     });
@@ -91,9 +89,7 @@ new class extends Component {
 
         const alpine = Alpine.$data(component);
         const rect = component.getBoundingClientRect();
-        const relativeY = event.clientY - rect.top;
-
-        component._dragCurrentY = snapToInterval(relativeY);
+        component._dragCurrentY = event.clientY - rect.top;
         updateDragPosition(alpine, component);
     });
 
@@ -104,19 +100,7 @@ new class extends Component {
             const alpine = Alpine.$data(component);
 
             if (!alpine.isDragging) return;
-
             alpine.isDragging = false;
-            const {intervalHeight} = CalendarMetrics;
-
-            // On click set time for one hour
-            if (alpine.dragHeight < intervalHeight) {
-                let [hours, minutes] = String(alpine.dragStartTime).split(":").map(Number);
-                if(alpine.endTime === hours+1 && minutes===30){
-                    alpine.dragEndTime = `${String(hours + 1).padStart(2, "0")}:00`;
-                }else{
-                    alpine.dragEndTime = `${String(hours + 1).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
-                }
-            }
 
             // Set data in form for reservation
             const reservationModal = Livewire.getByName('components.reservation.form-modal')[0];
@@ -133,22 +117,34 @@ new class extends Component {
         });
     });
 
-    function snapToInterval(pixels, start = false) {
+    function snapToInterval(pixels, roundingMethod = 'round') {
         const {intervalHeight} = CalendarMetrics;
         const snapHour = (pixels) / intervalHeight;
-        return start ? Math.floor(snapHour) * intervalHeight : Math.round(snapHour) * intervalHeight;
+
+        if (roundingMethod === 'floor') {
+            return Math.floor(snapHour) * intervalHeight;
+        }
+        if (roundingMethod === 'ceil') {
+            return Math.ceil(snapHour) * intervalHeight;
+        }
+        return Math.round(snapHour) * intervalHeight;
     }
 
     function updateDragPosition(alpine, component) {
-        const start = Math.min(component._dragStartY, component._dragCurrentY);
-        const end = Math.max(component._dragStartY, component._dragCurrentY);
+        const {_dragStartY, _dragCurrentY} = component;
 
-        alpine.dragTop = start;
-        alpine.dragHeight = end - start;
+        const startPixels = Math.min(_dragStartY, _dragCurrentY);
+        const endPixels = Math.max(_dragStartY, _dragCurrentY);
+
+        const startPosition = snapToInterval(startPixels, 'floor');
+        const endPosition = snapToInterval(endPixels, 'ceil');
+
+        alpine.dragTop = startPosition;
+        alpine.dragHeight = endPosition - startPosition;
 
         // Calculate times
-        alpine.dragStartTime = pixelsToTime(start, alpine.startTime);
-        alpine.dragEndTime = pixelsToTime(end, alpine.startTime);
+        alpine.dragStartTime = pixelsToTime(startPosition, alpine.startTime);
+        alpine.dragEndTime = pixelsToTime(endPosition, alpine.startTime);
     }
 
     function pixelsToTime(pixels, startTime) {
