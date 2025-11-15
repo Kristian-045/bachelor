@@ -9,12 +9,9 @@ use Livewire\Volt\Volt;
 Volt::route('/', 'home')->name('home');
 
 Route::get('test', function () {
-
-    return \App\Models\Reservation::latest('end_time')
-        ->where('sport_field_id',1)
-        ->first()
-        ?->end_time;
 });
+
+Volt::route('test-form','reservation.test-form');
 
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');

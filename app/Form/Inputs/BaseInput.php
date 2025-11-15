@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Form\Inputs;
+
+abstract class BaseInput
+{
+    protected string $name;
+    protected ?string $label = null;
+    protected bool $required = false;
+    protected bool $readonly = false;
+    protected array $attributes = [];
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getLabel(): ?string
+    {
+        return $this->label;
+    }
+
+    public function isRequired(): bool
+    {
+        return $this->required;
+    }
+
+    public function isReadonly(): bool
+    {
+        return $this->readonly;
+    }
+
+    public function getAttributes(): array
+    {
+        return $this->attributes;
+    }
+
+    public static function make(string $name, ?string $label = null): static
+    {
+        $instance = new static();
+        $instance->name = $name;
+        $instance->label = $label ?? $name;
+        return $instance;
+    }
+
+    public function placeholder(string $placeholder): static
+    {
+        $this->attributes['placeholder'] = $placeholder;
+        return $this;
+    }
+
+    public function required(bool $required = true): static
+    {
+        $this->required = $required;
+        return $this;
+    }
+
+    public function optional(bool $required = false): static
+    {
+        $this->required = $required;
+        return $this;
+    }
+
+    public function readonly(bool $readonly = true): static
+    {
+        $this->readonly = $readonly;
+        return $this;
+    }
+
+    abstract function component(): string;
+}

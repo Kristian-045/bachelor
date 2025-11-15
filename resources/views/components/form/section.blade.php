@@ -1,0 +1,40 @@
+@php use App\Data\FormSectionEnum;use App\Data\FormSectionLayoutEnum; @endphp
+@props([
+    'fields',
+    'type',
+    'size',
+    'heading',
+    'button_text',
+    'layout'=>FormSectionLayoutEnum::Grid,
+    'style'=>''
+])
+@php
+    $size = $type===FormSectionEnum::Main ? 'xl' : 'lg';
+@endphp
+<div @class(['max-w-[930px] w-full mx-auto'=>$type=== FormSectionEnum::Main])>
+    @if(isset($heading))
+        <div class=" mb-5">
+            <flux:heading :size="$size">
+                {{$heading}}
+            </flux:heading>
+        </div>
+    @endif
+
+    <div @class([
+        $style,
+        ''=> $type === FormSectionEnum::Default,
+        'grid md:grid-cols-2 items-start gap-6'=> $layout === FormSectionLayoutEnum::Grid,
+        'flex' => $layout === FormSectionLayoutEnum::Flex
+        ])>
+        @foreach($fields as $field)
+            <x-form.inputs.field :field="$field"/>
+        @endforeach
+        @if($type === FormSectionEnum::Main)
+            <div class="flex items-end h-full">
+                <flux:button variant="primary" type="submit" class="w-full">
+                    {{$button_text}}
+                </flux:button>
+            </div>
+        @endif
+    </div>
+</div>
