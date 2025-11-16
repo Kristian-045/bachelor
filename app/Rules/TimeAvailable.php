@@ -20,13 +20,16 @@ class TimeAvailable implements ValidationRule, DataAwareRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $reservation = $this->data['reservation'] ?? [];
+        $reservation = $this->data['reservation_data'] ?? [];
 
         $startDateTime = Carbon::parse($reservation['date'] . ' ' . $reservation['start_time']);
         $endDateTime = Carbon::parse($reservation['date'] . ' ' . $reservation['end_time']);
 
+        $reservationId = $reservation['id'] ?? null;
+
         $conflict = Reservation::where('sport_field_id', $reservation['sport_field_id'])
-            ->where(function ($q) use ($startDateTime,$endDateTime) {
+            ->where('id', '!=', $reservationId)
+            ->where(function ($q) use ($startDateTime, $endDateTime) {
                 $q->where('start_time', '<', $endDateTime)
                     ->where('end_time', '>', $startDateTime);
             })

@@ -28,6 +28,13 @@ class ReservationPolicy
         return $this->canManageReservation($user, $reservation);
     }
 
+    public function update(?User $user, array $updated_reservation, Reservation $old_reservation): bool
+    {
+        // todo add for guest update via link
+        return $this->canManageReservation($user, $updated_reservation)
+            && $this->canManageReservation($user, $old_reservation->toArray());
+    }
+
     private function canManageReservation(User $user, array $reservation): bool
     {
         // User can manage all reservation

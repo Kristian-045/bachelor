@@ -13,7 +13,7 @@ class ReservationService extends BaseService
 {
     public static function create(array $data): ActionResult
     {
-        if(Gate::denies('create', [Reservation::class,$data])) {
+        if (Gate::denies('create', [Reservation::class, $data])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
@@ -28,6 +28,22 @@ class ReservationService extends BaseService
         );
     }
 
+    public static function update(Reservation $reservation,array $data): ActionResult
+    {
+        if (Gate::denies('update', [Reservation::class, $data, $reservation])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
+        $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
+        unset($data['date']);
+
+        return self::tryAction(
+            fn() => $reservation->update($data),
+            __('toast.reservation_created_successfully'),
+            __('toast.failed_to_create_reservation')
+        );
+    }
     public static function getReserverOptions(): array
     {
         if (!auth()->check()) {
@@ -37,9 +53,8 @@ class ReservationService extends BaseService
         $user = auth()->user();
         $reservers = [
             [
-                'type' => User::class,
-                'id' => $user->id,
-                'name' => $user->name
+                'id' => $user->id . ':' . User::class,
+                'name' => __('You').' - '. $user->name
             ]
         ];
 
@@ -52,14 +67,24 @@ class ReservationService extends BaseService
                 ->pluck('group');
 
         $groupOptions = $groups->map(fn($group) => [
-            'type' => Group::class,
-            'id' => $group->id,
-            'name' => $group->name
+            'id' => $group->id . ':' . Group::class,
+            'name' => __('Group') . ' - ' . $group->name
         ])->toArray();
 
         return array_merge($reservers, $groupOptions);
     }
 
+    public static function getTimeOptions(): array
+    {
+        $data = [];
+        $config_start_time = config('reservation.start_time_hour');
+        $config_end_time = config('reservation.end_time_hour');
+        for ($i = $config_start_time; $i < $config_end_time; $i++) {
+            $data[] = ['id' => sprintf('%02d:00', $i)];
+            $data[] = ['id' => sprintf('%02d:30', $i)];
+        }
+        return $data;
+    }
 
 
 }

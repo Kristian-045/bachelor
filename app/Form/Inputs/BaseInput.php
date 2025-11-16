@@ -82,6 +82,5 @@ abstract class BaseInput
         $this->attributes['style'] = $style;
         return $this;
     }
-
     abstract function component(): string;
 }

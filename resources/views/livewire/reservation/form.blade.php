@@ -1,62 +1,44 @@
 <?php
 
+
+use App\Data\FormSectionEnum;
+use App\Data\FormSectionLayoutEnum;
+use App\Form\FormSection;
+use App\Form\Inputs\Select;
+use App\Form\Inputs\TextInput;
 use App\Http\Requests\ReservationRequest;
-use App\Models\Group;
+use App\Models\Guest;
 use App\Models\Reservation;
-use App\Models\Role;
 use App\Models\SportField;
 use App\Models\User;
 use App\Services\GuestService;
 use App\Services\ReservationService;
-use Illuminate\Support\Collection;
-use Livewire\Attributes\On;
+use Carbon\Carbon;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
 
 new class extends Component {
     use Toast;
 
-    public ?int $id = null;
-    public array $reservation =[];
+    public bool $is_creating = true;
+    public Reservation $reservation;
+    public array $reservation_data = [];
+    public array $guest_data = [];
 
-    public array $guest = [
-        'name' => '',
-        'email' => '',
-        'phone' => '',
-    ];
+    public array $options = [];
 
-    public array $reserver_options = [];
-    public ?string $reserver_selected_option;
-    public Collection $sport_field_options;
-
-    public int $config_start_time;
-    public int $config_end_time;
-    public array $time_options = [];
-
-    public function mount(array $reservation = []): void
+    public function mount(?Reservation $reservation = null,
+                          ?array       $default_values = []): void
     {
-        $this->reservation = array_merge([
-            'reserver_id' => null,
-            'reserver_type' => null,
-            'sport_field_id' => null,
-            'date' => null,
-            'start_time' => null,
-            'end_time' => null,
-            'notes' => null,
-        ], $this->reservation);
-
-        $this->config_start_time = config('reservation.start_time_hour');
-        $this->config_end_time = config('reservation.end_time_hour');
-        for ($i = $this->config_start_time; $i < $this->config_end_time; $i++) {
-            $this->time_options[] = ['id' => sprintf('%02d:00', $i)];
-            $this->time_options[] = ['id' => sprintf('%02d:30', $i)];
+        if ($reservation && $reservation->exists) {
+            $this->reservation_data = $reservation->toArray();
+            $this->is_creating = false;
         }
-        $this->time_options[] = ['id' => sprintf('%02d:00', $this->config_end_time)];
+        if ($default_values) {
+           $this->reservation_data =  array_merge($this->reservation_data, $default_values);
+        }
 
-        $this->reserver_options = ReservationService::getReserverOptions();
-        $this->sport_field_options = SportField::all();
-
-        $this->setDefaultValues();
+        $this->setData();
     }
 
     public function rules(): array
@@ -64,174 +46,127 @@ new class extends Component {
         return (new ReservationRequest())->rules();
     }
 
-    public function validationAttributes():array
+    public function validationAttributes(): array
     {
-        return (new ReservationRequest());
+        return (new ReservationRequest())->validationAttributes();
     }
 
-    private function setDefaultValues(): void
+    public function fields(): array
     {
-        if (!$this->reservation['start_time']) {
-            $this->reservation['start_time'] = sprintf('%02d:00', $this->config_start_time);
-        }
-        if (!$this->reservation['end_time']) {
-            $this->reservation['end_time'] = date('H:i', strtotime($this->reservation['start_time'] . ' +1 hour'));
-        }
-        if (!$this->reservation['sport_field_id']) {
-            $this->reservation['sport_field_id'] = $this->sport_field_options[0]?->id ?? null;
+        $reserver_fields;
+        if (auth()->check()) {
+            $reserver_fields = FormSection::make([
+                Select::make('reservation_data.reserver', __('For'))
+                    ->options($this->options['reservers']),
+            ])->style('md:col-span-2');
+        } else {
+            $reserver_fields = FormSection::make([
+                TextInput::make('guest.name', __('Name'))
+                    ->placeholder(__('John Doe'))
+                    ->required(),
+                TextInput::make('guest.email', __('Email'))
+                    ->placeholder(__('example@example.com'))
+                    ->required(),
+                TextInput::make('guest.phone', __('Phone number'))
+                    ->placeholder(__('0998 765 432 210'))
+                    ->required(),
+            ])->heading(
+                __('Enter guest details') . ' ' . __('or') . ' ' .
+                '<a class="underline" href="' . route('login') . '">' . __('Login') . '</a>')
+                ->style('md:col-span-2 border-b border-base-200 pb-6');
         }
 
-        if ($this->reserver_options)
-        if (!$this->reservation['reserver_id'] || !$this->reservation['reserver_type']) {
-            $this->reservation['reserver_id'] = auth()->id();
-            $this->reservation['reserver_type'] = User::class;
+        return [
+            $reserver_fields,
+            TextInput::make('reservation_data.date', __('Date'))
+                ->type('date'),
+            FormSection::make([
+                Select::make('reservation_data.start_time', __('Start time'))
+                    ->options($this->options['time'])
+                    ->option_label('id')
+                    ->icon('o-clock'),
+                Select::make('reservation_data.end_time', __('End time'))
+                    ->options($this->options['time'])
+                    ->option_label('id')
+                    ->icon('o-clock'),
+            ])->layout(FormSectionLayoutEnum::Flex),
+            Select::make('reservation_data.sport_field_id', __('Sport field'))
+                ->options($this->options['sport_fields'])
+        ];
+    }
+
+    private function setData(): void
+    {
+        // time
+        $this->options['time'] = ReservationService::getTimeOptions();
+        if (isset($this->reservation_data['start_time'])) {
+            $this->reservation_data['date'] = Carbon::parse($this->reservation_data['start_time'])->format('Y-m-d');
+            $this->reservation_data['start_time'] = Carbon::parse($this->reservation_data['start_time'])->format('H:i');
+        }else{
+            $this->reservation_data['date'] = Carbon::now()->format('Y-m-d');
         }
-        $this->reserver_selected_option = $this->reservation['reserver_id'] . ':' . $this->reservation['reserver_type'];
+        if (isset($this->reservation_data['end_time'])) {
+            $this->reservation_data['end_time'] = Carbon::parse($this->reservation_data['end_time'])->format('H:i');
+        }
+        $this->reservation_data['start_time'] ??= $this->options['time'][0]['id'];
+        $this->reservation_data['end_time'] ??= $this->options['time'][2]['id'];
+
+        // reservers
+        $this->options['reservers'] = ReservationService::getReserverOptions();
+        $this->reservation_data['reserver_id']   ??= auth()->id();
+        $this->reservation_data['reserver_type'] ??= User::class;
+
+        $this->reservation_data['reserver'] =
+            $this->reservation_data['reserver_id'] . ':' .
+            $this->reservation_data['reserver_type'];
+
+        // sport fields
+        $this->options['sport_fields'] = SportField::all();
+        $this->reservation_data['sport_field_id'] ??=
+            $this->options['sport_fields'][0]?->id;
     }
 
     public function save()
     {
         $this->validate();
+        if ($this->is_creating && !auth()->check()) $this->createGuest();
 
-        if (!auth()->check()) $this->createGuest();
+        $result = $this->is_creating
+            ? ReservationService::create($this->reservation_data)
+            : ReservationService::update($this->reservation, $this->reservation_data);
 
-        $result = ReservationService::create($this->reservation);
         $this->toast(...$result->toToast());
 
         $this->dispatch('close-create-reservation');
+    }
+
+    public function updatedReservationDataReserver($value): void
+    {
+        [$id, $type] = explode(':', $value);
+        $this->reservation['reserver_id'] = $id;
+        $this->reservation['reserver_type'] = $type;
+    }
+
+    public function updatedReservationDataSportFieldId($value): void
+    {
+        $this->reservation_data['sport_field_id'] = (int)$value;
     }
 
     public function createGuest(): void
     {
         $guest_id = GuestService::create($this->guest)->id;
         $this->reservation['reserver_id'] = $guest_id;
-        $this->reservation['reserver_type'] = \App\Models\Guest::class;
-    }
-
-    public function updatedReservationSportFieldId($value): void
-    {
-        $this->reservation['sport_field_id'] = (int)$value;
-    }
-
-    public function updatedReserverSelectedOption($value): void
-    {
-        [$id, $type] = explode(':', $value);
-        $this->reservation['reserver_id'] = $id;
-        $this->reservation['reserver_type'] = $type;
+        $this->reservation['reserver_type'] = Guest::class;
     }
 }
 ?>
 
-<div class="box-padding mb-3" wire:id="reservation-form">
-    <div class="flex flex-col items-center">
-        <div class="w-full max-w-[930px] mb-5">
-            <flux:heading size="xl">
-                @if($id)
-                    {{__('Edit reservation')}}
-                @else
-                    {{__('Create reservation')}}
-                @endif
-            </flux:heading>
-        </div>
-        <form wire:submit="save()"
-              class="grid md:grid-cols-2 items-start gap-6 max-w-[930px] w-full ">
-
-
-            <div class="md:col-span-2">
-                @auth
-                    <div class=" md:w-1/2 ">
-                        <flux:label class="pb-[5px]">{{__('For')}}</flux:label>
-                        <flux:select wire:model="reserver_selected_option">
-                            @foreach($reserver_options as $reserver)
-                                <flux:select.option
-                                    value="{{$reserver['id'].':'.$reserver['type']}}">
-                                    @if($reserver['type']===Group::class)
-                                        {{__('Group')}} -
-                                    @else
-                                        {{__('You')}} -
-                                    @endif
-                                    {{$reserver['name']}}
-                                </flux:select.option>
-                            @endforeach
-                        </flux:select>
-                    </div>
-                @endauth
-                @guest
-                    <flux:heading size="lg" class="pb-3">
-                        {{__('Enter guest details').' '.__('or')}}
-                        <a class="underline" href="{{route('login')}}">{{__('Login')}}</a>
-                    </flux:heading>
-                    <div class="grid md:grid-cols-2 gap-6">
-                        <flux:input
-                            wire:model="guest.name"
-                            :label="__('Name')"
-                            type="text"
-                            required
-                            :placeholder="__('Adam Novák')"
-                        />
-                        <flux:input
-                            wire:model="guest.email"
-                            :label="__('Email')"
-                            type="email"
-                            required
-                            :placeholder="__('adam@example.com')"
-                        />
-                        <flux:input
-                            wire:model="guest.phone"
-                            :label="__('Phone number')"
-                            type="tel"
-                            required
-                            :placeholder="__('0998 765 432 210')"
-                        />
-                    </div>
-                @endguest
-                <flux:separator class="mt-6"/>
-            </div>
-            <flux:input
-                wire:model="reservation.date"
-                :label="__('Date')"
-                type="date"
-                required
-            />
-
-            <div class="flex gap-6 items-start">
-                <div class="max-w-1/2">
-                    <flux:label class="pb-[5px]">{{__('Start time')}}</flux:label>
-                    <x-mary-select class="bg-base-200 text-muted mary-input-icon"
-                                   wire:model="reservation.start_time"
-                                   option-label="id"
-                                   :options="$time_options"
-                                   icon="o-clock"/>
-                </div>
-                <div class="max-w-1/2">
-                    <flux:label class="pb-[5px]">{{__('End time')}}</flux:label>
-                    <x-mary-select class="bg-base-200 text-muted mary-input-icon"
-                                   wire:model="reservation.end_time"
-                                   :options="$time_options"
-                                   option-label="id"
-                                   icon="o-clock"/>
-                </div>
-            </div>
-
-            <div>
-                <flux:label class="pb-[5px]">{{__('Sport field')}}</flux:label>
-                <flux:select wire:model="reservation.sport_field_id">
-                    @foreach($sport_field_options as $sport_field)
-                        <flux:select.option value="{{$sport_field->id}}">
-                            {{$sport_field->name}}
-                        </flux:select.option>
-                    @endforeach
-
-                </flux:select>
-            </div>
-
-            <flux:button variant="primary" type="submit" class="w-full mt-[25px]">
-                @if($id)
-                    {{ __('Edit') }}
-                @else
-                    {{ __('Create') }}
-                @endif
-            </flux:button>
-        </form>
-    </div>
+<div class="box-padding">
+    <form wire:submit="save">
+        <x-form.section :fields="$this->fields()"
+                        :type="FormSectionEnum::Main"
+                        :heading="$is_creating?__('Create reservation'):__('Edit reservation')"
+                        :button_text="$is_creating?__('Create'):__('Edit')"
+        />
+    </form>
 </div>

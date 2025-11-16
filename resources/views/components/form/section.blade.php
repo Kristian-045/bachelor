@@ -11,17 +11,22 @@
 @php
     $size = $type===FormSectionEnum::Main ? 'xl' : 'lg';
 @endphp
-<div @class(['max-w-[930px] w-full mx-auto'=>$type=== FormSectionEnum::Main])>
+<div @class([
+    'max-w-[930px] w-full mx-auto'=>$type=== FormSectionEnum::Main,
+    $style
+])>
     @if(isset($heading))
-        <div class=" mb-5">
+        <div @class([
+        'mb-5'=>$size==='xl',
+        'mb-3'=>$size==='lg'
+        ]) >
             <flux:heading :size="$size">
-                {{$heading}}
+                {!! $heading !!}
             </flux:heading>
         </div>
     @endif
 
     <div @class([
-        $style,
         ''=> $type === FormSectionEnum::Default,
         'grid md:grid-cols-2 items-start gap-6'=> $layout === FormSectionLayoutEnum::Grid,
         'flex gap-6 items-start' => $layout === FormSectionLayoutEnum::Flex

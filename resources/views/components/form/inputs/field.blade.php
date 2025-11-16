@@ -32,11 +32,22 @@
         :placeholder="$field->getPlaceholder()"
         :class="$field->getStyle()"
     />
+@elseif($field->component() === 'mary-select')
+    <div>
+        <flux:label class="pb-[5px]">{{ $field->getLabel() }}</flux:label>
+        <x-mary-select class="bg-base-200 text-muted mary-input-icon col-span-2"
+                       wire:model="{{$field->getName()}}"
+                       :option-value="$field->getOptionValue()"
+                       :option-label="$field->getOptionLabel()"
+                       :options="$field->getOptions()"
+                       :icon="$field->getIcon()"/>
+    </div>
 @elseif($field->component() === 'section')
     <x-form.section :fields="$field->getFields()"
                     :type="$field->getType()"
                     :heading="$field->getHeading()"
                     :class="$field->getStyle()"
                     :layout="$field->getLayout()"
+                    :style="$field->getStyle()"
     />
 @endif

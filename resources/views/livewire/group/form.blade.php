@@ -85,8 +85,7 @@ new class extends Component {
 ?>
 
 <div class="box-padding">
-
-    <form wire:submit="save" class="space-y-4">
+    <form wire:submit="save">
         <x-form.section :fields="$this->fields()"
                         :type="FormSectionEnum::Main"
                         :heading="$is_creating?__('Create group'):__('Edit group')"

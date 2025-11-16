@@ -107,9 +107,9 @@ new class extends Component {
             const reservationForm = Livewire.getByName('reservation.form')[0];
             if (reservationModal && reservationForm) {
                 reservationModal.set('open_create_reservation', true);
-                reservationForm.set('reservation.date', alpine.date)
-                reservationForm.set('reservation.start_time', alpine.dragStartTime)
-                reservationForm.set('reservation.end_time', alpine.dragEndTime)
+                reservationForm.set('reservation_data.date', alpine.date)
+                reservationForm.set('reservation_data.start_time', alpine.dragStartTime)
+                reservationForm.set('reservation_data.end_time', alpine.dragEndTime)
             }
             // Reset
             component._dragStartY = 0;

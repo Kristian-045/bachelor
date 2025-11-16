@@ -11,7 +11,7 @@ class FormSection
     protected ?string $style;
     protected array $fields = [];
     protected FormSectionEnum $type;
-    protected FormSectionLayoutEnum $layout;
+    protected FormSectionLayoutEnum $layout = FormSectionLayoutEnum::Grid;
 
     public function component(): string
     {
