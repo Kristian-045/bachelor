@@ -14,7 +14,7 @@ use Livewire\Volt\Component;
 
 new class extends Component {
 
-    public ?array $filter_reservers = [];
+    public ?array $reservers = [];
     public ?string $reserver_type = null;
     public ?int $reserver_id = null;
     public ?int $sport_field_id = null;
@@ -23,7 +23,7 @@ new class extends Component {
     public function mount($reserver_type = null,
                           $reserver_id = null,
                           $sport_field_id = null,
-                          $filter_reservers=[]): void
+                          $reservers=[]): void
     {
     }
 };
@@ -35,7 +35,7 @@ new class extends Component {
         :reserver_id="$reserver_id"
         :sport_field_id="$sport_field_id"/>
     <livewire:components.calendar.week-calendar
-        :filter_reservers="$filter_reservers"
+        :reservers="$reservers"
         :reserver_type="$reserver_type"
         :reserver_id="$reserver_id"
         :sport_field_id="$sport_field_id"/>

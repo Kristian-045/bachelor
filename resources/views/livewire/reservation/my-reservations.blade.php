@@ -37,7 +37,7 @@ class extends Component {
             <livewire:components.calendar.calendar
                 :reserver_type="\App\Models\User::class"
                 :reserver_id="auth()->user()->id"
-                :filter_reservers="$filter_reservers"
+                :reservers="$filter_reservers"
             />
         </div>
     </x-slot:content>

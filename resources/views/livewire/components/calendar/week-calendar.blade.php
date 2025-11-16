@@ -17,8 +17,7 @@ new class extends Component {
     public int $start_time_hour;
     public int $end_time_hour;
 
-    public array $auth_reservation = [];
-    public ?array $filter_reservers = [];
+    public ?array $reservers = [];
     public ?string $reserver_type = null;
     public ?int $reserver_id = null;
     public ?int $sport_field_id = null;
@@ -39,7 +38,7 @@ new class extends Component {
     public function mount($reserver_type = null,
                           $reserver_id = null,
                           $sport_field_id = null,
-                          $filter_reservers = null): void
+                          $reservers = null): void
     {
         $this->setTimeHours();
     }
@@ -47,7 +46,7 @@ new class extends Component {
     public function with(): array
     {
         $calendar = new CalendarService(
-            reservers: $this->filter_reservers,
+            reservers: $this->reservers,
             reserver_type: $this->reserver_type,
             reserver_id: $this->reserver_id,
             sport_field_id: $this->sport_field_id,

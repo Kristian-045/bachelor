@@ -9,6 +9,7 @@ use Carbon\CarbonInterface;
 class CalendarService
 {
 
+    // todo fix now working only for 2 cols for 3 column is wrong index is ok
     public function __construct(
         private readonly ?array  $reservers = null,
         private readonly ?string $reserver_type = null,
