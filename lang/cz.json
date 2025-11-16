@@ -58,5 +58,13 @@
     "from": "z",
     "results": "výsledků",
     "Enter guest details": "Zadajte údaje o rezervujúcom",
-    "or": "alebo"
+    "or": "alebo",
+    "name": "jmeno",
+    "image": "obrázek",
+    "is_public": "veřejné",
+    "description": "popis",
+    "rules": "pravidla",
+    "contact name": "kontaktní jméno",
+    "contact email": "kontaktní email",
+    "contact phone": "kontaktní telefon"
 }

@@ -7,6 +7,7 @@ use App\Form\Inputs\FileUpload;
 use App\Form\Inputs\SwitchInput;
 use App\Form\Inputs\TextArea;
 use App\Form\Inputs\TextInput;
+use App\Http\Requests\GroupRequest;
 use App\Models\Group;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Volt\Component;
@@ -33,23 +34,12 @@ new class extends Component {
 
     protected function rules(): array
     {
-        return [
-            'form_data.name' => 'required|string|max:255',
-            'form_data.image' => 'nullable|image|max:4096',
-            'form_data.is_public' => 'boolean',
-            'form_data.description' => 'nullable|string',
-            'form_data.rules' => 'nullable|string',
-            'contact_data.name' => 'nullable|string|max:255',
-            'contact_data.email' => 'nullable|email|max:255',
-            'contact_data.phone' => 'nullable|string|max:20',
-        ];
+        return (new GroupRequest())->rules();
     }
 
-    protected function validationAttributes()
+    protected function validationAttributes(): array
     {
-        return [
-            //todo
-        ];
+        return (new GroupRequest())->validationAttributes();
     }
 
     public function save()
