@@ -39,12 +39,22 @@ class ReservationRequest extends FormRequest
         return $rules;
     }
 
-
-    public function messages(): array
+    public function validationAttributes(): array
     {
         return [
-            // todo not completed
-            'reservation.end_time.after' => __('The End time must be after the Start time.'),
+            'reservation.sport_field_id' => __('sport field'),
+            'reservation.date' => __('date'),
+            'reservation.start_time' => __('start time'),
+            'reservation.end_time' => __('end time'),
+            'reservation.notes' => __('notes'),
+            'reservation.reserver_id' => __('reserver id'),
+            'reservation.reserver_type' => __('reserver type'),
+
+            // Guest attributes
+            'guest.name' => __('guest name'),
+            'guest.email' => __('guest email'),
+            'guest.phone' => __('guest phone'),
         ];
     }
+
 }

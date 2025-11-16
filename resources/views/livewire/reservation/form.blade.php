@@ -64,11 +64,10 @@ new class extends Component {
         return (new ReservationRequest())->rules();
     }
 
-    public function messages(): array
+    public function validationAttributes():array
     {
-        return (new ReservationRequest())->messages();
+        return (new ReservationRequest());
     }
-
 
     private function setDefaultValues(): void
     {
