@@ -4,6 +4,7 @@ use App\Data\FormSectionEnum;
 use App\Data\FormSectionLayoutEnum;
 use App\Form\FormSection;
 use App\Form\Inputs\FileUpload;
+use App\Form\Inputs\OpeningHoursInput;
 use App\Form\Inputs\Select;
 use App\Form\Inputs\TextArea;
 use App\Form\Inputs\TextInput;
@@ -60,27 +61,44 @@ new class extends Component {
                     ->options($this->options['booking_durations'])
                     ->icon('o-clock'),
             ]),
-
-
             FormSection::make([
-                TextInput::make('form_data.contact_information.name', __('Contact person') . ' - ' . __('Name')),
-                TextInput::make('form_data.contact_information.email', __('Contact person') . ' - ' . __('Email'))
-                    ->type('email'),
-                TextInput::make('form_data.contact_information.phone', __('Contact person') . ' - ' . __('Phone number'))
-            ])->style('md:col-span-2 py-6 border-y border-base-200'),
+                OpeningHoursInput::make('form_data.opening_hours.1')
+                    ->dayIndex(1),
+                OpeningHoursInput::make('form_data.opening_hours.1')
+                    ->dayIndex(2),
+                OpeningHoursInput::make('form_data.opening_hours.1')
+                    ->dayIndex(3),
+                OpeningHoursInput::make('form_data.opening_hours.1')
+                    ->dayIndex(4),
+                OpeningHoursInput::make('form_data.opening_hours.1')
+                    ->dayIndex(5),
+                OpeningHoursInput::make('form_data.opening_hours.1')
+                    ->dayIndex(6),
+                OpeningHoursInput::make('form_data.opening_hours.1')
+                    ->dayIndex(0),
+            ])->style('py-6 border-y border-base-200')
+                ->layoutStyle('!grid-cols-1 md:grid-cols-2')
+                ->heading(__('Opening hours')),
 
             FormSection::make([
                 FormSection::make([
-                    TextInput::make('form_data.s')
-                ])->layout(FormSectionLayoutEnum::Flex)
-                ->style('md:col-span-2 ')
-            ])->style('md:col-span-2 pb-6 border-b border-base-200'),
-
-            TextArea::make('form_data.description', __('Description'))
-                ->placeholder(__('Description')),
-            TextArea::make('form_data.rules', __('Rules'))
-                ->placeholder(__('Rules'))
+                    TextInput::make('form_data.contact_information.name', __('Name')),
+                    TextInput::make('form_data.contact_information.email', __('Email'))
+                        ->type('email'),
+                    TextInput::make('form_data.contact_information.phone', __('Phone number')),
+                ])->style('pb-6 md:py-6 border-b md:border-y border-base-200')
+                    ->layoutStyle('!grid-cols-1 md:grid-cols-2')
+                    ->heading(__('Contact person')),
+                TextArea::make('form_data.description', __('Description'))
+                    ->placeholder(__('Description')),
+            ])->style('')
+                ->layoutStyle('!grid-cols-1 md:grid-cols-2'),
         ];
+    }
+
+    public function save()
+    {
+        dd($this->form_data);
     }
 }
 ?>

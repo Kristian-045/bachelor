@@ -20,6 +20,7 @@ class SportFieldFactory extends Factory
         'Swimming Pool',
         'Fitness Studio',
     ];
+
     /**
      * Define the model's default state.
      *
@@ -35,13 +36,13 @@ class SportFieldFactory extends Factory
             'capacity' => $this->faker->numberBetween(2, 50),
             'hourly_rate' => $this->faker->numberBetween(1, 15),
             'opening_hours' => [
-                ['8:00', '18:00'],
-                ['8:00', '16:00'],
-                ['8:00', '17:00'],
-                ['8:00', '18:00'],
-                ['8:00', '18:00'],
-                ['8:00', '18:00'],
-                ['8:00', '18:00'],
+                ['open' => '08:00', 'close' => '18:00', 'closed' => false],
+                ['open' => '08:00', 'close' => '16:00', 'closed' => false],
+                ['open' => '08:00', 'close' => '17:00', 'closed' => false],
+                ['open' => '08:00', 'close' => '18:00', 'closed' => false],
+                ['open' => '08:00', 'close' => '18:00', 'closed' => false],
+                ['open' => '08:00', 'close' => '18:00', 'closed' => false],
+                ['open' => '08:00', 'close' => '18:00', 'closed' => false],
             ],
             'min_booking_duration' => $this->faker->randomElement([30, 60]),
             'max_booking_duration' => $this->faker->randomElement([60, 120]),

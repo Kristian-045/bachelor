@@ -51,11 +51,11 @@ class ReservationFactory extends Factory
         $start = $start->addMinutes(30 * $this->faker->numberBetween(0, 10));
 
         // get opening hours of facility
-        [$open_hour, $close_hour] =  $sportField->opening_hours[$start->dayOfWeek];
+        $close_hour =  $sportField->opening_hours[$start->dayOfWeek]['close'];
         $close_date_time = $start->copy()->setTimeFromTimeString($close_hour);
 
         if ($start->diffInMinutes($close_date_time, false) < 90) {
-            [$open_hour, $close_hour] = $sportField->opening_hours[$start->addDay()->dayOfWeek];
+            $open_hour= $sportField->opening_hours[$start->addDay()->dayOfWeek]['open'];
             $start = $start->setTimeFromTimeString($open_hour);
         }
 

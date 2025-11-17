@@ -6,7 +6,8 @@
     'heading',
     'button_text',
     'layout'=>FormSectionLayoutEnum::Grid,
-    'style'=>''
+    'style'=>'',
+    'layout_style'=>''
 ])
 @php
     $size = $type===FormSectionEnum::Main ? 'xl' : 'lg';
@@ -27,6 +28,7 @@
     @endif
 
     <div @class([
+        $layout_style,
         'grid md:grid-cols-2 items-start gap-6'=> $type === FormSectionEnum::Main,
         'grid grid-cols-2 items-start gap-6'=> $layout === FormSectionLayoutEnum::Grid && $type != FormSectionEnum::Main,
         'flex gap-6 items-start' => $layout === FormSectionLayoutEnum::Flex

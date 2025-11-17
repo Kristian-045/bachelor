@@ -22,7 +22,9 @@
     />
 @elseif($field->component() === 'flux:switch')
     <flux:field :class="$field->getStyle()">
-        <flux:label class="pb-2">{{$field->getLabel()}}</flux:label>
+        @if($field->isWithLabel())
+            <flux:label class="pb-2">{{$field->getLabel()}}</flux:label>
+        @endif
         <flux:switch wire:model="{{$field->getName()}}"/>
     </flux:field>
 @elseif($field->component() === 'flux:textarea')
@@ -34,7 +36,9 @@
     />
 @elseif($field->component() === 'mary-select')
     <div class="mary-select-container">
-        <flux:label class="pb-[5px]">{{ $field->getLabel() }}</flux:label>
+        @if($field->isWithLabel())
+            <flux:label class="pb-[5px]">{{ $field->getLabel() }}</flux:label>
+        @endif
         <x-mary-select class="bg-base-200 text-muted mary-input-icon col-span-2"
                        wire:model="{{$field->getName()}}"
                        :option-value="$field->getOptionValue()"
@@ -49,5 +53,8 @@
                     :class="$field->getStyle()"
                     :layout="$field->getLayout()"
                     :style="$field->getStyle()"
+                    :layout_style="$field->getLayoutStyle()"
     />
+@elseif($field->component() === 'opening-hours-input')
+    <x-form.inputs.opening-hours :field="$field"/>
 @endif

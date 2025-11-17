@@ -13,6 +13,7 @@ use App\Models\SportField;
 use App\Models\User;
 use App\Services\GuestService;
 use App\Services\ReservationService;
+use App\Services\TimeService;
 use Carbon\Carbon;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
@@ -35,7 +36,7 @@ new class extends Component {
             $this->is_creating = false;
         }
         if ($default_values) {
-           $this->reservation_data =  array_merge($this->reservation_data, $default_values);
+            $this->reservation_data = array_merge($this->reservation_data, $default_values);
         }
 
         $this->setData();
@@ -98,11 +99,11 @@ new class extends Component {
     private function setData(): void
     {
         // time
-        $this->options['time'] = ReservationService::getTimeOptions();
+        $this->options['time'] = TimeService::getTimeOptions();
         if (isset($this->reservation_data['start_time'])) {
             $this->reservation_data['date'] = Carbon::parse($this->reservation_data['start_time'])->format('Y-m-d');
             $this->reservation_data['start_time'] = Carbon::parse($this->reservation_data['start_time'])->format('H:i');
-        }else{
+        } else {
             $this->reservation_data['date'] = Carbon::now()->format('Y-m-d');
         }
         if (isset($this->reservation_data['end_time'])) {
@@ -113,7 +114,7 @@ new class extends Component {
 
         // reservers
         $this->options['reservers'] = ReservationService::getReserverOptions();
-        $this->reservation_data['reserver_id']   ??= auth()->id();
+        $this->reservation_data['reserver_id'] ??= auth()->id();
         $this->reservation_data['reserver_type'] ??= User::class;
 
         $this->reservation_data['reserver'] =

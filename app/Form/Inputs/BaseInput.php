@@ -9,6 +9,7 @@ abstract class BaseInput
     protected bool $required = false;
     protected bool $readonly = false;
     protected array $attributes = [];
+    protected bool $without_label = false;
 
     public function getName(): string
     {
@@ -82,5 +83,16 @@ abstract class BaseInput
         $this->attributes['style'] = $style;
         return $this;
     }
+
+    public function withoutLabel(bool $without_label = true): static
+    {
+        $this->without_label = $without_label;
+        return $this;
+    }
+
+    public function isWithLabel(): bool{
+        return !$this->without_label;
+    }
+
     abstract function component(): string;
 }

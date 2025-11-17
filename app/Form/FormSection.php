@@ -9,6 +9,7 @@ class FormSection
 {
     protected ?string $heading = null;
     protected ?string $style;
+    protected ?string $layout_style;
     protected array $fields = [];
     protected FormSectionEnum $type;
     protected FormSectionLayoutEnum $layout = FormSectionLayoutEnum::Grid;
@@ -67,6 +68,17 @@ class FormSection
     {
         $this->layout = $layout;
         return $this;
+    }
+
+    public function layoutStyle(string $style): static
+    {
+        $this->layout_style = $style;
+        return $this;
+    }
+
+    public function getLayoutStyle(): string
+    {
+        return $this->layout_style ?? '';
     }
 
 }
