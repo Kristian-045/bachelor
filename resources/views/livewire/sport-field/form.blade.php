@@ -13,10 +13,11 @@ use App\Models\SportField;
 use App\Services\SportFieldService;
 use App\Services\TimeService;
 use Livewire\Volt\Component;
+use Livewire\WithFileUploads;
 use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+    use Toast, WithFileUploads;
 
     public SportField $sport_field;
     public array $form_data = [];
@@ -49,6 +50,11 @@ new class extends Component {
     public function rules(): array
     {
         return (new SportFieldRequest())->rules();
+    }
+
+    public function messages(): array
+    {
+        return (new SportFieldRequest())->messages();
     }
 
     public function validationAttributes(): array
@@ -118,21 +124,16 @@ new class extends Component {
     public function save()
     {
         $this->validate();
-        $result = SportFieldService::create($this->form_data);
+
+        $result = $this->is_creating
+            ? SportFieldService::create($this->form_data)
+            : SportFieldService::update($this->form_data, $this->sport_field);
         $this->toast(...$result->toToast());
     }
 }
 ?>
 
 <div class="box-padding">
-    @if ($errors->any())
-        <ul>
-            @foreach ($errors->all() as $message)
-                <li>{{ $message }}</li>
-            @endforeach
-        </ul>
-    @endif
-
     <form wire:submit="save">
         <x-form.section :fields="$this->fields()"
                         :type="FormSectionEnum::Main"

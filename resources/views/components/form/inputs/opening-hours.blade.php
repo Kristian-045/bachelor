@@ -12,9 +12,13 @@
         <flux:text size="lg">{{__('closed')}}:</flux:text>
         <x-form.inputs.field :field="$field->getSwitchInput()"/>
         <div class="flex items-center gap-3 pl-2">
-            <x-form.inputs.field :field="$field->getStartTimeInput()"/>
+            <div class="min-w-20">
+                <x-form.inputs.field :field="$field->getStartTimeInput()"/>
+            </div>
             <flux:text size="lg">{{__('to')}}</flux:text>
-            <x-form.inputs.field :field="$field->getEndTimeInput()"/>
+            <div class="min-w-20">
+                <x-form.inputs.field :field="$field->getEndTimeInput()"/>
+            </div>
         </div>
     </div>
 </div>
