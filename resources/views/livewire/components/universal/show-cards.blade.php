@@ -52,7 +52,7 @@ new class extends Component {
             <x-form.search-input wire:route.live.debounce.300ms="search"/>
             @if($pagination)
                 @can('create',$model)
-                    <flux:button href="{{route('group.create')}}">
+                    <flux:button href="{{route($route.'.create')}}">
                         {{__('Create new '.$route)}}
                     </flux:button>
                 @endcan

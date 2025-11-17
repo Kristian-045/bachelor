@@ -90,12 +90,16 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-@layer components {
+@layer utilities{
     .box-padding {
         @apply md:px-5 px-3
     }
     .mary-input-icon svg{
         @apply !opacity-70
+    }
+    .mary-select-container .select{
+        /*@apply bg-red-500;*/
+        @apply dark:border-white/9 shadow-xs border-zinc-200 border-b-zinc-300/80 disabled:border-b-zinc-200
     }
 }
 

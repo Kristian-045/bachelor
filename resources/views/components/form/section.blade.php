@@ -27,8 +27,8 @@
     @endif
 
     <div @class([
-        ''=> $type === FormSectionEnum::Default,
-        'grid md:grid-cols-2 items-start gap-6'=> $layout === FormSectionLayoutEnum::Grid,
+        'grid md:grid-cols-2 items-start gap-6'=> $type === FormSectionEnum::Main,
+        'grid grid-cols-2 items-start gap-6'=> $layout === FormSectionLayoutEnum::Grid && $type != FormSectionEnum::Main,
         'flex gap-6 items-start' => $layout === FormSectionLayoutEnum::Flex
         ])>
         @foreach($fields as $field)

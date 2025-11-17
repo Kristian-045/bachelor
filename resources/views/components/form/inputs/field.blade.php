@@ -33,7 +33,7 @@
         :class="$field->getStyle()"
     />
 @elseif($field->component() === 'mary-select')
-    <div>
+    <div class="mary-select-container">
         <flux:label class="pb-[5px]">{{ $field->getLabel() }}</flux:label>
         <x-mary-select class="bg-base-200 text-muted mary-input-icon col-span-2"
                        wire:model="{{$field->getName()}}"

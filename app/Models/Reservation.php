@@ -14,7 +14,6 @@ class Reservation extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'opening_hours' => 'array',
         'start_time' => 'datetime',
         'end_time' => 'datetime',
     ];
