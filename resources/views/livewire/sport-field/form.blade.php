@@ -64,17 +64,17 @@ new class extends Component {
             FormSection::make([
                 OpeningHoursInput::make('form_data.opening_hours.1')
                     ->dayIndex(1),
-                OpeningHoursInput::make('form_data.opening_hours.1')
+                OpeningHoursInput::make('form_data.opening_hours.2')
                     ->dayIndex(2),
-                OpeningHoursInput::make('form_data.opening_hours.1')
+                OpeningHoursInput::make('form_data.opening_hours.3')
                     ->dayIndex(3),
-                OpeningHoursInput::make('form_data.opening_hours.1')
+                OpeningHoursInput::make('form_data.opening_hours.4')
                     ->dayIndex(4),
-                OpeningHoursInput::make('form_data.opening_hours.1')
+                OpeningHoursInput::make('form_data.opening_hours.5')
                     ->dayIndex(5),
-                OpeningHoursInput::make('form_data.opening_hours.1')
+                OpeningHoursInput::make('form_data.opening_hours.6')
                     ->dayIndex(6),
-                OpeningHoursInput::make('form_data.opening_hours.1')
+                OpeningHoursInput::make('form_data.opening_hours.0')
                     ->dayIndex(0),
             ])->style('py-6 border-y border-base-200')
                 ->layoutStyle('!grid-cols-1 md:grid-cols-2')
