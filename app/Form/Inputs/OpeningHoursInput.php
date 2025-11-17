@@ -27,14 +27,14 @@ class OpeningHoursInput extends BaseInput
     }
 
     public function getStartTimeInput(){
-        return Select::make($this->name.'.startTime')
+        return Select::make($this->name.'.open')
             ->options(TimeService::getTimeOptions())
             ->option_label('id')
             ->withoutLabel();
     }
 
     public function getEndTimeInput(){
-        return Select::make($this->name.'.endTime')
+        return Select::make($this->name.'.close')
             ->options(TimeService::getTimeOptions())
             ->option_label('id')
             ->withoutLabel();

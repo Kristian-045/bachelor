@@ -14,7 +14,19 @@ class TimeService
             $data[] = ['id' => sprintf('%02d:00', $i)];
             $data[] = ['id' => sprintf('%02d:30', $i)];
         }
+        $data[] = ['id' => sprintf('%02d:00', $config_end_time)];
 
+        return $data;
+    }
+
+    public static function getMinutesOptions(): array
+    {
+        $data = [];
+        $data[] = ['id' => 30, 'name' => '00:30'];
+        for ($i = 1; $i < 12; $i++) {
+            $data[] = ['id' => $i * 60, 'name' => sprintf('%02d:00', $i)];
+            $data[] = ['id' => $i * 60 + 30, 'name' => sprintf('%02d:30', $i)];
+        }
         return $data;
     }
 }

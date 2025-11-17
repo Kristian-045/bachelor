@@ -4,13 +4,14 @@
     'field'
 ])
 
-<div class="flex items-center justify-between">
-    <flux:heading size="md">
+<div class="flex flex-wrap items-center justify-between">
+    <flux:heading size="md" class="min-w-15">
         {{__(DayOfWeekEnum::from($field->getDayIndex())->label())}}
     </flux:heading>
-    <div class="flex gap-6 items-center">
+    <div class="flex items-center gap-2">
+        <flux:text size="lg">{{__('closed')}}:</flux:text>
         <x-form.inputs.field :field="$field->getSwitchInput()"/>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 pl-2">
             <x-form.inputs.field :field="$field->getStartTimeInput()"/>
             <flux:text size="lg">{{__('to')}}</flux:text>
             <x-form.inputs.field :field="$field->getEndTimeInput()"/>

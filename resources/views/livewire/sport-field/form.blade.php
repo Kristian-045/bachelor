@@ -10,23 +10,40 @@ use App\Form\Inputs\TextArea;
 use App\Form\Inputs\TextInput;
 use App\Http\Requests\SportFieldRequest;
 use App\Models\SportField;
+use App\Services\SportFieldService;
+use App\Services\TimeService;
 use Livewire\Volt\Component;
+use Mary\Traits\Toast;
 
 new class extends Component {
+    use Toast;
 
     public SportField $sport_field;
     public array $form_data = [];
     public bool $is_creating = true;
-
-    public array $options = [];
 
     public function mount(?SportField $sport_field): void
     {
         if ($sport_field && $sport_field->exists) {
             $this->form_data = $sport_field->toArray();
             $this->is_creating = false;
+        } else {
+            $this->setDefaultValues();
         }
-        $this->options['booking_durations'] = [];
+    }
+
+    public function setDefaultValues(): void
+    {
+        $first_time_option = TimeService::getMinutesOptions()[0]['id'];
+        $this->form_data = [
+            'min_booking_duration' => $first_time_option,
+            'max_booking_duration' => $first_time_option,
+            'opening_hours' => array_fill(0, 7, [
+                'closed' => false,
+                'open' => '06:00',
+                'close' => '22:00',
+            ]),
+        ];
     }
 
     public function rules(): array
@@ -43,7 +60,8 @@ new class extends Component {
     {
         return [
             TextInput::make('form_data.name', __('Name'))
-                ->placeholder(__('Football club')),
+                ->placeholder(__('Football club'))
+                ->required(),
             FileUpload::make('form_data.image', __('Image')),
             FormSection::make([
                 TextInput::make('form_data.capacity', __('Capacity'))
@@ -51,14 +69,15 @@ new class extends Component {
                     ->placeholder(__('Number')),
                 TextInput::make('form_data.hourly_rate', __('Hourly rate'))
                     ->type('number')
-                    ->placeholder(__('Number')),
+                    ->placeholder(__('Number'))
+                    ->required(),
             ]),
             FormSection::make([
                 Select::make('form_data.min_booking_duration', __('Minimal booking duration'))
-                    ->options($this->options['booking_durations'])
+                    ->options(TimeService::getMinutesOptions())
                     ->icon('o-clock'),
                 Select::make('form_data.max_booking_duration', __('Maximal booking duration'))
-                    ->options($this->options['booking_durations'])
+                    ->options(TimeService::getMinutesOptions())
                     ->icon('o-clock'),
             ]),
             FormSection::make([
@@ -98,12 +117,22 @@ new class extends Component {
 
     public function save()
     {
-        dd($this->form_data);
+        $this->validate();
+        $result = SportFieldService::create($this->form_data);
+        $this->toast(...$result->toToast());
     }
 }
 ?>
 
 <div class="box-padding">
+    @if ($errors->any())
+        <ul>
+            @foreach ($errors->all() as $message)
+                <li>{{ $message }}</li>
+            @endforeach
+        </ul>
+    @endif
+
     <form wire:submit="save">
         <x-form.section :fields="$this->fields()"
                         :type="FormSectionEnum::Main"

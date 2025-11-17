@@ -101,6 +101,9 @@ select:focus[data-flux-control] {
         /*@apply bg-red-500;*/
         @apply dark:border-white/9 shadow-xs border-zinc-200 border-b-zinc-300/80 disabled:border-b-zinc-200
     }
+    .text-error{
+        @apply  text-sm font-medium text-red-500 dark:text-red-400
+    }
 }
 
 
