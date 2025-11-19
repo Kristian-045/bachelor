@@ -49,7 +49,7 @@ new class extends Component {
     <div>
         <div class="pb-4 grid sm:flex flex-wrap items-center gap-3">
             <flux:heading size="xl">{{$title}}</flux:heading>
-            <x-form.search-input wire:route.live.debounce.300ms="search"/>
+            <x-form.search-input wire:model.live.debounce.300ms="search"/>
             @if($pagination)
                 @can('create',$model)
                     <flux:button href="{{route($route.'.create')}}">
