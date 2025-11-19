@@ -48,7 +48,9 @@ new class extends Component {
     </div>
 
     <div class="pt-3 border-t border-zinc-300 dark:border-zinc-700 grid grid-cols-2 gap-2">
-        <flux:button size="sm">{{ __('Edit') }}</flux:button>
+        @can('edit',$reservation)
+            <flux:button size="sm" :href="route('reservation.edit',$reservation)">{{ __('Edit') }}</flux:button>
+        @endcan
         <flux:button size="sm" variant="danger">{{ __('Delete') }}</flux:button>
     </div>
 </flux:menu>

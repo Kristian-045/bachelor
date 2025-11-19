@@ -40,7 +40,7 @@ Route::prefix('sport-field')->name('sport-field.')->group(function () {
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('create', 'reservation.form')->name('create');
-    Volt::route('{reservation}edit', 'reservation.form')->name('edit');
+    Volt::route('{reservation}/edit', 'reservation.form')->name('edit');
     Volt::route('my', 'reservation.my-reservations')->name('my-reservation')->middleware(['auth']);
 });
 
