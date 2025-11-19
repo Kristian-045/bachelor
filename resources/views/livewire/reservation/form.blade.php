@@ -62,13 +62,13 @@ new class extends Component {
             ])->style('md:col-span-2');
         } else {
             $reserver_fields = FormSection::make([
-                TextInput::make('guest.name', __('Name'))
+                TextInput::make('guest_data.name', __('Name'))
                     ->placeholder(__('John Doe'))
                     ->required(),
-                TextInput::make('guest.email', __('Email'))
+                TextInput::make('guest_data.email', __('Email'))
                     ->placeholder(__('example@example.com'))
                     ->required(),
-                TextInput::make('guest.phone', __('Phone number'))
+                TextInput::make('guest_data.phone', __('Phone number'))
                     ->placeholder(__('0998 765 432 210'))
                     ->required(),
             ])->heading(
