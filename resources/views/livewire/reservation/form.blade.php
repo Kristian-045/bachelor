@@ -22,6 +22,7 @@ new class extends Component {
     use Toast;
 
     public bool $is_creating = true;
+    public ?string $redirect_to = null;
     public Reservation $reservation;
     public array $reservation_data = [];
     public array $guest_data = [];
@@ -125,6 +126,8 @@ new class extends Component {
         $this->options['sport_fields'] = SportField::all();
         $this->reservation_data['sport_field_id'] ??=
             $this->options['sport_fields'][0]?->id;
+
+        $this->redirect_to = request()->query('return');
     }
 
     public function save()
@@ -137,8 +140,9 @@ new class extends Component {
             : ReservationService::update($this->reservation, $this->reservation_data);
 
         $this->toast(...$result->toToast());
-
         $this->dispatch('close-create-reservation');
+
+        if ($this->redirect_to) return redirect($this->redirect_to);
     }
 
     public function updatedReservationDataReserver($value): void
