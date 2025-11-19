@@ -2,10 +2,8 @@
 
 namespace App\Services;
 
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use function Pest\Laravel\instance;
 
 class ImageService
 {
