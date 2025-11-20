@@ -42,8 +42,7 @@ new class extends Component {
     {
         $calendar = new CalendarService(
             reservers: $this->reservers,
-            sport_fields:$this->sport_fields,
-//todo sport fields
+            sport_fields: $this->sport_fields,
             selected_date: $this->getSelectedDate()
         );
 
@@ -71,11 +70,12 @@ new class extends Component {
             $this->end_time_hour
         );
     }
+
     #[On('filter-updated')]
-    public function updateFilters(?array $reservers=null,?array $sport_fields=null): void
+    public function updateFilters(array $reservers, ?array $sport_fields = null): void
     {
-        $this->reservers =$reservers;
-        //todo fields
+        $this->reservers = $reservers;
+        $this->sport_fields = $sport_fields;
     }
 };
 ?>
@@ -131,10 +131,10 @@ new class extends Component {
 
                 {{-- Existing reservations --}}
                 @foreach($day_reservations['reservations'] as $reservation)
-                  <livewire:components.calendar.reservation-slot
-                      :key="'reservation-'.$reservation->id.'-'.$reservation->column_index.'-'.$reservation->column_count"
-                      :reservation="$reservation"
-                      />
+                    <livewire:components.calendar.reservation-slot
+                        :key="'reservation-'.$reservation->id.'-'.$reservation->column_index.'-'.$reservation->column_count"
+                        :reservation="$reservation"
+                    />
                 @endforeach
             </div>
         @endforeach
