@@ -77,7 +77,8 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600"
 
                     <form method="POST" action="{{ route('logout') }}" class="w-full">
                         @csrf
-                        <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full"
+                        <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle"
+                                        class="w-full cursor-pointer"
                                         data-test="logout-button">
                             {{ __('Log Out') }}
                         </flux:menu.item>

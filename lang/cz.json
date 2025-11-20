@@ -89,5 +89,7 @@
     "Create reservation": "Vytvořit rezervaci",
     "Search": "Hledat",
     "Filters": "Filtre",
-    "Reservers":"Rezervující"
+    "Reservers":"Rezervující",
+    "Log Out": "Odhlásit se",
+    "Settings": "Nastavení"
 }
