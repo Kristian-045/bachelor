@@ -18,12 +18,6 @@ class ReservationQuery extends BaseQuery
     function allowedFilters(): array
     {
         return [
-            AllowedFilter::exact('sport_field_id'),
-            AllowedFilter::exact('reserver_type'),
-            AllowedFilter::exact('reserver_id'),
-            AllowedFilter::operator('start_time', FilterOperator::DYNAMIC),
-            AllowedFilter::operator('end_time', FilterOperator::DYNAMIC),
-
             AllowedFilter::callback('reservers', function (Builder $query, $pairs) {
                 $query->where(function ($q) use ($pairs) {
                     foreach ($pairs as $pair) {
@@ -33,7 +27,12 @@ class ReservationQuery extends BaseQuery
                         });
                     }
                 });
-            })
+            }),
+            AllowedFilter::callback('sport_fields', function (Builder $query, $ids) {
+                $query->whereIn('sport_field_id', (array)$ids);
+            }),
+            AllowedFilter::operator('end_time', FilterOperator::DYNAMIC),
+            AllowedFilter::operator('start_time', FilterOperator::DYNAMIC),
         ];
     }
 

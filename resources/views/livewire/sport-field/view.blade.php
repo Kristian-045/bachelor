@@ -35,7 +35,7 @@ class extends Component {
     <x-slot:content>
         <div class="pt-2 md:px-5">
             <livewire:components.calendar.calendar
-                :sport_field_id="$sport_field->id"
+                :sport_fields="[$sport_field->id]"
             />
         </div>
     </x-slot:content>

@@ -18,9 +18,7 @@ new class extends Component {
     public int $end_time_hour;
 
     public ?array $reservers = [];
-    public ?string $reserver_type = null;
-    public ?int $reserver_id = null;
-    public ?int $sport_field_id = null;
+    public ?array $sport_fields = [];
 
     #[Url]
     public string $date = '';
@@ -35,10 +33,7 @@ new class extends Component {
         }
     }
 
-    public function mount($reserver_type = null,
-                          $reserver_id = null,
-                          $sport_field_id = null,
-                          $reservers = null): void
+    public function mount($sport_fields = null, $reservers = null): void
     {
         $this->setTimeHours();
     }
@@ -47,9 +42,8 @@ new class extends Component {
     {
         $calendar = new CalendarService(
             reservers: $this->reservers,
-            reserver_type: $this->reserver_type,
-            reserver_id: $this->reserver_id,
-            sport_field_id: $this->sport_field_id,
+            sport_fields:$this->sport_fields,
+//todo sport fields
             selected_date: $this->getSelectedDate()
         );
 
@@ -77,7 +71,12 @@ new class extends Component {
             $this->end_time_hour
         );
     }
-
+    #[On('filter-updated')]
+    public function updateFilters(?array $reservers=null,?array $sport_fields=null): void
+    {
+        $this->reservers =$reservers;
+        //todo fields
+    }
 };
 ?>
 
@@ -121,7 +120,7 @@ new class extends Component {
                 @endfor
 
                 {{-- Draggable Slot Component --}}
-                @can('showCreate',  [Reservation::class, ['reserver_id' => $reserver_id, 'reserver_type' => $reserver_type]])
+                @can('showCreate',  [Reservation::class, count($reservers)==1? $reservers[0]:[] ])
                     <livewire:components.calendar.drag-slot
                         :key="'drag-'.$day_reservations['date']"
                         :date="$day_reservations['full_date']"

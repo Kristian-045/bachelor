@@ -12,9 +12,7 @@ class CalendarService
     // todo fix now working only for 2 cols for 3 column is wrong index is ok
     public function __construct(
         private readonly ?array  $reservers = null,
-        private readonly ?string $reserver_type = null,
-        private readonly ?int    $reserver_id = null,
-        private readonly ?int    $sport_field_id = null,
+        private readonly ?array    $sport_fields = null,
         private ?Carbon          $selected_date = null,
     )
     {
@@ -28,7 +26,7 @@ class CalendarService
         $reservations = (new ReservationQuery())->query([
             'filter' => [
                 'reservers' => $this->reservers,
-                'sport_field_id' => $this->sport_field_id,
+                'sport_fields' => $this->sport_fields,
                 'start_time' => '>' . $start,
                 'end_time' => '<' . $end,
             ],
