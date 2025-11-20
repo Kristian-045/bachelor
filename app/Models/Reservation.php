@@ -35,6 +35,18 @@ class Reservation extends Model
         return $this->start_time->diffInMinutes($this->end_time);
     }
 
+    public function getReserverLinkAttribute(): string
+    {
+        $model = $this->reserver;
+
+        return match (get_class($model)) {
+            \App\Models\Group::class => route('group.view', $model),
+            \App\Models\User::class => route('user.view', $model),
+            \App\Models\Guest::class => route('guest.view', $model),
+            default => '#',
+        };
+    }
+
     public function reserver(): MorphTo
     {
         return $this->morphTo();

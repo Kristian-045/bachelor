@@ -27,15 +27,22 @@ class ReservationPolicy
 
         return $this->canManageReservation($user, $reservation);
     }
-    public function edit(User $user, Reservation $old_reservation): bool
+
+    public function edit(User $user, Reservation $reservation): bool
     {
-        return $this->canManageReservation($user, $old_reservation->toarray());
+        return $this->canManageReservation($user, $reservation->toarray());
     }
+
     public function update(?User $user, array $updated_reservation, Reservation $old_reservation): bool
     {
         // todo add for guest update via link
         return $this->canManageReservation($user, $updated_reservation)
             && $this->canManageReservation($user, $old_reservation->toArray());
+    }
+
+    public function delete(User $user, Reservation $reservation): bool
+    {
+        return $this->canManageReservation($user, $reservation->toArray());
     }
 
     private function canManageReservation(User $user, array $reservation): bool

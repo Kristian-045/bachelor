@@ -44,6 +44,18 @@ class ReservationService extends BaseService
             __('toast.failed_to_create_reservation')
         );
     }
+
+    public static function delete(Reservation $reservation): ActionResult{
+        if (Gate::denies('delete', [Reservation::class, $reservation])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        return self::tryAction(
+            fn() => $reservation->delete(),
+            __('toast.reservation_deleted_successfully'),
+            __('toast.failed_to_delete_reservation')
+        );
+    }
     public static function getReserverOptions(): array
     {
         if (!auth()->check()) {
@@ -73,5 +85,6 @@ class ReservationService extends BaseService
 
         return array_merge($reservers, $groupOptions);
     }
+
 
 }
