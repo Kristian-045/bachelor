@@ -68,7 +68,7 @@ new class extends Component {
                             </flux:heading>
 
                             <flux:text size="sm" class=" mt-0.5">
-                                {{ $reservation->reserver_type_name }}
+                                {{ __($reservation->reserver_type_name )}}
                             </flux:text>
                         </div>
                     </div>

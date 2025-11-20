@@ -32,9 +32,9 @@ class ReservationRequest extends FormRequest
         }
         // For guests
         if (!auth()->check()) {
-            $rules['guest.name'] = ['required', 'string', 'max:255'];
-            $rules['guest.email'] = ['required', 'email', 'max:255'];
-            $rules['guest.phone'] = ['required', 'string', 'max:20'];
+            $rules['guest_data.name'] = ['required', 'string', 'max:255'];
+            $rules['guest_data.email'] = ['required', 'email', 'max:255'];
+            $rules['guest_data.phone'] = ['required', 'string', 'max:20'];
         }
         return $rules;
     }

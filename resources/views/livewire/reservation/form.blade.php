@@ -159,9 +159,9 @@ new class extends Component {
 
     public function createGuest(): void
     {
-        $guest_id = GuestService::create($this->guest)->id;
-        $this->reservation['reserver_id'] = $guest_id;
-        $this->reservation['reserver_type'] = Guest::class;
+        $guest_id = GuestService::create($this->guest_data)->id;
+        $this->reservation_data['reserver_id'] = $guest_id;
+        $this->reservation_data['reserver_type'] = Guest::class;
     }
 }
 ?>

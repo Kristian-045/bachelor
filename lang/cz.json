@@ -82,5 +82,7 @@
     "Thursday": "Čtvrtek",
     "Friday": "Pátek",
     "Saturday": "Sobota",
-    "closed": "zavřeno"
+    "closed": "zavřeno",
+    "User": "Uživateľ",
+    "Guest": "Host"
 }

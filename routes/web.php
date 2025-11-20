@@ -44,5 +44,13 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('my', 'reservation.my-reservations')->name('my-reservation')->middleware(['auth']);
 });
 
+Route::prefix('user')->name('user.')->group(function () {
+    Volt::route('/{user}/show', 'user.view')->name('view');
+});
+
+Route::prefix('guest')->name('guest.')->group(function () {
+    Volt::route('{guest}/show', 'guest.view')->name('view');
+});
+
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
