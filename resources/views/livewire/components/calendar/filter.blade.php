@@ -15,7 +15,7 @@ new class extends Component {
     public bool $show_reserver_filter = true;
     public bool $show_sport_fields_filter = true;
 
-    public User $user;
+    public ?User $user;
     public Collection $groups;
     public Collection $sport_fields;
 
@@ -53,11 +53,11 @@ new class extends Component {
 ?>
 
 <div class="pt-4 w-full gap-y-2 grid">
-    <flux:heading class="text-[20px] ">{{__('Filters')}}:</flux:heading>
+    <flux:heading class="text-[20px] ">{{__('Filters')}}</flux:heading>
 
     @if($show_reserver_filter)
         <div class="grid gap-y-2">
-            <flux:heading size="lg">{{__('Reservers')}}:</flux:heading>
+            <flux:heading size="lg">{{__('Reservers')}}</flux:heading>
             <flux:checkbox.group wire:model="filter_groups">
                 <flux:checkbox.all :label="__('All reservers')"/>
                 <flux:field variant="inline">
@@ -73,7 +73,7 @@ new class extends Component {
     @endif
     @if($show_sport_fields_filter)
         <div class="grid gap-y-2">
-            <flux:heading size="lg">{{__('Sport field')}}:</flux:heading>
+            <flux:heading size="lg">{{__('Sport field')}}</flux:heading>
             <flux:checkbox.group wire:model="filter_sport_fields">
                 <flux:checkbox.all :label="__('All sport fields')"/>
                 @foreach($sport_fields as $sport_field)

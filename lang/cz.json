@@ -87,5 +87,7 @@
     "Guest": "Host",
     "You": "Vy",
     "Create reservation": "Vytvořit rezervaci",
-    "Search": "Hledat"
+    "Search": "Hledat",
+    "Filters": "Filtre",
+    "Reservers":"Rezervující"
 }
