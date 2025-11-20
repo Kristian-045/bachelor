@@ -9,6 +9,8 @@ class FormSection
 {
     protected ?string $heading = null;
     protected ?string $style;
+    protected mixed $visible = true;
+    protected ?string $button_text = null;
     protected ?string $layout_style;
     protected array $fields = [];
     protected FormSectionEnum $type;
@@ -79,6 +81,31 @@ class FormSection
     public function getLayoutStyle(): string
     {
         return $this->layout_style ?? '';
+    }
+
+    public function visible(bool|callable $condition): static
+    {
+        $this->visible = $condition;
+        return $this;
+    }
+
+    public function isVisible(): bool
+    {
+        if (is_callable($this->visible)) {
+            return (bool)($this->visible)();
+        }
+        return (bool)$this->visible;
+    }
+
+    public function buttonText(string $text): static
+    {
+        $this->button_text = $text;
+        return $this;
+    }
+
+    public function getButtonText(): string
+    {
+        return $this->button_text ?? '';
     }
 
 }

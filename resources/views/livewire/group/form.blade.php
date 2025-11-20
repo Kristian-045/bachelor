@@ -8,6 +8,7 @@ use App\Form\Inputs\SwitchInput;
 use App\Form\Inputs\TextArea;
 use App\Form\Inputs\TextInput;
 use App\Http\Requests\GroupRequest;
+use App\Livewire\Traits\HasForm;
 use App\Models\Group;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Volt\Component;
@@ -15,7 +16,7 @@ use Livewire\WithFileUploads;
 use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithFileUploads, Toast;
+    use WithFileUploads, Toast, HasForm;
 
     public ?Group $group;
     public array $form_data = [];
@@ -86,10 +87,10 @@ new class extends Component {
 
 <div class="box-padding">
     <form wire:submit="save">
-        <x-form.section :fields="$this->fields()"
-                        :type="FormSectionEnum::Main"
-                        :heading="$is_creating?__('Create group'):__('Edit group')"
-                        :button_text="$is_creating?__('Create'):__('Edit')"
-        />
+        <x-form.section :section="$this->createMainSection(
+            fields: $this->fields(),
+            heading:$is_creating?__('Create group'):__('Edit group'),
+            button_text: $is_creating?__('Create'):__('Edit')
+        )"/>
     </form>
 </div>

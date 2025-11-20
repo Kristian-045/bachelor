@@ -47,14 +47,7 @@
                        :icon="$field->getIcon()"/>
     </div>
 @elseif($field->component() === 'section')
-    <x-form.section :fields="$field->getFields()"
-                    :type="$field->getType()"
-                    :heading="$field->getHeading()"
-                    :class="$field->getStyle()"
-                    :layout="$field->getLayout()"
-                    :style="$field->getStyle()"
-                    :layout_style="$field->getLayoutStyle()"
-    />
+    <x-form.section :section="$field"/>
 @elseif($field->component() === 'opening-hours-input')
     <x-form.inputs.opening-hours :field="$field"/>
 @endif

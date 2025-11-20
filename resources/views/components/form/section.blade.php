@@ -1,47 +1,44 @@
-@php use App\Data\FormSectionEnum;use App\Data\FormSectionLayoutEnum; @endphp
-@props([
-    'fields',
-    'type',
-    'size',
-    'heading',
-    'button_text',
-    'layout'=>FormSectionLayoutEnum::Grid,
-    'style'=>'',
-    'layout_style'=>''
-])
 @php
-    $size = $type===FormSectionEnum::Main ? 'xl' : 'lg';
+    use App\Data\FormSectionEnum;
 @endphp
-<div @class([
-    'max-w-[930px] w-full mx-auto'=>$type=== FormSectionEnum::Main,
-    $style
-])>
-    @if(isset($heading))
-        <div @class([
-        'mb-5'=>$size==='xl',
-        'mb-3'=>$size==='lg'
-        ]) >
-            <flux:heading :size="$size">
-                {!! $heading !!}
-            </flux:heading>
-        </div>
-    @endif
 
+@php
+    $size = $section->getType() === FormSectionEnum::Main ? 'xl' : 'lg';
+@endphp
+
+@if($section->isVisible())
     <div @class([
-        $layout_style,
-        'grid md:grid-cols-2 items-start gap-6'=> $type === FormSectionEnum::Main,
-        'grid grid-cols-2 items-start gap-6'=> $layout === FormSectionLayoutEnum::Grid && $type != FormSectionEnum::Main,
-        'flex gap-6 items-start' => $layout === FormSectionLayoutEnum::Flex
+    'max-w-[930px] w-full mx-auto' => $section->getType() === FormSectionEnum::Main,
+    $section->getStyle(),
+])>
+        @if($section->getHeading())
+            <div @class([
+            'mb-5' => $size === 'xl',
+            'mb-3' => $size === 'lg',
         ])>
-        @foreach($fields as $field)
-            <x-form.inputs.field :field="$field"/>
-        @endforeach
-        @if($type === FormSectionEnum::Main)
-            <div class="flex items-end h-full">
-                <flux:button variant="primary" type="submit" class="w-full">
-                    {{$button_text}}
-                </flux:button>
+                <flux:heading :size="$size">
+                    {!! $section->getHeading() !!}
+                </flux:heading>
             </div>
         @endif
+
+        <div @class([
+        $section->getLayoutStyle(),
+        'grid md:grid-cols-2 items-start gap-6' => $section->getType() === FormSectionEnum::Main,
+        'grid grid-cols-2 items-start gap-6' => $section->getLayout() === \App\Data\FormSectionLayoutEnum::Grid && $section->getType() != FormSectionEnum::Main,
+        'flex gap-6 items-start' => $section->getLayout() === \App\Data\FormSectionLayoutEnum::Flex,
+    ])>
+            @foreach($section->getFields() as $field)
+                <x-form.inputs.field :field="$field"/>
+            @endforeach
+
+            @if($section->getType() === FormSectionEnum::Main && $section->getButtonText())
+                <div class="flex items-end h-full">
+                    <flux:button variant="primary" type="submit" class="w-full">
+                        {{ $section->getButtonText() }}
+                    </flux:button>
+                </div>
+            @endif
+        </div>
     </div>
-</div>
+@endif

@@ -1,12 +1,12 @@
 <?php
 
-
 use App\Data\FormSectionEnum;
 use App\Data\FormSectionLayoutEnum;
 use App\Form\FormSection;
 use App\Form\Inputs\Select;
 use App\Form\Inputs\TextInput;
 use App\Http\Requests\ReservationRequest;
+use App\Livewire\Traits\HasForm;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\SportField;
@@ -19,7 +19,7 @@ use Livewire\Volt\Component;
 use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+    use Toast, HasForm;
 
     public bool $is_creating = true;
     public ?string $redirect_to = null;
@@ -55,14 +55,9 @@ new class extends Component {
 
     public function fields(): array
     {
-        $reserver_fields;
-        if (auth()->check()) {
-            $reserver_fields = FormSection::make([
-                Select::make('reservation_data.reserver', __('For'))
-                    ->options($this->options['reservers']),
-            ])->style('md:col-span-2');
-        } else {
-            $reserver_fields = FormSection::make([
+        return [
+            // reserver - guest
+            FormSection::make([
                 TextInput::make('guest_data.name', __('Name'))
                     ->placeholder(__('John Doe'))
                     ->required(),
@@ -72,14 +67,20 @@ new class extends Component {
                 TextInput::make('guest_data.phone', __('Phone number'))
                     ->placeholder(__('0998 765 432 210'))
                     ->required(),
-            ])->heading(
-                __('Enter guest details') . ' ' . __('or') . ' ' .
-                '<a class="underline" href="' . route('login') . '">' . __('Login') . '</a>')
-                ->style('md:col-span-2 border-b border-base-200 pb-6');
-        }
+            ])->visible(fn() => !auth()->check())
+                ->heading(
+                    __('Enter guest details') . ' ' . __('or') . ' ' .
+                    '<a class="underline" href="' . route('login') . '">' . __('Login') . '</a>')
+                ->style('md:col-span-2 border-b border-base-200 pb-6'),
 
-        return [
-            $reserver_fields,
+            // reserver - user/group
+            FormSection::make([
+                Select::make('reservation_data.reserver', __('For'))
+                    ->options($this->options['reservers']),
+            ])->visible(fn() => auth()->check() && $this->is_creating)
+                ->style('md:col-span-2'),
+
+
             TextInput::make('reservation_data.date', __('Date'))
                 ->type('date'),
             FormSection::make([
@@ -168,10 +169,10 @@ new class extends Component {
 
 <div class="box-padding">
     <form wire:submit="save">
-        <x-form.section :fields="$this->fields()"
-                        :type="FormSectionEnum::Main"
-                        :heading="$is_creating?__('Create reservation'):__('Edit reservation')"
-                        :button_text="$is_creating?__('Create'):__('Edit')"
-        />
+        <x-form.section :section="$this->createMainSection(
+            fields: $this->fields(),
+            heading:$is_creating?__('Create reservation'):__('Edit reservation'),
+            button_text: $is_creating?__('Create'):__('Edit')
+        )"/>
     </form>
 </div>

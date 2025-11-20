@@ -9,6 +9,7 @@ use App\Form\Inputs\Select;
 use App\Form\Inputs\TextArea;
 use App\Form\Inputs\TextInput;
 use App\Http\Requests\SportFieldRequest;
+use App\Livewire\Traits\HasForm;
 use App\Models\SportField;
 use App\Services\SportFieldService;
 use App\Services\TimeService;
@@ -17,7 +18,7 @@ use Livewire\WithFileUploads;
 use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast, WithFileUploads;
+    use Toast, WithFileUploads, HasForm;
 
     public SportField $sport_field;
     public array $form_data = [];
@@ -135,10 +136,10 @@ new class extends Component {
 
 <div class="box-padding">
     <form wire:submit="save">
-        <x-form.section :fields="$this->fields()"
-                        :type="FormSectionEnum::Main"
-                        :heading="$is_creating?__('Create sport field'):__('Edit sport field')"
-                        :button_text="$is_creating?__('Create'):__('Edit')"
-        />
+        <x-form.section :section="$this->createMainSection(
+            fields: $this->fields(),
+            heading: $is_creating?__('Create sport field'):__('Edit sport field'),
+            button_text: $is_creating?__('Create'):__('Edit')
+        )"/>
     </form>
 </div>
