@@ -1,10 +1,3 @@
-<?php
-
-use function Livewire\Volt\{state};
-
-state();
-
-?>
 
 <x-card>
     <div class="bg-zinc-100  dark:bg-zinc-600 rounded-lg">

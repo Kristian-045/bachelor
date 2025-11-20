@@ -68,7 +68,7 @@ new class extends Component {
                     wire:key="{{$route}}-card-{{$item->id}}"/>
 
             @empty
-                <livewire:empty-card/>
+                <x-empty-card/>
             @endforelse
         </div>
         @if($pagination)
