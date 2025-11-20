@@ -37,6 +37,8 @@ class extends Component {
             @can('manage_roles',$group)
                 <livewire:group.manage-roles :group="$group"></livewire:group.manage-roles>
             @endcan
+
+            <livewire:components.calendar.filter type="group"/>
         </div>
     </x-slot:sidebar>
     <x-slot:content>

@@ -17,6 +17,9 @@ new class extends Component {
     public int $start_time_hour;
     public int $end_time_hour;
 
+    public ?array $base_reservers = [];
+    public ?array $base_sport_fields = [];
+
     public ?array $reservers = [];
     public ?array $sport_fields = [];
 
@@ -35,6 +38,9 @@ new class extends Component {
 
     public function mount($sport_fields = null, $reservers = null): void
     {
+        $this->base_reservers = $reservers;
+        $this->base_sport_fields = $sport_fields;
+
         $this->setTimeHours();
     }
 
@@ -74,6 +80,12 @@ new class extends Component {
     #[On('filter-updated')]
     public function updateFilters(array $reservers, ?array $sport_fields = null): void
     {
+        if (empty($reservers)) {
+            $reservers = $this->base_reservers;
+        }
+        if (empty($sport_fields)) {
+            $sport_fields = $this->sport_fields;
+        }
         $this->reservers = $reservers;
         $this->sport_fields = $sport_fields;
     }
