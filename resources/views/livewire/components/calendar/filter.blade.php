@@ -21,7 +21,6 @@ new class extends Component {
 
     public function mount(string $type): void
     {
-//        $this->groups = new Collection();
         $this->user = auth()->user();
         if ($type == 'my-reservations') {
             $this->groups = $this->user->groups()->whereHas('reservations')->get();

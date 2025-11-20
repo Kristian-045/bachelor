@@ -9,7 +9,6 @@ use Carbon\CarbonInterface;
 class CalendarService
 {
 
-    // todo fix now working only for 2 cols for 3 column is wrong index is ok
     public function __construct(
         private readonly ?array  $reservers = null,
         private readonly ?array    $sport_fields = null,
@@ -58,30 +57,34 @@ class CalendarService
     public function resolveOverlappingWeekReservation($week_reservations): array
     {
         foreach ($week_reservations as $day_reservations) {
-            $last_end_time = null;
-            $columns = 1;
-            $column_index = 0;
+            $max_cols = 0;
             $reservations = $day_reservations['reservations'];
+            $columns_end_time=[];
             foreach ($reservations as $index => $reservation) {
                 $start_time = Carbon::parse($reservation['start_time']);
 
-                if ($last_end_time && $last_end_time->greaterThan($start_time)) {
-                    //overlap
-                    $columns++;
-                    $column_index++;
-                    $reservations->get($index - 1)->column_count = $columns;
-                } else {
-                    $columns = 1;
-                    $column_index = 0;
+                foreach ($columns_end_time as $col => $end_time) {
+                    if ($start_time>=$end_time){
+                        unset($columns_end_time[$col]);
+                    }
                 }
-                $reservations->get($index)->column_count = $columns;
-                $reservations->get($index)->column_index = $column_index;
 
-                $last_end_time = $last_end_time
-                    ? $last_end_time->max(Carbon::parse($reservation['end_time']))
-                    : Carbon::parse($reservation['end_time']);
+                $column_index = 0;
+                while (isset($columns_end_time[$column_index])) {
+                    $column_index++;
+                }
+
+                $reservation->column_index = $column_index;
+                $columns_end_time[$column_index] =  Carbon::parse($reservation['end_time']);
+
+                $max_cols= max($max_cols, $column_index+1);
+                $reservation->column_count = $column_index+1;
+            }
+            foreach ($reservations as  $reservation) {
+                $reservation->column_count = $max_cols;
             }
         }
+
         return $week_reservations;
     }
 }
