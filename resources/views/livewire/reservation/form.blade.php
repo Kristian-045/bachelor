@@ -125,7 +125,7 @@ new class extends Component {
         // sport fields
         $this->options['sport_fields'] = SportField::all();
         $this->reservation_data['sport_field_id'] ??=
-            $this->options['sport_fields'][0]?->id;
+            data_get($this->options, 'sport_fields.0.id');
 
         $this->redirect_to = request()->query('return');
     }

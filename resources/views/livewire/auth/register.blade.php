@@ -36,7 +36,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
         Session::regenerate();
 
-        $this->redirectIntended(route('dashboard', absolute: false), navigate: true);
+        $this->redirectIntended(route(config('project.home_route'), absolute: false), navigate: true);
     }
 }; ?>
 

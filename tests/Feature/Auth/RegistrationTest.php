@@ -19,7 +19,7 @@ test('new users can register', function () {
 
     $response
         ->assertHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route(config('project.home_route'), absolute: false));
 
     $this->assertAuthenticated();
 });
