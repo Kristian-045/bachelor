@@ -163,5 +163,8 @@ return [
 
     'attributes' => [],
 
-    'overlap_time'=>'Vybraný čas se překrývá s existující rezervací.'
+    'overlap_time' => 'Vybraný čas se překrývá s existující rezervací.',
+    'sport_field_will_open_at' => 'Sportoviště bude otevřené až od :time.',
+    'sport_field_will_close_at' => 'Sportoviště bude zavřené od :time.',
+
 ];

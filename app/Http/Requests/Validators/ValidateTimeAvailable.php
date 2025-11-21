@@ -6,9 +6,9 @@ use App\Models\Reservation;
 use Carbon\Carbon;
 use Illuminate\Validation\Validator;
 
-class ValidateTimeSlot
+class ValidateTimeAvailable
 {
-    public function __invoke(Validator $validator)
+    public function __invoke(Validator $validator): void
     {
         $data = $validator->getData()['reservation_data'] ?? [];
 
