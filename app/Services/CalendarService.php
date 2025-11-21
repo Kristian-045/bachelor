@@ -91,7 +91,7 @@ class CalendarService
             $max_cols = max($max_cols, $column_index + 1);
             $reservation->column_count = $column_index + 1;
         }
-        $this->setColumnCount($reservations, $max_cols, $start_reservation_in_group, $reservations->count());
+        $this->setColumnCount($reservations, $max_cols, $start_reservation_in_group, count($reservations));
     }
 
     private function freeAvailableColumns(&$columns, $start_time): void
