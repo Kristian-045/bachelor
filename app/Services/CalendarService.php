@@ -58,40 +58,55 @@ class CalendarService
     {
         foreach ($week_reservations as $day_reservations) {
             $reservations = $day_reservations['reservations'];
-            $reservation_count = count($reservations);
-            $columns_end_time = [];
-            // start reservation in group of reservations that are next to each other
-            $start_reservation_in_group = 0;
-            $max_cols = 0;
-            foreach ($reservations as $index => $reservation) {
-                $start_time = Carbon::parse($reservation['start_time']);
-
-                foreach ($columns_end_time as $col => $end_time) {
-                    if ($start_time >= $end_time) {
-                        unset($columns_end_time[$col]);
-                    }
-                }
-
-                if (count($columns_end_time) === 0 || $reservation_count-1 == $index  ) {
-                    for ($i = $start_reservation_in_group; $i < $index; $i++) {
-                        $reservations->get($i)->column_count = $max_cols;
-                    }
-                    $max_cols = 1;
-                    $start_reservation_in_group = $index;
-                }
-                $column_index = 0;
-                while (isset($columns_end_time[$column_index])) {
-                    $column_index++;
-                }
-
-                $reservation->column_index = $column_index;
-                $columns_end_time[$column_index] = Carbon::parse($reservation['end_time']);
-
-                $max_cols = max($max_cols, $column_index + 1);
-                $reservation->column_count = $column_index + 1;
-            }
+            $this->assignColumnToReservation($reservations);
         }
 
         return $week_reservations;
+    }
+
+    public function assignColumnToReservation($reservations): void
+    {
+        $columns_end_time = [];
+        $start_reservation_in_group = 0;
+        $max_cols = 0;
+        foreach ($reservations as $index => $reservation) {
+            $start_time = Carbon::parse($reservation['start_time']);
+
+            $this->freeAvailableColumns($columns_end_time, $start_time);
+
+            if (count($columns_end_time) === 0) {
+                $this->setColumnCount($reservations, $max_cols, $start_reservation_in_group, $index);
+                $max_cols = 1;
+                $start_reservation_in_group = $index;
+            }
+            
+            $column_index = 0;
+            while (isset($columns_end_time[$column_index])) {
+                $column_index++;
+            }
+
+            $reservation->column_index = $column_index;
+            $columns_end_time[$column_index] = Carbon::parse($reservation['end_time']);
+
+            $max_cols = max($max_cols, $column_index + 1);
+            $reservation->column_count = $column_index + 1;
+        }
+        $this->setColumnCount($reservations, $max_cols, $start_reservation_in_group, $reservations->count());
+    }
+
+    private function freeAvailableColumns(&$columns, $start_time): void
+    {
+        foreach ($columns as $col => $end_time) {
+            if ($start_time >= $end_time) {
+                unset($columns[$col]);
+            }
+        }
+    }
+
+    private function setColumnCount(&$reservations, $cols, $start, $end): void
+    {
+        for ($i = $start; $i < $end; $i++) {
+            $reservations->get($i)->column_count = $cols;
+        }
     }
 }
