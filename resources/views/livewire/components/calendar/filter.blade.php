@@ -59,11 +59,13 @@ new class extends Component {
             <flux:heading size="lg">{{__('Reservers')}}</flux:heading>
             <flux:checkbox.group wire:model="filter_groups">
                 <flux:checkbox.all :label="__('All reservers')"/>
-                <flux:field variant="inline">
-                    <flux:checkbox wire:model="filter_my_reservations"/>
-                    <flux:label>{{__('My reservations')}}</flux:label>
-                    <flux:error name="terms"/>
-                </flux:field>
+                @auth
+                    <flux:field variant="inline">
+                        <flux:checkbox wire:model="filter_my_reservations"/>
+                        <flux:label>{{__('My reservations')}}</flux:label>
+                        <flux:error name="terms"/>
+                    </flux:field>
+                @endauth
                 @foreach($groups as $group)
                     <flux:checkbox :value="$group->id" :label="$group->name"/>
                 @endforeach
