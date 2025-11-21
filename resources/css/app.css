@@ -100,9 +100,13 @@ select:focus[data-flux-control] {
     .mary-select-container .select{
         /*@apply bg-red-500;*/
         @apply dark:border-white/9 shadow-xs border-zinc-200 border-b-zinc-300/80 disabled:border-b-zinc-200
+        bg-white dark:bg-zinc-700;
     }
     .text-error{
-        @apply  text-sm font-medium text-red-500 dark:text-red-400
+        @apply  text-sm font-medium text-red-500 dark:text-red-400;
+    }
+    .\!select-error{
+        @apply !border-red-500 dark:border-red-400;
     }
 }
 

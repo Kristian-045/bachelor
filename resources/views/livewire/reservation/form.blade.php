@@ -53,6 +53,18 @@ new class extends Component {
         return (new ReservationRequest())->validationAttributes();
     }
 
+
+    public function boot()
+    {
+        $afterCallbacks = (new ReservationRequest())->after();
+
+        $this->withValidator(function ($validator) use ($afterCallbacks) {
+            // Apply each after callback
+            foreach ($afterCallbacks as $callback) {
+                $validator->after($callback);
+            }
+        });
+    }
     public function fields(): array
     {
         return [

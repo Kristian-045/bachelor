@@ -163,4 +163,5 @@ return [
 
     'attributes' => [],
 
+    'overlap_time'=>'Vybraný čas se překrývá s existující rezervací.'
 ];

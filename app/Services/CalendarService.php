@@ -79,7 +79,7 @@ class CalendarService
                 $max_cols = 1;
                 $start_reservation_in_group = $index;
             }
-            
+
             $column_index = 0;
             while (isset($columns_end_time[$column_index])) {
                 $column_index++;

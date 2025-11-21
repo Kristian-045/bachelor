@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Validators\ValidateTimeSlot;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\User;
 use App\Rules\TimeAvailable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ReservationRequest extends FormRequest
 {
@@ -18,8 +20,7 @@ class ReservationRequest extends FormRequest
             'reservation_data.sport_field_id' => ['required', 'integer', 'exists:sport_fields,id'],
             'reservation_data.date' => ['required', 'date', 'after_or_equal:today'],
             'reservation_data.start_time' => ['required', 'date_format:H:i'],
-            'reservation_data.end_time' => ['required', 'date_format:H:i', 'after:reservation_data.start_time',
-                new TimeAvailable(),],
+            'reservation_data.end_time' => ['required', 'date_format:H:i', 'after:reservation_data.start_time'],
             'reservation_data.notes' => ['nullable', 'string', 'max:1000'],
         ];
 
@@ -57,4 +58,10 @@ class ReservationRequest extends FormRequest
         ];
     }
 
+    public function after(): array
+    {
+        return [
+            new ValidateTimeSlot,
+        ];
+    }
 }
