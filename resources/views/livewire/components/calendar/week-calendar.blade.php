@@ -2,6 +2,7 @@
 
 use App\Models\GroupUser;
 use App\Models\Reservation;
+use App\Models\SportField;
 use App\Queries\ReservationQuery;
 use App\Services\CalendarService;
 use Carbon\Carbon;
@@ -46,6 +47,10 @@ new class extends Component {
 
     public function with(): array
     {
+        $sport_field = null;
+        if (count($this->sport_fields) === 1) {
+            $sport_field = SportField::findOrFail($this->sport_fields[0]);
+        }
         $calendar = new CalendarService(
             reservers: $this->reservers,
             sport_fields: $this->sport_fields,
@@ -53,7 +58,8 @@ new class extends Component {
         );
 
         return [
-            'week_reservations' => $calendar->getWeekReservations()
+            'week_reservations' => $calendar->getWeekReservations(),
+            'sport_field' => $sport_field
         ];
     }
 
@@ -148,6 +154,12 @@ new class extends Component {
                         :reservation="$reservation"
                     />
                 @endforeach
+
+                <livewire:components.calendar.unavailable-time-overlay
+                    :key="'calendar-unavailability'.$day_reservations['day_name'].implode('',$sport_fields)"
+                    :sport_field="$sport_field"
+                    :day_name="$day_reservations['day_name']"
+                />
             </div>
         @endforeach
     </div>

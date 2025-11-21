@@ -24,4 +24,17 @@ enum DayOfWeekEnum: int
             self::Saturday => 'Saturday',
         };
     }
+    public static function fromShortLabel(string $short): ?self
+    {
+        return match (strtolower($short)) {
+            'sun' => self::Sunday,
+            'mon' => self::Monday,
+            'tue' => self::Tuesday,
+            'wed' => self::Wednesday,
+            'thu' => self::Thursday,
+            'fri' => self::Friday,
+            'sat' => self::Saturday,
+            default => null,
+        };
+    }
 }
