@@ -137,6 +137,12 @@ new class extends Component {
                     </div>
                 @endfor
 
+                <livewire:components.calendar.unavailable-time-overlay
+                    :key="'calendar-unavailability'.$day_reservations['day_name'].implode('',$sport_fields)"
+                    :sport_field="$sport_field"
+                    :day_name="$day_reservations['day_name']"
+                />
+
                 {{-- Draggable Slot Component --}}
                 @can('showCreate',  [Reservation::class, count($reservers)==1? $reservers[0]:[] ])
                     <livewire:components.calendar.drag-slot
@@ -155,11 +161,7 @@ new class extends Component {
                     />
                 @endforeach
 
-                <livewire:components.calendar.unavailable-time-overlay
-                    :key="'calendar-unavailability'.$day_reservations['day_name'].implode('',$sport_fields)"
-                    :sport_field="$sport_field"
-                    :day_name="$day_reservations['day_name']"
-                />
+
             </div>
         @endforeach
     </div>

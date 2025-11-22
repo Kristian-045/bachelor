@@ -17,7 +17,7 @@ new class extends Component {
     {
         if ($sport_field === null) return;
 
-        $this->day_index =DayOfWeekEnum::fromShortLabel($day_name)->value;
+        $this->day_index = DayOfWeekEnum::fromShortLabel($day_name)->value;
         $hour_slot_heigh = config('reservation.hour_slot_heigh');
         $top_bar_offset = config('reservation.calendar_top_bar_offset');
         $calendar_start_time = config('reservation.start_time_hour');
@@ -30,14 +30,17 @@ new class extends Component {
                 ->secondsSinceMidnight() / 3600;
 
         $this->start_time_pixels = max(0, $opening_hour - $calendar_start_time) * $hour_slot_heigh + $top_bar_offset;
-        $this->end_time_pixels = max(0, $calendar_end_time - $close_hour) * $hour_slot_heigh + $top_bar_offset;
+        $this->end_time_pixels = max(0, $calendar_end_time - $close_hour) * $hour_slot_heigh;
     }
 }
 ?>
-<div class="absolute w-full h-full ">
+<div class="contents time-unavailability">
     @isset($sport_field)
-        <div class="bg-red-500/30" style="height: {{$start_time_pixels}}px"></div>
-        <div class="bg-blue-500/30 absolute bottom-0 w-full" style="height: {{$end_time_pixels}}px"></div>
-
+        <div class="absolute inset-0" style="height: {{$start_time_pixels}}px">
+            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/30"/>
+        </div>
+        <div class="absolute bottom-0 w-full" style="height: {{$end_time_pixels}}px">
+            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/30"/>
+        </div>
     @endisset
 </div>

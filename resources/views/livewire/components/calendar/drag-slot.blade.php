@@ -69,9 +69,6 @@ new class extends Component {
         const component = event.target.closest('[x-ref="dragContainer"]');
         if (!component) return;
 
-        // Don't start drag on existing reservations
-        if (event.target.closest('.reservation-slot')) return;
-
         const alpine = Alpine.$data(component);
         const rect = component.getBoundingClientRect();
         const relativeY = event.clientY - rect.top;
