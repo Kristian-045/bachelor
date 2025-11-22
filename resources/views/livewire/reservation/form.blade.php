@@ -55,7 +55,7 @@ new class extends Component {
     }
 
 
-    public function boot()
+    public function boot(): void
     {
         $afterCallbacks = (new ReservationRequest())->after();
 

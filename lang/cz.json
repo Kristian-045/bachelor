@@ -89,9 +89,20 @@
     "Create reservation": "Vytvořit rezervaci",
     "Search": "Hledat",
     "Filters": "Filtre",
-    "Reservers":"Rezervující",
+    "Reservers": "Rezervující",
     "Log Out": "Odhlásit se",
     "Settings": "Nastavení",
     "today": "Dnes",
-    "date": "datum"
+    "date": "datum",
+    "Reason": "Důvod",
+    "Cleaning": "Úklid",
+    "Start of unavailability": "Začátek nedostupnosti",
+    "End of unavailability": "Konec nedostupnosti",
+    "Create sport field unavailability": "Vytvořit nedostupnost hřiště",
+    "Edit sport field unavailability": "Upravit nedostupnost hřiště",
+    "reason": "důvod",
+    "sport field": "sportovní hřiště",
+    "start time": "čas začátku",
+    "end time": "čas konce",
+    "Create unavailability": "Vytvořit nedostupnost"
 }

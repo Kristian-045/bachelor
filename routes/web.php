@@ -11,10 +11,6 @@ Volt::route('/', 'home')->name('home');
 Route::get('test', function () {
 });
 
-
-Volt::route('test-form/{reservation}','reservation.test-form');
-Volt::route('test-form/','reservation.test-form');
-
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');
     Volt::route('{group}/show', 'group.view')->name('view')
@@ -42,6 +38,11 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('create', 'reservation.form')->name('create');
     Volt::route('{reservation}/edit', 'reservation.form')->name('edit');
     Volt::route('my', 'reservation.my-reservations')->name('my-reservation')->middleware(['auth']);
+});
+
+Route::prefix('sport-field-unavailability')->name('sport-field-unavailability.')->group(function () {
+    Volt::route('create', 'sport-field-unavailability.form')->name('create');
+    Volt::route('{sport_field_unavailability}/edit', 'sport-field-unavailability.form')->name('edit');
 });
 
 Route::prefix('user')->name('user.')->group(function () {

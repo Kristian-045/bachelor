@@ -12,6 +12,10 @@ class SportFieldUnavailability extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
+    ];
     public function sportField(): BelongsTo
     {
         return $this->belongsTo(SportField::class);
