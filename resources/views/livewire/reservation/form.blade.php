@@ -26,6 +26,7 @@ new class extends Component {
     public Reservation $reservation;
     public array $reservation_data = [];
     public array $guest_data = [];
+    public ?array $default_values = null;
 
     public array $options = [];
 
@@ -65,6 +66,7 @@ new class extends Component {
             }
         });
     }
+
     public function fields(): array
     {
         return [
@@ -155,7 +157,11 @@ new class extends Component {
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');
 
-        if ($this->redirect_to) return redirect($this->redirect_to);
+        if ($this->redirect_to) {
+            return redirect($this->redirect_to);
+        } else {
+            $this->reservation_data = array_merge($this->reservation_data, $this->default_values ?? []);
+        }
     }
 
     public function updatedReservationDataReserver($value): void

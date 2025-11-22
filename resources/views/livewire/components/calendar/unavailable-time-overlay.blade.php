@@ -37,10 +37,10 @@ new class extends Component {
 <div class="contents time-unavailability">
     @isset($sport_field)
         <div class="absolute inset-0" style="height: {{$start_time_pixels}}px">
-            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/30"/>
+            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/20"/>
         </div>
         <div class="absolute bottom-0 w-full" style="height: {{$end_time_pixels}}px">
-            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/30"/>
+            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/20"/>
         </div>
     @endisset
 </div>
