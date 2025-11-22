@@ -28,13 +28,12 @@ class extends Component {
             <livewire:components.reservation.open-reservation-form-button/>
             @can('create', SportFieldUnavailability::class)
                 <flux:button
-                    href="{{route('sport-field-unavailability.create',['sport_field_id' => $sport_field->id]) }}"
-                    wire:navigate>
+                    href="{{route('sport-field-unavailability.create',['sport_field_id' => $sport_field->id]) }}">
                     {{__('Create sport field unavailability')}}
                 </flux:button>
             @endcan
             @can('update', SportField::class)
-                <flux:button href="{{route('sport-field.edit',$sport_field)}}" wire:navigate>
+                <flux:button href="{{route('sport-field.edit',$sport_field)}}">
                     {{__('Edit group information')}}
                 </flux:button>
             @endcan

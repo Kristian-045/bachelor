@@ -10,10 +10,11 @@ new class extends Component {
     public ?SportField $sport_field;
     public int $start_time_pixels;
     public int $end_time_pixels;
+    public array $unavailabilities;
 
     public ?int $day_index;
 
-    public function mount($sport_field, $day_name): void
+    public function mount($sport_field, $day_name, array $unavailabilities): void
     {
         if ($sport_field === null) return;
 
@@ -31,16 +32,34 @@ new class extends Component {
 
         $this->start_time_pixels = max(0, $opening_hour - $calendar_start_time) * $hour_slot_heigh + $top_bar_offset;
         $this->end_time_pixels = max(0, $calendar_end_time - $close_hour) * $hour_slot_heigh;
+
+        // unavailabilities
+        $this->unavailabilities = $unavailabilities;
+        foreach ($this->unavailabilities as $index => $unavailability) {
+            $start_time_in_hour = max(Carbon::parse($unavailability['start'])->secondsSinceMidnight() / 3600, $opening_hour);
+            $end_time_in_hour = min(Carbon::parse($unavailability['end'])->secondsSinceMidnight() / 3600, $close_hour);
+
+            $this->unavailabilities[$index]['top'] = ($start_time_in_hour-$calendar_start_time) * $hour_slot_heigh + $top_bar_offset;
+            $this->unavailabilities[$index]['height'] = ($end_time_in_hour - $start_time_in_hour) * $hour_slot_heigh;
+        }
     }
 }
 ?>
 <div class="contents time-unavailability">
     @isset($sport_field)
         <div class="absolute inset-0" style="height: {{$start_time_pixels}}px">
-            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/20"/>
+            <x-placeholder-pattern
+                class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/20"/>
         </div>
         <div class="absolute bottom-0 w-full" style="height: {{$end_time_pixels}}px">
-            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/20"/>
+            <x-placeholder-pattern
+                class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/20"/>
         </div>
+        @foreach($unavailabilities as $unavailability)
+            <div class="absolute w-full  bg-red-400 "
+                 style="top:{{$unavailability['top']}}px;
+                 height: {{$unavailability['height']}}px">
+            </div>
+        @endforeach
     @endisset
 </div>

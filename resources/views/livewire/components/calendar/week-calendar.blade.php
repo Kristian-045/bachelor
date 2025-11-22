@@ -140,6 +140,7 @@ new class extends Component {
                 <livewire:components.calendar.unavailable-time-overlay
                     :key="'calendar-unavailability'.$day_reservations['day_name'].implode('',$sport_fields)"
                     :sport_field="$sport_field"
+                    :unavailabilities="$day_reservations['unavailabilities']"
                     :day_name="$day_reservations['day_name']"
                 />
 

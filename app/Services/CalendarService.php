@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\SportField;
+use App\Models\SportFieldUnavailability;
 use App\Queries\ReservationQuery;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use function Pest\Laravel\get;
 
 class CalendarService
 {
@@ -34,6 +37,7 @@ class CalendarService
             ->get()
             ->groupBy(fn($r) => $r->start_time->format('j.n'));
 
+        $unavailabilities = $this->getWeekSportFields($start, $end);
         $data = [];
         $date = $start->copy();
         for ($i = 0; $i < 7; $i++) {
@@ -44,6 +48,7 @@ class CalendarService
                 'day_name' => $date->isoFormat('ddd'),
                 'active' => $date->isToday(),
                 'reservations' => $reservations[$formatted] ?? [],
+                'unavailabilities' => $unavailabilities[$formatted] ?? [],
             ];
             $date->addDay();
         }
@@ -52,6 +57,53 @@ class CalendarService
             $data = $this->resolveOverlappingWeekReservation($data);
         }
         return $data;
+    }
+
+    public function getWeekSportFields($start, $end): array
+    {
+        if (count($this->sport_fields) !== 1) {
+            return [];
+        }
+        $sport_field = SportField::findOrFail($this->sport_fields[0]);
+        $unavailabilities = $sport_field->unavailabilities()
+            ->where('start_time', '<', $end)
+            ->where('end_time', '>', $start)
+            ->orderBy('start_time')
+            ->get();
+
+        $unavailabilities_in_days = [];
+        foreach ($unavailabilities as $unavailability) {
+            $start_unavailability = max($unavailability->start_time, $start);
+            $end_unavailability = min($unavailability->end_time, $end);
+
+            $current_date = $start_unavailability->copy()->startOfDay();
+            while ($current_date->lte($end_unavailability)) {
+                $formatted_date = $current_date->format('j.n');
+
+                $unv_start = null;
+                $unv_end = null;
+
+                if ($current_date->isSameDay($unavailability->start_time)) {
+                    $unv_start = $unavailability->start_time->format('H:i');
+                } else {
+                    $unv_start = '00:00';
+                }
+                if ($current_date->isSameDay($unavailability->end_time)) {
+                    $unv_end = $unavailability->end_time->format('H:i');
+                } else {
+                    $unv_end = '23:59';
+                }
+
+                $unavailabilities_in_days[$formatted_date][] = [
+                    'start' => $unv_start,
+                    'end' => $unv_end,
+                    'data' => $unavailability
+                ];
+
+                $current_date->addDay();
+            }
+        }
+        return $unavailabilities_in_days;
     }
 
     public function resolveOverlappingWeekReservation($week_reservations): array
