@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Validators\ValidateOverlappingUnavailability;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SportFieldUnavailabilityRequest extends FormRequest
@@ -38,10 +39,17 @@ class SportFieldUnavailabilityRequest extends FormRequest
     public function validationAttributes(): array
     {
         return [
-            'form_data.reason'      => __('reason'),
+            'form_data.reason' => __('reason'),
             'form_data.sport_field_id' => __('sport field'),
-            'form_data.start_time'  => __('start time'),
-            'form_data.end_time'    => __('end time'),
+            'form_data.start_time' => __('start time'),
+            'form_data.end_time' => __('end time'),
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            new ValidateOverlappingUnavailability()
         ];
     }
 }

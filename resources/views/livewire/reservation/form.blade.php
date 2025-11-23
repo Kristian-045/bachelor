@@ -58,9 +58,7 @@ new class extends Component {
     public function boot(): void
     {
         $afterCallbacks = (new ReservationRequest())->after();
-
         $this->withValidator(function ($validator) use ($afterCallbacks) {
-            // Apply each after callback
             foreach ($afterCallbacks as $callback) {
                 $validator->after($callback);
             }

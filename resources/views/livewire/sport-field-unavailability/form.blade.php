@@ -67,6 +67,16 @@ new class extends Component {
     {
         return (new SportFieldUnavailabilityRequest())->validationAttributes();
     }
+
+    public function boot(): void
+    {
+        $afterCallbacks = (new SportFieldUnavailabilityRequest())->after();
+        $this->withValidator(function ($validator) use ($afterCallbacks) {
+            foreach ($afterCallbacks as $callback) {
+                $validator->after($callback);
+            }
+        });
+    }
 }
 ?>
 
