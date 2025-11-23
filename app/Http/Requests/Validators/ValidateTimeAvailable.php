@@ -36,7 +36,7 @@ class ValidateTimeAvailable
 
         if ($conflict) {
             $validator->errors()->add('reservation_data.date',
-                __('validation.overlap_time'));
+                __('validation.overlap_reservation'));
             $validator->errors()->add('reservation_data.start_time', ' ');
             $validator->errors()->add('reservation_data.end_time', ' ');
         }
