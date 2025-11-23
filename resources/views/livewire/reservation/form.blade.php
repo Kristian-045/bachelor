@@ -167,8 +167,8 @@ new class extends Component {
     public function updatedReservationDataReserver($value): void
     {
         [$id, $type] = explode(':', $value);
-        $this->reservation['reserver_id'] = $id;
-        $this->reservation['reserver_type'] = $type;
+        $this->reservation_data['reserver_id'] = $id;
+        $this->reservation_data['reserver_type'] = $type;
     }
 
     public function updatedReservationDataSportFieldId($value): void
