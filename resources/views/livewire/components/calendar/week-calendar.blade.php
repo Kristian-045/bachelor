@@ -30,14 +30,12 @@ new class extends Component {
 
     #[On('close-create-reservation')]
     #[On('calendar-refresh')]
-    public function refresh($date = null,$refresh =false): void
+    public function refresh($date = null): void
     {
         if ($date != null) {
             $this->date = $date;
         }
-        if ($refresh){
-            $this->refresh++;
-        }
+        $this->refresh++;
     }
 
     public function mount($sport_fields = null, $reservers = null): void
@@ -117,9 +115,9 @@ new class extends Component {
     border-x border-zinc-400">
         @foreach($week_reservations as $day_reservations)
             <div :key="'{{ $day_reservations['date'] }}'"
-                    @class([ 'grid grid-cols-1 relative',
-                    'bg-base-200/50'=>$day_reservations['active']]
-                    )>
+                @class([ 'grid grid-cols-1 relative',
+                'bg-base-200/50'=>$day_reservations['active']]
+                )>
                 {{-- header of calendar --}}
                 <div @class(["text-center pb-2 border-b border-b-zinc-400
                             sticky lg:top-0 top-16 bg-base-100 z-2",
@@ -143,25 +141,25 @@ new class extends Component {
                 {{-- Draggable Slot Component --}}
                 @can('showCreate',  [Reservation::class, count($reservers)==1? $reservers[0]:[] ])
                     <livewire:components.calendar.drag-slot
-                            :key="'drag-'.$day_reservations['date']"
-                            :date="$day_reservations['full_date']"
-                            :start_time="$start_time_hour"
-                            :end_time="$end_time_hour"
+                        :key="'drag-'.$day_reservations['date']"
+                        :date="$day_reservations['full_date']"
+                        :start_time="$start_time_hour"
+                        :end_time="$end_time_hour"
                     />
                 @endcan
 
                 <livewire:components.calendar.unavailable-time-overlay
-                        :key="'calendar-unavailability'.$day_reservations['day_name'].implode('',$sport_fields).$refresh"
-                        :sport_field="$sport_field"
-                        :unavailabilities="$day_reservations['unavailabilities']"
-                        :day_name="$day_reservations['day_name']"
+                    :key="'calendar-unavailability'.$day_reservations['day_name'].implode('',$sport_fields).$refresh"
+                    :sport_field="$sport_field"
+                    :unavailabilities="$day_reservations['unavailabilities']"
+                    :day_name="$day_reservations['day_name']"
                 />
 
                 {{-- Existing reservations --}}
                 @foreach($day_reservations['reservations'] as $reservation)
                     <livewire:components.calendar.reservation-slot
-                            :key="'reservation-'.$reservation->id.'-'.$reservation->column_index.'-'.$reservation->column_count"
-                            :reservation="$reservation"
+                        :key="'reservation-'.$reservation->id.'-'.$reservation->column_index.'-'.$reservation->column_count"
+                        :reservation="$reservation"
                     />
                 @endforeach
             </div>

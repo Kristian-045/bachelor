@@ -17,7 +17,7 @@ new class extends Component {
     {
         $result = SportFieldUnavailabilityService::delete($this->unavailability);
         $this->toast(...$result->toToast());
-        $this->dispatch('calendar-refresh',refresh:true);
+        $this->dispatch('calendar-refresh');
     }
 }
 ?>
