@@ -8,7 +8,7 @@ class SportFieldUnavailabilityPolicy
 {
     function create(User $user): bool
     {
-        if ($user->canPerform('manage', 'sport_field')) {
+        if ($user->canPerform('manage', 'sport_field_unavailabilities')) {
             return true;
         }
         return false;
@@ -16,7 +16,7 @@ class SportFieldUnavailabilityPolicy
 
     function update(User $user): bool
     {
-        if ($user->canPerform('manage', 'sport_field')) {
+        if ($user->canPerform('manage', 'sport_field_unavailabilities')) {
             return true;
         }
         return false;
@@ -24,7 +24,7 @@ class SportFieldUnavailabilityPolicy
 
     function delete(User $user): bool
     {
-        if ($user->canPerform('manage', 'sport_field')) {
+        if ($user->canPerform('manage', 'sport_field_unavailabilities')) {
             return true;
         }
         return false;

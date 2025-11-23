@@ -40,4 +40,17 @@ class SportFieldUnavailabilityService extends BaseService
             __('toast.failed_to_update_sport_field_unavailability')
         );
     }
+
+    public static function delete(SportFieldUnavailability $sport_field_unavailability): ActionResult
+    {
+        if (Gate::denies('delete', SportFieldUnavailability::class)) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        return self::tryAction(
+            fn() => $sport_field_unavailability->delete(),
+            __('toast.sport_field_unavailability_deleted_successfully'),
+            __('toast.failed_to_delete_sport_field_unavailability')
+        );
+    }
 }

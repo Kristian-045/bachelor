@@ -32,4 +32,15 @@ return [
     'failed_to_update_reservation' => 'Nepodařilo se aktualizovat rezervaci',
     'reservation_deleted_successfully' => 'Rezervace byla úspěšně odstraněna',
     'failed_to_delete_reservation' => 'Nepodařilo se odstranit rezervaci',
+
+    // SportFieldUnavailabilityService
+    'sport_field_unavailability_created_successfully' => 'Nedostupnost sportoviště byla úspěšně vytvořena',
+    'failed_to_create_sport_field_unavailability' => 'Nepodařilo se vytvořit nedostupnost sportoviště',
+
+    'sport_field_unavailability_updated_successfully' => 'Nedostupnost sportoviště byla úspěšně aktualizována',
+    'failed_to_update_sport_field_unavailability' => 'Nepodařilo se aktualizovat nedostupnost sportoviště',
+
+    'sport_field_unavailability_deleted_successfully' => 'Nedostupnost sportoviště byla úspěšně odstraněna',
+    'failed_to_delete_sport_field_unavailability' => 'Nepodařilo se odstranit nedostupnost sportoviště',
+
 ];

@@ -57,7 +57,7 @@ new class extends Component {
             </div>
         </button>
 
-        <flux:menu class="min-w-[230px]">
+        <flux:menu class="min-w-[230px] max-w-[270px]">
             <flux:menu.group>
                 <flux:menu.item :href="$reservation->reserver_link">
                     <div class="flex items-center gap-3 ">
