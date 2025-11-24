@@ -3,11 +3,9 @@
 namespace App\Services;
 
 use App\Models\SportField;
-use App\Models\SportFieldUnavailability;
 use App\Queries\ReservationQuery;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
-use function Pest\Laravel\get;
 
 class CalendarService
 {
@@ -79,9 +77,6 @@ class CalendarService
             $current_date = $start_unavailability->copy()->startOfDay();
             while ($current_date->lte($end_unavailability)) {
                 $formatted_date = $current_date->format('j.n');
-
-                $unv_start = null;
-                $unv_end = null;
 
                 if ($current_date->isSameDay($unavailability->start_time)) {
                     $unv_start = $unavailability->start_time->format('H:i');

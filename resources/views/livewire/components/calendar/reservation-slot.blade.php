@@ -60,7 +60,7 @@ new class extends Component {
         <flux:menu class="min-w-[230px] max-w-[270px]">
             <flux:menu.group>
                 <flux:menu.item :href="$reservation->reserver_link"
-                    @class(['pointer-events-none'=>$reservation->reserver->trashed()])>
+                    @class(['pointer-events-none'=> method_exists($reservation->reserver, 'trashed') && $reservation->reserver->trashed()])>
                     <div class="flex items-center gap-3 ">
                         <flux:icon.user class="w-5 h-5"/>
                         <div>
@@ -68,7 +68,7 @@ new class extends Component {
                                 <flux:heading size="md" class="font-semibold leading-tight">
                                     {{ $reservation->reserver->name }}
                                 </flux:heading>
-                                @if($reservation->reserver->trashed())
+                                @if(method_exists($reservation->reserver, 'trashed') && $reservation->reserver->trashed())
                                     <flux:text>({{__('deleted')}})</flux:text>
                                 @endif
                             </div>

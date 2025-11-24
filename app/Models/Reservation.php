@@ -39,7 +39,7 @@ class Reservation extends Model
     {
         $model = $this->reserver;
 
-        if ($model->trashed()) return '';
+        if (method_exists($model, 'trashed') && $model->trashed()) return '';
 
         return match (get_class($model)) {
             Group::class => route('group.view', $model),
