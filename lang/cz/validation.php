@@ -167,5 +167,6 @@ return [
     'sport_field_will_open_at' => 'Sportoviště bude otevřené až od :time.',
     'sport_field_will_close_at' => 'Sportoviště bude zavřené od :time.',
     'overlap_unavailability' => 'Vybraný čas se překrývá s nedostupným obdobím.',
+    'start_time_after_now' => 'Čas začátku musí být v budoucnosti',
 
 ];

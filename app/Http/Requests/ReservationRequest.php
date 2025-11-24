@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Rules\StartTimeAfterNow;
 use App\Http\Requests\Validators\ValidateOpeningHours;
 use App\Http\Requests\Validators\ValidateTimeAvailable;
 use App\Http\Requests\Validators\ValidateUnavailability;
@@ -20,7 +21,7 @@ class ReservationRequest extends FormRequest
         $rules = [
             'reservation_data.sport_field_id' => ['required', 'integer', 'exists:sport_fields,id'],
             'reservation_data.date' => ['required', 'date', 'after_or_equal:'.date('d.m.Y')],
-            'reservation_data.start_time' => ['required', 'date_format:H:i'],
+            'reservation_data.start_time' => ['required', 'date_format:H:i',new StartTimeAfterNow()],
             'reservation_data.end_time' => ['required', 'date_format:H:i', 'after:reservation_data.start_time'],
             'reservation_data.notes' => ['nullable', 'string', 'max:1000'],
         ];
