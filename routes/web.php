@@ -8,13 +8,11 @@ use Livewire\Volt\Volt;
 
 Volt::route('/', 'home')->name('home');
 
-Route::get('test', function () {
-});
-
+Route::model('group', Group::class);
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');
     Volt::route('{group}/show', 'group.view')->name('view')
-        ->can('view', 'group');
+        ->can('view', [Group::class,'group']);
     Volt::route('create', 'group.form')->name('create')
         ->can('create', Group::class);
     Volt::route('{group}/edit', 'group.form')->name('edit')

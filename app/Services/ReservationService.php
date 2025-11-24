@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Events\ReservationCreated;
 use App\Models\Group;
 use App\Models\Reservation;
 use App\Models\User;
@@ -22,7 +23,10 @@ class ReservationService extends BaseService
         unset($data['date']);
 
         return self::tryAction(
-            fn() => Reservation::create($data),
+            function () use ($data) {
+                $reservation = Reservation::create($data);
+                event(new ReservationCreated($reservation));
+            },
             __('toast.reservation_created_successfully'),
             __('toast.failed_to_create_reservation')
         );

@@ -26,7 +26,5 @@ class AppServiceProvider extends ServiceProvider
     {
         URL::forceHttps($this->app->isProduction());
         App::setLocale('cz');
-
-        Route::model('group', Group::class);
     }
 }
