@@ -158,7 +158,10 @@ new class extends Component {
         if ($this->redirect_to) {
             return redirect($this->redirect_to);
         } else {
-            $this->reservation_data = array_merge($this->reservation_data, $this->default_values ?? []);
+            if ($this->default_values) {
+                $this->reservation_data = array_merge($this->reservation_data, $this->default_values);
+            }
+            $this->setData();
         }
     }
 
