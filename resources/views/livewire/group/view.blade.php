@@ -40,6 +40,7 @@ class extends Component {
             @can('manage_roles',$group)
                 <livewire:components.group.manage-roles :group="$group"></livewire:components.group.manage-roles>
             @endcan
+            <livewire:components.universal.contact-information :model="$group"/>
             <livewire:components.calendar.filter type="group"/>
         </div>
     </x-slot:sidebar>

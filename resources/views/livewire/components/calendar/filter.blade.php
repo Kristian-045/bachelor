@@ -51,7 +51,7 @@ new class extends Component {
 }
 ?>
 
-<div class="md:col-span-2 lg:col-span-1 pt-4 w-full gap-y-2 grid">
+<div class="md:col-span-2 lg:col-span-1 pt-3 w-full gap-y-2 grid">
     <flux:heading class="text-[20px] ">{{__('Filters')}}</flux:heading>
 
     @if($show_reserver_filter)

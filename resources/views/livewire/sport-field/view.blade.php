@@ -37,6 +37,7 @@ class extends Component {
                     {{__('Edit group information')}}
                 </flux:button>
             @endcan
+            <livewire:components.universal.contact-information :model="$sport_field"/>
             <livewire:components.calendar.filter type="sport-field"/>
         </div>
     </x-slot:sidebar>
