@@ -5,7 +5,8 @@ use Livewire\Volt\Component;
 new class extends Component {
 }
 ?>
-<flux:button @click="$js.openModal()">
+<flux:button @click="$js.openModal()"
+             class="cursor-pointer">
     {{__('Create reservation')}}
 </flux:button>
 @script

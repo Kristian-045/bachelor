@@ -49,7 +49,7 @@ new class extends Component {
 };
 ?>
 <div class="">
-    <flux:button class="w-full" @click="$wire.manageUsersModal = true">
+    <flux:button class="w-full cursor-pointer" @click="$wire.manageUsersModal = true">
         {{__('Manage users')}}
     </flux:button>
 

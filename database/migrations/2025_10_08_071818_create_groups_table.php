@@ -13,13 +13,14 @@ return new class extends Migration
     {
         Schema::create('groups', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique();
+            $table->string('name');
             $table->text('description')->nullable();
             $table->string('image_url')->nullable();
             $table->json('contact_information')->nullable();
             $table->text('rules')->nullable();
             $table->boolean('is_public')->default(true);
             $table->foreignId('created_by')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->softDeletes();
             $table->timestamps();
         });
         Schema::table('groups', function (Blueprint $table) {

@@ -5,8 +5,6 @@ namespace App\Services;
 use App\Data\ActionResult;
 use App\Models\Group;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class GroupService extends BaseService
 {
@@ -18,13 +16,10 @@ class GroupService extends BaseService
 
         return self::tryAction(
             static function () use ($data) {
-                if (isset($data['image'])) {
-                    $data['image_url'] = $data['image']->store('groups', 'public');
-                }
-
+                $data['image_url'] = ImageService::saveImage($data, null, 'group');
                 return Group::create($data);
             },
-            static fn ($group) => [
+            static fn($group) => [
                 'message' => __('toast.group_created_successfully'),
                 'redirect' => route('group.view', $group->id),
             ],
@@ -40,12 +35,7 @@ class GroupService extends BaseService
 
         return self::tryAction(
             static function () use ($group, $data) {
-                if (isset($data['image'])) {
-                    if ($group->image_url) {
-                        Storage::disk('public')->delete($group->image_url);
-                    }
-                    $data['image_url'] = $data['image']->store('groups', 'public');
-                }
+                $data['image_url'] = ImageService::saveImage($data, $group, 'group');
                 $group->update($data);
             },
             [
@@ -53,6 +43,25 @@ class GroupService extends BaseService
                 'redirect' => route('group.view', $group->id),
             ],
             __('toast.failed_to_update_group')
+        );
+    }
+
+    public static function delete(Group $group): ActionResult
+    {
+        if (Gate::denies('delete', $group)) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        return self::tryAction(
+            static function () use ($group) {
+                ImageService::deleteImage($group);
+                $group->delete();
+            },
+            [
+                'message' => __('toast.group_deleted_successfully'),
+                'redirect' => route('group.view-all'),
+            ],
+            __('toast.failed_to_delete_group')
         );
     }
 }

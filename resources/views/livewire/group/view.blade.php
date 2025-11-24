@@ -28,16 +28,18 @@ class extends Component {
             @endcan
             @can('update', $group)
                 <flux:button href="{{route('group.edit',$group)}}" wire:navigate>
-                    {{__('Edit group information')}}
+                    {{__('Edit group')}}
                 </flux:button>
             @endcan
+            @can('delete', $group)
+                <livewire:components.group.delete-group-btn :group="$group"/>
+            @endcan
             @can('manage_users',$group)
-                <livewire:group.manage-users :group="$group"/>
+                <livewire:components.group.manage-users :group="$group"/>
             @endcan
             @can('manage_roles',$group)
-                <livewire:group.manage-roles :group="$group"></livewire:group.manage-roles>
+                <livewire:components.group.manage-roles :group="$group"></livewire:components.group.manage-roles>
             @endcan
-
             <livewire:components.calendar.filter type="group"/>
         </div>
     </x-slot:sidebar>

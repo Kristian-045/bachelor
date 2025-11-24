@@ -7,6 +7,8 @@ return [
     'failed_to_create_group' => 'Nepodařilo se vytvořit skupinu',
     'group_updated_successfully' => 'Skupina byla úspěšně aktualizována',
     'failed_to_update_group' => 'Nepodařilo se aktualizovat skupinu',
+    'group_deleted_successfully' => 'Skupina byla úspěšně odstraněna',
+    'failed_to_delete_group' => 'Nepodařilo se odstranit skupinu',
 
     // GroupUserService
     'no_users_provided' => 'Nebyli poskytnuti žádní uživatelé',

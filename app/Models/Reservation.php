@@ -39,17 +39,19 @@ class Reservation extends Model
     {
         $model = $this->reserver;
 
+        if ($model->trashed()) return '';
+
         return match (get_class($model)) {
-            \App\Models\Group::class => route('group.view', $model),
-            \App\Models\User::class => route('user.view', $model),
-            \App\Models\Guest::class => route('guest.view', $model),
+            Group::class => route('group.view', $model),
+            User::class => route('user.view', $model),
+            Guest::class => route('guest.view', $model),
             default => '#',
         };
     }
 
     public function reserver(): MorphTo
     {
-        return $this->morphTo();
+        return $this->morphTo()->withTrashed();
     }
 
     public function sportField(): BelongsTo

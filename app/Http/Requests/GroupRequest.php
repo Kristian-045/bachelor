@@ -3,13 +3,27 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class GroupRequest extends FormRequest
 {
+    protected ?int $groupId = null;
+
+    public function setGroupId(?int $id): self
+    {
+        $this->groupId = $id;
+        return $this;
+    }
+
     public function rules(): array
     {
         return [
-            'form_data.name' => 'required|string|max:255',
+            'form_data.name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('groups', 'name')->ignore($this->groupId)->wherenull('deleted_at')
+            ],
             'form_data.image' => 'nullable|image|max:4096',
             'form_data.is_public' => 'boolean',
             'form_data.description' => 'nullable|string',

@@ -42,6 +42,7 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600"
         @if(auth()->user())
             <flux:dropdown position="top" align="end">
                 <flux:profile
+                    class="cursor-pointer"
                     :initials="auth()->user()->initials()"
                     icon-trailing="chevron-down"
                 />

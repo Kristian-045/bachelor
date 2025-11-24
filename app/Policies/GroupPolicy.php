@@ -51,7 +51,7 @@ class GroupPolicy
      */
     public function delete(User $user, Group $group): bool
     {
-        return false;
+        return $user->canPerform('delete', 'group', $group);
     }
 
     public function manage_users(User $user, Group $group): bool

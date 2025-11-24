@@ -17,7 +17,7 @@ new class extends Component {
 ?>
 
 <flux:dropdown class="w-full" position="bottom" align="start">
-    <flux:button class="w-full" icon:trailing="chevron-down">
+    <flux:button class="w-full cursor-pointer" icon:trailing="chevron-down">
         {{__('Manage roles')}}
     </flux:button>
     <flux:menu class="lg:w-[260px] md:w-[calc(50%-var(--spacing)*6)] w-[calc(100%-var(--spacing)*6)] ">

@@ -35,7 +35,11 @@ new class extends Component {
 
     protected function rules(): array
     {
-        return (new GroupRequest())->rules();
+        $request = new GroupRequest();
+        if (!$this->is_creating && $this->group) {
+            $request->setGroupId($this->group->id);
+        }
+        return $request->rules();
     }
 
     protected function validationAttributes(): array

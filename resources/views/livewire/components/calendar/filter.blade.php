@@ -51,7 +51,7 @@ new class extends Component {
 }
 ?>
 
-<div class="pt-4 w-full gap-y-2 grid">
+<div class="md:col-span-2 lg:col-span-1 pt-4 w-full gap-y-2 grid">
     <flux:heading class="text-[20px] ">{{__('Filters')}}</flux:heading>
 
     @if($show_reserver_filter)
@@ -83,6 +83,6 @@ new class extends Component {
             </flux:checkbox.group>
         </div>
     @endif
-    <flux:button class="mt-2" wire:click="filter()">{{__('Search')}}</flux:button>
+    <flux:button class="mt-2 max-w-[300px]" wire:click="filter()">{{__('Search')}}</flux:button>
 </div>
 
