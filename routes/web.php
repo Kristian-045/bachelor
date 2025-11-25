@@ -12,7 +12,7 @@ Route::model('group', Group::class);
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');
     Volt::route('{group}/show', 'group.view')->name('view')
-        ->can('view', [Group::class,'group']);
+        ->can('view', [Group::class, 'group']);
     Volt::route('create', 'group.form')->name('create')
         ->can('create', Group::class);
     Volt::route('{group}/edit', 'group.form')->name('edit')
@@ -33,6 +33,9 @@ Route::prefix('sport-field')->name('sport-field.')->group(function () {
 });
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
+    Volt::route('{reservation}/manage', 'reservation.manage')
+        ->name('manage')
+        ->middleware('signed');
     Volt::route('create', 'reservation.form')->name('create');
     Volt::route('{reservation}/edit', 'reservation.form')->name('edit');
     Volt::route('my', 'reservation.my-reservations')->name('my-reservation')->middleware(['auth']);

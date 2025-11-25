@@ -4,10 +4,10 @@ namespace App\Listeners;
 
 use App\Events\ReservationCreated;
 use App\Mail\ReservationCreatedMail;
+use App\Models\Group;
 use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use Mail;
 
 class SendReservationCreatedEmail implements ShouldQueue
@@ -27,8 +27,11 @@ class SendReservationCreatedEmail implements ShouldQueue
     {
         $reservation = $event->reservation;
         $reserver = $reservation->reserver;
-        if ($reserver instanceof Guest) {
+        if ($reserver instanceof Guest or $reserver instanceof User) {
             Mail::to($reserver->email)->send(new ReservationCreatedMail($reservation));
+        }
+        if ($reserver instanceof Group) {
+//            todo
         }
     }
 }

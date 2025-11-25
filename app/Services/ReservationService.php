@@ -43,7 +43,10 @@ class ReservationService extends BaseService
         unset($data['date']);
 
         return self::tryAction(
-            fn() => $reservation->update($data),
+            function () use ($data, $reservation) {
+                $reservation->update($data);
+                event(new ReservationCreated($reservation));
+            },
             __('toast.reservation_created_successfully'),
             __('toast.failed_to_create_reservation')
         );
