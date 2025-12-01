@@ -11,17 +11,22 @@ class UserSeeder extends Seeder
 {
     public static array $admin_user = [
         'name' => 'Admin',
-        'email' => 'admin@gmail.com',
+        'email' => 'admin@example.com',
     ];
 
     public static array $manager = [
         'name' => 'Manager',
-        'email' => 'manager@gmail.com',
+        'email' => 'manager@example.com',
     ];
 
     public static array $user = [
         'name' => 'User',
-        'email' => 'user@gmail.com',
+        'email' => 'user@example.com',
+    ];
+
+    public static array $personal= [
+        'name' => 'Personal',
+        'email' => null,
     ];
 
     /**
@@ -29,6 +34,13 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        self::$personal['email'] = config('project.personal_mail');
+        User::factory()
+            ->withoutTwoFactor()
+            ->has(Reservation::factory()->count(4))
+            ->hasAttached(Group::find(1), ['role_id' => 1])
+            ->create(self::$personal);
+
         User::factory()
             ->withoutTwoFactor()
             ->has(Reservation::factory()->count(4))
