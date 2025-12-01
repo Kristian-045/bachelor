@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\ActionResult;
 use App\Models\Group;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class GroupService extends BaseService
@@ -54,8 +55,14 @@ class GroupService extends BaseService
 
         return self::tryAction(
             static function () use ($group) {
+                DB::transaction(function () use ($group) {
+                    $group->reservations()->upcoming()->delete();
+                    //todo add recurring reservation when they are done
+                    $group->users()->detach();
+                    $group->roles()->delete();
+                    $group->delete();
+                });
                 ImageService::deleteImage($group);
-                $group->delete();
             },
             [
                 'message' => __('toast.group_deleted_successfully'),

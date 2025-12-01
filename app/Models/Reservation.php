@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -57,5 +59,10 @@ class Reservation extends Model
     public function sportField(): BelongsTo
     {
         return $this->belongsTo(SportField::class);
+    }
+
+    #[Scope]
+    protected function upcoming(Builder $query): void{
+        $query->where('start_time', '>', now());
     }
 }

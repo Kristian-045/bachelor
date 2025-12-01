@@ -27,10 +27,4 @@ class GroupUser extends Model
     {
         return $this->belongsTo(Group::class);
     }
-
-    #[Scope]
-    protected function forGroup(Builder $query, $group_id): Builder
-    {
-        return $query->where('group_id', $group_id);
-    }
 }
