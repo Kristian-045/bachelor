@@ -29,8 +29,8 @@ new class extends Component {
 
         if ($sport_field_unavailability && $sport_field_unavailability->exists) {
             $this->form_data = $sport_field_unavailability->toArray();
-            $this->form_data['start_time'] = Carbon::parse($this->form_data['start_time'])->format('Y-m-d\TH:i');
-            $this->form_data['end_time'] = Carbon::parse($this->form_data['end_time'])->format('Y-m-d\TH:i');
+            $this->form_data['start_time'] = $sport_field_unavailability->start_time->format('Y-m-d\TH:i');
+            $this->form_data['end_time'] = $sport_field_unavailability->end_time->format('Y-m-d\TH:i');
             $this->is_creating = false;
         }
     }

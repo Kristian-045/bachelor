@@ -25,6 +25,7 @@ class ValidateOverlappingUnavailability
 
 
         $conflict = SportFieldUnavailability::where('sport_field_id', $data['sport_field_id'])
+            ->where('id', '!=', $data['id'] ?? 0 )
             ->where('start_time', '<', $end)
             ->where('end_time', '>', $start)
             ->exists();
