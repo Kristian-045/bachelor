@@ -41,7 +41,6 @@ class ReservationService extends BaseService
             }
         }
 
-
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
         $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
         unset($data['date']);
@@ -49,7 +48,8 @@ class ReservationService extends BaseService
         return self::tryAction(
             function () use ($data, $reservation) {
                 $reservation->update($data);
-                event(new ReservationUpdated($reservation));
+                event(new ReservationCreated($reservation));
+                //todo updated email
             },
             __('toast.reservation_updated_successfully'),
             __('toast.failed_to_updated_reservation')
@@ -58,7 +58,7 @@ class ReservationService extends BaseService
 
     public static function delete(Reservation $reservation, array $signature = []): ActionResult
     {
-        //to do not done
+        //todo not done
         if (Gate::denies('temporarySigned', [$reservation, $signature])) {
             if (Gate::denies('delete', [Reservation::class, $reservation])) {
                 return ActionResult::error(__(self::$unauthorizedMessage));
