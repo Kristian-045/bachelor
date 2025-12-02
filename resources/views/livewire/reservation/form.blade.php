@@ -115,13 +115,23 @@ new class extends Component {
         // time
         $this->options['time'] = TimeService::getTimeOptions();
         if (isset($this->reservation_data['start_time'])) {
-            $this->reservation_data['date'] = $this->reservation->start_time->format('Y-m-d');
-            $this->reservation_data['start_time'] =$this->reservation->start_time->format('H:i');
+            if (isset($this->reservation)) {
+                $this->reservation_data['start_time'] = $this->reservation->start_time;
+            } else {
+                $this->reservation_data['start_time'] = Carbon::parse($this->reservation_data['start_time']);
+            }
+            $this->reservation_data['date'] = $this->reservation_data['start_time']->format('Y-m-d');
+            $this->reservation_data['start_time'] = $this->reservation_data['start_time']->format('H:i');
         } else {
             $this->reservation_data['date'] = Carbon::now()->format('Y-m-d');
         }
         if (isset($this->reservation_data['end_time'])) {
-            $this->reservation_data['end_time'] = $this->reservation->end_time->format('H:i');
+            if (isset($this->reservation)) {
+                $this->reservation_data['end_time'] = $this->reservation->end_time;
+            } else {
+                $this->reservation_data['end_time'] = Carbon::parse($this->reservation_data['end_time']);
+            }
+            $this->reservation_data['end_time'] = $this->reservation_data['end_time']->format('H:i');
         }
         $this->reservation_data['start_time'] ??= $this->options['time'][0]['id'];
         $this->reservation_data['end_time'] ??= $this->options['time'][2]['id'];
