@@ -30,6 +30,12 @@ new class extends Component {
 
     public array $options = [];
 
+    #[\Livewire\Attributes\Url]
+    public string $expires;
+    #[\Livewire\Attributes\Url]
+    public string $signature;
+
+
     public function mount(?Reservation $reservation = null,
                           ?array       $default_values = []): void
     {
@@ -79,7 +85,7 @@ new class extends Component {
                 TextInput::make('guest_data.phone', __('Phone number'))
                     ->placeholder(__('0998 765 432 210'))
                     ->required(),
-            ])->visible(fn() => !auth()->check())
+            ])->visible(fn() => !auth()->check() && $this->is_creating)
                 ->heading(
                     __('Enter guest details') . ' ' . __('or') . ' ' .
                     '<a class="underline" href="' . route('login') . '">' . __('Login') . '</a>')
@@ -158,9 +164,14 @@ new class extends Component {
         $this->validate();
         if ($this->is_creating && !auth()->check()) $this->createGuest();
 
+        $signature = [
+            'expires' => $this->expires??'',
+            'signature' => $this->signature??''
+        ];
+
         $result = $this->is_creating
             ? ReservationService::create($this->reservation_data)
-            : ReservationService::update($this->reservation, $this->reservation_data);
+            : ReservationService::update($this->reservation, $this->reservation_data,$signature);
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');

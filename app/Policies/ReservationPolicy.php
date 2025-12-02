@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
+use URL;
 
 class ReservationPolicy
 {
@@ -48,8 +49,14 @@ class ReservationPolicy
         return $this->canManageReservation($user, $reservation->toArray());
     }
 
-    private function canManageReservation(User $user, array $reservation): bool
+    private function canManageReservation(?User $user, array $reservation): bool
     {
+        // Guest
+        if ($user === null){
+            dd( request('expires'));
+            return false;
+        }
+
         // User can manage all reservation
         if ($user->canPerform('manage', 'reservation')) {
             return true;
@@ -71,5 +78,18 @@ class ReservationPolicy
         }
 
         return false;
+    }
+
+    public function temporarySigned(?User $user, Reservation $reservation, array $signature): bool{
+        if (!isset($signature['expires']) || !isset($signature['reserver_id'])) {
+            return false;
+        }
+        return URL::hasValidSignature(
+            request()->create(
+                route('reservation.manage', $reservation) .
+                '?expires=' . $signature['expires'] .
+                '&signature=' . $signature['signature']
+            )
+        );
     }
 }

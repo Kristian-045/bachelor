@@ -102,7 +102,7 @@ new class extends Component {
                 <flux:menu.group>
                     @can('edit', $reservation)
                         <flux:menu.item class="gap-3"
-                                        :href="route('reservation.edit',$reservation).'?return=' . urlencode(request()->path() . (request()->getQueryString() ? '?' . request()->getQueryString() : ''))">
+                                        :href="route('reservation.edit',$reservation).'?return=' .request()->header('referer')">
                             <flux:icon.pencil-square class="w-4 h-4"/>
                             {{ __('Edit') }}
                         </flux:menu.item>

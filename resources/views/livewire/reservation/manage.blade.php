@@ -13,8 +13,6 @@ new class extends Component {
 }
 ?>
 
-{{--todo--}}
 <div>
-    todo reservation
-    <p>{{json_encode($reservation)}}</p>
+    <livewire:reservation.form :reservation="$reservation"></livewire:reservation.form>
 </div>

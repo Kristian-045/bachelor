@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\ActionResult;
 use App\Events\ReservationCreated;
+use App\Events\ReservationUpdated;
 use App\Models\Group;
 use App\Models\Reservation;
 use App\Models\User;
@@ -32,11 +33,14 @@ class ReservationService extends BaseService
         );
     }
 
-    public static function update(Reservation $reservation,array $data): ActionResult
+    public static function update(Reservation $reservation, array $data, array $signature = []): ActionResult
     {
-        if (Gate::denies('update', [Reservation::class, $data, $reservation])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+        if (Gate::denies('temporarySigned', [$reservation, $signature])) {
+            if (Gate::denies('update', [Reservation::class, $data, $reservation])) {
+                return ActionResult::error(__(self::$unauthorizedMessage));
+            }
         }
+
 
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
         $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
@@ -45,16 +49,20 @@ class ReservationService extends BaseService
         return self::tryAction(
             function () use ($data, $reservation) {
                 $reservation->update($data);
-                event(new ReservationCreated($reservation));
+                event(new ReservationUpdated($reservation));
             },
-            __('toast.reservation_created_successfully'),
-            __('toast.failed_to_create_reservation')
+            __('toast.reservation_updated_successfully'),
+            __('toast.failed_to_updated_reservation')
         );
     }
 
-    public static function delete(Reservation $reservation): ActionResult{
-        if (Gate::denies('delete', [Reservation::class, $reservation])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+    public static function delete(Reservation $reservation, array $signature = []): ActionResult
+    {
+        //to do not done
+        if (Gate::denies('temporarySigned', [$reservation, $signature])) {
+            if (Gate::denies('delete', [Reservation::class, $reservation])) {
+                return ActionResult::error(__(self::$unauthorizedMessage));
+            }
         }
 
         return self::tryAction(
@@ -63,6 +71,7 @@ class ReservationService extends BaseService
             __('toast.failed_to_delete_reservation')
         );
     }
+
     public static function getReserverOptions(): array
     {
         if (!auth()->check()) {
@@ -73,7 +82,7 @@ class ReservationService extends BaseService
         $reservers = [
             [
                 'id' => $user->id . ':' . User::class,
-                'name' => __('You').' - '. $user->name
+                'name' => __('You') . ' - ' . $user->name
             ]
         ];
 
