@@ -34,6 +34,7 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('{reservation}/manage', 'reservation.manage')
         ->name('manage')
         ->middleware('signed');
+    //todo add can to create edit
     Volt::route('create', 'reservation.form')->name('create');
     Volt::route('{reservation}/edit', 'reservation.form')->name('edit');
     Volt::route('my', 'reservation.my-reservations')->name('my-reservation')->middleware(['auth']);

@@ -53,7 +53,6 @@ class ReservationPolicy
     {
         // Guest
         if ($user === null){
-            dd( request('expires'));
             return false;
         }
 
@@ -81,7 +80,7 @@ class ReservationPolicy
     }
 
     public function temporarySigned(?User $user, Reservation $reservation, array $signature): bool{
-        if (!isset($signature['expires']) || !isset($signature['reserver_id'])) {
+        if (!isset($signature['expires']) || !isset($signature['signature'])) {
             return false;
         }
         return URL::hasValidSignature(

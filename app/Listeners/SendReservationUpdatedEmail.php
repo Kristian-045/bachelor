@@ -8,10 +8,9 @@ use App\Models\Group;
 use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use Mail;
 
-class SendReservationUpdatedEmail
+class SendReservationUpdatedEmail implements ShouldQueue
 {
     /**
      * Create the event listener.

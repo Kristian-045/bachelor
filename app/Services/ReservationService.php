@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\ActionResult;
 use App\Events\ReservationCreated;
+use App\Events\ReservationDeleted;
 use App\Events\ReservationUpdated;
 use App\Models\Group;
 use App\Models\Reservation;
@@ -33,7 +34,7 @@ class ReservationService extends BaseService
         );
     }
 
-    public static function update(Reservation $reservation, array $data, array $signature = []): ActionResult
+    public static function update(Reservation $reservation, array $data, array $signature): ActionResult
     {
         if (Gate::denies('temporarySigned', [$reservation, $signature])) {
             if (Gate::denies('update', [Reservation::class, $data, $reservation])) {
@@ -48,8 +49,7 @@ class ReservationService extends BaseService
         return self::tryAction(
             function () use ($data, $reservation) {
                 $reservation->update($data);
-                event(new ReservationCreated($reservation));
-                //todo updated email
+                event(new ReservationUpdated($reservation));
             },
             __('toast.reservation_updated_successfully'),
             __('toast.failed_to_updated_reservation')
@@ -66,7 +66,11 @@ class ReservationService extends BaseService
         }
 
         return self::tryAction(
-            fn() => $reservation->delete(),
+            function () use ($reservation) {
+                $reservation->delete();
+                //todo fix mail for deleted reservation
+                event(new ReservationDeleted($reservation));
+            },
             __('toast.reservation_deleted_successfully'),
             __('toast.failed_to_delete_reservation')
         );
