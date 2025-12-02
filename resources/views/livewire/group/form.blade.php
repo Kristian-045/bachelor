@@ -10,6 +10,7 @@ use App\Form\Inputs\TextInput;
 use App\Http\Requests\GroupRequest;
 use App\Livewire\Traits\HasForm;
 use App\Models\Group;
+use App\Services\GroupService;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
@@ -30,6 +31,8 @@ new class extends Component {
             $this->form_data = $group->toArray();
             $this->contact_data = $group->contact_information;
             $this->is_creating = false;
+        } else {
+            $this->form_data['is_public'] = true;
         }
     }
 
@@ -55,8 +58,8 @@ new class extends Component {
         $data['contact_information'] = $this->contact_data;
 
         $result = $this->is_creating
-            ? \App\Services\GroupService::create($data)
-            : \App\Services\GroupService::update($this->group, $data);
+            ? GroupService::create($data)
+            : GroupService::update($this->group, $data);
 
         $this->toast(...$result->toToast());
     }
