@@ -67,9 +67,11 @@ class ReservationService extends BaseService
 
         return self::tryAction(
             function () use ($reservation) {
+                $data = $reservation->toArray();
+                $reserver = $reservation->reserver;
+
                 $reservation->delete();
-                //todo fix mail for deleted reservation
-                event(new ReservationDeleted($reservation));
+                event(new ReservationDeleted($data));
             },
             __('toast.reservation_deleted_successfully'),
             __('toast.failed_to_delete_reservation')

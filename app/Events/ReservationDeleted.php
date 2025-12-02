@@ -10,10 +10,11 @@ class ReservationDeleted
 {
     use Dispatchable, SerializesModels;
 
-    public Reservation $reservation;
+    public array $reservation;
 
-    public function __construct(Reservation $reservation)
+    public function __construct(array $reservation)
     {
+        dd($reservation);
         $this->reservation = $reservation;
     }
 

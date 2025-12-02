@@ -4,12 +4,10 @@ namespace App\Mail;
 
 use App\Models\Reservation;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use URL;
 
 class ReservationCreatedMail extends Mailable
 {
@@ -23,11 +21,6 @@ class ReservationCreatedMail extends Mailable
      */
     public function __construct(public Reservation $reservation)
     {
-        $this->manageUrl = URL::temporarySignedRoute(
-            'reservation.manage',
-            $this->reservation->start_time,
-            ['reservation' => $reservation->id]
-        );
     }
 
     /**

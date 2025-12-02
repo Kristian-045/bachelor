@@ -15,19 +15,13 @@ class ReservationDeletedMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public string $manageUrl;
     public string $action = 'deleted';
 
     /**
      * Create a new message instance.
      */
-    public function __construct(public Reservation $reservation)
+    public function __construct(public array $reservation)
     {
-        $this->manageUrl = URL::temporarySignedRoute(
-            'reservation.manage',
-            $this->reservation->start_time,
-            ['reservation' => $reservation->id]
-        );
     }
 
     /**
