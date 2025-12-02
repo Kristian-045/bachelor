@@ -18,6 +18,11 @@ class Reservation extends Model
     protected $casts = [
         'start_time' => 'datetime',
         'end_time' => 'datetime',
+        'token' => 'hashed'
+    ];
+
+    protected $hidden = [
+        'token',
     ];
 
     public function getReserverTypeNameAttribute(): string
@@ -62,7 +67,8 @@ class Reservation extends Model
     }
 
     #[Scope]
-    protected function upcoming(Builder $query): void{
+    protected function upcoming(Builder $query): void
+    {
         $query->where('start_time', '>', now());
     }
 }

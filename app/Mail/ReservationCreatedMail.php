@@ -19,8 +19,12 @@ class ReservationCreatedMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public Reservation $reservation)
+    public function __construct(public Reservation $reservation, public ?string $plain_token = null)
     {
+        $this->manageUrl = route('reservation.view', [
+            'reservation' => $this->reservation,
+            'token' => $this->plain_token
+        ]);
     }
 
     /**

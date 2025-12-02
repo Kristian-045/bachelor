@@ -31,9 +31,7 @@ new class extends Component {
     public array $options = [];
 
     #[\Livewire\Attributes\Url]
-    public string $expires;
-    #[\Livewire\Attributes\Url]
-    public string $signature;
+    public string $token;
 
 
     public function mount(?Reservation $reservation = null,
@@ -164,14 +162,9 @@ new class extends Component {
         $this->validate();
         if ($this->is_creating && !auth()->check()) $this->createGuest();
 
-        $signature = [
-            'expires' => $this->expires??'',
-            'signature' => $this->signature??''
-        ];
-
-        $result = $this->is_creating
+            $result = $this->is_creating
             ? ReservationService::create($this->reservation_data)
-            : ReservationService::update($this->reservation, $this->reservation_data,$signature);
+            : ReservationService::update($this->reservation, $this->reservation_data,$this->token);
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');

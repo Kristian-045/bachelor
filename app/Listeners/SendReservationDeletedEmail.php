@@ -8,6 +8,7 @@ use App\Models\Group;
 use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Collection;
 use Mail;
 
 class SendReservationDeletedEmail implements ShouldQueue
@@ -25,13 +26,16 @@ class SendReservationDeletedEmail implements ShouldQueue
      */
     public function handle(ReservationDeleted $event): void
     {
-        $reservation = $event->reservation;
-        $reserver = $reservation->reserver;
-        if ($reserver instanceof Guest or $reserver instanceof User) {
-            Mail::to($reserver->email)->send(new ReservationDeletedMail($reservation));
-        }
-        if ($reserver instanceof Group) {
+
+//        $reservation = $event->reservation;
+//        $reserver = $reservation->reserver;
+//        $reserver_type = $reservation->reserver_type;
+
+//        if ($reserver_type === Guest::class || $reserver_type=== User::class ) {
+//            Mail::to($reserver->email)->send(new ReservationDeletedMail($reservation));
+//        }
+//        if ($reserver instanceof Group) {
 //            todo
-        }
+//        }
     }
 }

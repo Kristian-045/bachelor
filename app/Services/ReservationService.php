@@ -3,14 +3,18 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Data\ReservationSnapshot;
 use App\Events\ReservationCreated;
 use App\Events\ReservationDeleted;
 use App\Events\ReservationUpdated;
 use App\Models\Group;
+use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class ReservationService extends BaseService
 {
@@ -20,58 +24,46 @@ class ReservationService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
-        $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
-        unset($data['date']);
+        [$data, $plain_token] = self::prepareDataForSave($data);
 
         return self::tryAction(
-            function () use ($data) {
+            function () use ($data, $plain_token) {
                 $reservation = Reservation::create($data);
-                event(new ReservationCreated($reservation));
+                event(new ReservationCreated($reservation, $plain_token));
             },
             __('toast.reservation_created_successfully'),
             __('toast.failed_to_create_reservation')
         );
     }
 
-    public static function update(Reservation $reservation, array $data, array $signature): ActionResult
+    public static function update(Reservation $reservation, $data, ?string $auth_token = null): ActionResult
     {
-        if (Gate::denies('temporarySigned', [$reservation, $signature])) {
-            if (Gate::denies('update', [Reservation::class, $data, $reservation])) {
-                return ActionResult::error(__(self::$unauthorizedMessage));
-            }
+        if (Gate::denies('update', [Reservation::class, $data, $reservation, $auth_token])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
-        $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
-        unset($data['date']);
-
+        [$data, $plain_token] = self::prepareDataForSave($data);
         return self::tryAction(
-            function () use ($data, $reservation) {
+            function () use ($data, $reservation, $plain_token) {
                 $reservation->update($data);
-                event(new ReservationUpdated($reservation));
+                event(new ReservationUpdated($reservation, $plain_token));
             },
             __('toast.reservation_updated_successfully'),
             __('toast.failed_to_updated_reservation')
         );
     }
 
-    public static function delete(Reservation $reservation, array $signature = []): ActionResult
+    public static function delete(Reservation $reservation, ?string $token = null): ActionResult
     {
-        //todo not done
-        if (Gate::denies('temporarySigned', [$reservation, $signature])) {
-            if (Gate::denies('delete', [Reservation::class, $reservation])) {
-                return ActionResult::error(__(self::$unauthorizedMessage));
-            }
+        if (Gate::denies('delete', [Reservation::class, $reservation, $token])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(
-            function () use ($reservation) {
-                $data = $reservation->toArray();
-                $reserver = $reservation->reserver;
-
-                $reservation->delete();
-                event(new ReservationDeleted($data));
+            function () use ($reservation, $token) {
+                $dto = new ReservationSnapshot($reservation->load(['reserver','sportField'])->toArray());
+//                $reservation->delete();
+                event(new ReservationDeleted($dto));
             },
             __('toast.reservation_deleted_successfully'),
             __('toast.failed_to_delete_reservation')
@@ -108,5 +100,17 @@ class ReservationService extends BaseService
         return array_merge($reservers, $groupOptions);
     }
 
+    private static function prepareDataForSave(array $data): array
+    {
+        $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
+        $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
+        unset($data['date']);
 
+        unset($data['token']);
+        if ($data['reserver_type'] == Guest::class) {
+            $plain_token = Str::random(64);
+            $data['token'] = Hash::make($plain_token);
+        }
+        return [$data, $plain_token ?? null];
+    }
 }

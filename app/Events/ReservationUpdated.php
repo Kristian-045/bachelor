@@ -10,10 +10,7 @@ class ReservationUpdated
 {
     use Dispatchable, SerializesModels;
 
-    public Reservation $reservation;
-
-    public function __construct(Reservation $reservation)
+    public function __construct(public Reservation $reservation, public ?string $plain_token)
     {
-        $this->reservation = $reservation;
     }
 }

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->dateTime('end_time');
             $table->text('notes')->nullable();
             $table->decimal('total_cost', 8, 2)->default(0);
+            $table->string('token', 100)->unique()->nullable();
             $table->timestamps();
         });
     }

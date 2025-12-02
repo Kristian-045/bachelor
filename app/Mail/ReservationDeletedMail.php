@@ -2,14 +2,12 @@
 
 namespace App\Mail;
 
-use App\Models\Reservation;
+use App\Data\ReservationSnapshot;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use URL;
 
 class ReservationDeletedMail extends Mailable
 {
@@ -20,7 +18,7 @@ class ReservationDeletedMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public array $reservation)
+    public function __construct(public ReservationSnapshot $reservation)
     {
     }
 

@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use URL;
 
 class ReservationPolicy
@@ -32,27 +33,41 @@ class ReservationPolicy
         return $this->canManageReservation($user, $reservation);
     }
 
-    public function edit(User $user, Reservation $reservation): bool
+    public function edit(?User $user, Reservation $reservation, ?string $token = null ): bool
     {
+        if (Hash::check($token ?? request()->query('token'), $reservation->token)) {
+            return true;
+        }
+        if ($user === null) return false;
+
         return $this->canManageReservation($user, $reservation->toarray());
     }
 
-    public function update(?User $user, array $updated_reservation, Reservation $old_reservation): bool
+    public function update(?User $user, array $updated_reservation, Reservation $old_reservation, ?string $token = null): bool
     {
-        // todo add for guest update via link
+        if (Hash::check($token ?? request()->query('token'), $old_reservation->token)) {
+            return true;
+        }
+        if ($user === null) return false;
+
         return $this->canManageReservation($user, $updated_reservation)
             && $this->canManageReservation($user, $old_reservation->toArray());
     }
 
-    public function delete(User $user, Reservation $reservation): bool
+    public function delete(?User $user, Reservation $reservation, ?string $token = null): bool
     {
+        if (Hash::check($token ?? request()->query('token'), $reservation->token)) {
+            return true;
+        }
+        if ($user === null) return false;
+
         return $this->canManageReservation($user, $reservation->toArray());
     }
 
     private function canManageReservation(?User $user, array $reservation): bool
     {
         // Guest
-        if ($user === null){
+        if ($user === null) {
             return false;
         }
 
@@ -79,16 +94,4 @@ class ReservationPolicy
         return false;
     }
 
-    public function temporarySigned(?User $user, Reservation $reservation, array $signature): bool{
-        if (!isset($signature['expires']) || !isset($signature['signature'])) {
-            return false;
-        }
-        return URL::hasValidSignature(
-            request()->create(
-                route('reservation.manage', $reservation) .
-                '?expires=' . $signature['expires'] .
-                '&signature=' . $signature['signature']
-            )
-        );
-    }
 }

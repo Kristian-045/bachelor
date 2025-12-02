@@ -31,9 +31,8 @@ Route::prefix('sport-field')->name('sport-field.')->group(function () {
 });
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
-    Volt::route('{reservation}/manage', 'reservation.manage')
-        ->name('manage')
-        ->middleware('signed');
+    Volt::route('{reservation}/view', 'reservation.view')->name('view');
+
     //todo add can to create edit
     Volt::route('create', 'reservation.form')->name('create');
     Volt::route('{reservation}/edit', 'reservation.form')->name('edit');

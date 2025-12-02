@@ -25,10 +25,13 @@ class SendReservationCreatedEmail implements ShouldQueue
      */
     public function handle(ReservationCreated $event): void
     {
+        $plain_token = $event->plain_token ?? null;
+
         $reservation = $event->reservation;
         $reserver = $reservation->reserver;
+
         if ($reserver instanceof Guest or $reserver instanceof User) {
-            Mail::to($reserver->email)->send(new ReservationCreatedMail($reservation));
+            Mail::to($reserver->email)->send(new ReservationCreatedMail($reservation, $plain_token));
         }
         if ($reserver instanceof Group) {
 //            todo

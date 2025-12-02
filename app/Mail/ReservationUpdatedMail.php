@@ -21,13 +21,12 @@ class ReservationUpdatedMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public Reservation $reservation)
+    public function __construct(public Reservation $reservation, public ?string $plain_token = null)
     {
-        $this->manageUrl = URL::temporarySignedRoute(
-            'reservation.manage',
-            $this->reservation->start_time,
-            ['reservation' => $reservation->id]
-        );
+        $this->manageUrl = route('reservation.view', [
+            'reservation' => $this->reservation,
+            'token' => $this->plain_token
+        ]);
     }
 
     /**
