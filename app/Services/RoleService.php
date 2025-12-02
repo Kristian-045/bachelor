@@ -7,6 +7,7 @@ use App\Models\Group;
 use App\Models\Permission;
 use App\Models\Role;
 use Gate;
+use Illuminate\Support\Facades\DB;
 
 class RoleService extends BaseService
 {
@@ -47,7 +48,14 @@ class RoleService extends BaseService
         }
 
         return self::tryAction(
-            static fn() => Role::create($data)->permissions()->sync($permissions_ids),
+            static function () use ($data, $permissions_ids) {
+                DB::transaction(function () use ($data, $permissions_ids) {
+                    if ($data['default']) {
+                        Role::where('default', true)->update(['default' => false]);
+                    }
+                    Role::create($data)->permissions()->sync($permissions_ids);
+                });
+            },
             [
                 'message' => __('toast.role_created_successfully'),
                 'redirect' => route('group.view', $data['group_id']),
@@ -65,8 +73,16 @@ class RoleService extends BaseService
 
         return self::tryAction(
             static function () use ($role, $data, $permissions_ids) {
-                $role->update($data);
-                $role->permissions()->sync($permissions_ids);
+                DB::transaction(function () use ($role, $data, $permissions_ids) {
+                    if ($data['default']) {
+                        Role::where('default', true)->update(['default' => false]);
+                    }
+                    if (!$data['default'] && $role['default']) {
+                        $data['default'] = true; // default cannot be unset
+                    }
+                    $role->update($data);
+                    $role->permissions()->sync($permissions_ids);
+                });
             },
             [
                 'message' => __('toast.role_updated_successfully'),
@@ -81,7 +97,7 @@ class RoleService extends BaseService
         $user_global_permissions = auth()->user()->getGlobalPermission_ids();
         return Permission::whereIn('id', $permissions_id)
             ->where('scope', 'global')
-            ->whereNotIn('id',$user_global_permissions)
+            ->whereNotIn('id', $user_global_permissions)
             ->exists();
     }
 
@@ -89,6 +105,10 @@ class RoleService extends BaseService
     {
         if (Gate::denies('manage_roles', $role->group)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        if ($role->default){
+            return ActionResult::warning(__('toast.warning_default_role'));
         }
 
         return self::tryAction(
