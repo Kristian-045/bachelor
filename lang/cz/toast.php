@@ -26,6 +26,7 @@ return [
     'role_updated_successfully' => 'Role byla úspěšně aktualizována',
     'role_deleted_successfully' => 'Role byla úspěšně odstraněna',
     'failed_to_delete_role' => 'Nepodařilo se odstranit roli',
+    'warning_default_role' =>'Tuto roli nelze odstranit, protože je nastavena jako výchozí.',
 
     // ReservationService
     'reservation_created_successfully' => 'Rezervace byla úspěšně vytvořena',

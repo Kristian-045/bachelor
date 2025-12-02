@@ -4,6 +4,7 @@ use App\Models\Group;
 use App\Models\GroupUser;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
@@ -18,7 +19,9 @@ new class extends Component {
     public bool $manageUsersModal = false;
 
     #[On('user-group-refresh')]
-    public function refresh(){}
+    public function refresh()
+    {
+    }
 
     public function mount(Group $group): void
     {
@@ -37,7 +40,7 @@ new class extends Component {
         ];
     }
 
-    public function getGroupUsers(): \Illuminate\Pagination\LengthAwarePaginator
+    public function getGroupUsers(): LengthAwarePaginator
     {
         return GroupUser::query()
             ->withAggregate('user', 'name')

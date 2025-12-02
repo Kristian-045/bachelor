@@ -143,7 +143,7 @@ new class extends Component {
                     <flux:field
                         class="shrink w-[80px]">
                         <flux:label>{{__('Default')}}</flux:label>
-                        <flux:switch wire:model="default"/>
+                        <flux:switch wire:model="default" :disabled="$default"/>
                     </flux:field>
                 </div>
                 <flux:input
