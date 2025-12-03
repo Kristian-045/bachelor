@@ -23,7 +23,7 @@ new class extends Component {
     {
         $result = ReservationService::delete($this->reservation, $this->token);
         $this->toast(...$result->toToast());
-//        $this->redirect(route($this->redirect_url??'home'));
+        $this->redirect(route($this->redirect_url??'home'));
     }
 }
 ?>
