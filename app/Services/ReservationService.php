@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
-use App\Data\ReservationSnapshot;
 use App\Events\ReservationCreated;
 use App\Events\ReservationDeleted;
 use App\Events\ReservationUpdated;
@@ -61,9 +60,8 @@ class ReservationService extends BaseService
 
         return self::tryAction(
             function () use ($reservation, $token) {
-                $dto = new ReservationSnapshot($reservation->load(['reserver','sportField'])->toArray());
-//                $reservation->delete();
-                event(new ReservationDeleted($dto));
+                event(new ReservationDeleted($reservation->toArray()));
+                $reservation->delete();
             },
             __('toast.reservation_deleted_successfully'),
             __('toast.failed_to_delete_reservation')
