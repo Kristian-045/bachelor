@@ -9,8 +9,7 @@ use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Mail;
 
-class SendGroupMemberAddedMail
-//    implements ShouldQueue
+class SendGroupMemberAddedMail implements ShouldQueue
 {
     /**
      * Create the event listener.

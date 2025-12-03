@@ -28,7 +28,7 @@ class GroupMemberAddedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Group Member Mail',
+            subject: __('mail.group_member_added_subject'),
         );
     }
 

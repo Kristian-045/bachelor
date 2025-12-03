@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Events\GroupMember\GroupMemberDeleted;
 use App\Events\GroupMember\GroupMembersAdded;
+use App\Events\GroupMember\GroupMemberUpdated;
 use App\Models\Group;
 use App\Models\GroupUser;
 use Illuminate\Support\Facades\Gate;
@@ -45,7 +47,10 @@ class GroupUserService extends BaseService
         }
 
         return self::tryAction(
-            static fn () => $group_user->update(['role_id' => $role_id]),
+            static function () use ($group_user, $role_id) {
+                $group_user->update(['role_id' => $role_id]);
+                event(new GroupMemberUpdated($group_user));
+            },
             __('toast.role_updated'),
             __('toast.failed_to_update_role')
         );
@@ -58,7 +63,10 @@ class GroupUserService extends BaseService
         }
 
         return self::tryAction(
-            static fn () => $group_user->delete(),
+            static function () use ($group_user) {
+                event(new GroupMemberDeleted($group_user->toArray()));
+                $group_user->delete();
+            },
             __('toast.user_removed_from_group'),
             __('toast.failed_to_remove_user_from_group')
         );
