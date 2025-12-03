@@ -34,7 +34,9 @@ class SendReservationCreatedEmail implements ShouldQueue
             Mail::to($reserver->email)->send(new ReservationCreatedMail($reservation, $plain_token));
         }
         if ($reserver instanceof Group) {
-//            todo
+            foreach ($reserver->users as $user) {
+               Mail::to($user->email)->send(new ReservationCreatedMail($reservation, $plain_token));
+           }
         }
     }
 }

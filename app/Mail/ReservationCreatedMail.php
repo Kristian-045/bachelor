@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\Group;
 use App\Models\Reservation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -42,8 +43,11 @@ class ReservationCreatedMail extends Mailable
      */
     public function content(): Content
     {
+        $view = $this->reservation->reserver instanceof Group
+            ? 'mail.reservation-group'
+            : 'mail.reservation';
         return new Content(
-            markdown: 'mail.reservation',
+            markdown: $view,
         );
     }
 

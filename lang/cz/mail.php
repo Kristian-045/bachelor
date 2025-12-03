@@ -27,4 +27,14 @@ return [
     'view_reservation' => 'Zobrazit rezervaci',
     'link_expires_30_days' => 'Tento odkaz vyprší za 30 dní.',
     'thanks' => 'Děkujeme',
+
+    // Group titles
+    'group_reservation_created' => 'Nová skupinová rezervace',
+    'group_reservation_updated' => 'Aktualizovaná skupinová rezervace',
+    'group_reservation_deleted' => 'Zrušená skupinová rezervace',
+
+    // Group messages
+    'group_reservation_created_message' => 'Pro vaši skupinu :group byla vytvořena nová rezervace.',
+    'group_reservation_updated_message' => 'Rezervace vaší skupiny :group byla aktualizována.',
+    'group_reservation_deleted_message' => 'Rezervace vaší skupiny :group byla zrušena.',
 ];

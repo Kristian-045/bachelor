@@ -164,7 +164,7 @@ new class extends Component {
 
             $result = $this->is_creating
             ? ReservationService::create($this->reservation_data)
-            : ReservationService::update($this->reservation, $this->reservation_data,$this->token);
+            : ReservationService::update($this->reservation, $this->reservation_data,$this->token??null);
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');

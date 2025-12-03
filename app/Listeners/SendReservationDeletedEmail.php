@@ -33,7 +33,9 @@ class SendReservationDeletedEmail implements ShouldQueue
             Mail::to($reserver->email)->send(new ReservationDeletedMail($reservation));
         }
         if ($reserver instanceof Group) {
-//            todo
+            foreach ($reserver->users as $user) {
+                Mail::to($user->email)->send(new ReservationDeletedMail($reservation));
+            }
         }
     }
 }
