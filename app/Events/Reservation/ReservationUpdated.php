@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Events\reservation;
+namespace App\Events\Reservation;
 
 use App\Models\Reservation;
 use Illuminate\Foundation\Events\Dispatchable;

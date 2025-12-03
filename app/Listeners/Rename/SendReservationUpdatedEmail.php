@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Listeners\reservation;
+namespace App\Listeners\Rename;
 
-use App\Events\reservation\ReservationUpdated;
+use App\Events\Reservation\ReservationUpdated;
 use App\Mail\reservation\ReservationUpdatedMail;
 use App\Models\Group;
 use App\Models\Guest;

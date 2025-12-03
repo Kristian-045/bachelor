@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Events\reservation;
+namespace App\Events\Reservation;
 
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;

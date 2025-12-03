@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
-use App\Events\reservation\ReservationCreated;
-use App\Events\reservation\ReservationDeleted;
-use App\Events\reservation\ReservationUpdated;
+use App\Events\Reservation\ReservationCreated;
+use App\Events\Reservation\ReservationDeleted;
+use App\Events\Reservation\ReservationUpdated;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
