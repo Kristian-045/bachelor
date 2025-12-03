@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Listeners\Rename;
+namespace App\Listeners\Reservation;
 
 use App\Events\Reservation\ReservationDeleted;
-use App\Mail\reservation\ReservationDeletedMail;
+use App\Mail\Reservation\ReservationDeletedMail;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;

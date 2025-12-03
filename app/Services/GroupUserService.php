@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Events\GroupMember\GroupMembersAdded;
 use App\Models\Group;
 use App\Models\GroupUser;
 use Illuminate\Support\Facades\Gate;
@@ -27,9 +28,11 @@ class GroupUserService extends BaseService
         $users = collect($users_ids)
             ->mapWithKeys(fn ($id) => [$id => ['role_id' => $default_role_id]])
             ->toArray();
-
         return self::tryAction(
-            static fn () => $group->users()->syncWithoutDetaching($users),
+            function () use ($group, $users, $users_ids) {
+                $group->users()->syncWithoutDetaching($users);
+                event(new GroupMembersAdded($group, $users));
+            },
             __('toast.users_added_to_group'),
             __('toast.failed_to_attach_users')
         );

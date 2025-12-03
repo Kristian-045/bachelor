@@ -37,4 +37,33 @@ return [
     'group_reservation_created_message' => 'Pro vaši skupinu :group byla vytvořena nová rezervace.',
     'group_reservation_updated_message' => 'Rezervace vaší skupiny :group byla aktualizována.',
     'group_reservation_deleted_message' => 'Rezervace vaší skupiny :group byla zrušena.',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Group Member Notifications
+    |--------------------------------------------------------------------------
+    */
+
+    // Email subjects
+    'group_member_added_subject' => 'Byli jste přidáni do skupiny',
+    'group_member_updated_subject' => 'Vaše role ve skupině byla změněna',
+    'group_member_deleted_subject' => 'Byli jste odebráni ze skupiny',
+
+    // Titles
+    'group_member_added' => 'Přidání do skupiny',
+    'group_member_updated' => 'Změna role ve skupině',
+    'group_member_deleted' => 'Odebrání ze skupiny',
+
+    // Messages
+    'group_member_added_message' => 'Byli jste přidáni jako člen do následující skupiny.',
+    'group_member_updated_message' => 'Vaše členství ve skupině bylo aktualizováno.',
+    'group_member_deleted_message' => 'Již nejste členem následující skupiny.',
+
+    // Details panel
+    'group_details' => 'Detaily skupiny',
+    'group' => 'Skupina',
+    'role' => 'Role',
+    'changed_at' => 'Změněno',
+    'view_group' => 'Zobrazit skupinu',
+    'no_role' => 'Bez role',
 ];

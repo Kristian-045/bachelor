@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Mail\reservation;
+namespace App\Mail\Reservation;
 
 use App\Models\Group;
 use App\Models\Reservation;
@@ -10,12 +10,12 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class ReservationUpdatedMail extends Mailable
+class ReservationCreatedMail extends Mailable
 {
     use Queueable, SerializesModels;
 
     public string $manageUrl;
-    public string $action = 'updated';
+    public string $action = 'created';
 
     /**
      * Create a new message instance.
@@ -34,7 +34,7 @@ class ReservationUpdatedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('mail.reservation_updated_subject'),
+            subject: __('mail.reservation_created_subject'),
         );
     }
 
