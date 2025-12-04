@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Reservation;
+use App\Models\User;
+
+class UserPolicy
+{
+    public function update(User $user, User $updatedUser): bool
+    {
+        if ($user->canPerform('manage','user' )) {
+            return true;
+        }
+
+        if ($user->id === $updatedUser->id) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function delete(User $user, User $deletedUser): bool
+    {
+        if ($user->canPerform('manage', 'user')) {
+            return true;
+        }
+
+        if ($user->id === $deletedUser->id) {
+            return true;
+        }
+
+        return false;
+    }
+
+}
