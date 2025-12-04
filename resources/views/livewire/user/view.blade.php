@@ -1,6 +1,10 @@
 <?php
 
+use App\Models\Reservation;
 use App\Models\User;
+use App\Queries\ReservationQuery;
+use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -9,11 +13,22 @@ new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
     public User $user;
+    public array $filters;
 
     public function mount(string $user_id): void
     {
         $this->user = User::withTrashed()->findOrFail($user_id);
+        $this->filters['reservation'] = [
+            'filter' => [
+                'reservers' => [
+                    ['reserver_id' => $user_id, 'reserver_type' => User::class]
+                ]
+            ]];
+        $this->filters['group'] = [
+            'filter' => [
+            ]];
     }
+
 }
 ?>
 <div>
@@ -31,7 +46,6 @@ class extends Component {
             :email="$user->email"
             :phone="$user->phone"
         />
-
         <flux:separator class="my-4"/>
         <div class="grid gap-y-2">
             @can('update',$user)
@@ -41,10 +55,9 @@ class extends Component {
                 <livewire:components.user.delete-user-btn :user="$user"/>
             @endcan
         </div>
-
-
     </x-slot:sidebar>
     <x-slot:content>
-
+        <livewire:components.table.reservation-table :filter="$filters['reservation']"/>
+        <livewire:components.table.group-table :filter="$filters['group']"/>
     </x-slot:content>
 </div>

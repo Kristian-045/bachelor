@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,36 +26,72 @@ class Reservation extends Model
         'token',
     ];
 
-    public function getReserverTypeNameAttribute(): string
+    protected function date(): Attribute
     {
-        return class_basename($this->reserver_type);
+        return Attribute::make(
+            get: fn() => $this->start_time?->format('d.m.Y')
+        );
     }
 
-    // Minutes from the start of the day
-    public function getTimeSlotMinutesAttribute(): int
+    protected function startTimeOnly(): Attribute
     {
-        $calendarStartHour = config('reservation.start_time_hour');
-        return $this->start_time->hour * 60 + $this->start_time->minute - $calendarStartHour * 60;
+        return Attribute::make(
+            get: fn() => $this->start_time?->format('H:i')
+        );
     }
 
-    public function getDurationMinutesAttribute(): int
+    protected function endTimeOnly(): Attribute
     {
-        return $this->start_time->diffInMinutes($this->end_time);
+        return Attribute::make(
+            get: fn() => $this->end_time?->format('H:i')
+        );
     }
 
-    public function getReserverLinkAttribute(): string
+    protected function reserverTypeName(): Attribute
     {
-        $model = $this->reserver;
-
-        if (method_exists($model, 'trashed') && $model->trashed()) return '';
-
-        return match (get_class($model)) {
-            Group::class => route('group.view', $model),
-            User::class => route('user.view', $model),
-            Guest::class => route('guest.view', $model),
-            default => '#',
-        };
+        return Attribute::make(
+            get: fn() => class_basename($this->reserver_type)
+        );
     }
+
+    protected function timeSlotMinutes(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => (
+                $this->start_time->hour * 60
+                + $this->start_time->minute
+                - config('reservation.start_time_hour') * 60
+            )
+        );
+    }
+
+    protected function durationMinutes(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->start_time->diffInMinutes($this->end_time)
+        );
+    }
+
+    protected function reserverLink(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $model = $this->reserver;
+
+                if (method_exists($model, 'trashed') && $model->trashed()) {
+                    return '';
+                }
+
+                return match (get_class($model)) {
+                    Group::class => route('group.view', $model),
+                    User::class => route('user.view', $model),
+                    Guest::class => route('guest.view', $model),
+                    default => '#',
+                };
+            }
+        );
+    }
+
 
     public function reserver(): MorphTo
     {
