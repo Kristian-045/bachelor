@@ -23,7 +23,7 @@ class extends Component {
         </flux:heading>
         @if ($user->trashed())
             <div class="mt-1">
-                <x-mary-badge class="badge-error badge-soft" :value="__('This user is deactivated')" />
+                <x-mary-badge class="badge-error badge-soft" :value="__('This user is deactivated')"/>
             </div>
         @endif
         <x-profile.information
@@ -35,12 +35,10 @@ class extends Component {
         <flux:separator class="my-4"/>
         <div class="grid gap-y-2">
             @can('update',$user)
-
+                <livewire:components.user.profile-form-modal :user="$user"/>
             @endcan
             @can('delete',$user)
-                <div>
-                    <livewire:components.user.delete-user-btn :user="$user"/>
-                </div>
+                <livewire:components.user.delete-user-btn :user="$user"/>
             @endcan
         </div>
 

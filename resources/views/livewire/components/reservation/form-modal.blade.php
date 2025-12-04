@@ -39,7 +39,6 @@ new class extends Component {
 @script
     <script>
         $wire.on('close-create-reservation', () => {
-            console.log('hello')
             $wire.open_create_reservation = false;
         });
     </script>

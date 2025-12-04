@@ -4,14 +4,17 @@
 use App\Form\Inputs\TextInput;
 use App\Livewire\Traits\HasForm;
 use App\Models\User;
+use App\Services\UserService;
 use Illuminate\Validation\Rule;
 use Livewire\Volt\Component;
+use Mary\Traits\Toast;
 
 new class extends Component {
-    use HasForm;
+    use HasForm, Toast;
 
     public User $user;
     public array $form_data = [];
+    public bool $is_modal_opened = false;
 
     public function mount(User $user): void
     {
@@ -33,7 +36,12 @@ new class extends Component {
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($this->user->id),
+                Rule::unique(User::class, 'email')->ignore($this->user->id),
+            ],
+
+            'form_data.phone' => [
+                'nullable',
+                'max:32',
             ],
         ];
     }
@@ -58,24 +66,31 @@ new class extends Component {
                 ->type('email')
                 ->required(),
             TextInput::make('form_data.phone', __('Phone number'))
-                ->placeholder(__('phone_number_placeholder'))
+                ->placeholder(__('phone_number_placeholder')),
         ];
     }
 
 
-    public function save()
+    public function save(): void
     {
-
+        $validated_data = $this->validate()['form_data'];
+        $result = UserService::update($this->user, $validated_data);
+        $this->toast(...$result->toToast());
     }
 
 }
 ?>
-<div>
-    <form wire:submit="save">
-        <x-form.section :section="$this->createMainSection(
+<div class="contents">
+    <x-mary-modal wire:model="is_modal_opened" without-trap-focus
+                  box-class="md:w-[1000px] max-w-200!">
+        <form wire:submit="save">
+            <x-form.section :section="$this->createMainSection(
             fields: $this->fields(),
             heading:__('Edit profile'),
             button_text: __('Edit')
         )"/>
-    </form>
+        </form>
+    </x-mary-modal>
+
+    <x-mary-button :label="__('Edit profile')" @click="$wire.is_modal_opened = true"/>
 </div>
