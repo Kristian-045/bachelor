@@ -9,8 +9,8 @@ class UserPolicy
 {
     public function update(User $user, User $updatedUser): bool
     {
-        if ($user->canPerform('manage','user' )) {
-            return true;
+        if ($updatedUser->trashed()){
+            return false;
         }
 
         if ($user->id === $updatedUser->id) {
@@ -22,6 +22,10 @@ class UserPolicy
 
     public function delete(User $user, User $deletedUser): bool
     {
+        if ($deletedUser->trashed()){
+            return false;
+        }
+
         if ($user->canPerform('manage', 'user')) {
             return true;
         }

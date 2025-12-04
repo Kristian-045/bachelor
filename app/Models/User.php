@@ -4,10 +4,12 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\HasPermissions;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -15,7 +17,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasPermissions;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasPermissions, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -64,6 +66,19 @@ class User extends Authenticatable
             ->take(2)
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
+    }
+
+    protected function email(): Attribute
+    {
+        return Attribute::make(
+            get: function ($value) {
+                if ($this->trashed()) {
+                    $deleted_prefix_end_index = strpos($value,' ');
+                    return substr($value, $deleted_prefix_end_index + 1);
+                }
+                return $value;
+            }
+        );
     }
 
     public function reservations(): MorphMany

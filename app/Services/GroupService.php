@@ -57,7 +57,7 @@ class GroupService extends BaseService
             static function () use ($group) {
                 DB::transaction(function () use ($group) {
                     $group->reservations()->upcoming()->delete();
-                    //todo add recurring reservation when they are done
+                    $group->recurringReservations()->delete();
                     $group->users()->detach();
                     $group->roles()->delete();
                     $group->delete();

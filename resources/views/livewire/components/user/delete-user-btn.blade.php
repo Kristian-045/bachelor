@@ -23,7 +23,7 @@ new class extends Component {
 ?>
 
 <div>
-    <x-mary-button :label="__('Delete user')"
+    <x-mary-button :label="__('Deactivate account')"
                    class="btn-error btn-soft w-full"
                    wire:click="delete()"
     />

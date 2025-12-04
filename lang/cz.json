@@ -106,5 +106,6 @@
     "end time": "čas konce",
     "Create unavailability": "Vytvořit nedostupnost",
     "Delete group": "Smazat skupinu",
-    "All reservers": "Všichni rezervující"
+    "All reservers": "Všichni rezervující",
+    "phone_number_placeholder": "+420 123 456 789"
 }

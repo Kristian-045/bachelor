@@ -10,9 +10,9 @@ new
 class extends Component {
     public User $user;
 
-    public function mount(User $user): void
+    public function mount(string $user_id): void
     {
-
+        $this->user = User::withTrashed()->findOrFail($user_id);
     }
 }
 ?>
@@ -21,6 +21,11 @@ class extends Component {
         <flux:heading size="lg" class="pt-3">
             {{ __('User information') }}
         </flux:heading>
+        @if ($user->trashed())
+            <div class="mt-1">
+                <x-mary-badge class="badge-error badge-soft" :value="__('This user is deactivated')" />
+            </div>
+        @endif
         <x-profile.information
             :name="$user->name"
             :email="$user->email"
@@ -28,11 +33,17 @@ class extends Component {
         />
 
         <flux:separator class="my-4"/>
-        @can('delete',$user)
-            <div>
-                <livewire:components.user.delete-user-btn :user="$user"/>
-            </div>
-        @endcan
+        <div class="grid gap-y-2">
+            @can('update',$user)
+
+            @endcan
+            @can('delete',$user)
+                <div>
+                    <livewire:components.user.delete-user-btn :user="$user"/>
+                </div>
+            @endcan
+        </div>
+
 
     </x-slot:sidebar>
     <x-slot:content>

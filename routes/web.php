@@ -45,7 +45,9 @@ Route::prefix('sport-field-unavailability')->name('sport-field-unavailability.')
 });
 
 Route::prefix('user')->name('user.')->group(function () {
-    Volt::route('/{user}/show', 'user.view')->name('view');
+    Volt::route('/{user_id}/show', 'user.view')->name('view');
+    Volt::route('/{user}/edit-profile', 'user.profile-form')->name('view');
+
 });
 
 Route::prefix('guest')->name('guest.')->group(function () {
