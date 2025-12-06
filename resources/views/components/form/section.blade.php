@@ -24,8 +24,7 @@
 
         <div @class([
         $section->getLayoutStyle(),
-        'grid md:grid-cols-2 items-start gap-6' => $section->getType() === FormSectionEnum::Main,
-        'grid grid-cols-2 items-start gap-6' => $section->getLayout() === \App\Data\FormSectionLayoutEnum::Grid && $section->getType() != FormSectionEnum::Main,
+        'grid md:grid-cols-2 items-start gap-6' => $section->getType() === FormSectionEnum::Main || $section->getLayout() === \App\Data\FormSectionLayoutEnum::Grid ,
         'flex gap-6 items-start' => $section->getLayout() === \App\Data\FormSectionLayoutEnum::Flex,
     ])>
             @foreach($section->getFields() as $field)
