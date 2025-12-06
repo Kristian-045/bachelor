@@ -38,7 +38,7 @@ new class extends Component {
         :reserver_type="$reserver_type"
         :reserver_id="$reserver_id"
         :sport_field_id="$sport_field_id"/>
-    <livewire:components.calendar.week-calendar
+    <livewire:components.calendar.week-calendar lazy="on-load"
         :reservers="$reservers"
         :sport_fields="$sport_fields"/>
 </div>

@@ -96,6 +96,11 @@ new class extends Component {
         $this->reservers = $reservers;
         $this->sport_fields = $sport_fields;
     }
+
+    public function placeholder(array $params = [])
+    {
+        return view('components.skeleton.calendar', $params);
+    }
 };
 ?>
 
