@@ -91,7 +91,7 @@ new class extends Component {
             $reservers = $this->base_reservers;
         }
         if (empty($sport_fields)) {
-            $sport_fields = $this->sport_fields;
+            $sport_fields = $this->base_sport_fields;
         }
         $this->reservers = $reservers;
         $this->sport_fields = $sport_fields;
