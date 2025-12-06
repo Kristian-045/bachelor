@@ -57,7 +57,18 @@ class extends Component {
         </div>
     </x-slot:sidebar>
     <x-slot:content>
-        <livewire:components.table.reservation-table :filter="$filters['reservation']"/>
-        <livewire:components.table.group-table :filter="$filters['group']"/>
+        <div class="grid box-padding gap-5 xl:grid-cols-2 pt-2">
+            <x-card>
+                <flux:heading class="text-[20px] px-4">{{__('User reservations')}}</flux:heading>
+                <flux:separator class="mt-2"/>
+                <livewire:components.table.reservation-table :filter="$filters['reservation']"/>
+            </x-card>
+            <x-card>
+                <flux:heading class="text-[20px] px-4">{{__('User groups')}}</flux:heading>
+                <flux:separator class="mt-2"/>
+                <livewire:components.table.group-table :filter="$filters['group']"/>
+            </x-card>
+        </div>
+
     </x-slot:content>
 </div>

@@ -40,6 +40,8 @@ new class extends Component {
         :headers="$headers"
         :sort-by="$sortBy"
         :rows="$query"
+        show-empty-text
+        :empty-text="__('No records found').'.'"
         with-pagination
     />
 </div>

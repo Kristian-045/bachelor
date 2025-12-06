@@ -92,6 +92,12 @@ class Reservation extends Model
         );
     }
 
+    public function reserverName(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->reserver?->name,
+        );
+    }
 
     public function reserver(): MorphTo
     {

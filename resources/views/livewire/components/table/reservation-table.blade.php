@@ -1,13 +1,16 @@
 <?php
 
+use App\Models\Reservation;
 use App\Queries\ReservationQuery;
+use App\Services\ReservationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
+use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination;
+    use WithPagination, Toast;
 
     public array $filter = [];
     public array $headers = [];
@@ -16,11 +19,12 @@ new class extends Component {
     public function mount($filter): void
     {
         $this->headers = [
-            ['key' => 'sport_field_name', 'label' => __('Sport field')],
-            ['key' => 'date', 'label' => __('Date'),'sortBy' => 'start_time'],
-            ['key' => 'start_time_only', 'label' => __('Start time'), 'sortable'=>false],
-            ['key' => 'end_time_only', 'label' => __('End time'), 'sortable'=>false],
-
+            ['key' => 'id', 'label' => '#', 'hidden' => true],
+            ['key' => 'sport_field_name', 'label' => __('Sport field'), 'disableLink' => true],
+            ['key' => 'reserver_name', 'label' => __('Reserver'), 'disableLink' => true],
+            ['key' => 'date', 'label' => __('Date'), 'sortBy' => 'start_time'],
+            ['key' => 'start_time_only', 'label' => __('Start time'), 'sortable' => false],
+            ['key' => 'end_time_only', 'label' => __('End time'), 'sortable' => false],
         ];
     }
 
@@ -31,11 +35,19 @@ new class extends Component {
                 ->query($this->filter)
                 ->orderBy(...array_values($this->sortBy))
                 ->withAggregate('sportField', 'name')
+                ->withAggregate('sportField', 'id')
                 ->paginate(
                     perPage: 7,
                     pageName: 'reservation-page'
                 )
         ];
+    }
+
+    public function delete(Reservation $reservation): void
+    {
+//        dd('helllo');
+        $result = ReservationService::delete($reservation);
+        $this->toast(...$result->toToast());
     }
 }
 ?>
@@ -44,6 +56,36 @@ new class extends Component {
         :headers="$headers"
         :sort-by="$sortBy"
         :rows="$query"
-        with-pagination
-    />
+        :link="route('reservation.view', ['reservation' => '[id]'])"
+        show-empty-text
+        :empty-text="__('No records found').'.'"
+        with-pagination>
+
+        @scope('cell_reserver_name', $reservation)
+        <flux:link :href="$reservation->reserver_link">{{$reservation->reserver_name}}</flux:link>
+        @endscope
+
+        @scope('cell_sport_field_name',$reservation)
+        <flux:link
+            :href="route('group.view',$reservation->sport_field_id)">{{$reservation->sport_field_name}}</flux:link>
+        @endscope
+
+        @scope('actions', $reservation)
+
+
+        <flux:dropdown>
+            <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+            <flux:menu>
+                <flux:menu.item :href="route('reservation.view',$reservation->id)"
+                                icon="eye">{{__('View')}}</flux:menu.item>
+                <flux:menu.item :href="route('reservation.edit',$reservation->id)"
+                                icon="pencil-square">{{__('Edit')}}</flux:menu.item>
+                <flux:menu.item href="#" wire:click="delete({{$reservation->id}})"
+                                icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+            </flux:menu>
+        </flux:dropdown>
+
+
+        @endscope
+    </x-mary-table>
 </div>

@@ -27,6 +27,7 @@ new class extends Component {
     public array $reservation_data = [];
     public array $guest_data = [];
     public ?array $default_values = null;
+    public string $referer = '';
 
     public array $options = [];
 
@@ -116,6 +117,7 @@ new class extends Component {
 
     private function setData(): void
     {
+        $this->referer = request()->headers->get('referer');
         // time
         $this->options['time'] = TimeService::getTimeOptions();
         if (isset($this->reservation_data['start_time'])) {
@@ -162,15 +164,17 @@ new class extends Component {
         $this->validate();
         if ($this->is_creating && !auth()->check()) $this->createGuest();
 
-            $result = $this->is_creating
+        $result = $this->is_creating
             ? ReservationService::create($this->reservation_data)
-            : ReservationService::update($this->reservation, $this->reservation_data,$this->token??null);
+            : ReservationService::update($this->reservation, $this->reservation_data, $this->token ?? null);
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');
 
         if ($this->redirect_to) {
             return redirect($this->redirect_to);
+        } else if (!$this->is_creating) {
+            return redirect($this->referer);
         } else {
             if ($this->default_values) {
                 $this->reservation_data = array_merge($this->reservation_data, $this->default_values);
