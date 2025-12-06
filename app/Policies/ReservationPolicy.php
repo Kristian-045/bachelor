@@ -33,8 +33,12 @@ class ReservationPolicy
         return $this->canManageReservation($user, $reservation);
     }
 
-    public function edit(?User $user, Reservation $reservation, ?string $token = null ): bool
+    public function edit(?User $user, Reservation $reservation, ?string $token = null): bool
     {
+        if ($reservation->start_time->isPast()) {
+            return $user?->canPerform('manage_old', 'reservation') ?? false;
+        }
+
         if (Hash::check($token ?? request()->query('token'), $reservation->token)) {
             return true;
         }
@@ -45,6 +49,11 @@ class ReservationPolicy
 
     public function update(?User $user, array $updated_reservation, Reservation $old_reservation, ?string $token = null): bool
     {
+        if ($old_reservation->start_time->isPast()) {
+
+            return $user?->canPerform('manage_old', 'reservation') ?? false;
+        }
+
         if (Hash::check($token ?? request()->query('token'), $old_reservation->token)) {
             return true;
         }
@@ -56,6 +65,9 @@ class ReservationPolicy
 
     public function delete(?User $user, Reservation $reservation, ?string $token = null): bool
     {
+        if ($reservation->start_time->isPast()) {
+            return $user?->canPerform('manage_old', 'reservation') ?? false;
+        }
         if (Hash::check($token ?? request()->query('token'), $reservation->token)) {
             return true;
         }

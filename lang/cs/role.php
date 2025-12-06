@@ -20,6 +20,7 @@ return [
     'delete' => 'Smazat',
     'create' => 'Vytvořit',
     'manage' => 'Spravovat',
+    'manage_old' => 'Spravovat staré',
     'see' => 'Zobrazit',
     'manage_role' => 'Spravovat roli',
     'view_hidden'=>'Vidieť skryté',

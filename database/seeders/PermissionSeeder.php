@@ -146,6 +146,14 @@ class PermissionSeeder extends Seeder
             'model' => 'reservation',
             'scope' => 'global',
         ],
+        [
+            'name' => 'Spravovat staré rezervace',
+            'code' => 'manage_old_reservation_global',
+            'action' => 'manage_old',
+            'model' => 'reservation',
+            'scope' => 'global',
+        ],
+
     ];
 
     public static array $recurring_reservation_permissions = [
