@@ -203,8 +203,9 @@
     "Number": "Číslo",
     "User information": "Informace o uživateli",
     "This user is deactivated": "Tento uživatel je deaktivován",
-    "User reservations": "Rezervace uživatele",
-    "User groups": "Skupiny uživatele",
-    "Manage your profile and account settings": "Spravujte svůj profil a nastavení účtu"
+    "User reservations": "Rezervace",
+    "User groups": "Skupiny",
+    "Manage your profile and account settings": "Spravujte svůj profil a nastavení účtu",
+    "Remove member": "Odebrat člena"
 
 }

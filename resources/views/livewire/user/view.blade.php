@@ -24,9 +24,9 @@ class extends Component {
                     ['reserver_id' => $user_id, 'reserver_type' => User::class]
                 ]
             ]];
-        $this->filters['group'] = [
+        $this->filters['group-user'] = [
             'filter' => [
-
+                'user_id'=>$this->user->id
             ]];
     }
 
@@ -58,7 +58,7 @@ class extends Component {
         </div>
     </x-slot:sidebar>
     <x-slot:content>
-        <div class="grid box-padding gap-5 xl:grid-cols-2 pt-2">
+        <div class="grid box-padding gap-5 2xl:grid-cols-2 pt-2">
             <x-card>
                 <flux:heading class="text-[20px] px-4">{{__('User reservations')}}</flux:heading>
                 <flux:separator class="mt-2"/>
@@ -67,7 +67,7 @@ class extends Component {
             <x-card>
                 <flux:heading class="text-[20px] px-4">{{__('User groups')}}</flux:heading>
                 <flux:separator class="mt-2"/>
-                <livewire:components.table.group-table :filter="$filters['group']"/>
+                <livewire:components.table.group-user-table :filter="$filters['group-user']"/>
             </x-card>
         </div>
 

@@ -18,6 +18,7 @@ new class extends Component {
     {
         $this->headers = [
             ['key' => 'name', 'label' => __('Name')],
+            ['key'=>'contact_information.name','label'=> __('Contact person'), 'sortable' => false]
         ];
     }
 
@@ -42,7 +43,18 @@ new class extends Component {
         :rows="$query"
         show-empty-text
         :empty-text="__('No records found').'.'"
-        with-pagination
-    />
+        with-pagination>
+
+        @scope('actions', $group)
+        <flux:dropdown>
+            <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+            <flux:menu>
+                <flux:menu.item :href="route('group.view',$group)"
+                                icon="eye">{{__('View')}}</flux:menu.item>
+            </flux:menu>
+        </flux:dropdown>
+        @endscope
+
+    </x-mary-table>
 
 </div>

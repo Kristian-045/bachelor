@@ -71,8 +71,6 @@ new class extends Component {
         @endscope
 
         @scope('actions', $reservation)
-
-
         <flux:dropdown>
             <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
             <flux:menu>
@@ -84,8 +82,6 @@ new class extends Component {
                                 icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
             </flux:menu>
         </flux:dropdown>
-
-
         @endscope
     </x-mary-table>
 </div>
