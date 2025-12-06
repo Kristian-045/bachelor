@@ -21,6 +21,7 @@ class CalendarService
 
     public function getWeekReservations($resolve_overlapping = true): array
     {
+        Carbon::setLocale('en');
         $start = $this->selected_date->copy()->startOfWeek(CarbonInterface::MONDAY);
         $end = $start->copy()->addDays(7);
         $reservations = (new ReservationQuery())->query([

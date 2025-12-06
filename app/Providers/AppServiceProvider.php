@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Group;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         URL::forceHttps($this->app->isProduction());
-        App::setLocale('cz');
+        App::setLocale('cs');
+//        Carbon::setLocale('en');
     }
 }

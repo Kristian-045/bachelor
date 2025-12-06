@@ -1,7 +1,9 @@
 <?php
 
 return [
-    'you-dont-have-permission'=>'Nemáš oprávnění',
+    // General
+    'you-dont-have-permission' => 'Nemáš oprávnění',
+
     // GroupService
     'group_created_successfully' => 'Skupina byla úspěšně vytvořena',
     'failed_to_create_group' => 'Nepodařilo se vytvořit skupinu',
@@ -26,7 +28,7 @@ return [
     'role_updated_successfully' => 'Role byla úspěšně aktualizována',
     'role_deleted_successfully' => 'Role byla úspěšně odstraněna',
     'failed_to_delete_role' => 'Nepodařilo se odstranit roli',
-    'warning_default_role' =>'Tuto roli nelze odstranit, protože je nastavena jako výchozí.',
+    'warning_default_role' => 'Tuto roli nelze odstranit, protože je nastavena jako výchozí.',
 
     // ReservationService
     'reservation_created_successfully' => 'Rezervace byla úspěšně vytvořena',
@@ -35,15 +37,27 @@ return [
     'failed_to_update_reservation' => 'Nepodařilo se aktualizovat rezervaci',
     'reservation_deleted_successfully' => 'Rezervace byla úspěšně odstraněna',
     'failed_to_delete_reservation' => 'Nepodařilo se odstranit rezervaci',
+    'failed_to_updated_reservation' => 'Nepodařilo se aktualizovat rezervaci',
+
+    // SportFieldService
+    'sport_field_created_successfully' => 'Sportoviště bylo úspěšně vytvořeno',
+    'failed_to_create_sport_field' => 'Nepodařilo se vytvořit sportoviště',
+    'sport_field_updated_successfully' => 'Sportoviště bylo úspěšně aktualizováno',
+    'failed_to_update_sport_field' => 'Nepodařilo se aktualizovat sportoviště',
+
+    // ProfileService
+    'profile_updated_successfully' => 'Profil byl úspěšně aktualizován',
+    'failed_to_update_profile' => 'Nepodařilo se aktualizovat profil',
+
+    // UserService
+    'user_deleted_successfully' => 'Uživatel byl úspěšně odstraněn',
+    'failed_to_delete_user' => 'Nepodařilo se odstranit uživatele',
 
     // SportFieldUnavailabilityService
     'sport_field_unavailability_created_successfully' => 'Nedostupnost sportoviště byla úspěšně vytvořena',
     'failed_to_create_sport_field_unavailability' => 'Nepodařilo se vytvořit nedostupnost sportoviště',
-
     'sport_field_unavailability_updated_successfully' => 'Nedostupnost sportoviště byla úspěšně aktualizována',
     'failed_to_update_sport_field_unavailability' => 'Nepodařilo se aktualizovat nedostupnost sportoviště',
-
     'sport_field_unavailability_deleted_successfully' => 'Nedostupnost sportoviště byla úspěšně odstraněna',
     'failed_to_delete_sport_field_unavailability' => 'Nepodařilo se odstranit nedostupnost sportoviště',
-
 ];

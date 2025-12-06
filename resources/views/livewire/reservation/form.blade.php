@@ -27,7 +27,7 @@ new class extends Component {
     public array $reservation_data = [];
     public array $guest_data = [];
     public ?array $default_values = null;
-    public string $referer = '';
+    public ?string $referer = null;
 
     public array $options = [];
 

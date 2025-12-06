@@ -12,7 +12,7 @@ new class extends Component {
 
     public array $filter = [];
     public array $headers = [];
-    public array $sortBy = ['column' => 'created_at', 'direction' => 'desc'];
+    public array $sortBy = ['column' => 'name', 'direction' => 'desc'];
 
     public function mount($filter): void
     {
@@ -44,4 +44,5 @@ new class extends Component {
         :empty-text="__('No records found').'.'"
         with-pagination
     />
+
 </div>

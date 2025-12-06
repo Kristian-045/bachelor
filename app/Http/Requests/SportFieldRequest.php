@@ -51,19 +51,19 @@ class SportFieldRequest extends FormRequest
     public function validationAttributes(): array
     {
         return [
-            'form_data.name' => __('Name'),
-            'form_data.image' => __('Image'),
-            'form_data.capacity' => __('Capacity'),
-            'form_data.hourly_rate' => __('Hourly rate'),
-            'form_data.min_booking_duration' => __('Minimal booking duration'),
-            'form_data.max_booking_duration' => __('Maximal booking duration'),
-            'form_data.opening_hours.*.closed' => __('Closed'),
-            'form_data.opening_hours.*.open' => __('Opening time'),
-            'form_data.opening_hours.*.close' => __('Closing time'),
-            'form_data.contact_information.name' => __('Name'),
-            'form_data.contact_information.email' => __('Email'),
-            'form_data.contact_information.phone' => __('Phone number'),
-            'form_data.description' => __('Description'),
+            'form_data.name' => __('name'),
+            'form_data.image' => __('image'),
+            'form_data.capacity' => __('capacity'),
+            'form_data.hourly_rate' => __('hourly rate'),
+            'form_data.min_booking_duration' => __('minimal booking duration'),
+            'form_data.max_booking_duration' => __('maximal booking duration'),
+            'form_data.opening_hours.*.closed' => __('closed'),
+            'form_data.opening_hours.*.open' => __('opening time'),
+            'form_data.opening_hours.*.close' => __('closing time'),
+            'form_data.contact_information.name' => __('name'),
+            'form_data.contact_information.email' => __('email'),
+            'form_data.contact_information.phone' => __('phone number'),
+            'form_data.description' => __('description'),
         ];
     }
 

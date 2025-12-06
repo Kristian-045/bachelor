@@ -54,9 +54,9 @@ class ReservationRequest extends FormRequest
             'reservation_data.reserver_type' => __('reserver type'),
 
             // Guest attributes
-            'guest_data.name' => __('guest name'),
-            'guest_data.email' => __('guest email'),
-            'guest_data.phone' => __('guest phone'),
+            'guest_data.name' => __('name'),
+            'guest_data.email' => __('email'),
+            'guest_data.phone' => __('phone'),
         ];
     }
 

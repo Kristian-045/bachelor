@@ -26,6 +26,7 @@ class extends Component {
             ]];
         $this->filters['group'] = [
             'filter' => [
+
             ]];
     }
 
