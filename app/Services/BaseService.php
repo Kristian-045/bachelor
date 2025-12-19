@@ -35,7 +35,6 @@ abstract class BaseService
 
             report($e);
 
-            dd($e);
             return new ActionResult(
                 ...['status' => 'error', ...$error],
             );
