@@ -1,15 +1,131 @@
+
 \chapter{Analýza dostupných rezervačných systémov pre športoviská}
 
-Na trhu sú rôzne \todo{to do }
+Táto kapitola sa venuje analýze rezervačných sytémov, ktoré sú primárne určené pre správu a online rezerváciu športovísk.
+Prehľad existujúcich komerčných aj open-source riešení je kľúčový pre pochopenie aktuálnych štandardov,
+identifikáciu osvedčených postupov v odvetví a definovanie východiskových požiadaviek pre návrh vlastného riešenia.
+
+Analýza sa zameriava na detailné preskúmanie kľúčových vlastností, výhod a nevýhod vybraných systémov.
+Jedným z analyzovaných riešení je aj SuperSaaS, ktorý aktuálne využíva TJ Ochoz u Brna.
 
 
 \section{SuperSaaS}
-aktualne pouziva tj ochoz
+
+\subsection{Základná charakteristika}
+
+SuperSaaS je komerčný cloudový rezervačný systém určený na správu a online rezerváciu rôznych typov služieb.
+Systém je navrhnutý ako univerzálne riešenie, ktoré je možné využiť v širokom spektre oblastí,
+od rezervácií osobných služieb, ako sú kaderníctva alebo masážne salóny,
+až po správu prenájmu priestorov a športových zariadení.
+
+\subsection{Správa rezervácií}
+
+Systém poskytuje komplexnú podporu správy rezervácií prostredníctvom kalendárového rozhrania.
+Používatelia môžu vytvárať, upravovať a rušiť rezervácie v rámci dostupných časových slotov.
+Systém automaticky zabraňuje vzniku časových konfliktov, umožňuje definovanie opakovaných rezervácií a podporuje aj rezervácie s obmedzenou kapacitou.
+Zároveň umožňuje detailné nastavenie oprávnení pre jednotlivé typy používateľov.
+Superuser môže určiť, kto má právo vytvárať rezervácie (napr. iba superuser, prihlásení používatelia alebo aj neprihlásení používatelia).
+Rovnako je možné definovať, kto môže existujúce rezervácie upravovať alebo rušiť,
+
+
+\subsection{Pravidlá rezervacií}
+
+Systém Umožňuje detailnú konfiguráciu pravidiel rezervácií.
+Medzi podporované možnosti patrí nastavenie minimálnej a maximálnej dĺžky rezervácie,
+časového odstupu medzi jednotlivými rezerváciami a obmedzenia rezervácií vopred.
+Systém zároveň umožňuje definovať časové obmedzenia pre úpravu a rušenie rezervácií,
+napríklad zákaz zmien alebo zrušenia rezervácie v určitom časovom intervale pred jej začiatkom.
+
+\subsection{Správa použivateľov}
+
+Systém umožňuje správu používateľov s rozdelením základných rolí, medzi ktoré patrí superuser a prihlásený používateľ, pričom systém podporuje aj blokovanie používateľov.
+Každý registrovaný používateľ má vlastný profil, v ktorom sú uložené základné údaje a história rezervácií.
+SuperSaaS zároveň umožňuje vytváranie rezervácií aj neprihlásenými používateľmi, avšak bez možnosti ich následnej správy.
+Oprávnenia na úpravu alebo rušenie rezervácií sú viazané na prihlásených používateľov alebo superusera.
+Systém neumožňuje definovanie vlastných používateľských rolí, namiesto toho poskytuje možnosť vytvárania používateľských skupín,
+pomocou ktorých je možné obmedzovať alebo rozširovať prístup k vybraným funkcionalitám.
+
+
+\subsection{Notifikácie}
+
+Systém podporuje automatické notifikácie prostredníctvom e-mailovej komunikácie, pričom ich zasielanie je plne konfigurovateľné.
+Prevádzkovateľ systému môže určiť, či majú byť potvrdenia o vytvorení, zmene alebo zrušení rezervácie zasielané používateľom,
+prípadne obmedziť ich odosielanie v závislosti od spôsobu vytvorenia rezervácie (napríklad pri rezerváciách vytvorených superuserom).
+Zároveň umožňuje nastavenie e-mailových pripomienok pred začiatkom rezervácie, ako aj následných oznámení po jej skončení.
+Systém podporuje zasielanie kópií notifikácií na mail a poskytuje možnosť rozšírenia komunikácie o SMS notifikácie.
+
+\subsection{Platby}
+
+Systém podporuje integráciu online platieb prostredníctvom externých platobných brán.
+Umožňuje vyžadovať platbu vopred za rezerváciu a evidovať informácie o stave platieb,
+čím zvyšuje kontrolu nad rezerváciami spojenými s úhradou.
+
+\subsection{Používateľské rozhranie}
+
+Používateľské rozhranie SuperSaaS je prehľadné a responzívne, vhodné pre desktop aj mobil.
+Rezervácie je možné zobrazovať v rôznych typoch kalendárových zobrazení, ako sú denné, týždenné a mesačné zobrazenie, prehľad rezervácií konkrétneho používateľa a zoznam voľných rezervácií.
+Systém podporuje úpravu formátu času, vizuálnych mierok a farebného rozlíšenia rozvrhu.
+Zároveň je možné určiť, ktoré informácie o rezerváciách sa zobrazujú (napríklad meno používateľa, e-mail, mobil alebo čas začiatku a konca).
+
+
+\subsection{Integracie}
+SuperSaaS poskytuje rozsiahle možnosti integrácie s externými systémami a službami.
+Rezervačný kalendár je možné integrovať do existujúcich webových stránok a redakčných systémov,
+ako aj prepojiť s kalendárovými aplikáciami na synchronizáciu dostupnosti.
+Systém podporuje integráciu platobných služieb, nástrojov na e-mailovú a SMS komunikáciu, analytických platforiem a komunikačných služieb.
+Prostredníctvom integračných platforiem je možné prepojenie aj s ďalšími podnikovými informačnými systémami, ako sú systémy na správu zákazníkov alebo fakturáciu.
+
+
+\todo{este nieco?}
+\subsection{Výhody a nevýhody systému}
+\textbf{Nevýhody:}
+\begin{itemize}
+    \item Ako klient sa neviem jednoducho prekliknúť na iné športovisko.
+    \item Ak sa zmení otváracia doba a existujú už rezervácie, administrátor nedostane žiadne upozornenie.
+    \item
+\end{itemize}
+
+\textbf{Výhody:}
+\begin{itemize}
+    \item Veľmi vhodné pre služby, ktoré potrebujú len jeden kalendár ako napríklad rezervácia ľadovej plochy.
+\end{itemize}
+
+
 
 \section{iSport system}
 
+\subsection{Základná charakteristika systému}
+\subsection{Funkcionalita rezervačného systému}
+\subsection{Používateľské rozhranie a používateľská skúsenosť}
+\subsection{Platby a cenový model}
+\subsection{Notifikácie a komunikácia}
+\subsection{Technické aspekty a integrácie}
+\subsection{Výhody a nevýhody systému}
+\subsection{Zhodnotenie z pohľadu potrieb športoviska}
 \section{Bookio}
-
-\section{Booklux}
-
-\section{playtomic}
+\subsection{Základná charakteristika systému}
+\subsection{Funkcionalita rezervačného systému}
+\subsection{Používateľské rozhranie a používateľská skúsenosť}
+\subsection{Platby a cenový model}
+\subsection{Notifikácie a komunikácia}
+\subsection{Technické aspekty a integrácie}
+\subsection{Výhody a nevýhody systému}
+\subsection{Zhodnotenie z pohľadu potrieb športoviska}
+\section{booklux}
+\subsection{Základná charakteristika systému}
+\subsection{Funkcionalita rezervačného systému}
+\subsection{Používateľské rozhranie a používateľská skúsenosť}
+\subsection{Platby a cenový model}
+\subsection{Notifikácie a komunikácia}
+\subsection{Technické aspekty a integrácie}
+\subsection{Výhody a nevýhody systému}
+\subsection{Zhodnotenie z pohľadu potrieb športoviska}
+\section{Libre booking}
+\subsection{Základná charakteristika systému}
+\subsection{Funkcionalita rezervačného systému}
+\subsection{Používateľské rozhranie a používateľská skúsenosť}
+\subsection{Platby a cenový model}
+\subsection{Notifikácie a komunikácia}
+\subsection{Technické aspekty a integrácie}
+\subsection{Výhody a nevýhody systému}
+\subsection{Zhodnotenie z pohľadu potrieb športoviska}
