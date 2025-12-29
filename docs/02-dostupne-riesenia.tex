@@ -110,21 +110,123 @@ Napríklad so systémami na správu zákazníkov alebo fakturáciu.
 \end{itemize}
 
 
-\section{isport system}
+\section{iSport system}
+
 
 \subsection{Základná charakteristika}
 
+iSport\cite{isport} je komerčný cloudový rezervačný systém českého pôvodu,
+ktorý je špecializovaný predovšetkým na správu športovísk, športových centier
+a voľnočasových aktivít.
+Systém je navrhnutý s dôrazom na vysokú variabilitu nastavení a podporu
+širokého spektra prevádzkových scenárov, od individuálnych rezervácií
+športových plôch až po skupinové lekcie, kurzy, fitness zariadenia či wellness služby.
+
+Rezervačný systém iSport je dostupný ako responzívna webová aplikácia,
+optimalizovaná pre desktopové aj mobilné zariadenia.
+Výrobca deklaruje dlhodobý vývoj systému a jeho aktívne rozširovanie o nové funkcionality,
+čo prispieva k jeho udržiavaniu v súlade s aktuálnymi požiadavkami prevádzkovateľov športovísk.
+
 \subsection{Správa rezervácií a pravidlá}
+
+iSport podporuje individuálne aj skupinové rezervácie.
+Individuálne rezervácie sú určené najmä pre športy ako tenis, squash, bedminton,
+bowling alebo prenájom športových hál a wellness priestorov.
+Systém umožňuje definovanie rôznych cenových pásiem v závislosti od času,
+sezóny alebo dĺžky rezervácie.
+
+Pri skupinových lekciách a kurzoch systém umožňuje nastavenie kapacity vrátane
+miest pre náhradníkov.
+V prípade uvoľnenia miesta je náhradník automaticky informovaný prostredníctvom
+e-mailu alebo SMS.
+Zároveň je možné nastaviť minimálnu kapacitu účastníkov, pri ktorej systém
+automaticky zruší lekciu a informuje prihlásených používateľov aj inštruktora.
+
+Systém podporuje dlhodobé a opakované rezervácie.
+Administrátor môže jednoducho spravovať sezónne rezervácie,
+blokovať časové úseky pre školy, turnaje alebo údržbu a tieto rezervácie
+hromadne upravovať alebo kopírovať medzi sezónami.
+
+Súčasťou systému je detailné nastavenie storno podmienok,
+uzávierok prihlasovania a obmedzení počtu rezervácií na deň alebo týždeň.
+iSport zároveň eviduje neospravedlnené absencie používateľov
+a umožňuje ich automatické blokovanie pri prekročení stanoveného limitu.
 
 \subsection{Správa používateľov}
 
+Systém poskytuje databázu registrovaných používateľov s možnosťou
+prihlasovania prostredníctvom e-mailu alebo sociálnych sietí.
+Používatelia majú prístup k prehľadu svojich rezervácií,
+permanentiek, kreditov a histórie platieb.
+
+Používateľov je možné rozdeľovať do skupín,
+pričom každá skupina môže mať vlastné cenové podmienky,
+obmedzenia rezervácií alebo zvýhodnenia.
+Systém podporuje aj evidenciu detí pri detských lekciách a kurzoch,
+vrátane kontroly vekových obmedzení.
+
+iSport umožňuje definovanie rôznych úrovní oprávnení pre administrátorov,
+obsluhu a inštruktorov.
+Administrátor má plný prístup k systému,
+obsluha disponuje obmedzenými právami pre bežnú prevádzku
+a inštruktori majú prístup k prehľadu účastníkov vlastných lekcií.
+
 \subsection{Notifikácie}
+
+Systém podporuje automatické zasielanie e-mailových a SMS notifikácií.
+Používatelia sú informovaní o vytvorení, zmene alebo zrušení rezervácie,
+o uvoľnení miesta pre náhradníka alebo o zrušení lekcie z dôvodu
+nenaplnenia minimálnej kapacity.
+
+Texty notifikácií sú plne konfigurovateľné.
+Systém umožňuje aj hromadné zasielanie správ,
+newsletterov a automatických oznámení,
+napríklad narodeninových prianí spojených so zľavovým kupónom.
 
 \subsection{Platby}
 
+iSport podporuje online platby prostredníctvom externých platobných brán,
+ako sú ComGate, GoPay alebo Stripe.
+Možná je aj platba bankovým prevodom,
+pričom systém umožňuje automatické párovanie platieb
+pre vybrané bankové účty.
+
+Systém pracuje s rôznymi typmi permanentiek a kreditov,
+ktoré sa automaticky odpočítavajú pri rezervácii.
+Podporované sú kreditné, vstupové, časové aj neobmedzené permanentky,
+ako aj evidencia členstva s výhodnejšími cenami alebo prednostnou rezerváciou.
+
 \subsection{Používateľské rozhranie}
 
-\subsection{Integrácie}
+Používateľské rozhranie systému iSport je prehľadné a responzívne.
+Rezervácie je možné zobrazovať vo viacerých formách:
+\begin{itemize}
+\item viacdenný rozvrh,
+\item mesačný kalendár,
+\item zobrazenie podľa grafických štítkov s filtrovaním typov lekcií,
+\item prehľad rezervácií konkrétneho používateľa.
+\end{itemize}
+
+Administrátorské rozhranie poskytuje množstvo prehľadov,
+napríklad obsadenosť lekcií, nezaplatené rezervácie
+alebo prehľad predaja permanentiek a kreditov.
+Všetky prehľady je možné exportovať do formátu XLS.
+
+\subsection{Integrácie a rozšírenia}
+
+iSport umožňuje integráciu s Google kalendárom,
+kde sa rezervácie automaticky zapisujú do prepojených kalendárov.
+Synchronizácia je jednosmerná.
+
+Systém podporuje prepojenie s elektronickými zámkami,
+čo umožňuje bezobslužnú prevádzku športovísk.
+Pri vytvorení rezervácie používateľ obdrží PIN kód na odomknutie dverí.
+
+Ďalšími rozšíreniami sú interný predaj tovaru,
+fakturácia a vystavovanie účteniek,
+vyúčtovanie odmien pre inštruktorov,
+dotazníky spätnej väzby a modul last-minute zliav.
+
 
 
 \section{Easy!Appointments}
