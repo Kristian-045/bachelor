@@ -124,16 +124,14 @@ Systém je navrhnutý s dôrazom na vysokú variabilitu nastavení a podporu
 
 Rezervačný systém iSport je dostupný ako responzívna webová aplikácia,
 optimalizovaná pre desktopové aj mobilné zariadenia.
-Výrobca deklaruje dlhodobý vývoj systému a jeho aktívne rozširovanie o nové funkcionality,
-čo prispieva k jeho udržiavaniu v súlade s aktuálnymi požiadavkami prevádzkovateľov športovísk.
 
 \subsection{Správa rezervácií a pravidlá}
 
 iSport podporuje individuálne aj skupinové rezervácie.
 Individuálne rezervácie sú určené najmä pre športy ako tenis, squash, bedminton,
 bowling alebo prenájom športových hál a wellness priestorov.
-Systém umožňuje definovanie rôznych cenových pásiem v závislosti od času,
-sezóny alebo dĺžky rezervácie.
+Systém umožňuje definovanie rôznych cenových pásiem,
+napríklad v závislosti od času rezervácie alebo dĺžky jej trvania.
 
 Pri skupinových lekciách a kurzoch systém umožňuje nastavenie kapacity vrátane
 miest pre náhradníkov.
@@ -171,6 +169,15 @@ Administrátor má plný prístup k systému,
 obsluha disponuje obmedzenými právami pre bežnú prevádzku
 a inštruktori majú prístup k prehľadu účastníkov vlastných lekcií.
 
+Oficiálna dokumentácia systému iSport explicitne neuvádza,
+či je vytváranie rezervácií umožnené aj neprihláseným používateľom.
+Na základe analýzy dostupných referenčných implementácií systému
+bolo však zistené, že vytvorenie rezervácie je spravidla viazané
+na prihlásenie alebo registráciu používateľa.
+Registrácia umožňuje systému evidovať históriu rezervácií,
+spravovať permanentky a kredity a uplatňovať storno podmienky
+a obmedzenia vyplývajúce z používateľských skupín.
+
 \subsection{Notifikácie}
 
 Systém podporuje automatické zasielanie e-mailových a SMS notifikácií.
@@ -198,18 +205,13 @@ ako aj evidencia členstva s výhodnejšími cenami alebo prednostnou rezerváci
 
 \subsection{Používateľské rozhranie}
 
-Používateľské rozhranie systému iSport je prehľadné a responzívne.
-Rezervácie je možné zobrazovať vo viacerých formách:
-\begin{itemize}
-\item viacdenný rozvrh,
-\item mesačný kalendár,
-\item zobrazenie podľa grafických štítkov s filtrovaním typov lekcií,
-\item prehľad rezervácií konkrétneho používateľa.
-\end{itemize}
+Používateľské rozhranie systému iSport je dostupné prostredníctvom webového rozhrania.
+Rezervácie je možné zobrazovať v podobe rozvrhu alebo kalendára,
+prípadne filtrovať podľa typu lekcie pomocou grafických štítkov.
+Používateľ má zároveň k dispozícii prehľad vlastných rezervácií.
 
-Administrátorské rozhranie poskytuje množstvo prehľadov,
-napríklad obsadenosť lekcií, nezaplatené rezervácie
-alebo prehľad predaja permanentiek a kreditov.
+Administrátorské rozhranie poskytuje prehľady obsadenosti lekcií,
+nezaplatených rezervácií a predaja permanentiek a kreditov.
 Všetky prehľady je možné exportovať do formátu XLS.
 
 \subsection{Integrácie a rozšírenia}
@@ -222,11 +224,10 @@ Systém podporuje prepojenie s elektronickými zámkami,
 čo umožňuje bezobslužnú prevádzku športovísk.
 Pri vytvorení rezervácie používateľ obdrží PIN kód na odomknutie dverí.
 
-Ďalšími rozšíreniami sú interný predaj tovaru,
-fakturácia a vystavovanie účteniek,
-vyúčtovanie odmien pre inštruktorov,
-dotazníky spätnej väzby a modul last-minute zliav.
-
+Ďalšími rozšíreniami systému sú interný predaj tovaru a služieb,
+vystavovanie účteniek a faktúr
+a evidencia odpracovaných lekcií inštruktorov
+s možnosťou generovania podkladov pre vyúčtovanie odmien.
 
 
 \section{Easy!Appointments}
