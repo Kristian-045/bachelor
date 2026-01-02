@@ -103,21 +103,6 @@ Prostredníctvom integračných platforiem je možné prepojenie aj s ďalšími
 Napríklad so systémami na správu zákazníkov alebo fakturáciu.
 
 
-\todo{nechavat to tu?}
-\subsection{Výhody a nevýhody systému}
-\textbf{Nevýhody:}
-\begin{itemize}
-    \item Ako klient sa neviem jednoducho prekliknúť na iné športovisko.
-    \item Ak sa zmení otváracia doba a existujú už rezervácie, administrátor nedostane žiadne upozornenie.
-    \item
-\end{itemize}
-
-\textbf{Výhody:}
-\begin{itemize}
-    \item Veľmi vhodné pre služby, ktoré potrebujú len jeden kalendár ako napríklad rezervácia ľadovej plochy.
-\end{itemize}
-
-
 \section{iSport system}
 
 Analýza systému iSport vychádza z informácií dostupných
@@ -303,9 +288,7 @@ Easy!Appointments rozlišuje viaceré úrovne používateľov:
 Systém umožňuje evidenciu zákazníkov, ich kontaktných údajov a histórie rezervácií.
 Easy!Appointments podporuje iba neprihlásených zákazníkov, ktorí vykonajú rezerváciu
 prostredníctvom verejného rezervačného formulára. Títo zákazníci sa do systému
-nemôžu prihlasovať – po zadaní svojich údajov sa vytvorí len záznam (entita) zákazníka
-v databáze.
-
+nemôžu prihlasovať.
 \subsection{Notifikácie}
 
 Systém poskytuje automatické e-mailové notifikácie pri vytvorení,
@@ -335,12 +318,11 @@ Kalendár umožňuje dve hlavné zobrazenia rezervácií:
 
 Z pohľadu zákazníka prebieha rezervácia v 3 až 4 krokoch:
 \begin{enumerate}
-    \item Výber služby a poskytovateľa: Zákazník si vyberie službu, ktorú chce rezervovať. Ak je k dispozícii viac poskytovateľov pre danú službu, vyberie aj konkrétneho poskytovateľa.
+    \item Výber služby a poskytovateľa: Zákazník si vyberie službu a poskytovateľa, ktorých chce rezervovať. Ak je k dispozícii len jedna služba a jeden poskytovateľ, tento krok sa automaticky preskočí.
     \item Výber dátumu a času: Zákazník zvolí voľný dátum a čas podľa dostupnosti služby a vybraného poskytovateľa.
-    \item Vyplnenie kontaktných údajov: Zákazník zadá svoje meno, e-mail a ďalšie požadované informácie. Pri tom nevzniká účet ani možnosť prihlásenia sa do systému – tieto údaje sú uložené len ako entita \textit{Customer}.
+    \item Vyplnenie kontaktných údajov: Zákazník zadá svoje meno, e-mail a ďalšie požadované informácie. Pri tom nevzniká účet ani možnosť prihlásenia sa do systému.
     \item Potvrdenie rezervácie Po skontrolovaní údajov zákazník rezerváciu potvrdí.
 \end{enumerate}
-
 Zákazník nemá náhľad na kalendár ani prístup k historickým rezerváciám.
 
 \subsection{Integrácie}
