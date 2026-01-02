@@ -92,7 +92,6 @@ Systém podporuje úpravu formátu času, vizuálnych mierok a farebného rozlí
 Zároveň je možné určiť, ktoré informácie o rezerváciách sa zobrazujú.
 Napríklad meno používateľa, e-mail, mobil alebo čas začiatku a konca.
 
-
 \subsection{Integracie}
 
 SuperSaaS poskytuje rozsiahle možnosti integrácie s externými systémami a službami.
@@ -337,3 +336,98 @@ Easy!Appointments podporuje viacero možností integrácie:
 
 Systém je možné hostovať samostatne na vlastnom serveri alebo v kontajneroch Docker
 pre vývoj a testovanie.
+
+
+
+\section{Zhrnutie analýzy a porovnanie vybraných systémov}
+
+Na základe vykonanej analýzy možno konštatovať, že skúmané rezervačné systémy sa líšia
+najmä mierou špecializácie, rozsahom funkcionalít a možnosťami prispôsobenia konkrétnym
+potrebám športových centier.
+
+SuperSaaS predstavuje univerzálne cloudové riešenie, ktoré je vhodné pre široké spektrum
+služieb vrátane športovísk. Jeho silnou stránkou je jednoduchá integrácia do existujúcich
+webových stránok, bohaté možnosti konfigurácie pravidiel rezervácií a dobrá používateľská
+prívetivosť. Systém je obzvlášť vhodný pre prevádzky, ktoré pracujú s jedným hlavným
+kalendárom, napríklad pri rezervácii jednej ľadovej plochy alebo jedného športového
+zariadenia.
+
+Z praktického používania však vyplývajú aj určité obmedzenia. Systém v základnej konfigurácii
+neposkytuje centrálne rozhranie, ktoré by používateľovi umožňovalo
+jednoduché prepínanie medzi viacerými športoviskami alebo prevádzkami.
+Realizácia takejto funkcionality by si vyžadovala dodatočné riešenie
+na strane prevádzkovateľa, napríklad vytvorenie vlastnej webovej stránky,
+do ktorej by boli jednotlivé rezervačné kalendáre integrované samostatne.
+
+Ďalším identifikovaným nedostatkom je skutočnosť, že v prípade zmeny otváracej doby,
+ktorá je v konflikte s už existujúcimi rezerváciami, systém neupozorní administrátora
+na vzniknutý konflikt. Takáto rezervácia zostáva v systéme naďalej evidovaná
+bez akéhokoľvek automatického upozornenia alebo návrhu riešenia.
+
+
+Rezervačný systém iSport je vysoko špecializované riešenie určené primárne pre športové
+centrá a voľnočasové zariadenia. Poskytuje pokročilé funkcie, ako sú správa permanentiek,
+kreditov, sezónnych rezervácií, evidencie absencií a integrácia s elektronickými zámkami.
+Tieto vlastnosti z neho robia komplexné riešenie pre väčšie športové prevádzky.
+
+Medzi nevýhody systému patrí nemožnosť úpravy zdrojového kódu, čo obmedzuje možnosť
+implementácie vlastných funkcionalít alebo špecifických rozšírení podľa potrieb prevádzky.
+Ďalšou potenciálnou nevýhodou je cena – najlacnejšia verzia systému stojí 20 € mesačne,
+čo môže predstavovať vyššiu finančnú záťaž pre menšie prevádzky.
+
+Easy!Appointments je open-source rezervačný systém, ktorý ponúka základnú funkcionalitu
+online rezervácií s možnosťou vlastnej inštalácie a úprav zdrojového kódu. Výhodou tohto
+riešenia je plná kontrola nad dátami a možnosť úpravy a rozširenia systému podľa potrieb
+prevádzkovateľa.
+
+Na druhej strane systém nevystihuje špecifiká prevádzky športových centier. Rezervačný
+model je založený na poskytovateľoch, ktorí poskytujú konkrétne služby,
+čo nezodpovedá potrebe správy športovísk ako celku. Ďalším obmedzením je, že systém
+neumožňuje vytváranie opakujúcich sa rezervácií. Používateľ sa nemôže prihlásiť a
+vytvoriť si účet – pri každej rezervácii je povinné opätovné zadanie osobných údajov.
+Okrem toho chýbajú integrované funkcie, ako sú online platby, správa členstiev alebo
+kreditov, ktoré sú pre športové centrá často kľúčové.
+
+
+
+\section{Porovnanie funkčných vlastností systémov}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Funkcionalita} & \textbf{SuperSaaS} & \textbf{iSport} & \textbf{Easy!Appointments} \\
+\hline
+Cloudové riešenie & áno & áno & nie (self-hosted) \\
+\hline
+Špecializácia na športoviská & čiastočná & áno & nízka \\
+\hline
+Opakované a sezónne rezervácie & áno & áno & nie \\
+\hline
+Skupinové lekcie a kapacity & áno & áno & áno \\
+\hline
+Čakací zoznam / náhradníci & áno & áno & nie \\
+\hline
+Rezervácie bez prihlásenia & áno & nie\textsuperscript{*} & áno \\
+\hline
+E-mailové notifikácie & áno & áno & áno \\
+\hline
+SMS notifikácie & áno & áno & nie \\
+\hline
+Online platby & áno & áno & nie \\
+\hline
+Permanentky a kredity & obmedzene & áno & nie \\
+\hline
+Integrácia s Google kalendárom & áno & áno & áno \\
+\hline
+Možnosť úprav zdrojového kódu & nie & nie & áno \\
+\hline
+\end{tabular}
+
+\caption{Porovnanie vybraných rezervačných systémov}
+\label{tab:porovnanie_systemov}
+\end{table}
+
+\noindent
+\textsuperscript{*} Oficiálna dokumentácia systému iSport explicitne neuvádza podporu pre rezervácie pre uživateľov
