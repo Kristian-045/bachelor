@@ -247,16 +247,111 @@ s možnosťou generovania podkladov pre vyúčtovanie odmien.
 
 \section{Easy!Appointments}
 
+Analýza systému Easy!Appointments vychádza z informácií dostupných
+na oficiálnej webovej stránke projektu\cite{easyappointments},
+z oficiálnej dokumentácie\cite{easyappointments_docs}
+a z praktického testovania prostredníctvom online demo verzie,
+ktorá poskytuje prístup aj k administrátorskému rozhraniu.
+
 \subsection{Základná charakteristika}
+Easy!Appointments je open-source webový rezervačný systém určený
+na správu online rezervácií, ktorý je možné samostatne inštalovať
+na vlastný server. Vďaka tomu poskytuje plnú kontrolu nad údajmi
+a konfiguráciou systému.
+
+Systém je navrhnutý pre jednotlivcov aj menšie až stredne veľké tímy
+a umožňuje správu služieb, poskytovateľov a ich časových
+rozvrhov. Vďaka open-source licencii je možné systém upravovať
+a prispôsobovať podľa špecifických potrieb prevádzky.
 
 \subsection{Správa rezervácií a pravidlá}
 
+Easy!Appointments slúži na správu rezervácií služieb
+poskytovaných konkrétnymi poskytovateľmi.
+Každý poskytovateľ má definovaný vlastný pracovný rozvrh
+a pravidlá dostupnosti, ktoré určujú, v akých časoch je možné
+vytvárať rezervácie.
+
+Systém umožňuje definovať pracovné hodiny, prestávky
+a časové obmedzenia pre vytváranie, úpravu alebo zrušenie rezervácie.
+Rezervácie sú zobrazované v prehľadnom kalendárnom rozhraní,
+ktoré je dostupné administrátorom, poskytovateľom
+a sekretárkam podľa nastavených oprávnení.
+
+Základným princípom systému je oddelenie služieb a poskytovateľov.
+Služby sú definované samostatne a ku každej službe je možné
+priradiť jedného alebo viacerých poskytovateľov.
+Poskytovateľ tak môže vykonávať viacero služieb
+a zároveň jedna služba môže byť dostupná u viacerých poskytovateľov.
+
+Pri definovaní služby je možné nastaviť maximálny počet účastníkov,
+čím systém umožňuje vytváranie rezervácií
+pre viac osôb v rámci jedného časového slotu.
+Službu je zároveň možné označiť ako neverejnú,
+čím sa nezobrazuje vo verejnom rezervačnom formulári.
+
+
 \subsection{Správa používateľov}
+
+Easy!Appointments rozlišuje viaceré úrovne používateľov:
+\begin{itemize}
+\item Administrátor – plný prístup k systému, správa používateľov, konfigurácia nastavení, vytváranie a správa služieb a poskytovateľov.
+\item Poskytovateľ – správa vlastného rozvrhu, rezervácií a zákazníkov priradených k jeho službám, synchronizácia s Google Calendar.
+\item Sekretárka – obmedzený prístup k správe rezervácií vybraných poskytovateľov.
+\end{itemize}
+
+Systém umožňuje evidenciu zákazníkov, ich kontaktných údajov a histórie rezervácií.
+Easy!Appointments podporuje iba neprihlásených zákazníkov, ktorí vykonajú rezerváciu
+prostredníctvom verejného rezervačného formulára. Títo zákazníci sa do systému
+nemôžu prihlasovať – po zadaní svojich údajov sa vytvorí len záznam (entita) zákazníka
+v databáze.
 
 \subsection{Notifikácie}
 
+Systém poskytuje automatické e-mailové notifikácie pri vytvorení,
+zmene alebo zrušení rezervácie. Texty správ sú plne konfigurovateľné.
+Notifikácie je možné kombinovať s webhooks a ďalšími externými systémami
+na automatizáciu upozornení.
+
 \subsection{Platby}
+
+Základná verzia Easy!Appointments neobsahuje integrované platobné brány,
+avšak je možné implementovať vlastné riešenia cez rozšírenia, API alebo integrácie
+s externými systémami.
+
 
 \subsection{Používateľské rozhranie}
 
+Používateľské rozhranie je responzívne a funguje na desktopoch aj mobiloch.
+Administrátori, poskytovatelia a sekretárky majú prístup k prehľadným zobrazeniam rezervácií.
+
+Kalendár umožňuje dve hlavné zobrazenia rezervácií:
+\begin{itemize}
+    \item \textbf{Normálny režim:} Denné, týždenné alebo mesačné zobrazenie, kde sú rezervácie všetkých poskytovateľov zobrazené spoločne.
+    \item \textbf{Tabuľkové zobrazenie:} Pre každého poskytovateľa sa generuje samostatný jednodňový kalendár, namiesto toho aby boli všetky rezervácie zobrazené spoločne.
+\end{itemize}
+
+\subsubsection*{Proces rezervácie pre zákazníka}
+
+Z pohľadu zákazníka prebieha rezervácia v 3 až 4 krokoch:
+\begin{enumerate}
+    \item Výber služby a poskytovateľa: Zákazník si vyberie službu, ktorú chce rezervovať. Ak je k dispozícii viac poskytovateľov pre danú službu, vyberie aj konkrétneho poskytovateľa.
+    \item Výber dátumu a času: Zákazník zvolí voľný dátum a čas podľa dostupnosti služby a vybraného poskytovateľa.
+    \item Vyplnenie kontaktných údajov: Zákazník zadá svoje meno, e-mail a ďalšie požadované informácie. Pri tom nevzniká účet ani možnosť prihlásenia sa do systému – tieto údaje sú uložené len ako entita \textit{Customer}.
+    \item Potvrdenie rezervácie Po skontrolovaní údajov zákazník rezerváciu potvrdí.
+\end{enumerate}
+
+Zákazník nemá náhľad na kalendár ani prístup k historickým rezerváciám.
+
 \subsection{Integrácie}
+
+Easy!Appointments podporuje viacero možností integrácie:
+\begin{itemize}
+\item \textbf{Google Calendar Sync} – obojsmerná synchronizácia s účtami poskytovateľov.
+\item \textbf{CalDAV} – obojsmerná synchronizácia s CalDAV kalendármi.
+\item \textbf{Webhooks a API} – notifikácie externým systémom pri vytvorení, zmene alebo zrušení rezervácie.
+\item \textbf{LDAP} – autentifikácia zamestnancov a administrátorov cez centrálne účty.
+\end{itemize}
+
+Systém je možné hostovať samostatne na vlastnom serveri alebo v kontajneroch Docker
+pre vývoj a testovanie.
