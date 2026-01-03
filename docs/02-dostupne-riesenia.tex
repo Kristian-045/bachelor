@@ -13,7 +13,7 @@ Jedným z analyzovaných riešení je aj SuperSaaS, ktorý aktuálne využíva T
 
 Analýza systému SuperSaaS vychádza z informácií dostupných
 na oficiálnej webovej stránke SuperSaaS\cite{supersaas}
-a z praktického testovania prostredníctvom bezplatnej verzie (free tier).
+a z praktického testovania prostredníctvom bezplatnej verzie.
 Bezplatná verzia systému umožňuje vytvorenie administrátorského účtu
 a poskytuje prístup k väčšine funkcionalít systému.
 Vďaka tomu bolo možné overiť správanie systému
@@ -106,7 +106,7 @@ Napríklad so systémami na správu zákazníkov alebo fakturáciu.
 
 Analýza systému iSport vychádza z informácií dostupných
 na oficiálnej webovej stránke iSport\cite{isport}
-a z praktického testovania demo verzie systému.
+a z praktického testovania demo verzie systému\cite{isport_demo}.
 Demo verzia je verejne dostupná iba z pohľadu koncového používateľa,
 pričom administrátorské rozhranie nie je voľne prístupné.
 Z tohto dôvodu je opis administrátorských funkcionalít
@@ -234,7 +234,7 @@ s možnosťou generovania podkladov pre vyúčtovanie odmien.
 Analýza systému Easy!Appointments vychádza z informácií dostupných
 na oficiálnej webovej stránke projektu\cite{easyappointments},
 z oficiálnej dokumentácie\cite{easyappointments_docs}
-a z praktického testovania prostredníctvom online demo verzie,
+a z praktického testovania prostredníctvom online demo verzie\cite{easyappointments_demo},
 ktorá poskytuje prístup aj k administrátorskému rozhraniu.
 
 \subsection{Základná charakteristika}
@@ -268,12 +268,13 @@ priradiť jedného alebo viacerých poskytovateľov.
 Poskytovateľ tak môže vykonávať viacero služieb
 a zároveň jedna služba môže byť dostupná u viacerých poskytovateľov.
 
-Pri definovaní služby je možné nastaviť maximálny počet účastníkov,
-čím systém umožňuje vytváranie rezervácií
-pre viac osôb v rámci jedného časového slotu.
-Službu je zároveň možné označiť ako neverejnú,
-čím sa nezobrazuje vo verejnom rezervačnom formulári.
-
+Pri definovaní služby je možné nastaviť maximálny počet súbežných rezervácií
+v rámci rovnakého časového úseku.
+Toto obmedzenie sa vzťahuje na službu ako celok,
+nie na jednotlivú rezerváciu,
+pričom každá rezervácia je vždy viazaná na jedného zákazníka.
+Nejde teda o skupinové rezervácie,
+ale o kapacitné obmedzenie služby v čase.
 
 \subsection{Správa používateľov}
 
@@ -371,8 +372,8 @@ Tieto vlastnosti z neho robia komplexné riešenie pre väčšie športové prev
 
 Medzi nevýhody systému patrí nemožnosť úpravy zdrojového kódu, čo obmedzuje možnosť
 implementácie vlastných funkcionalít alebo špecifických rozšírení podľa potrieb prevádzky.
-Ďalšou potenciálnou nevýhodou je cena – najlacnejšia verzia systému stojí 20 € mesačne,
-čo môže predstavovať vyššiu finančnú záťaž pre menšie prevádzky.
+Ďalšou potenciálnou nevýhodou je cena. Podľa verejne dostupného cenníka systému iSport\cite{isport}
+stojí najlacnejšia verzia systému 20 € mesačne, čo môže predstavovať vyššiu finančnú záťaž pre menšie prevádzky.
 
 Easy!Appointments je open-source rezervačný systém, ktorý ponúka základnú funkcionalitu
 online rezervácií s možnosťou vlastnej inštalácie a úprav zdrojového kódu. Výhodou tohto
@@ -388,45 +389,3 @@ Okrem toho chýbajú integrované funkcie, ako sú online platby, správa člens
 kreditov, ktoré sú pre športové centrá často kľúčové.
 
 
-
-\section{Porovnanie funkčných vlastností systémov}
-
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|l|c|c|c|}
-\hline
-\textbf{Funkcionalita} & \textbf{SuperSaaS} & \textbf{iSport} & \textbf{Easy!Appointments} \\
-\hline
-Cloudové riešenie & áno & áno & nie (self-hosted) \\
-\hline
-Špecializácia na športoviská & čiastočná & áno & nízka \\
-\hline
-Opakované a sezónne rezervácie & áno & áno & nie \\
-\hline
-Skupinové lekcie a kapacity & áno & áno & áno \\
-\hline
-Čakací zoznam / náhradníci & áno & áno & nie \\
-\hline
-Rezervácie bez prihlásenia & áno & nie\textsuperscript{*} & áno \\
-\hline
-E-mailové notifikácie & áno & áno & áno \\
-\hline
-SMS notifikácie & áno & áno & nie \\
-\hline
-Online platby & áno & áno & nie \\
-\hline
-Permanentky a kredity & obmedzene & áno & nie \\
-\hline
-Integrácia s Google kalendárom & áno & áno & áno \\
-\hline
-Možnosť úprav zdrojového kódu & nie & nie & áno \\
-\hline
-\end{tabular}
-
-\caption{Porovnanie vybraných rezervačných systémov}
-\label{tab:porovnanie_systemov}
-\end{table}
-
-\noindent
-\textsuperscript{*} Oficiálna dokumentácia systému iSport explicitne neuvádza podporu pre rezervácie pre použivateľov
