@@ -12,7 +12,7 @@ aby efektívne podporoval prevádzku športového centra a zároveň zabezpečil
 Požiadavky sú definované na základe kombinácie viacerých zdrojov informácií:
 
 \begin{itemize}
-    \item Analýza existujúcich rešení - vyhodnotenie fungovania systému SuperSaaS, ktorý TJ Ochoz u Brna aktuálne využíva, porovnanie s ďalšími analyzovanými systémami (iSport, Easy!Appointments).
+    \item Analýza existujúcich riešení - vyhodnotenie fungovania systému SuperSaaS, ktorý TJ Ochoz u Brna aktuálne využíva, porovnanie s ďalšími analyzovanými systémami (iSport, Easy!Appointments).
     \item Špecifiká prevádzky TJ Ochoz u Brna - zohľadnenie jedinečných požiadaviek vyplývajúcich z charakteru jednotlivých športovísk a spôsobu ich využívania.
     \item Potreby rôznych skupín používateľov - analýza požiadaviek z pohľadu členov klubu, verejnosti, správcov jednotlivých športovísk a systémových administrátorov.
 \end{itemize}
@@ -69,16 +69,79 @@ Neprihlásený používateľ predstavuje návštevníka webovej stránky, ktorý
 neregistroval do systému. Tento typ používateľa má prístup k základným informáciám
 a možnosti vytvoriť rezerváciu bez potreby registrácie.
 
-\paragraph{FR1.1: Prehliadanie dostupnosti športovísk}
-Neprihlásený používateľ môže prehliadať dostupné športoviská a ich aktuálnu dostupnosť
-v kalendárnom zobrazení. Systém zobrazuje základné informácie o jednotlivých športoviskách,
-cenové podmienky a voľné časové sloty.
+\todo{pridat ze vidi informacie o klube vidi informacie o rezervaciach}
 
-\paragraph{FR1.2: Vytvorenie rezervácie bez registrácie}
+\paragraph{Prehliadanie dostupnosti športovísk}
+Neprihlásený používateľ môže prehliadať dostupné športoviská v kalendárnom zobrazení.
+Systém zobrazuje základné informácie o jednotlivých športoviskách, cenové podmienky
+a voľné časové sloty.
+
+\paragraph{Filtrovanie zobrazenia kalendára}
+Hosť môže filtrovať zobrazené rezervácie v kalendári podľa nasledujúcich kritérií:
+\begin{itemize}
+    \item dátum rezervácie,
+    \item konkrétni rezervujúci (osoby alebo skupiny),
+    \item vybrané športoviská.
+\end{itemize}
+
+\paragraph{Vyhľadávanie športovísk a skupín}
+Hosť môže vyhľadávať športoviská a skupiny podľa názvu.
+
+\paragraph{Zobrazenie detailov športoviska}
+Hosť môže zobraziť detailné informácie o konkrétnom športovisku, vrátane kapacity, vybavenia
+(osvetlenie, siete na tenis a pod.), cenníka.
+
+\paragraph{Zobrazenie informácií o klube}
+Neprihlásený používateľ môže zobraziť základné informácie o klube, vrátane názvu, popisu, pravidiel a kontaktnej osoby.
+
+\paragraph{Vytvorenie rezervácie bez registrácie}
 Neprihlásený používateľ môže vytvoriť rezerváciu vyplnením kontaktného formulára
-(meno, e-mail, telefónne číslo). Po vytvorení rezervácie obdrží potvrdzujúci e-mail
-s unikátnym odkazom pre správu rezervácie.
+(meno, e-mail, telefónne číslo).
 
-\section{Nefuunkčné požiadavky}
+\paragraph{Správa rezervácie cez e-mailový odkaz}
+Hosť môže prostredníctvom unikátneho odkazu zaslaného e-mailom zobraziť detail
+svojej rezervácie, upraviť ju alebo zrušiť v súlade so storno podmienkami.
 
+\paragraph{Registrácia do systému}
+Neprihlásený používateľ sa môže zaregistrovať vytvorením účtu pomocou e-mailovej adresy
+a hesla. Po registrácii získa prístup k rozšíreným funkcionalitám registrovaného používateľa.
+
+\paragraph{Notifikácie o zmene rezervácie}
+Hosť dostane e-mailovú notifikáciu, ak sa jeho rezervácia zmení alebo je zrušená
+napríklad z dôvodu údržby športoviska alebo konfliktu rezervácií.
+
+\paragraph{Ochrana osobných údajov}
+Pri vytváraní rezervácie hosť súhlasí so spracovaním osobných údajov v súlade s platnou legislatívou.
+
+
+\subsubsection{Registrovaný používateľ}
+
+Registrovaný používateľ je osoba, ktorá si vytvorila účet v systéme. Má prístup
+ku všetkým funkciám neprihláseneho používateľa a navyše k správe vlastného účtu
+a histórie rezervácií.
+
+\paragraph{Prihlásenie a odhlásenie}
+Registrovaný používateľ sa môže prihlásiť do systému pomocou e-mailovej adresy a hesla.
+Systém umožňuje bezpečné odhlásenie z účtu.
+
+\paragraph{Správa používateľského profilu}
+Registrovaný používateľ môže upravovať údaje vo svojom profile (meno, e-mail,
+telefónne číslo). Systém umožňuje zmenu hesla a prípadne deaktivovanie účtu.
+
+\paragraph{Vytvorenie rezervácie}
+Registrovaný používateľ môže vytvárať rezervácie bez nutnosti opätovného vypĺňania
+kontaktných údajov. Rezervácie sú automaticky priradené k jeho účtu a môže ich sledovať
+v prehľade svojich rezervácií.
+
+\paragraph{Správa vlastných rezervácií}
+Registrovaný používateľ má prístup k prehľadu všetkých svojich rezervácií
+(aktuálnych aj historických). Môže upravovať alebo rušiť budúce rezervácie
+v súlade s nastavenými pravidlami a storno podmienkami.
+
+\paragraph{Osobný rozvrh}
+Registrovaný používateľ má k dispozícii osobný rozvrh, kde sa zobrazujú všetky rezervácie,
+ktoré si vytvoril sám, ako aj rezervácie vytvorené skupinou alebo klubom, ktorých je členom.
+
+\paragraph{História rezervácií}
+Registrovaný používateľ má k dispozícii kompletnú históriu svojich rezervácií.
 
