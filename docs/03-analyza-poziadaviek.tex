@@ -1,4 +1,84 @@
 
 \chapter{Analýza požiadaviek športového centra}
 
+Na základe vykonanej analýzy existujúcich rezervačných systémov a identifikovaných nedostatkov súčasného riešenia využívaného v TJ Ochoz u Brna
+je nevyhnutné definovať komplexný súbor požiadaviek na nový rezervačný systém.
+Táto kapitola sa venuje systematickej analýze funkčných a nefunkčných požiadaviek,
+ktoré vychádzajú z reálnych potrieb športového centra a jeho používateľov
+a budú slúžiť ako základ pre návrh a implementáciu vlastného riešenia.
+
+Primárnym cieľom analýzy je identifikovať kľúčové funkcionality, ktoré musí nový systém poskytovať,
+aby efektívne podporoval prevádzku športového centra a zároveň zabezpečil vysokú úroveň používateľského komfortu.
+Požiadavky sú definované na základe kombinácie viacerých zdrojov informácií:
+
+\begin{itemize}
+    \item Analýza existujúcich rešení - vyhodnotenie fungovania systému SuperSaaS, ktorý TJ Ochoz u Brna aktuálne využíva, porovnanie s ďalšími analyzovanými systémami (iSport, Easy!Appointments).
+    \item Špecifiká prevádzky TJ Ochoz u Brna - zohľadnenie jedinečných požiadaviek vyplývajúcich z charakteru jednotlivých športovísk a spôsobu ich využívania.
+    \item Potreby rôznych skupín používateľov - analýza požiadaviek z pohľadu členov klubu, verejnosti, správcov jednotlivých športovísk a systémových administrátorov.
+\end{itemize}
+
+TJ Ochoz u Brna predstavuje športové centrum s viacerými odlišnými typmi zariadení.
+Centrum disponuje tromi hlavnými športovými plochami,
+z ktorých každá má špecifické prevádzkové požiadavky a spôsob využitia:
+
+\begin{itemize}
+    \item \textbf{Trávnaté ihrisko} je primárne využívané futbalovým klubom na pravidelné tréningy a zápasy.
+        Rezervácie na tomto športovisku majú opakujúci sa charakter, pričom prevádzka vyžaduje koordináciu medzi jednotlivými vekovými kategóriami.
+    \item \textbf{Multifunkčné ihrisko} slúži predovšetkým na tenis, no vďaka svojej konštrukcii je vhodné aj pre ďalšie športové aktivity.
+        Toto športovisko je využívané členmi klubu aj verejnosťou.
+    \item \textbf{Športová hala} poskytuje priestor pre pravidelné cvičebné aktivity ako aerobik, 4P cvičenie a kondičné cvičenia.
+        Prevádzka haly sa vyznačuje organizovanými skupinovými lekciami s pevným rozpisom a kapacitným obmedzením.
+\end{itemize}
+
+
+
+\section{Používateľské roly systému}
+
+Z pohľadu analýzy požiadaviek vystupujú v systéme nasledujúci aktéri,
+ktorí reprezentujú základné typy používateľov pracujúcich so systémom.
+Tieto roly vyjadrujú \emph{účel a spôsob využívania systému},
+nie konkrétnu implementáciu oprávnení.
+
+\begin{itemize}
+    \item \textbf{Neregistrovaný používateľ} – používateľ bez vytvoreného účtu,
+    ktorý má prístup k verejne dostupným informáciám,
+    najmä k prehľadu športovísk a ich dostupnosti.
+
+    \item \textbf{Registrovaný používateľ} – používateľ s vytvoreným účtom,
+    ktorý môže vytvárať, upravovať a rušiť vlastné rezervácie
+    a prihlasovať sa na skupinové aktivity.
+
+    \item \textbf{Tréner / manažér} – používateľ zodpovedný za organizáciu aktivít
+    konkrétnej športovej skupiny,
+    ktorý spravuje rezervácie, rozpisy a účastníkov skupinových aktivít.
+
+    \item \textbf{Administrátor} – používateľ s globálnymi oprávneniami,
+    zodpovedný za konfiguráciu systému,
+    správu športovísk, používateľov a systémových nastavení.
+\end{itemize}
+
+\section{Fuunkčné požiadavky}
+
+Funkčné požiadavky definujú konkrétne funkcionality, ktoré musí systém poskytovať.
+Požiadavky sú štruktúrované podľa jednotlivých typov používateľov (aktérov),
+pričom každý aktér má definovaný súbor operácií, ktoré môže v systéme vykonávať.
+
+\subsubsection{Neprihlásený používateľ (hosť)}
+
+Neprihlásený používateľ predstavuje návštevníka webovej stránky, ktorý sa doposiaľ
+neregistroval do systému. Tento typ používateľa má prístup k základným informáciám
+a možnosti vytvoriť rezerváciu bez potreby registrácie.
+
+\paragraph{FR1.1: Prehliadanie dostupnosti športovísk}
+Neprihlásený používateľ môže prehliadať dostupné športoviská a ich aktuálnu dostupnosť
+v kalendárnom zobrazení. Systém zobrazuje základné informácie o jednotlivých športoviskách,
+cenové podmienky a voľné časové sloty.
+
+\paragraph{FR1.2: Vytvorenie rezervácie bez registrácie}
+Neprihlásený používateľ môže vytvoriť rezerváciu vyplnením kontaktného formulára
+(meno, e-mail, telefónne číslo). Po vytvorení rezervácie obdrží potvrdzujúci e-mail
+s unikátnym odkazom pre správu rezervácie.
+
+\section{Nefuunkčné požiadavky}
+
 

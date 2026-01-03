@@ -1,0 +1,33 @@
+\chapter{Návrh}
+
+
+\section{Model riadenia oprávnení}
+
+Aby systém umožňoval flexibilnú správu oprávnení a prístupov,
+je navrhnutý model založený na skupinách, rolách a permisiach.
+Tento prístup je inšpirovaný princípmi používanými v operačných systémoch typu Unix,
+kde sa oprávnenia spravujú cez kombináciu používateľov, skupín a práv.
+Podobne aj navrhnutý systém umožňuje prispôsobiť oprávnenia potrebám jednotlivých používateľov
+a športových skupín bez nutnosti meniť základnú štruktúru systému.
+
+Základným prvkom modelu je \textbf{skupina}, ktorá predstavuje organizačnú alebo športovú jednotku,
+napríklad futbalový klub, tenisový klub alebo systémovú skupinu.
+
+Používateľ môže byť členom jednej alebo viacerých skupín.
+V rámci každej skupiny mu je priradená jedna \textbf{rola},
+ktorá definuje oprávnenia používateľa v kontexte danej skupiny.
+Na jednotlivé roly sú naviazané konkrétne \textbf{permisie}, ktoré určujú, aké činnosti môže používateľ vykonávať.
+
+Permisie môžu byť:
+\begin{itemize}
+    \item \textbf{globálne} – platné na úrovni celého systému
+    (napr. správa športovísk alebo používateľov),
+    \item \textbf{lokálne} – platné len v rámci konkrétnej skupiny
+    (napr. správa rezervácií futbalového klubu).
+\end{itemize}
+
+Takto navrhnutý model umožňuje, aby systém bol flexibilný a prispôsobiteľný
+pre rôzne typy športových skupín a úrovne oprávnení používateľov.
+
+
+
