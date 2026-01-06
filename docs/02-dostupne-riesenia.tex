@@ -8,6 +8,16 @@ identifikáciu osvedčených postupov v odvetví a definovanie východiskových 
 Analýza sa zameriava na detailné preskúmanie kľúčových vlastností, výhod a nevýhod vybraných systémov.
 Jedným z analyzovaných riešení je aj SuperSaaS, ktorý aktuálne využíva TJ Ochoz u Brna.
 
+\section{Výber analyzovaných systémov}
+
+Pre analýzu boli vybrané tri rezervačné systémy na základe nasledujúcich kritérií.
+SuperSaaS bol zaradený z dôvodu jeho aktuálneho používania v TJ Ochoz u Brna,
+čo umožňuje porovnanie s existujúcim riešením a identifikáciu konkrétnych nedostatkov.
+iSport predstavuje špecializované komerčné riešenie zamerané priamo na športové centrá a športoviská,
+čo z neho robí relevantný referenčný systém pre pochopenie odvetvových štandardov a požadovaných funkcionalít.
+Easy!Appointments bol vybraný ako zástupca open-source riešení, pričom pri výbere bola zohľadnená jeho popularita a aktívna komunita vývojárov.
+V súčasnosti neexistuje žiadne dostatočne rozšírené open-source riešenie, ktoré by bolo špecificky zamerané na správu športovísk,
+preto bol zvolený tento univerzálnejší rezervačný systém, ktorý však umožňuje vlastnú inštaláciu a úpravu zdrojového kódu.
 
 \section{SuperSaaS}
 
@@ -386,4 +396,35 @@ neumožňuje vytváranie opakujúcich sa rezervácií. Používateľ sa nemôže
 vytvoriť si účet – pri každej rezervácii je povinné opätovné zadanie osobných údajov.
 Okrem toho chýbajú integrované funkcie, ako sú online platby, správa členstiev alebo
 kreditov, ktoré sú pre športové centrá často kľúčové.
+
+
+\begin{table}[h]
+\centering
+\caption{Porovnanie výhod a nevýhod analyzovaných rezervačných systémov}
+\label{tab:porovnanie-systemov}
+\begin{tabular}{|p{2.8cm}|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{5.5cm}|}
+\hline
+\textbf{Systém} & \textbf{Výhody} & \textbf{Nevýhody} \\
+\hline
+\textbf{SuperSaaS} &
+Jednoduchá integrácia, bohaté možnosti konfigurácie, dobrá používateľská prívetivosť, cloudové riešenie, podpora čakacích zoznamov
+&
+Chýba centrálne rozhranie pre viacero športovísk, neupozorňuje na konflikty pri zmene otváracej doby, nemožnosť úpravy kódu
+\\
+\hline
+\textbf{iSport} &
+Špecializované pre športové centrá, správa permanentiek a kreditov, evidencia absencií, integrácia s elektronickými zámkami, automatické párovanie platieb
+&
+Nemožnosť úpravy zdrojového kódu, vyššia cena (od 20 € mesačne), iba cloudové riešenie
+\\
+\hline
+\textbf{Easy!\newline Appointments} &
+Open-source, plná kontrola nad dátami, možnosť vlastnej inštalácie, obojsmerná synchronizácia s kalendármi, webhooks a API
+&
+Nie je prispôsobený pre športové centrá, chýbajú opakujúce sa rezervácie, používatelia nemôžu vytvoriť účet, chýbajú online platby a správa členstiev
+\\
+\hline
+\end{tabular}
+\end{table}
+
 
