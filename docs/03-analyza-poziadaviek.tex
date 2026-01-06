@@ -48,7 +48,7 @@ nie konkrétnu implementáciu oprávnení.
     ktorý môže vytvárať, upravovať a rušiť vlastné rezervácie
     a prihlasovať sa na skupinové aktivity.
 
-    \item \textbf{Tréner / manažér} – používateľ zodpovedný za organizáciu aktivít
+    \item \textbf{Vedúci športovej skupiny} – používateľ zodpovedný za organizáciu aktivít
     konkrétnej športovej skupiny,
     ktorý spravuje rezervácie, rozpisy a účastníkov skupinových aktivít.
 
@@ -57,7 +57,7 @@ nie konkrétnu implementáciu oprávnení.
     správu športovísk, používateľov a systémových nastavení.
 \end{itemize}
 
-\section{Fuunkčné požiadavky}
+\section{Funkčné požiadavky}
 
 Funkčné požiadavky definujú konkrétne funkcionality, ktoré musí navrhovaný systém
 poskytovať jednotlivým typom používateľov. Požiadavky sú rozdelené podľa aktérov
@@ -67,14 +67,14 @@ systému, pričom každý aktér má určený rozsah operácií, ktoré môže v
 
 Neprihlásený používateľ predstavuje návštevníka webovej aplikácie, ktorý nie je
 registrovaný ani prihlásený do systému. Tento typ používateľa má prístup k verejne
-dostupným informáciám o športoviskách a klube a zároveň má možnosť vytvoriť rezerváciu
+dostupným informáciám o športoviskách a skupinách a zároveň má možnosť vytvoriť rezerváciu
 bez nutnosti registrácie.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\textwidth]{usecase/unregistred.png}
+    \includegraphics[width=0.7\textwidth]{usecase/unregistered.png}
     \caption{Diagram prípadov použitia pre neprihláseného používateľa}
-    \label{fig:usecase-unregistred}
+    \label{fig:usecase-unregistered}
 \end{figure}
 
 \paragraph{Dostupnosti športovísk}
@@ -82,7 +82,7 @@ Systém umožňuje neprihlásenému používateľovi prehliadať dostupnosť šp
 prostredníctvom kalendárneho zobrazenia.
 
 \paragraph{Filtrovanie rezervácií}
-Systém umožňuje hosťovi filtrovať zobrazenie rezervácií v kalendári podľa dátumu
+Systém umožňuje neprihlásenému používateľovi filtrovať zobrazenie rezervácií v kalendári podľa dátumu
 rezervácie, rezervujúceho a zvoleného športoviska.
 
 \paragraph{Vytvorenie rezervácie bez registrácie}
@@ -90,15 +90,15 @@ Neprihlásený používateľ môže vytvoriť rezerváciu vyplnením rezervačn�
 v ktorom zadáva základné kontaktné údaje, ako meno, e-mailová adresa a telefónne číslo.
 
 \paragraph{Správa rezervácie prostredníctvom e-mailového odkazu}
-Po vytvorení rezervácie systém zašle hosťovi e-mail s unikátnym odkazom, prostredníctvom
+Po vytvorení rezervácie systém zašle neprihlásenému používateľovi e-mail s unikátnym odkazom, prostredníctvom
 ktorého môže používateľ zobraziť detail svojej rezervácie, prípadne ju upraviť alebo
 zrušiť v súlade so storno podmienkami.
 
 \paragraph{Vyhľadávanie a zobrazenie informácií}
-Systém umožňuje hosťovi vyhľadávať športoviská a skupiny podľa názvu. Zároveň má
+Systém umožňuje neprihlásenému používateľovi vyhľadávať športoviská a skupiny podľa názvu. Zároveň má
 neprihlásený používateľ možnosť zobraziť detailné informácie o konkrétnom športovisku,
 vrátane jeho kapacity, dostupného vybavenia a cenníka.
-Súčasťou verejne dostupných informácií sú aj základné údaje o klube, ako
+Súčasťou verejne dostupných informácií sú aj základné údaje o skupinách, ako
 názov, popis, prevádzkové pravidlá a kontaktná osoba.
 
 \paragraph{Registrácia do systému}
@@ -106,8 +106,8 @@ Neprihlásený používateľ má možnosť zaregistrovať sa do systému vytvore
 účtu pomocou e-mailovej adresy a hesla. Po úspešnej registrácii získa prístup k
 rozšíreným funkcionalitám určeným pre registrovaných používateľov.
 
-\paragraph{Notifikácie o rezervácií}
-Systém informuje hosťa prostredníctvom e-mailovej notifikácie o vytvorení zmene alebo zrušení
+\paragraph{Notifikácie o rezervácii}
+Systém informuje neprihláseného používateľa prostredníctvom e-mailovej notifikácie o vytvorení, zmene alebo zrušení
 rezervácie.
 
 \paragraph{Ochrana osobných údajov}
@@ -117,14 +117,14 @@ osobných údajov.
 \subsection{Registrovaný používateľ}
 
 Registrovaný používateľ je osoba, ktorá si vytvorila účet v systéme. Má prístup
-ku všetkým funkciám neprihláseneho používateľa a navyše k správe vlastného účtu
+ku všetkým funkciám neprihláseného používateľa a navyše k správe vlastného účtu
 a histórie rezervácií.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\textwidth]{usecase/registred.png}
+    \includegraphics[width=0.7\textwidth]{usecase/registered.png}
     \caption{Diagram prípadov použitia pre registrovaného používateľa}
-    \label{fig:usecase-registred}
+    \label{fig:usecase-registered}
 \end{figure}
 
 \paragraph{Prihlásenie a odhlásenie}
@@ -145,71 +145,71 @@ upravovať ich alebo ich zrušiť v súlade so storno podmienkami.
 
 \paragraph{Osobný rozvrh}
 Registrovaný používateľ má k dispozícii osobný rozvrh, kde sa zobrazujú všetky rezervácie,
-ktoré si vytvoril sám, ako aj rezervácie vytvorené skupinou alebo klubom, ktorých je členom.
+ktoré si vytvoril sám, ako aj rezervácie vytvorené skupinou, ktorých je členom.
 
 \paragraph{História rezervácií}
 Registrovaný používateľ má k dispozícii kompletnú históriu svojich rezervácií.
 
 \paragraph{Členstvo v skupinách}
-Registrovaný používateľ môže byť členom môže byť členom jednej alebo viacerých skupín
+Registrovaný používateľ môže byť členom jednej alebo viacerých skupín.
 
 \paragraph{Opustenie skupiny}
 Ak je prihlásený používateľ členom skupiny, systém mu umožňuje zo skupiny vystúpiť.
-Po opustení skupiny sa uživateľovi nebudú zobrazovať skupinové rezervácie v osobnom rozvrhu.
+Po opustení skupiny sa používateľovi nebudú zobrazovať skupinové rezervácie v osobnom rozvrhu.
 
 
-\subsection{Tréner}
+\subsection{Vedúci športovej skupiny}
 
-Tréner predstavuje používateľa systému so špeciálnymi oprávneniami pre správu skupín.
+Vedúci športovej skupiny predstavuje používateľa systému so špeciálnymi oprávneniami pre správu skupín.
 Táto rola dedí všetky funkcionality prihláseného používateľa a zároveň umožňuje
 pokročilé operácie súvisiace so skupinami a rezerváciami pre skupiny.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth]{usecase/trainer.png}
-    \caption{Diagram prípadov použitia pre trénera}
+    \caption{Diagram prípadov použitia pre vedúceho športovej skupiny}
     \label{fig:usecase-trainer}
 \end{figure}
 
 \paragraph{Vytvorenie skupiny}
-Tréner môže vytvoriť novú skupinu, určiť jej názov, popis a ďalšie informácie.
+Vedúci športovej skupiny môže vytvoriť novú skupinu, určiť jej názov, popis a ďalšie informácie.
 
 \paragraph{Správa informácií o skupine}
-Tréner môže upravovať informácie o skupine, vrátane popisu, pravidiel a ďalších údajov,
+Vedúci športovej skupiny môže upravovať informácie o skupine, vrátane popisu, pravidiel a ďalších údajov,
 napríklad obrázkov alebo špecifických poznámok.
 
 \paragraph{Správa členov skupiny}
-Tréner môže pridávať a odstraňovať členov skupiny a priraďovať im rolu.
+Vedúci športovej skupiny môže pridávať a odstraňovať členov skupiny a priraďovať im rolu.
 
 \paragraph{Správa rolí v skupine}
-Tréner môže vytvárať upravovať a mazať role pre skupinu a definovať oprávnenia,
+Vedúci športovej skupiny môže vytvárať, upravovať a mazať role pre skupinu a definovať oprávnenia,
 ktoré jednotlivé role poskytujú (napr. právo vytvárať rezervácie pre skupinu).
 
 \paragraph{Vytvorenie rezervácií pre skupinu}
-Tréner môže vytvoriť rezerváciu za celú skupinu, pričom všetci členovia sú automaticky zahrnutí.
+Vedúci športovej skupiny môže vytvoriť rezerváciu za celú skupinu, pričom všetci členovia sú automaticky zahrnutí.
 
 \paragraph{Správa rezervácií skupiny}
-Tréner môže upravovať alebo zrušiť existujúce rezervácie vytvorené pre skupinu.
+Vedúci športovej skupiny môže upravovať alebo zrušiť existujúce rezervácie vytvorené pre skupinu.
 
 \paragraph{Vytvorenie a správa opakujúcich sa rezervácií}
-Tréner môže vytvárať pravidelné rezervácie pre skupinu (napr. každý pondelok o 18:00)
+Vedúci športovej skupiny môže vytvárať pravidelné rezervácie pre skupinu (napr. každý pondelok o 18:00)
 a upravovať alebo rušiť tieto opakujúce sa rezervácie.
 
 \subsection{Administrátor}
 
 Administrátor predstavuje používateľa systému s najvyššími oprávneniami. Táto rola dedí všetky
-funkcionality trénera a zároveň umožňuje plnú správu systému.
+funkcionality vedúceho športovej skupiny a zároveň umožňuje plnú správu systému.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth]{usecase/admin.png}
-    \caption{Diagram prípadov použitia pre Administrátora}
+    \caption{Diagram prípadov použitia pre administrátora}
     \label{fig:usecase-admin}
 \end{figure}
 
 \paragraph{Správa používateľov}
 Administrátor môže deaktivovať alebo aktivovať účty
-a nastavovať oprávnenia alebo role používateľov.
+a nastavovať oprávnenia a roly používateľov.
 
 \paragraph{Správa športovísk}
 Administrátor môže pridávať, upravovať alebo odstraňovať športoviská a spravovať ich
