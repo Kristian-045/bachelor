@@ -110,10 +110,6 @@ rozšíreným funkcionalitám určeným pre registrovaných používateľov.
 Systém informuje neprihláseného používateľa prostredníctvom e-mailovej notifikácie o vytvorení, zmene alebo zrušení
 rezervácie.
 
-\paragraph{Ochrana osobných údajov}
-Pri vytváraní rezervácie alebo registrácii používateľ vyjadruje súhlas so spracovaním
-osobných údajov.
-
 \subsection{Registrovaný používateľ}
 
 Registrovaný používateľ je osoba, ktorá si vytvorila účet v systéme. Má prístup
@@ -195,6 +191,14 @@ Vedúci športovej skupiny môže upravovať alebo zrušiť existujúce rezervá
 Vedúci športovej skupiny môže vytvárať pravidelné rezervácie pre skupinu (napr. každý pondelok o 18:00)
 a upravovať alebo rušiť tieto opakujúce sa rezervácie.
 
+\paragraph{Kapacitné rezervácie skupinových aktivít}
+Vedúci športovej skupiny môže vytvárať kapacitné rezervácie pre skupinové aktivity,
+pri ktorých je definovaný maximálny počet účastníkov a časový rozsah aktivity.
+Systém automaticky kontroluje naplnenie kapacity a zabraňuje prekročeniu povoleného limitu.
+V prípade kapacitných rezervácií môže vedúci športovej skupiny definovať cenu za účasť
+na konkrétnej aktivite, ktorá je nezávislá od základnej jednotkovej ceny športoviska
+a vzťahuje sa výhradne na danú rezerváciu.
+
 \subsection{Administrátor}
 
 Administrátor predstavuje používateľa systému s najvyššími oprávneniami. Táto rola dedí všetky
@@ -216,7 +220,153 @@ Administrátor môže pridávať, upravovať alebo odstraňovať športoviská a
 vlastnosti, vrátane vybavenia, kapacity, cenníka a prevádzkových hodín a pravidiel.
 
 \paragraph{Správa nedostupnosti športovísk}
-Administrátor môže vytvárať a spravovať nedostupnosť športovísk, napríklad z dôvodu údržby, rekonštrukcie alebo iných plánovaných udalostí.
-Má tiež možnosť definovať opakujúcu sa nedostupnosť (napr. každú sobotu od 12:00 do 14:00), ktorá sa automaticky aplikuje v kalendári rezervácií.
+Administrátor môže vytvárať a spravovať nedostupnosť športovísk,
+napríklad z dôvodu údržby, rekonštrukcie alebo iných plánovaných udalostí.
+Má tiež možnosť definovať opakujúcu sa nedostupnosť
+(napr. každú sobotu od 12:00 do 14:00),
+ktorá sa automaticky aplikuje v kalendári rezervácií.
+
+\paragraph{Správa kalendárnych pravidiel}
+Administrátor môže definovať globálne pravidlá kalendára,
+ako sú minimálna a maximálna dĺžka rezervácie,
+časový odstup medzi rezerváciami
+a povolené časové intervaly pre jednotlivé športoviská.
+
+\paragraph{Globálna správa športových skupín a rezervácií}
+Administrátor môže globálne spravovať športové skupiny a ich rezervácie,
+vrátane možnosti zasahovať do rezervácií vytvorených vedúcimi športových skupín
+alebo jednotlivými používateľmi.
+Administrátor má oprávnenie rezervácie upravovať, rušiť alebo presúvať
+z organizačných a prevádzkových dôvodov.
+
+\paragraph{Systémové nastavenia}
+Administrátor môže spravovať globálne nastavenia systému,
+ako sú storno podmienky, notifikačné pravidlá,
+časové obmedzenia rezervácií
+a základné konfiguračné parametre aplikácie.
+
+\paragraph{Prevádzkové prehľady}
+Administrátor má k dispozícii prehľady o vyťaženosti športovísk,
+počte rezervácií a využívaní skupinových aktivít
+v zadanom časovom období.
 
 
+\section{Prioritizácia funkčných požiadaviek}
+
+Na základe analýzy potrieb športového centra TJ Ochoz u Brna boli
+funkčné požiadavky prioritizované pomocou metódy MoSCoW.
+Ide o techniku prioritizácie požiadaviek,
+ktorá sa často využíva pri návrhu a vývoji softvérových systémov
+a umožňuje rozdeliť požiadavky podľa ich dôležitosti pre úspešnú realizáciu projektu \cite{moscow}.
+Metóda rozdeľuje požiadavky do štyroch kategórií:
+\textbf{Must have} – nevyhnutné požiadavky,
+\textbf{Should have} – vysoko dôležité, no nie kritické požiadavky,
+\textbf{Could have} – požiadavky zvyšujúce komfort používania systému
+a \textbf{Won't have} – požiadavky, ktoré nebudú implementované v rámci tejto práce.
+
+\subsection{Must have}
+Požiadavky v tejto kategórii predstavujú kľúčové funkcionality,
+ktoré sú nevyhnutné pre základnú prevádzku systému a bez ich realizácie
+by systém neplnil svoj účel.
+
+\textbf{Neprihlásený používateľ}
+\begin{itemize}
+\item zobrazenie dostupnosti športovísk
+\item vytvorenie rezervácie
+\item správa rezervácie prostredníctvom e-mailového odkazu
+\item vyhľadávanie a zobrazenie informácií o športoviskách a skupinách
+\item registrácia do systému
+\end{itemize}
+
+\textbf{Registrovaný používateľ}
+\begin{itemize}
+\item prihlásenie a odhlásenie
+\item správa používateľského profilu
+\item členstvo v skupine
+\item opustenie skupiny
+\end{itemize}
+
+\textbf{Vedúci športovej skupiny}
+\begin{itemize}
+\item vytvorenie skupiny
+\item správa informácií o skupine
+\item správa členov skupiny
+\item správa rolí v skupine
+\item vytváranie rezervácií pre skupinu
+\item správa skupinových rezervácií
+\end{itemize}
+
+\textbf{Administrátor}
+\begin{itemize}
+\item správa používateľov
+\item správa športovísk
+\item globálna správa športových skupín a rezervácií
+\end{itemize}
+
+\subsection{Should have}
+Ide o funkcionality, ktoré významne zvyšujú komfort používania systému
+a podporujú efektívnejšiu správu, avšak nie sú kritické pre jeho základnú prevádzku.
+
+\textbf{Neprihlásený používateľ}
+\begin{itemize}
+\item e-mailové notifikácie o rezervácii
+\end{itemize}
+
+\textbf{Registrovaný používateľ}
+\begin{itemize}
+\item osobný rozvrh používateľa
+\end{itemize}
+
+\textbf{Vedúci športovej skupiny}
+\begin{itemize}
+\item vytváranie a správa opakujúcich sa rezervácií
+\end{itemize}
+
+\textbf{Administrátor}
+\begin{itemize}
+\item správa nedostupnosti športovísk
+\item správa kalendárnych pravidiel
+\end{itemize}
+
+\subsection{Could have}
+Požiadavky v tejto kategórii predstavujú nadštandardné funkcionality,
+ktoré zvyšujú flexibilitu a používateľský komfort, no nie sú potrebné
+pre plnohodnotnú prevádzku systému.
+
+\textbf{Vedúci športovej skupiny}
+\begin{itemize}
+\item kapacitné rezervácie skupinových aktivít
+\end{itemize}
+
+\textbf{Administrátor}
+\begin{itemize}
+\item pokročilé systémové nastavenia
+\item prevádzkové prehľady a štatistiky
+\end{itemize}
+
+
+\subsection{Won't have}
+
+Do tejto kategórie patria požiadavky,
+ktoré boli počas analýzy zvažované ako potenciálne užitočné,
+avšak z dôvodu rozsahu práce, časových možností a zamerania systému
+nebudú v rámci tejto implementácie realizované.
+
+Tieto funkcionality nepredstavujú kritickú potrebu
+pre zabezpečenie základnej prevádzky rezervačného systému
+a ich prípadná implementácia je vhodná až v rámci ďalšieho rozvoja systému.
+
+Medzi funkcionality nezahrnuté do realizácie patria najmä:
+\begin{itemize}
+    \item online platby a prepojenie s platobnými bránami,
+    \item SMS notifikácie a integrácia so službami pre odosielanie SMS správ,
+    \item rozsiahle integrácie s externými systémami,
+    \item vývoj natívnych mobilných aplikácií,
+    \item pokročilé marketingové a propagačné nástroje (newslettery, SMS kampane, vernostné programy).
+\end{itemize}
+
+Tieto požiadavky môžu byť predmetom budúceho rozšírenia systému,
+ak sa ukáže ich praktická potreba zo strany športového centra.
+
+
+\section{Nefunkčné požiadavky}
