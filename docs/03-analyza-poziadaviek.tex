@@ -370,3 +370,118 @@ ak sa ukáže ich praktická potreba zo strany športového centra.
 
 
 \section{Nefunkčné požiadavky}
+
+Nefunkčné požiadavky definujú kvalitatívne vlastnosti navrhovaného rezervačného systému,
+ktoré nepopisujú konkrétne funkcionality, ale určujú spôsob jeho fungovania,
+použiteľnosť, spoľahlivosť a prevádzkové vlastnosti.
+Tieto požiadavky vychádzajú zo zadania bakalárskej práce
+a z reálnych potrieb menšieho športového centra TJ Ochoz u Brna.
+Systém nie je kritickou infraštruktúrou, preto sú nefunkčné požiadavky
+navrhnuté primerane rozsahu a charakteru prevádzky.
+
+
+\subsection{Požiadavky na použiteľnosť}
+
+Systém musí poskytovať intuitívne a prehľadné používateľské rozhranie,
+ktoré umožní jednoduchú orientáciu aj používateľom bez technických znalostí.
+Používateľské rozhranie má byť navrhnuté tak,
+aby základné operácie, ako vytvorenie alebo zrušenie rezervácie,
+boli vykonateľné s minimálnym počtom krokov.
+
+Rozhranie musí byť responzívne a použiteľné na bežných desktopových
+aj mobilných zariadeniach bez potreby inštalácie dodatočného softvéru.
+
+\subsection{Požiadavky na výkon a odozvu systému}
+
+Systém musí poskytovať primeranú odozvu pri bežnom používaní,
+najmä pri zobrazovaní kalendára dostupnosti športovísk
+a pri vytváraní alebo úprave rezervácií.
+Odozva systému má byť dostatočná na plynulé používanie aplikácie
+bez citeľných oneskorení pre koncového používateľa.
+
+Nároky na výkon sú prispôsobené rozsahu prevádzky,
+keďže systém je určený pre menšie športové centrum
+s obmedzeným počtom súčasných používateľov.
+
+\subsection{Požiadavky na spoľahlivosť a dostupnosť}
+
+Systém má byť spoľahlivý počas bežnej prevádzkovej doby športového centra.
+Krátkodobý výpadok systému nepredstavuje kritický problém,
+avšak systém by nemal vykazovať časté chyby alebo nekonzistentné správanie.
+
+V prípade výpadku musí byť zabezpečená integrita uložených dát,
+najmä rezervácií a používateľských údajov.
+Po obnovení prevádzky musí byť systém schopný pokračovať
+v bežnej činnosti bez straty dát.
+
+\subsection{Bezpečnostné požiadavky}
+
+Systém musí zabezpečiť ochranu používateľských účtov
+a citlivých údajov pred neoprávneným prístupom.
+Autentifikácia používateľov musí byť realizovaná
+prostredníctvom bezpečného prihlasovania pomocou e-mailu a hesla.
+
+Systém musí rozlišovať jednotlivé používateľské roly
+a zabezpečiť, aby používatelia mali prístup iba k funkciám,
+na ktoré majú oprávnenie.
+Administrátorské operácie musia byť dostupné výhradne
+používateľom s príslušnými právami.
+
+\subsection{Požiadavky na ochranu osobných údajov}
+
+Systém spracúva osobné údaje používateľov v rozsahu
+nevyhnutnom pre realizáciu rezervácií.
+Spracovanie osobných údajov musí byť v súlade
+s platnou legislatívou o ochrane osobných údajov (GDPR).
+
+Používateľ musí mať možnosť upravovať svoje osobné údaje
+a v prípade potreby požiadať o zrušenie účtu.
+Osobné údaje nesmú byť sprístupnené tretím stranám
+bez oprávneného dôvodu.
+
+
+\subsection{Požiadavky na udržiavateľnosť a rozšíriteľnosť}
+
+Jedným z hlavných nefunkčných kritérií systému
+je udržiavateľnosť a jednoduchost nasadenia,
+čo vyplýva zo zadania bakalárskej práce.
+Architektúra systému musí umožňovať jednoduchú údržbu,
+opravu chýb a postupné rozširovanie funkcionalít.
+
+Zdrojový kód systému má byť prehľadný, modulárny
+a primerane zdokumentovaný,
+aby bolo možné systém v budúcnosti ďalej rozvíjať
+alebo upravovať bez výrazných zásahov do existujúcej funkcionality.
+
+\subsection{Požiadavky na nasadenie a prevádzku}
+
+Systém musí byť navrhnutý tak,
+aby jeho nasadenie bolo čo najjednoduchšie
+a nevyžadovalo zložité manuálne zásahy.
+
+Prevádzka systému musí byť možná
+na bežne dostupnom serverovom prostredí
+bez špeciálnych hardvérových nárokov.
+
+\subsection{Požiadavky na testovanie}
+
+Systém musí obsahovať \textbf{automatické testy}, ktoré overujú správnosť kľúčových častí aplikácie.
+Testovanie má slúžiť na ukážku reálneho procesu testovania softvéru a zahrnúť:
+
+\begin{itemize}
+    \item \textbf{E2E testy} pomocou nástrojov ako Postman alebo Apidog pre testovanie backend API.
+    \item \textbf{UI testy} pomocou nástrojov ako Playwright alebo Cypress pre overenie funkčnosti používateľského rozhrania.
+\end{itemize}
+
+\subsection{Požiadavky na dokumentáciu}
+
+Súčasťou riešenia musí byť používateľská dokumentácia,
+ktorá popisuje spôsob práce so systémom
+z pohľadu bežných používateľov aj administrátorov.
+Dokumentácia má byť zrozumiteľná
+a zameraná na praktické použitie systému.
+
+Používateľská príručka slúži ako základný návod
+pre každodennú prácu so systémom
+a je určená pre členov športového centra
+bez technického vzdelania.
