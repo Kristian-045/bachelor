@@ -369,6 +369,8 @@ Tieto požiadavky môžu byť predmetom budúceho rozšírenia systému,
 ak sa ukáže ich praktická potreba zo strany športového centra.
 
 
+
+
 \section{Nefunkčné požiadavky}
 
 Nefunkčné požiadavky definujú kvalitatívne vlastnosti navrhovaného rezervačného systému,
@@ -384,74 +386,131 @@ navrhnuté primerane rozsahu a charakteru prevádzky.
 
 Systém musí poskytovať intuitívne a prehľadné používateľské rozhranie,
 ktoré umožní jednoduchú orientáciu aj používateľom bez technických znalostí.
-Používateľské rozhranie má byť navrhnuté tak,
-aby základné operácie, ako vytvorenie alebo zrušenie rezervácie,
-boli vykonateľné s minimálnym počtom krokov.
 
-Rozhranie musí byť responzívne a použiteľné na bežných desktopových
-aj mobilných zariadeniach bez potreby inštalácie dodatočného softvéru.
+\subsubsection{Intuitívnosť rozhrania}
+\begin{itemize}
+    \item Nový používateľ musí byť schopný vytvoriť svoju prvú rezerváciu do 3 minút od prvého spustenia aplikácie bez potreby externej pomoci alebo návodu.
+    \item Základné operácie (zobrazenie kalendára, výber termínu, vytvorenie rezervácie) musia byť dostupné maximálne do 4 kliknutí od hlavnej stránky.
+\end{itemize}
+
+\subsubsection{Responzívnosť rozhrania}
+\begin{itemize}
+    \item Používateľské rozhranie musí byť plne funkčné a použiteľné na zariadeniach s minimálnou šírkou displeja 320px (malé mobilné telefóny).
+    \item Na mobilných zariadeniach musia byť všetky interaktívne prvky dostatočne veľké pre pohodlné ovládanie prstom.
+    \item Rozhranie musí korektne fungovať v aktuálnych verziách prehliadačov Chrome, Firefox, Safari a Edge.
+\end{itemize}
 
 \subsection{Požiadavky na výkon a odozvu systému}
 
-Systém musí poskytovať primeranú odozvu pri bežnom používaní,
-najmä pri zobrazovaní kalendára dostupnosti športovísk
-a pri vytváraní alebo úprave rezervácií.
-Odozva systému má byť dostatočná na plynulé používanie aplikácie
-bez citeľných oneskorení pre koncového používateľa.
+Systém musí poskytovať primeranú odozvu pri bežnom používaní
+a zabezpečiť plynulú prácu s aplikáciou.
 
-Nároky na výkon sú prispôsobené rozsahu prevádzky,
-keďže systém je určený pre menšie športové centrum
-s obmedzeným počtom súčasných používateľov.
+\subsubsection{Časy odozvy}
+\begin{itemize}
+    \item Zobrazenie kalendára dostupnosti športovísk nesmie trvať dlhšie ako 2 sekundy pri štandardnom internetovom pripojení (5 Mbps a viac).
+    \item Vytvorenie, úprava alebo zrušenie rezervácie musí byť potvrdené do 3 sekúnd od odoslania formulára.
+    \item Prihlásenie používateľa do systému nesmie trvať dlhšie ako 2 sekundy.
+    \item Vyhľadávanie športovísk a skupín musí zobrazovať výsledky do 1 sekundy od zadania vyhľadávacieho dotazu.
+\end{itemize}
+
+\subsubsection{Súbežní používatelia}
+\begin{itemize}
+    \item Systém musí podporovať minimálne 50 súbežných používateľov bez výrazného zníženia výkonu.
+    \item Pri súbežnom vytváraní rezervácií na rovnaký termín musí systém korektne ošetriť konflikty a zabezpečiť, že sa nevytvorí duplicitná rezervácia.
+\end{itemize}
 
 \subsection{Požiadavky na spoľahlivosť a dostupnosť}
 
 Systém má byť spoľahlivý počas bežnej prevádzkovej doby športového centra.
-Krátkodobý výpadok systému nepredstavuje kritický problém,
-avšak systém by nemal vykazovať časté chyby alebo nekonzistentné správanie.
 
-V prípade výpadku musí byť zabezpečená integrita uložených dát,
-najmä rezervácií a používateľských údajov.
-Po obnovení prevádzky musí byť systém schopný pokračovať
-v bežnej činnosti bez straty dát.
+\subsubsection{Dostupnosť systému}
+\begin{itemize}
+    \item Systém by mal byť dostupný minimálne 95\% času.
+    \item Krátkodobý výpadok systému nepredstavuje kritický problém, avšak systém by nemal vykazovať časté chyby alebo nekonzistentné správanie.
+
+\end{itemize}
+
+\subsubsection{Integrita dát}
+\begin{itemize}
+    \item V prípade výpadku systému nesmie dôjsť k strate dát rezervácií vytvorených.
+\end{itemize}
+
+\subsubsection{Odolnosť voči chybám}
+\begin{itemize}
+    \item Chyba v jednej časti systému (napr. odosielanie e-mailov) nesmie zablokovať funkčnosť ostatných častí (napr. vytváranie rezervácií).
+    \item Systém musí logovať všetky kritické chyby a ukladať ich pre neskoršiu analýzu.
+\end{itemize}
 
 \subsection{Bezpečnostné požiadavky}
 
 Systém musí zabezpečiť ochranu používateľských účtov
 a citlivých údajov pred neoprávneným prístupom.
-Autentifikácia používateľov musí byť realizovaná
-prostredníctvom bezpečného prihlasovania pomocou e-mailu a hesla.
 
-Systém musí rozlišovať jednotlivé používateľské roly
-a zabezpečiť, aby používatelia mali prístup iba k funkciám,
-na ktoré majú oprávnenie.
-Administrátorské operácie musia byť dostupné výhradne
-používateľom s príslušnými právami.
+\subsubsection{Autentifikácia a autorizácia}
+\begin{itemize}
+    \item Heslá používateľov musia byť uložené výhradne v hashovanej forme pomocou moderného hashovacieho algoritmu (bcrypt, argon2 alebo podobný) s minimálne 10 iteráciami saltingu.
+    \item Minimálna dĺžka hesla musí byť 8 znakov, heslo.
+\end{itemize}
+
+\subsubsection{Komunikačná bezpečnosť}
+\begin{itemize}
+    \item Všetka komunikácia medzi klientom a serverom musí byť šifrovaná pomocou HTTPS.
+    \item Systém nesmie akceptovať nešifrované HTTP požiadavky, všetky musia byť automaticky presmerované na HTTPS.
+\end{itemize}
+
+\subsubsection{Ochrana proti útokom}
+\begin{itemize}
+    \item Systém musí byť chránený proti CSRF (Cross-Site Request Forgery) útokom.
+    \item Všetky používateľské vstupy musia byť validované a sanitizované na prevenciu XSS (Cross-Site Scripting) útokov.
+\end{itemize}
+
+\subsubsection{Prístupové práva}
+\begin{itemize}
+    \item Systém musí zabezpečiť, že používatelia majú prístup výhradne k funkciám a dátam, na ktoré majú oprávnenie podľa svojej roly.
+    \item E-mailové odkazy na správu rezervácií musia obsahovať unikátny, neopakujúci sa token.
+\end{itemize}
 
 \subsection{Požiadavky na ochranu osobných údajov}
 
 Systém spracúva osobné údaje používateľov v rozsahu
 nevyhnutnom pre realizáciu rezervácií.
-Spracovanie osobných údajov musí byť v súlade
-s platnou legislatívou o ochrane osobných údajov (GDPR).
 
-Používateľ musí mať možnosť upravovať svoje osobné údaje
-a v prípade potreby požiadať o zrušenie účtu.
-Osobné údaje nesmú byť sprístupnené tretím stranám
-bez oprávneného dôvodu.
+\subsubsection{Súlad s GDPR}
+\begin{itemize}
+    \item Systém musí zbierať iba nevyhnutné osobné údaje potrebné pre rezerváciu športovísk (meno, e-mail, telefónne číslo).
+    \item Pri registrácii musí používateľ explicitne súhlasiť so spracovaním osobných údajov zaškrtnutím políčka súhlasu.
+\end{itemize}
 
+\subsubsection{Práva používateľov}
+\begin{itemize}
+    \item Používateľ musí mať možnosť kedykoľvek zobraziť, upraviť alebo vymazať svoje osobné údaje.
+    \item Pri žiadosti o vymazanie účtu musia byť všetky osobné údaje anonymizované alebo vymazané do 30 dní, okrem údajov.
+\end{itemize}
 
 \subsection{Požiadavky na udržiavateľnosť a rozšíriteľnosť}
 
 Jedným z hlavných nefunkčných kritérií systému
-je udržiavateľnosť a jednoduchost nasadenia,
+je udržiavateľnosť a jednoduchosť nasadenia,
 čo vyplýva zo zadania bakalárskej práce.
-Architektúra systému musí umožňovať jednoduchú údržbu,
-opravu chýb a postupné rozširovanie funkcionalít.
 
-Zdrojový kód systému má byť prehľadný, modulárny
-a primerane zdokumentovaný,
-aby bolo možné systém v budúcnosti ďalej rozvíjať
-alebo upravovať bez výrazných zásahov do existujúcej funkcionality.
+\subsubsection{Modularita kódu}
+\begin{itemize}
+    \item Systém musí byť navrhnutý modulárne s jasným oddelením frontend, backend a databázovej vrstvy.
+    \item Znovupoužiteľné komponenty v UI musia byť izolované.
+\end{itemize}
+
+\subsubsection{Kvalita a čitateľnosť kódu}
+\begin{itemize}
+    \item Zdrojový kód musí dodržiavať štandardné konvencie pomenovávania pre zvolený programovací jazyk.
+    \item Komplexné funkcie a metódy musia obsahovať komentáre vysvetľujúce ich účel a použitie.
+\end{itemize}
+
+\subsubsection{Rozšíriteľnosť}
+\begin{itemize}
+    \item Architektúra systému musí umožňovať jednoduché pridávanie nových typov športovísk bez zásadných zmien v existujúcom kóde.
+    \item Systém musí umožňovať pridanie nových používateľských rolí s vlastnými oprávneniami bez potreby refaktorovania existujúcej logiky.
+    \item Databázová schéma musí byť navrhnutá s ohľadom na budúce rozšírenia (napr. pridanie platieb, permanentiek).
+\end{itemize}
 
 \subsection{Požiadavky na nasadenie a prevádzku}
 
@@ -459,18 +518,54 @@ Systém musí byť navrhnutý tak,
 aby jeho nasadenie bolo čo najjednoduchšie
 a nevyžadovalo zložité manuálne zásahy.
 
-Prevádzka systému musí byť možná
-na bežne dostupnom serverovom prostredí
-bez špeciálnych hardvérových nárokov.
+\subsubsection{Jednoduchosť nasadenia}
+\begin{itemize}
+    \item Celý systém musí byť možné nasadiť pomocou Docker kontajnerov s jedným príkazom (docker-compose up).
+    \item Inštalačný proces musí byť zdokumentovaný v README súbore s postupnými inštrukciami.
+    \item Systém musí obsahovať inicializačný skript, ktorý automaticky vytvorí potrebnú databázovú schému a základné údaje.
+\end{itemize}
+
+\subsubsection{Konfigurovateľnosť}
+\begin{itemize}
+    \item Všetky kritické nastavenia systému (databázové pripojenie, SMTP server, tajné kľúče) musia byť konfigurovateľné pomocou environment variables.
+    \item Systém nesmie obsahovať hardkódované prihlasovacie údaje alebo API kľúče v zdrojovom kóde.
+    \item Musí existovať konfiguračný súbor s príkladom nastavenia (napr. .env.example).
+\end{itemize}
+
+\subsubsection{Hardvérové požiadavky}
+\begin{itemize}
+    \item Systém musí byť schopný bežať na serveri s minimálne 2 GB RAM a 2 CPU jadrami.
+\end{itemize}
+
+\subsubsection{Monitoring a diagnostika}
+\begin{itemize}
+    \item Systém musí logovať všetky dôležité udalosti (chyby, prihlásenia, vytvorenie rezervácií) do log súborov.
+    \item Logy musia obsahovať časovú pečiatku, úroveň závažnosti a popis udalosti.
+\end{itemize}
 
 \subsection{Požiadavky na testovanie}
 
-Systém musí obsahovať \textbf{automatické testy}, ktoré overujú správnosť kľúčových častí aplikácie.
-Testovanie má slúžiť na ukážku reálneho procesu testovania softvéru a zahrnúť:
+Systém musí obsahovať automatické testy, ktoré overujú správnosť kľúčových častí aplikácie.
+Testovanie má slúžiť na ukážku reálneho procesu testovania softvéru.
 
+\subsubsection{Pokrytie testami}
 \begin{itemize}
-    \item \textbf{E2E testy} pomocou nástrojov ako Postman alebo Apidog pre testovanie backend API.
-    \item \textbf{UI testy} pomocou nástrojov ako Playwright alebo Cypress pre overenie funkčnosti používateľského rozhrania.
+    \item Systém musí mať implementované automatické testy pre všetky kritické funkcionality (vytvorenie rezervácie, prihlásenie, správa športovísk, správa skupín).
+    \item Testy musia pokrývať minimálne 3 kľúčové používateľské scenáre end-to-end.
+    \item Testy musia byť spustiteľné jedným príkazom z príkazového riadku.
+\end{itemize}
+
+\subsubsection{Typy testov}
+\begin{itemize}
+    \item Systém musí obsahovať unit testy pre kľúčové komponenty a business logiku.
+    \item Systém musí obsahovať integračné testy overujúce spoluprácu medzi komponentmi.
+    \item Systém musí obsahovať E2E testy simulujúce reálne používateľské scenáre.
+\end{itemize}
+
+\subsubsection{Automatizácia a dokumentácia}
+\begin{itemize}
+    \item Všetky testy musia byť zahrnuté do repozitára a zdokumentované.
+    \item Výsledky testov musia byť prehľadné a obsahovať informácie o úspešných aj neúspešných testoch.
 \end{itemize}
 
 \subsection{Požiadavky na dokumentáciu}
@@ -478,10 +573,18 @@ Testovanie má slúžiť na ukážku reálneho procesu testovania softvéru a za
 Súčasťou riešenia musí byť používateľská dokumentácia,
 ktorá popisuje spôsob práce so systémom
 z pohľadu bežných používateľov aj administrátorov.
-Dokumentácia má byť zrozumiteľná
-a zameraná na praktické použitie systému.
 
-Používateľská príručka slúži ako základný návod
-pre každodennú prácu so systémom
-a je určená pre členov športového centra
-bez technického vzdelania.
+\subsubsection{Používateľská príručka}
+\begin{itemize}
+    \item Dokumentácia musí obsahovať návod na základné operácie (registrácia, vytvorenie rezervácie, správa profilu).
+    \item Musí obsahovať ilustračné obrázky (screenshots) pre každý dôležitý krok.
+    \item Príručka musí byť dostupná priamo v systéme alebo vo forme PDF dokumentu.
+\end{itemize}
+
+\subsubsection{Administrátorská príručka}
+\begin{itemize}
+    \item Dokumentácia musí obsahovať návod na inštaláciu a nasadenie systému.
+    \item Musí obsahovať popis administrátorských funkcií (správa športovísk, používateľov, skupín).
+    \item Musí obsahovať riešenie najčastejších problémov (troubleshooting).
+\end{itemize}
+
