@@ -1,3 +1,4 @@
+
 \chapter{Návrh systému}
 
 Táto kapitola sa venuje návrhu rezervačného systému
@@ -8,14 +9,13 @@ a popísať návrh kľúčových častí riešenia,
 ktoré budú ďalej rozpracované v implementačnej časti práce.
 
 
-
 \section{Architektúra systému}
 
-Rezervačný systém je navrhnutý ako webová aplikácia so štandardnou klient-server architektúrou.
+Rezervačný systém je navrhnutý ako webová aplikácia so štandardnou klient-server architektúrou\cite{client_server}.
 Klient predstavuje používateľské rozhranie bežiace v prehliadači,
 zatiaľ čo server spracováva požiadavky, vykonáva biznis logiku a komunikuje s databázou.
 
-Systém využíva MVC princíp (Model-View-Controller), ktorý umožňuje oddeliť dátovú logiku,
+Systém využíva MVC princíp\cite{mvc_pattern} (Model-View-Controller), ktorý umožňuje oddeliť dátovú logiku,
 zobrazenie a spracovanie požiadaviek. Tým sa dosahuje lepšia čitateľnosť a udržiavateľnosť kódu.
 
 Schéma systému obsahuje tri hlavné vrstvy:
@@ -36,34 +36,34 @@ ako napríklad Django, Node.js alebo .NET. Hlavným kritériom bolo zvoliť stac
 jednoduchú údržbu a budúcu rozšíriteľnosť aplikácie, pričom zároveň spĺňa nefunkčné kritérium zadania:
 \emph{udržateľnosť a jednoduchosť nasadenia systému}.
 
-Tento cieľ je splnený použitím TALL stacku, ktorý pozostáva z Laravel, Alpine.js, Tailwind CSS a Livewire.
+Tento cieľ je splnený použitím TALL stacku, ktorý pozostáva z Laravel\cite{laravel}, Alpine.js\cite{alpinejs}, Tailwind CS\cite{tailwindcss}S a Livewire\cite{livewire}.
 Laravel poskytuje čistú štruktúru MVC, prehľadný routing, Eloquent ORM a jasné oddelenie vrstiev, čo umožňuje jednoduchú údržbu a rozšírenie systému. Livewire a Alpine udržiavajú interaktivitu na frontende bez zbytočného množstva JavaScriptu, takže kód zostáva čitateľný a ľahko udržiavateľný. Tailwind CSS prináša jednotný a prehľadný spôsob tvorby používateľského rozhrania.
 
 \paragraph{Laravel}
-Framework Laravel bol zvolený pre svoju prehľadnú štruktúru, kvalitnú dokumentáciu
+Framework Laravel\cite{laravel} bol zvolený pre svoju prehľadnú štruktúru, kvalitnú dokumentáciu
 a bohatý ekosystém nástrojov a balíčkov, ktoré urýchľujú vývoj a správu aplikácie.
 
 \paragraph{Livewire}
-Livewire umožňuje jednoduché vytváranie interaktívnych komponentov bez potreby písania veľkého množstva JavaScriptu,
+Livewire\cite{livewire} umožňuje jednoduché vytváranie interaktívnych komponentov bez potreby písania veľkého množstva JavaScriptu,
 čo urýchľuje vývoj a uľahčuje údržbu používateľského rozhrania.
 
 \paragraph{Alpine.js}
-Alpine.js dopĺňa Livewire a umožňuje jednoduchú manipuláciu s frontendom,
+Alpine.js\cite{alpinejs} dopĺňa Livewire a umožňuje jednoduchú manipuláciu s frontendom,
 pričom zachováva nízku zložitosť a prehľadnosť kódu.
 
 \paragraph{Tailwind CSS}
-Tailwind CSS bol vybraný pre svoju flexibilitu, čistú syntax a široké využitie v modernom webovom vývoji,
+Tailwind\cite{tailwindcss} CSS bol vybraný pre svoju flexibilitu, čistú syntax a široké využitie v modernom webovom vývoji,
 čo umožňuje rýchle a jednotné vytváranie responzívneho používateľského rozhrania.
 
 \paragraph{Pest}
-Na testovanie systému bol zvolený framework Pest,
+Na testovanie systému bol zvolený framework Pest\cite{pest},
 ktorý poskytuje jednoduchú a čitateľnú syntax, rýchle spúšťanie testov
 a podporuje end-to-end testovanie scenárov aplikácie.
 Okrem toho umožňuje testovať aj jednotlivé Livewire komponenty, čo zabezpečuje
 spoľahlivé overenie funkčnosti interaktívnych častí používateľského rozhrania.
 
 \paragraph{UI knižnice}
-Pre tvorbu používateľského rozhrania budú použité knižnice Flux UI a Mary UI.
+Pre tvorbu používateľského rozhrania budú použité knižnice Flux UI\cite{fluxui} a Mary UI\cite{maryui}.
 Flux UI je súčasťou Laravel StarterKit a poskytuje základné komponenty pre rýchly vývoj.
 Mary UI je zadarmo dostupná knižnica s bohatšou sadou komponentov, ktorá dopĺňa Flux UI,
 a umožňuje flexibilnejšie a estetickejšie návrhy rozhraní. Kombinácia týchto knižníc zabezpečí
@@ -71,10 +71,10 @@ jednotný a moderný vzhľad aplikácie s minimalizáciou vývoja vlastných kom
 
 \paragraph{Databáza}
 Laravel umožňuje pracovať s rôznymi databázami bez zmeny logiky aplikácie.
-Pre vývoj bude použitá SQLite, ktorá je jednoduchá na nastavenie, a v produkcii sa predpokladá MySQL pre vyššiu spoľahlivosť a škálovateľnosť.
+Pre vývoj bude použitá SQLite\cite{sqlite}, ktorá je jednoduchá na nastavenie, a v produkcii sa predpokladá MySQL\cite{mysql} pre vyššiu spoľahlivosť a škálovateľnosť.
 
 \paragraph{Docker}
-Docker bude použitý na nasadenie a prevádzku systému,
+Docker\cite{docker} bude použitý na nasadenie a prevádzku systému,
 umožňuje jednoduché spustenie aplikácie v izolovanom prostredí
 a zabezpečuje konzistentnosť medzi vývojovým a produkčným prostredím.
 
