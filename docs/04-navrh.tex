@@ -85,35 +85,107 @@ pričom zachováva moderné štandardy webového vývoja, vysoký komfort pre po
 a spĺňa požiadavky zadania na udržateľnosť a jednoduché nasadenie.
 
 
+\begin{landscape}
+\section{Návrh databázoveho modelu}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.1\textwidth]{er-diagram.png}
+    \caption{Entitno-relačný diagram databázy}
+    \label{fig:er-diagram}
+\end{figure}
+\end{landscape}
+
+\subsection{Koncept návrhu}
+
+Databázový model rezervačného systému bol navrhnutý s dôrazom na flexibilitu, rozšíriteľnosť a podporu rôznych scenárov používania športovísk.
+Cieľom návrhu bolo umožniť rezervácie nielen jednotlivcom, ale aj skupinám a neregistrovaným používateľom,
+pričom systém musí zároveň podporovať opakované rezervácie, blokovanie športovísk a kapacitné udalosti.
+
+Model je navrhnutý ako relačný,
+pričom využíva polymorfné väzby na zjednotenie práce s rôznymi typmi rezervujúcich subjektov a samostatné tabuľky pre rozšírenia rezervácií,
+aby sa zabránilo nadmernému zvyšovaniu počtu stĺpcov v základných entitách.
 
 
-\section{Model riadenia oprávnení}
+\subsection{Subjekty vystupujúce v systéme}
 
-Aby systém umožňoval flexibilnú správu oprávnení a prístupov,
-je navrhnutý model založený na skupinách, rolách a permisiach.
-Tento prístup je inšpirovaný princípmi používanými v operačných systémoch typu Unix,
-kde sa oprávnenia spravujú cez kombináciu používateľov, skupín a práv.
-Podobne aj navrhnutý systém umožňuje prispôsobiť oprávnenia potrebám jednotlivých používateľov
-a športových skupín bez nutnosti meniť základnú štruktúru systému.
+V rezervačnom systéme vystupujú tri základné typy subjektov: registrovaní používatelia, skupiny používateľov a neregistrovaní používatelia.
+Tieto subjekty môžu v systéme vystupovať ako rezervujúce entity a líšia sa rozsahom dostupných funkcionalít.
 
-Základným prvkom modelu je \textbf{skupina}, ktorá predstavuje organizačnú alebo športovú jednotku,
-napríklad futbalový klub, tenisový klub alebo systémovú skupinu.
+\subsubsection{Registrovaní používatelia}
 
-Používateľ môže byť členom jednej alebo viacerých skupín.
-V rámci každej skupiny mu je priradená jedna \textbf{rola},
-ktorá definuje oprávnenia používateľa v kontexte danej skupiny.
-Na jednotlivé roly sú naviazané konkrétne \textbf{permisie}, ktoré určujú, aké činnosti môže používateľ vykonávať.
+Registrovaný používateľ predstavuje základnú identitu v systéme. Môže samostatne vytvárať rezervácie,
+prihlásiť sa na kapacitné rezervácie a spravovať svoje existujúce rezervácie.
+Registrovaný používateľ môže tiež byť členom jednej alebo viacerých skupín,
+v rámci ktorých mu môže byť pridelená konkrétna rola s definovanými oprávneniami.
 
-Permisie môžu byť:
-\begin{itemize}
-    \item \textbf{globálne} – platné na úrovni celého systému
-    (napr. správa športovísk alebo používateľov),
-    \item \textbf{lokálne} – platné len v rámci konkrétnej skupiny
-    (napr. správa rezervácií futbalového klubu).
-\end{itemize}
+\subsubsection{Skupiny používateľov}
 
-Takto navrhnutý model umožňuje, aby systém bol flexibilný a prispôsobiteľný
-pre rôzne typy športových skupín a úrovne oprávnení používateľov.
+Skupiny predstavujú organizačné celky, napríklad športové kluby, tímy alebo oddiely. Skupiny umožňujú zdieľať rezervácie,
+oprávnenia a role medzi viacerými používateľmi a vystupovať ako samostatný rezervujúci subjekt.
+Každá skupina môže mať definované vlastné roly a oprávnenia, ktoré určujú, ktoré akcie môžu jej členovia vykonávať.
 
+\subsubsection{Neregistrovaní používatelia}
 
+Neregistrovaní používatelia sú v systéme reprezentovaní entitou hosťa. Táto entita umožňuje vytváranie rezervácií bez potreby registrácie,
+avšak s obmedzeným rozsahom funkcionalít a bez možnosti spravovať rezervácie iných používateľov alebo skupín.
+Hostia nemôžu byť členmi skupín ani získavať roly a oprávnenia, ktoré sú viazané na registrovaných používateľov.
+
+\subsection{Role a oprávnenia}
+
+Systém využíva flexibilný model riadenia prístupových práv založený na rolách a oprávneniach.
+Roly sú viazané na konkrétnu skupinu a definujú množinu oprávnení,
+ktoré má používateľ k dispozícii v kontexte danej skupiny alebo v rámci celého systému,
+v závislosti od rozsahu jednotlivých oprávnení.
+
+Oprávnenia reprezentujú konkrétnu akciu nad určitým typom objektu, napríklad úpravu rezervácie alebo správu športoviska.
+Súčasťou každého oprávnenia je informácia o jeho rozsahu platnosti,
+ktorá umožňuje rozlíšiť oprávnenia obmedzené na konkrétnu skupinu od oprávnení platných globálne v celom systéme,
+napríklad vymazávanie rezervácií v rámci celého systému.
+
+Navrhnutý model umožňuje flexibilne kombinovať oprávnenia podľa potrieb konkrétneho športového centra.
+Hoci v analytickej časti boli definovaní základní aktéri systému,
+návrh nie je na tieto roly pevne viazaný a umožňuje vytváranie ďalších rolí bez nutnosti úprav databázovej štruktúry.
+
+\subsection{Rezervácie}
+
+Entita rezervácia predstavuje základný stavebný prvok systému.
+Každá rezervácia je viazaná na konkrétne športovisko a časový interval.
+Zároveň je prepojená s rezervujúcim subjektom, ktorým môže byť používateľ, skupina alebo hosť.
+
+Tento vzťah je realizovaný polymorfným spôsobom pomocou stĺpcov \texttt{reserver\_id} a \texttt{reserver\_type},
+čo umožňuje jednotný prístup k rezerváciám bez ohľadu na typ rezervujúceho subjektu.
+
+Rezervácia obsahuje aj informáciu o type rezervácie, ktorá určuje, akým spôsobom je rezervácia ďalej rozšírená.
+
+\subsection{Typy rezervácií a ich rozšírenia}
+
+Základná tabuľka rezervácií obsahuje len spoločné údaje platné pre všetky typy rezervácií.
+Špecifické vlastnosti sú oddelené do samostatných tabuliek, čo umožňuje jednoduché rozšírenie systému o nové typy rezervácií.
+
+Rezervácia typu \emph{nedostupnosť} slúži na blokovanie športoviska, napríklad z dôvodu údržby alebo obedovej prestávky.
+Tento typ rezervácie obsahuje doplňujúci popis dôvodu nedostupnosti.
+
+\emph{Kapacitná rezervácia} umožňuje viacerým používateľom prihlásiť sa na jednu rezerváciu s definovaným maximálnym počtom účastníkov.
+Tento typ rezervácie obsahuje informácie o kapacite a cene za účasť. Účastníci sú evidovaní v samostatnej spojovacej tabuľke,
+ktorá umožňuje sledovať obsadenosť rezervácie.
+
+\subsection{Športoviská}
+
+Entita \emph{športovisko} reprezentuje fyzický priestor, v ktorom sa realizujú rezervácie.
+Obsahuje základné informácie, ako je kapacita, cenové podmienky, časové obmedzenia a pravidlá používania.
+Každé športovisko môže byť prepojené s rezerváciami a šablónami rezervácií, čo umožňuje evidenciu a správu obsadenosti a plánovania jednotlivých priestorov.
+
+\subsection{Šablóny rezervácií}
+
+Šablóny rezervácií slúžia na definovanie opakujúcich sa časových vzorov,
+napríklad pravidelnej prestávky alebo tréningu.
+Na základe týchto šablón sú automaticky generované konkrétne rezervácie na definované obdobie dopredu.
+
+Šablóny sú navrhnuté tak, aby zdieľali rovnakú štruktúru a typy rozšírení ako bežné rezervácie, čo zabezpečuje konzistentné správanie systému.
+
+\subsection{Globálne nastavenia}
+
+Globálne nastavenia systému sú uložené v samostatnej entite,
+ktorá umožňuje meniť správanie systému bez potreby zásahu do aplikačnej logiky.
+Tento prístup zvyšuje flexibilitu systému a uľahčuje jeho administráciu.
 
