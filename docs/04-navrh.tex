@@ -105,40 +105,39 @@ Model je navrhnutý ako relačný,
 pričom využíva polymorfné väzby na zjednotenie práce s rôznymi typmi rezervujúcich subjektov a samostatné tabuľky pre rozšírenia rezervácií,
 aby sa zabránilo nadmernému zvyšovaniu počtu stĺpcov v základných entitách.
 
-
 \subsection{Subjekty vystupujúce v systéme}
 
-V rezervačnom systéme vystupujú tri základné typy subjektov: registrovaní používatelia, skupiny používateľov a neregistrovaní používatelia.
-Tieto subjekty môžu v systéme vystupovať ako rezervujúce entity a líšia sa rozsahom dostupných funkcionalít.
+V systéme vystupujú tri základné typy subjektov, ktoré môžu vystupovať v roli rezervujúceho.
+V databáze je tento vzťah realizovaný polymorfne pomocou stĺpcov \texttt{reserver\_id} a \texttt{reserver\_type} v tabuľke \texttt{reservations}.
 
-\subsubsection{Registrovaní používatelia}
+\subsubsection{Registrovaní používatelia (\texttt{users})}
 
-Registrovaný používateľ predstavuje základnú identitu v systéme. Môže samostatne vytvárať rezervácie,
+Registrovaný používateľ (\texttt{users}) predstavuje základnú identitu v systéme. Môže samostatne vytvárať rezervácie,
 prihlásiť sa na kapacitné rezervácie a spravovať svoje existujúce rezervácie.
-Registrovaný používateľ môže tiež byť členom jednej alebo viacerých skupín,
-v rámci ktorých mu môže byť pridelená konkrétna rola s definovanými oprávneniami.
+Registrovaný používateľ môže tiež byť členom jednej alebo viacerých skupín (\texttt{group\_user}),
+v rámci ktorých mu môže byť pridelená konkrétna rola (\texttt{roles}) s definovanými oprávneniami (\texttt{permissions}).
 
-\subsubsection{Skupiny používateľov}
+\subsubsection{Skupiny používateľov (\texttt{groups})}
 
-Skupiny predstavujú organizačné celky, napríklad športové kluby, tímy alebo oddiely. Skupiny umožňujú zdieľať rezervácie,
+Skupiny (\texttt{groups}) predstavujú organizačné celky, napríklad športové kluby, tímy alebo oddiely. Skupiny umožňujú zdieľať rezervácie,
 oprávnenia a role medzi viacerými používateľmi a vystupovať ako samostatný rezervujúci subjekt.
-Každá skupina môže mať definované vlastné roly a oprávnenia, ktoré určujú, ktoré akcie môžu jej členovia vykonávať.
+Každá skupina môže mať definované vlastné roly (\texttt{roles}) a oprávnenia (\texttt{permissions}), ktoré určujú, ktoré akcie môžu jej členovia vykonávať.
 
-\subsubsection{Neregistrovaní používatelia}
+\subsubsection{Neregistrovaní používatelia (\texttt{guests})}
 
-Neregistrovaní používatelia sú v systéme reprezentovaní entitou hosťa. Táto entita umožňuje vytváranie rezervácií bez potreby registrácie,
+Neregistrovaní používatelia sú v systéme reprezentovaní entitou hosťa (\texttt{guests}). Táto entita umožňuje vytváranie rezervácií bez potreby registrácie,
 avšak s obmedzeným rozsahom funkcionalít a bez možnosti spravovať rezervácie iných používateľov alebo skupín.
 Hostia nemôžu byť členmi skupín ani získavať roly a oprávnenia, ktoré sú viazané na registrovaných používateľov.
 
 \subsection{Role a oprávnenia}
 
-Systém využíva flexibilný model riadenia prístupových práv založený na rolách a oprávneniach.
-Roly sú viazané na konkrétnu skupinu a definujú množinu oprávnení,
+Systém využíva flexibilný model riadenia prístupových práv založený na rolách (\texttt{roles}) a oprávneniach (\texttt{permissions}).
+Roly sú viazané na konkrétnu skupinu (\texttt{group\_id}) a definujú množinu oprávnení,
 ktoré má používateľ k dispozícii v kontexte danej skupiny alebo v rámci celého systému,
 v závislosti od rozsahu jednotlivých oprávnení.
 
-Oprávnenia reprezentujú konkrétnu akciu nad určitým typom objektu, napríklad úpravu rezervácie alebo správu športoviska.
-Súčasťou každého oprávnenia je informácia o jeho rozsahu platnosti,
+Oprávnenia (\texttt{permissions}) reprezentujú konkrétnu akciu (\texttt{action}) nad určitým typom objektu (\texttt{model}), napríklad úpravu rezervácie alebo správu športoviska.
+Súčasťou každého oprávnenia je informácia o jeho rozsahu platnosti (\texttt{scope}),
 ktorá umožňuje rozlíšiť oprávnenia obmedzené na konkrétnu skupinu od oprávnení platných globálne v celom systéme,
 napríklad vymazávanie rezervácií v rámci celého systému.
 
@@ -146,46 +145,47 @@ Navrhnutý model umožňuje flexibilne kombinovať oprávnenia podľa potrieb ko
 Hoci v analytickej časti boli definovaní základní aktéri systému,
 návrh nie je na tieto roly pevne viazaný a umožňuje vytváranie ďalších rolí bez nutnosti úprav databázovej štruktúry.
 
-\subsection{Rezervácie}
+\subsection{Rezervácie (\texttt{reservations})}
 
-Entita rezervácia predstavuje základný stavebný prvok systému.
-Každá rezervácia je viazaná na konkrétne športovisko a časový interval.
+Entita rezervácia (\texttt{reservations}) predstavuje základný stavebný prvok systému.
+Každá rezervácia je viazaná na konkrétne športovisko (\texttt{sport\_field\_id}) a časový interval (\texttt{start\_time}, \texttt{end\_time}).
 Zároveň je prepojená s rezervujúcim subjektom, ktorým môže byť používateľ, skupina alebo hosť.
 
 Tento vzťah je realizovaný polymorfným spôsobom pomocou stĺpcov \texttt{reserver\_id} a \texttt{reserver\_type},
 čo umožňuje jednotný prístup k rezerváciám bez ohľadu na typ rezervujúceho subjektu.
 
-Rezervácia obsahuje aj informáciu o type rezervácie, ktorá určuje, akým spôsobom je rezervácia ďalej rozšírená.
+Rezervácia obsahuje aj informáciu o type rezervácie (\texttt{type}), ktorá určuje, akým spôsobom je rezervácia ďalej rozšírená.
 
 \subsection{Typy rezervácií a ich rozšírenia}
 
-Základná tabuľka rezervácií obsahuje len spoločné údaje platné pre všetky typy rezervácií.
+Základná tabuľka rezervácií (\texttt{reservations}) obsahuje len spoločné údaje platné pre všetky typy rezervácií.
 Špecifické vlastnosti sú oddelené do samostatných tabuliek, čo umožňuje jednoduché rozšírenie systému o nové typy rezervácií.
 
-Rezervácia typu \emph{nedostupnosť} slúži na blokovanie športoviska, napríklad z dôvodu údržby alebo obedovej prestávky.
-Tento typ rezervácie obsahuje doplňujúci popis dôvodu nedostupnosti.
+Rezervácia typu \emph{nedostupnosť} (\texttt{unavailability}) slúži na blokovanie športoviska, napríklad z dôvodu údržby alebo obedovej prestávky.
+Tento typ rezervácie obsahuje doplňujúci popis dôvodu nedostupnosti (\texttt{reason}).
 
-\emph{Kapacitná rezervácia} umožňuje viacerým používateľom prihlásiť sa na jednu rezerváciu s definovaným maximálnym počtom účastníkov.
-Tento typ rezervácie obsahuje informácie o kapacite a cene za účasť. Účastníci sú evidovaní v samostatnej spojovacej tabuľke,
+\emph{Kapacitná rezervácia} (\texttt{capacity\_reservations}) umožňuje viacerým používateľom prihlásiť sa na jednu rezerváciu s definovaným maximálnym počtom účastníkov (\texttt{max\_people}).
+Tento typ rezervácie obsahuje informácie o kapacite a cene za účasť (\texttt{cost}). Účastníci sú evidovaní v samostatnej spojovacej tabuľke (\texttt{reservation\_attendees}),
 ktorá umožňuje sledovať obsadenosť rezervácie.
 
-\subsection{Športoviská}
+\subsection{Športoviská (\texttt{sport\_fields})}
 
-Entita \emph{športovisko} reprezentuje fyzický priestor, v ktorom sa realizujú rezervácie.
-Obsahuje základné informácie, ako je kapacita, cenové podmienky, časové obmedzenia a pravidlá používania.
+Entita \emph{športovisko} (\texttt{sport\_fields}) reprezentuje fyzický priestor, v ktorom sa realizujú rezervácie.
+Obsahuje základné informácie, ako je kapacita (\texttt{capacity}), cenové podmienky (\texttt{hourly\_rate}), časové obmedzenia (\texttt{opening\_hours}) a pravidlá používania (\texttt{rules}).
 Každé športovisko môže byť prepojené s rezerváciami a šablónami rezervácií, čo umožňuje evidenciu a správu obsadenosti a plánovania jednotlivých priestorov.
 
-\subsection{Šablóny rezervácií}
+\subsection{Šablóny rezervácií (\texttt{reservation\_templates})}
 
-Šablóny rezervácií slúžia na definovanie opakujúcich sa časových vzorov,
+Šablóny rezervácií (\texttt{reservation\_templates}) slúžia na definovanie opakujúcich sa časových vzorov,
 napríklad pravidelnej prestávky alebo tréningu.
 Na základe týchto šablón sú automaticky generované konkrétne rezervácie na definované obdobie dopredu.
 
-Šablóny sú navrhnuté tak, aby zdieľali rovnakú štruktúru a typy rozšírení ako bežné rezervácie, čo zabezpečuje konzistentné správanie systému.
+Šablóny sú navrhnuté tak, aby zdieľali rovnakú štruktúru a typy rozšírení (\texttt{unavailability}, \texttt{capacity\_reservations}) ako bežné rezervácie,
+čo zabezpečuje konzistentné správanie systému.
 
-\subsection{Globálne nastavenia}
+\subsection{Globálne nastavenia (\texttt{settings})}
 
-Globálne nastavenia systému sú uložené v samostatnej entite,
-ktorá umožňuje meniť správanie systému bez potreby zásahu do aplikačnej logiky.
+Globálne nastavenia systému sú uložené v samostatnej entite (\texttt{settings}),
+ktorá umožňuje meniť správanie systému bez potreby zásahu do aplikačnej logiky pomocou kľúčov (\texttt{key}) a hodnôt (\texttt{value}).
 Tento prístup zvyšuje flexibilitu systému a uľahčuje jeho administráciu.
 
