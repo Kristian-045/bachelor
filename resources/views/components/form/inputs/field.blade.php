@@ -35,16 +35,31 @@
         :class="$field->getStyle()"
     />
 @elseif($field->component() === 'mary-select')
-    <div class="mary-select-container">
-        @if($field->isWithLabel())
-            <flux:label class="pb-[5px]">{{ $field->getLabel() }}</flux:label>
-        @endif
-        <x-mary-select class="bg-base-200 text-muted mary-input-icon col-span-2"
-                       wire:model="{{$field->getName()}}"
-                       :option-value="$field->getOptionValue()"
-                       :option-label="$field->getOptionLabel()"
-                       :options="$field->getOptions()"
-                       :icon="$field->getIcon()"/>
+
+    <div x-data="{ value: @entangle($field->getName()) }"
+         class="contents">
+        <div class="mary-select-container">
+            @if($field->isWithLabel())
+                <flux:text class="pb-[7px] text-white font-medium">{{ $field->getLabel() }}</flux:text>
+            @endif
+            <x-mary-select
+                class="bg-base-200 text-muted mary-input-icon col-span-2"
+                x-model="value"
+                wire:model="{{ $field->getName() }}"
+                :options="$field->getOptions()"
+                :option-value="$field->getOptionValue()"
+                :option-label="$field->getOptionLabel()"
+                :icon="$field->getIcon()"
+            />
+
+        </div>
+        @foreach($field->getAllConditionalFields() as $expectedValue => $childFields)
+            <div x-show="value === '{{ $expectedValue }}'">
+                @foreach($childFields as $childField)
+                    <x-form.inputs.field :field="$childField"/>
+                @endforeach
+            </div>
+        @endforeach
     </div>
 @elseif($field->component() === 'section')
     <x-form.section :section="$field"/>

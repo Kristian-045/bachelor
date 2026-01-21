@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Data\ReservationStatus;
+use App\Data\ReservationType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Reservation extends Model
@@ -17,6 +20,8 @@ class Reservation extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
+        'type' => ReservationType::class,
+        'status' => ReservationStatus::class,
         'start_time' => 'datetime',
         'end_time' => 'datetime',
         'token' => 'hashed'
@@ -113,5 +118,19 @@ class Reservation extends Model
     protected function upcoming(Builder $query): void
     {
         $query->where('start_time', '>', now());
+    }
+
+    /* =======================
+     | Extensions
+     ======================= */
+
+    public function capacity(): HasOne
+    {
+        return $this->hasOne(CapacityReservation::class);
+    }
+
+    public function unavailability(): HasOne
+    {
+        return $this->hasOne(Unavailability::class);
     }
 }

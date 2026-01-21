@@ -12,6 +12,8 @@ class Select extends BaseInput
     private ?string $option_value = null;
     private ?string $option_label = null;
 
+    private array $conditional_fields = [];
+
     function component(): string
     {
         return 'mary-select';
@@ -23,9 +25,11 @@ class Select extends BaseInput
         return $this;
     }
 
-    public function getIcon(): string{
+    public function getIcon(): string
+    {
         return $this->icon;
     }
+
     public function options(array|Collection $options): self
     {
         $this->options = $options;
@@ -45,7 +49,7 @@ class Select extends BaseInput
 
     public function getOptionValue(): ?string
     {
-        return $this->option_value??'id';
+        return $this->option_value ?? 'id';
     }
 
     public function option_label($option_label = null): self
@@ -56,7 +60,18 @@ class Select extends BaseInput
 
     public function getOptionLabel(): ?string
     {
-        return $this->option_label??'name';
+        return $this->option_label ?? 'name';
+    }
+
+    public function conditionalFields(string $value, array $fields): self
+    {
+        $this->conditional_fields[$value] = $fields;
+        return $this;
+    }
+
+    public function getAllConditionalFields(): array
+    {
+        return $this->conditional_fields;
     }
 
 }

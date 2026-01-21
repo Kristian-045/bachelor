@@ -118,45 +118,53 @@ new class extends Component {
     private function setData(): void
     {
         $this->referer = request()->headers->get('referer');
-        // time
-        $this->options['time'] = TimeService::getTimeOptions();
-        if (isset($this->reservation_data['start_time'])) {
-            if (isset($this->reservation)) {
-                $this->reservation_data['start_time'] = $this->reservation->start_time;
-            } else {
-                $this->reservation_data['start_time'] = Carbon::parse($this->reservation_data['start_time']);
-            }
-            $this->reservation_data['date'] = $this->reservation_data['start_time']->format('Y-m-d');
-            $this->reservation_data['start_time'] = $this->reservation_data['start_time']->format('H:i');
-        } else {
-            $this->reservation_data['date'] = Carbon::now()->format('Y-m-d');
-        }
-        if (isset($this->reservation_data['end_time'])) {
-            if (isset($this->reservation)) {
-                $this->reservation_data['end_time'] = $this->reservation->end_time;
-            } else {
-                $this->reservation_data['end_time'] = Carbon::parse($this->reservation_data['end_time']);
-            }
-            $this->reservation_data['end_time'] = $this->reservation_data['end_time']->format('H:i');
-        }
-        $this->reservation_data['start_time'] ??= $this->options['time'][0]['id'];
-        $this->reservation_data['end_time'] ??= $this->options['time'][2]['id'];
+        $this->redirect_to = request()->query('return');
 
-        // reservers
+        $this->setTimeOptions();
+        $this->setReserverOptions();
+        $this->setSportFieldOptions();
+    }
+
+    private function setTimeOptions(): void
+    {
+        $this->options['time'] = TimeService::getTimeOptions();
+
+        $start = $this->getParsedTime('start_time', 0);
+        $end = $this->getParsedTime('end_time', 2);
+
+        $this->reservation_data['date'] = $start->format('Y-m-d');
+        $this->reservation_data['start_time'] = $start->format('H:i');
+        $this->reservation_data['end_time'] = $end->format('H:i');
+    }
+
+    private function getParsedTime(string $key, int $defaultIndex): Carbon
+    {
+        if (!empty($this->reservation_data[$key])) {
+            return isset($this->reservation)
+                ? $this->reservation->{$key}
+                : Carbon::parse($this->reservation_data[$key]);
+        }
+
+        return Carbon::parse($this->options['time'][$defaultIndex]['id']);
+    }
+
+    private function setReserverOptions(): void
+    {
         $this->options['reservers'] = ReservationService::getReserverOptions();
+
         $this->reservation_data['reserver_id'] ??= auth()->id();
         $this->reservation_data['reserver_type'] ??= User::class;
 
         $this->reservation_data['reserver'] =
-            $this->reservation_data['reserver_id'] . ':' .
-            $this->reservation_data['reserver_type'];
+            "{$this->reservation_data['reserver_id']}:{$this->reservation_data['reserver_type']}";
+    }
 
-        // sport fields
-        $this->options['sport_fields'] = SportField::all();
-        $this->reservation_data['sport_field_id'] ??=
-            data_get($this->options, 'sport_fields.0.id');
+    private function setSportFieldOptions(): void
+    {
+        $fields = SportField::all();
+        $this->options['sport_fields'] = $fields;
 
-        $this->redirect_to = request()->query('return');
+        $this->reservation_data['sport_field_id'] ??= $fields->first()?->id;
     }
 
     public function save()
@@ -173,14 +181,16 @@ new class extends Component {
 
         if ($this->redirect_to) {
             return redirect($this->redirect_to);
-        } else if (!$this->is_creating) {
-            return redirect($this->referer);
-        } else {
-            if ($this->default_values) {
-                $this->reservation_data = array_merge($this->reservation_data, $this->default_values);
-            }
-            $this->setData();
         }
+//        if updating
+        if (!$this->is_creating) {
+            return redirect($this->referer);
+        }
+
+        if ($this->default_values !== null) {
+            $this->reservation_data = array_merge($this->reservation_data, $this->default_values);
+        }
+        $this->setData();
     }
 
     public function updatedReservationDataReserver($value): void

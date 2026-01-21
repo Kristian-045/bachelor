@@ -49,5 +49,7 @@ Route::prefix('guest')->name('guest.')->group(function () {
     Volt::route('{guest}/show', 'guest.view')->name('view');
 });
 
+Volt::route('test','test.test');
+
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
