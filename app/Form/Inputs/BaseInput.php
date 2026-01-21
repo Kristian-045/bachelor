@@ -10,6 +10,7 @@ abstract class BaseInput
     protected bool $readonly = false;
     protected array $attributes = [];
     protected bool $without_label = false;
+    protected mixed $visible = true;
 
     public function getName(): string
     {
@@ -90,8 +91,29 @@ abstract class BaseInput
         return $this;
     }
 
-    public function isWithLabel(): bool{
+    public function isWithLabel(): bool
+    {
         return !$this->without_label;
+    }
+
+    public function visible(bool|callable $condition): static
+    {
+        $this->visible = $condition;
+        return $this;
+    }
+
+    public function isVisible(): bool
+    {
+        if (is_callable($this->visible)) {
+            return (bool)($this->visible)();
+        }
+        return (bool)$this->visible;
+    }
+
+    public function attribute(string $key, mixed $value): static
+    {
+        $this->attributes[$key] = $value;
+        return $this;
     }
 
     abstract function component(): string;

@@ -2,17 +2,61 @@
 
 namespace App\Data;
 
-enum ReservationType
+use App\Policies\CapacityReservationPolicy;
+use App\Policies\ReservationPolicy;
+use App\Policies\UnavailabilityPolicy;
+use App\Services\CapacityReservationService;
+use App\Services\UnavailabilityService;
+
+enum ReservationType: string
 {
-    case Normal;
-    case Capacity;
-    case Unavailability;
+    case Normal = 'Normal';
+    case Capacity = 'Capacity';
+    case Unavailability = 'Unavailability';
+
+    /**
+     * Returns the service class handling this type.
+     */
+    public function serviceClass(): ?string
+    {
+        return match ($this) {
+            self::Normal => null, // normal reservations handled in main service
+            self::Capacity => CapacityReservationService::class,
+            self::Unavailability => UnavailabilityService::class,
+        };
+    }
+
+    /**
+     * Returns the policy class for authorization.
+     */
+    public function policyClass(): string
+    {
+        return match ($this) {
+            self::Normal => ReservationPolicy::class,
+            self::Capacity => CapacityReservationPolicy::class,
+            self::Unavailability => UnavailabilityPolicy::class,
+        };
+    }
+
+    /**
+     * Permission code base
+     */
+    public function model_name(): string
+    {
+        return match ($this) {
+            self::Normal => 'reservation',
+            self::Capacity => 'capacity_reservation',
+            self::Unavailability => 'unavailability',
+        };
+    }
 
     public static function options(): array
     {
         return array_map(static fn(self $case) => [
             'value' => $case->name,
-            'label' => __('reservation_'.$case->name),
+            'label' => __('reservation_' . $case->name),
         ], self::cases());
     }
+
+
 }

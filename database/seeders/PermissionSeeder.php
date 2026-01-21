@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Permission;
 use Illuminate\Database\Seeder;
+use function Laravel\Prompts\select;
 
 class PermissionSeeder extends Seeder
 {
@@ -28,16 +29,6 @@ class PermissionSeeder extends Seeder
             'code' => 'manage_sport_field_global',
             'action' => 'manage',
             'model' => 'sport_field',
-            'scope' => 'global',
-        ],
-    ];
-
-    public static array $sport_field_unavailabilities = [
-        [
-            'name' => 'Manažovať nedostupnosť sportovište',
-            'code' => 'manage_sport_field_unavailabilities_global',
-            'action' => 'manage',
-            'model' => 'sport_field_unavailabilities',
             'scope' => 'global',
         ],
     ];
@@ -153,7 +144,33 @@ class PermissionSeeder extends Seeder
             'model' => 'reservation',
             'scope' => 'global',
         ],
+    ];
 
+    public static array $capacity_reservation_permissions = [
+        [
+            'name' => 'Spravovať kapacitné obmedzenia',
+            'code' => 'manage_capacity_reservation_group',
+            'action' => 'manage',
+            'model' => 'capacity_reservation',
+            'scope' => 'group',
+        ],
+        [
+            'name' => 'Spravovať kapacitné obmedzenia globálne',
+            'code' => 'manage_capacity_reservation_global',
+            'action' => 'manage',
+            'model' => 'capacity_reservation',
+            'scope' => 'global',
+        ],
+    ];
+
+    public static array $unavailability_permissions = [
+        [
+            'name' => 'Spravovať nedostupnosť globálne',
+            'code' => 'manage_unavailability_global',
+            'action' => 'manage',
+            'model' => 'unavailability',
+            'scope' => 'global',
+        ],
     ];
 
     public static array $recurring_reservation_permissions = [
@@ -180,10 +197,11 @@ class PermissionSeeder extends Seeder
             self::$role_permissions,
             self::$group_user_permissions,
             self::$reservation_permissions,
+            self::$capacity_reservation_permissions,
+            self::$unavailability_permissions,
             self::$recurring_reservation_permissions,
             self::$user_permissions,
             self::$sport_field_permissions,
-            self::$sport_field_unavailabilities,
             self::$permissions_permissions,
         );
 

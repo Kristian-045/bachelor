@@ -206,6 +206,14 @@
     "User reservations": "Rezervace",
     "User groups": "Skupiny",
     "Manage your profile and account settings": "Spravujte svůj profil a nastavení účtu",
-    "Remove member": "Odebrat člena"
-
+    "Remove member": "Odebrat člena",
+    "reservation_Normal": "Normální",
+    "reservation_Capacity": "Kapacitní",
+    "reservation_Unavailability": "Nedostupnosť športoviska",
+    "Reservation type": "Typ rezervace",
+    "Cost": "Cena",
+    "Max capacity": "Maximální kapacita",
+    "cost": "cena",
+    "max capacity": "maximální kapacita",
+    "reservation type": "typ rezervace"
 }

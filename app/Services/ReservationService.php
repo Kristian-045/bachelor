@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Data\ReservationStatus;
+use App\Data\ReservationType;
 use App\Events\Reservation\ReservationCreated;
 use App\Events\Reservation\ReservationDeleted;
 use App\Events\Reservation\ReservationUpdated;
@@ -10,6 +12,7 @@ use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
+use Auth;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
@@ -26,7 +29,7 @@ class ReservationService extends BaseService
         [$data, $plain_token] = self::prepareDataForSave($data);
 
         return self::tryAction(
-            function () use ($data, $plain_token) {
+            static function () use ($data, $plain_token) {
                 $reservation = Reservation::create($data);
                 event(new ReservationCreated($reservation, $plain_token));
             },
@@ -100,6 +103,7 @@ class ReservationService extends BaseService
 
     private static function prepareDataForSave(array $data): array
     {
+        $data['status'] ??= ReservationStatus::Confirmed;
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
         $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
         unset($data['date']);
@@ -111,4 +115,31 @@ class ReservationService extends BaseService
         }
         return [$data, $plain_token ?? null];
     }
+
+
+    // Return reservation types the given user can create.
+    public static function allowedTypes(): array
+    {
+        $user = Auth::user();
+
+        return array_values(array_filter(ReservationType::cases(), function (ReservationType $type) use ($user) {
+            // Normal reservations can sometimes be created by guests
+            if ($user === null && $type === ReservationType::Normal) {
+                return true;
+            }
+
+            if ($user === null) return false;
+
+            return $user->canPerformOnAnyGroup('manage', $type->model_name());
+        }));
+    }
+
+    public static function allowedTypesForSelect(?User $user = null): array
+    {
+        return array_map(fn(ReservationType $type) => [
+            'value' => $type->name,
+            'label' => __('reservation_' . $type->name),
+        ], self::allowedTypes($user));
+    }
+
 }

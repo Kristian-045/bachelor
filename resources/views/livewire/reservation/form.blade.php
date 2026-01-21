@@ -2,6 +2,7 @@
 
 use App\Data\FormSectionEnum;
 use App\Data\FormSectionLayoutEnum;
+use App\Data\ReservationType;
 use App\Form\FormSection;
 use App\Form\Inputs\Select;
 use App\Form\Inputs\TextInput;
@@ -59,6 +60,10 @@ new class extends Component {
         return (new ReservationRequest())->validationAttributes();
     }
 
+    public function messages(): array
+    {
+        return (new ReservationRequest())->messages();
+    }
 
     public function boot(): void
     {
@@ -97,7 +102,6 @@ new class extends Component {
             ])->visible(fn() => auth()->check() && $this->is_creating)
                 ->style('md:col-span-2'),
 
-
             TextInput::make('reservation_data.date', __('Date'))
                 ->type('date'),
             FormSection::make([
@@ -111,7 +115,24 @@ new class extends Component {
                     ->icon('o-clock'),
             ])->layout(FormSectionLayoutEnum::Flex),
             Select::make('reservation_data.sport_field_id', __('Sport field'))
-                ->options($this->options['sport_fields'])
+                ->options($this->options['sport_fields']),
+
+
+            Select::make('reservation_data.type', __('Reservation type'))
+                ->options($this->options['type'])
+                ->option_label('label')
+                ->option_value('value')
+                ->conditionalFields(ReservationType::Unavailability->name, [
+                    TextInput::make('reservation_data.type_data.reason', __('Reason')),
+                ])
+                ->conditionalFields(ReservationType::Capacity->name, [
+                    TextInput::make('reservation_data.type_data.cost', __('Cost'))
+                        ->type('number')
+                        ->step('0.01'),
+                    TextInput::make('reservation_data.type_data.max_capacity', __('Max capacity'))
+                        ->type('number')
+                ])
+                ->visible(fn() => count($this->options['type']) > 1),
         ];
     }
 
@@ -123,6 +144,8 @@ new class extends Component {
         $this->setTimeOptions();
         $this->setReserverOptions();
         $this->setSportFieldOptions();
+        $this->options['type'] = ReservationService::allowedTypesForSelect();
+        $this->reservation_data['type'] = $this->options['type'][0]['value'];
     }
 
     private function setTimeOptions(): void

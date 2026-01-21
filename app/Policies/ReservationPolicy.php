@@ -7,7 +7,6 @@ use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use URL;
 
 class ReservationPolicy
 {

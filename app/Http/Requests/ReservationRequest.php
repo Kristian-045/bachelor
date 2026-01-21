@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Data\ReservationType;
 use App\Http\Requests\Rules\StartTimeAfterNow;
 use App\Http\Requests\Validators\ValidateOpeningHours;
 use App\Http\Requests\Validators\ValidateTimeAvailable;
@@ -19,10 +20,15 @@ class ReservationRequest extends FormRequest
     {
         $rules = [
             'reservation_data.sport_field_id' => ['required', 'integer', 'exists:sport_fields,id'],
-            'reservation_data.date' => ['required', 'date', 'after_or_equal:'.date('d.m.Y')],
-            'reservation_data.start_time' => ['required', 'date_format:H:i',new StartTimeAfterNow()],
+            'reservation_data.date' => ['required', 'date', 'after_or_equal:' . date('d.m.Y')],
+            'reservation_data.start_time' => ['required', 'date_format:H:i', new StartTimeAfterNow()],
             'reservation_data.end_time' => ['required', 'date_format:H:i', 'after:reservation_data.start_time'],
             'reservation_data.notes' => ['nullable', 'string', 'max:1000'],
+
+            // Conditional rules for type
+            'reservation_data.type_data.reason' => ['string', 'max:255'],
+            'reservation_data.type_data.cost' => ['numeric', 'min:0'],
+            'reservation_data.type_data.max_capacity' => ['required_if:reservation_data.type,Capacity', 'integer', 'min:1'],
         ];
 
         // For reserver user/group
@@ -34,9 +40,9 @@ class ReservationRequest extends FormRequest
         }
         // For guests
         if (!auth()->check()) {
-            $rules['guest_data.name'] = ['exclude_if:is_creating,false','required', 'string', 'max:255'];
-            $rules['guest_data.email'] = ['exclude_if:is_creating,false','required', 'email', 'max:255'];
-            $rules['guest_data.phone'] = ['exclude_if:is_creating,false','required', 'string', 'max:20'];
+            $rules['guest_data.name'] = ['exclude_if:is_creating,false', 'required', 'string', 'max:255'];
+            $rules['guest_data.email'] = ['exclude_if:is_creating,false', 'required', 'email', 'max:255'];
+            $rules['guest_data.phone'] = ['exclude_if:is_creating,false', 'required', 'string', 'max:20'];
         }
         return $rules;
     }
@@ -51,11 +57,35 @@ class ReservationRequest extends FormRequest
             'reservation_data.notes' => __('notes'),
             'reservation_data.reserver_id' => __('reserver id'),
             'reservation_data.reserver_type' => __('reserver type'),
+            'reservation_data.type' => __('reservation type'),
 
             // Guest attributes
             'guest_data.name' => __('name'),
             'guest_data.email' => __('email'),
             'guest_data.phone' => __('phone'),
+
+            // Conditional attributes
+            'reservation_data.type_data.reason' => __('reason'),
+            'reservation_data.type_data.cost' => __('cost'),
+            'reservation_data.type_data.max_capacity' => __('max capacity'),
+        ];
+    }
+
+
+    public function messages(): array
+    {
+        $capacityLabel = __('reservation_' . ReservationType::Capacity->name);
+
+        return [
+            'reservation_data.type_data.cost.required_if' =>
+                __('Pole :attribute je povinné, když :other je :value.', [
+                    'value' => $capacityLabel,
+                ]),
+
+            'reservation_data.type_data.max_capacity.required_if' =>
+                __('Pole :attribute je povinné, když :other je :value.', [
+                    'value' => $capacityLabel,
+                ]),
         ];
     }
 
