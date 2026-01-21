@@ -17,7 +17,6 @@ return new class extends Migration
             $table->foreignId('reservation_template_id')->nullable()->constrained()->cascadeOnDelete();
             $table->unsignedInteger('max_people');
             $table->decimal('cost', 8, 2)->default(0);
-            $table->timestamps();
         });
     }
 
