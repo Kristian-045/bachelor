@@ -2,7 +2,6 @@
 
 use App\Models\Group;
 use App\Models\SportField;
-use App\Models\SportFieldUnavailability;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
@@ -26,12 +25,13 @@ class extends Component {
         <div class="gap-2 grid lg:grid-cols-1 md:grid-cols-2 items-end">
             <livewire:components.calendar.date-picker/>
             <livewire:components.reservation.open-reservation-form-button/>
-            @can('create', SportFieldUnavailability::class)
-                <flux:button
-                    href="{{route('sport-field-unavailability.create',['sport_field_id' => $sport_field->id]) }}">
-                    {{__('Create sport field unavailability')}}
-                </flux:button>
-            @endcan
+{{--            todo fix ... F--}}
+{{--            @can('create', SportFieldUnavailability::class)--}}
+{{--                <flux:button--}}
+{{--                    href="{{route('sport-field-unavailability.create',['sport_field_id' => $sport_field->id]) }}">--}}
+{{--                    {{__('Create sport field unavailability')}}--}}
+{{--                </flux:button>--}}
+{{--            @endcan--}}
             @can('update', SportField::class)
                 <flux:button href="{{route('sport-field.edit',$sport_field)}}">
                     {{__('Edit group information')}}

@@ -152,7 +152,6 @@ new class extends Component {
                         :end_time="$end_time_hour"
                     />
                 @endcan
-
                 <livewire:components.calendar.unavailable-time-overlay
                     :key="'calendar-unavailability'.$day_reservations['day_name'].implode('',$sport_fields).$refresh"
                     :sport_field="$sport_field"

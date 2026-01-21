@@ -13,7 +13,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             SportFieldSeeder::class,
-            SportFieldUnavailabilitySeeder::class,
             PermissionSeeder::class,
             GroupSeeder::class,
             UserSeeder::class,

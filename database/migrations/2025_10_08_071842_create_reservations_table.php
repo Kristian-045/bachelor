@@ -15,9 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('sport_field_id')->constrained()->cascadeOnDelete();
             $table->morphs('reserver');
+            $table->string('type');
             $table->dateTime('start_time');
             $table->dateTime('end_time');
-            $table->text('notes')->nullable();
+            $table->string('status');
             $table->decimal('total_cost', 8, 2)->default(0);
             $table->string('token', 100)->unique()->nullable();
             $table->timestamps();

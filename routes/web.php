@@ -39,11 +39,6 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('my', 'reservation.my-reservations')->name('my-reservation')->middleware(['auth']);
 });
 
-Route::prefix('sport-field-unavailability')->name('sport-field-unavailability.')->group(function () {
-    Volt::route('create', 'sport-field-unavailability.form')->name('create');
-    Volt::route('{sport_field_unavailability}/edit', 'sport-field-unavailability.form')->name('edit');
-});
-
 Route::prefix('user')->name('user.')->group(function () {
     Volt::route('/{user_id}/show', 'user.view')->name('view');
     Volt::route('/{user}/edit-profile', 'user.profile-form')->name('view');

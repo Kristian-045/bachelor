@@ -27,8 +27,4 @@ class SportField extends Model
         return $this->hasMany(RecurringReservation::class);
     }
 
-    public function unavailabilities(): HasMany
-    {
-        return $this->hasMany(SportFieldUnavailability::class);
-    }
 }

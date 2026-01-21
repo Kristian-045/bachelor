@@ -13,12 +13,12 @@ use Illuminate\Database\Seeder;
 
 class GroupSeeder extends Seeder
 {
-    public static $system_group_data = [
+    public static array $system_group_data = [
         'name' => 'system',
         'is_public' => false,
     ];
 
-    public static $group_sport_fields = [
+    public static array $group_sport_fields = [
         'Volleyball club'  => ['Volleyball Court'],
         'Football club'    => ['Soccer Field'],
         'Tennis club'      => ['Tennis Court 1', 'Tennis Court 2'],
@@ -66,7 +66,7 @@ class GroupSeeder extends Seeder
         $manager_role->permissions()->attach($permissions->pluck('id'));
     }
 
-    public function createDefaultRoles($group)
+    public function createDefaultRoles($group): void
     {
         RoleService::createDefaultRolesForGroup($group);
     }

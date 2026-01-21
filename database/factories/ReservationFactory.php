@@ -2,13 +2,15 @@
 
 namespace Database\Factories;
 
+use App\Data\ReservationStatus;
+use App\Data\ReservationType;
 use App\Models\Reservation;
 use App\Models\SportField;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<Reservation>
+ * @extends Factory<Reservation>
  */
 class ReservationFactory extends Factory
 {
@@ -34,13 +36,15 @@ class ReservationFactory extends Factory
 
         return [
             'sport_field_id' => self::$sportFieldId,
+            'type'=> ReservationType::Normal,
+            'status'=> ReservationStatus::Confirmed,
             'start_time' => $start,
             'end_time' => $end,
             'total_cost' => random_int(6, 15),
         ];
     }
 
-    private function getStartTime($sportFieldId)
+    private function getStartTime($sportFieldId): Carbon
     {
         $sportField = SportField::findOrFail($sportFieldId);
 

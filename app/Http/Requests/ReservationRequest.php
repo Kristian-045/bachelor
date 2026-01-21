@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Http\Requests\Rules\StartTimeAfterNow;
 use App\Http\Requests\Validators\ValidateOpeningHours;
 use App\Http\Requests\Validators\ValidateTimeAvailable;
-use App\Http\Requests\Validators\ValidateUnavailability;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\User;
@@ -65,7 +64,6 @@ class ReservationRequest extends FormRequest
         return [
             new ValidateTimeAvailable,
             new ValidateOpeningHours,
-            new ValidateUnavailability,
         ];
     }
 }
