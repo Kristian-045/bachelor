@@ -13,6 +13,11 @@ class UnavailabilityPolicy
         return $user?->canPerform('manage', 'unavailability') ?? false;
     }
 
+    public function edit(?User $user, Reservation $reservation): bool
+    {
+        return $user?->canPerform('manage', 'unavailability') ?? false;
+    }
+
     public function update(?User $user, array $updatedData, Reservation $oldReservation): bool
     {
 

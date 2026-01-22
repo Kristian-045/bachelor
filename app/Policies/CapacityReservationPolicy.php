@@ -17,6 +17,11 @@ class CapacityReservationPolicy
         return $this->canManageCapacityReservation($user, $data);
     }
 
+    public function edit(?User $user, Reservation $reservation): bool
+    {
+        return $this->canManageCapacityReservation($user, $reservation->toArray());
+    }
+
     public function update(?User $user, array $updatedData, Reservation $oldReservation): bool
     {
         return $this->canManageCapacityReservation($user, $updatedData);
@@ -24,7 +29,7 @@ class CapacityReservationPolicy
 
     public function delete(?User $user, Reservation $reservation): bool
     {
-          return $this->canManageCapacityReservation($user, $reservation->toArray());
+        return $this->canManageCapacityReservation($user, $reservation->toArray());
     }
 
     public function view(?User $user, CapacityReservation $reservation): bool

@@ -27,12 +27,6 @@ class ReservationService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        // look if i can create reservation type
-        $type = ReservationType::from($data['type']);
-        if (($model = $type->modelClass()) && Gate::denies('create', [$model, $data])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
-        }
-
         [$data, $plain_token] = self::prepareDataForSave($data);
 
         return self::tryTransactionalAction(
@@ -57,30 +51,20 @@ class ReservationService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        // look if i can delete old reservation type if there is new type
-        $oldType = $reservation->type;
-        $type = ReservationType::from($data['type']);
-        if ($oldType !== $type &&
-            ($model = $oldType->modelClass()) && Gate::denies('delete', [$model, $reservation])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
-        }
-        // look if i can update reservation type
-        if (($model = $type->modelClass()) && Gate::denies('update', [$model, $data, $reservation])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
-        }
-
         [$data, $plain_token] = self::prepareDataForSave($data);
+
         return self::tryTransactionalAction(
             function () use ($data, $reservation, $plain_token) {
-                $reservation->update($data);
                 $type = ReservationType::from($data['type']);
                 $oldType = $reservation->type;
+
+                $reservation->update($data);
 
                 if ($oldType === $type) {
                     $type->service()?->update($reservation, $data['type_data'] ?? []);
                 } else {
                     // Delete old extension
-                    if ($relation = $type->relation()) {
+                    if ($relation = $oldType->relation()) {
                         $reservation->$relation?->delete();
                     }
                     // Create new extension
@@ -98,11 +82,6 @@ class ReservationService extends BaseService
     public static function delete(Reservation $reservation, ?string $token = null): ActionResult
     {
         if (Gate::denies('delete', [Reservation::class, $reservation, $token])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
-        }
-
-        // look if i can create reservation type
-        if (($model = $reservation->type->modelClass()) && Gate::denies('delete', [$model, $reservation])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
@@ -158,7 +137,7 @@ class ReservationService extends BaseService
         unset($data['date']);
 
         unset($data['token']);
-        if ($data['reserver_type'] == Guest::class) {
+        if ($data['reserver_type'] === Guest::class) {
             $plain_token = Str::random(64);
             $data['token'] = Hash::make($plain_token);
         }

@@ -39,6 +39,15 @@ enum ReservationType: string
             : null;
     }
 
+   public function policyClass(): ?string
+    {
+        return match ($this) {
+            self::Capacity => CapacityReservationPolicy::class,
+            self::Unavailability => UnavailabilityPolicy::class,
+            self::Normal => null,
+        };
+    }
+
     /**
      * Returns the model class of extension
      * (for now used in only in authorization).

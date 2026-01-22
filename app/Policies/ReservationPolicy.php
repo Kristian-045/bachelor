@@ -2,11 +2,13 @@
 
 namespace App\Policies;
 
+use App\Data\ReservationType;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use function PHPUnit\Framework\isFalse;
 
 class ReservationPolicy
 {
@@ -25,53 +27,113 @@ class ReservationPolicy
 
     public function create(?User $user, array $reservation = []): bool
     {
-        // guest can create reservation
-        if ($user == null && $reservation['reserver_type'] == Guest::class) return true;
+        // Guest can create reservation for Guest type
+        if ($user === null && $reservation['reserver_type'] === Guest::class
+            && ReservationType::from($reservation['type']) === ReservationType::Normal) {
+            return true;
+        }
 
-        return $this->canManageReservation($user, $reservation);
+        if (!$this->canManageReservation($user, $reservation)) {
+            return false;
+        }
+
+        return $this->checkTypePolicy('create', $user, $reservation);
     }
 
     public function edit(?User $user, Reservation $reservation, ?string $token = null): bool
     {
-        if ($reservation->start_time->isPast()) {
-            return $user?->canPerform('manage_old', 'reservation') ?? false;
+        if ($reservation->start_time->isPast() &&
+            !$user?->canPerform('manage_old', 'reservation')) {
+            return false;
         }
 
-        if (Hash::check($token ?? request()->query('token'), $reservation->token)) {
+        if ($reservation->type === ReservationType::Normal &&
+            Hash::check($token ?? request()->query('token'), $reservation->token)) {
             return true;
         }
-        if ($user === null) return false;
 
-        return $this->canManageReservation($user, $reservation->toarray());
+        if ($user === null) {
+            return false;
+        }
+
+        if (!$this->canManageReservation($user, $reservation->toarray())) {
+            return false;
+        }
+
+        return $this->checkTypePolicy('edit', $user, $reservation);
     }
 
     public function update(?User $user, array $updated_reservation, Reservation $old_reservation, ?string $token = null): bool
     {
-        if ($old_reservation->start_time->isPast()) {
-
-            return $user?->canPerform('manage_old', 'reservation') ?? false;
+        if ($old_reservation->start_time->isPast() &&
+            !$user?->canPerform('manage_old', 'reservation')) {
+            return false;
         }
 
-        if (Hash::check($token ?? request()->query('token'), $old_reservation->token)) {
+        if (ReservationType::from($updated_reservation['type']) === ReservationType::Normal &&
+            Hash::check($token ?? request()->query('token'), $old_reservation->token)) {
             return true;
         }
-        if ($user === null) return false;
 
-        return $this->canManageReservation($user, $updated_reservation)
-            && $this->canManageReservation($user, $old_reservation->toArray());
+        if ($user === null) {
+            return false;
+        }
+
+        if (!$this->canManageReservation($user, $updated_reservation) ||
+            !$this->canManageReservation($user, $old_reservation->toArray())) {
+            return false;
+        }
+        return $this->checkTypePolicy('update', $user, $updated_reservation, $old_reservation);
     }
 
     public function delete(?User $user, Reservation $reservation, ?string $token = null): bool
     {
-        if ($reservation->start_time->isPast()) {
-            return $user?->canPerform('manage_old', 'reservation') ?? false;
+        if ($reservation->start_time->isPast() &&
+            !$user?->canPerform('manage_old', 'reservation')) {
+            return false;
         }
-        if (Hash::check($token ?? request()->query('token'), $reservation->token)) {
+
+        if ($reservation->type === ReservationType::Normal &&
+            Hash::check($token ?? request()->query('token'), $reservation->token)) {
             return true;
         }
-        if ($user === null) return false;
 
-        return $this->canManageReservation($user, $reservation->toArray());
+        if ($user === null) {
+            return false;
+        }
+
+        if (!$this->canManageReservation($user, $reservation->toArray())){
+            return false;
+        }
+
+        return $this->checkTypePolicy('delete', $user, $reservation);
+    }
+
+    /**
+     * Checks type-specific policy if reservation has a type.
+     */
+    private function checkTypePolicy(
+        string            $action,
+        ?User             $user,
+        Reservation|array $reservation,
+        ?Reservation      $oldReservation = null): bool
+    {
+        // Normalize to array if it's a model
+        $reservationData = $reservation instanceof Reservation ? $reservation->toArray() : $reservation;
+
+        if (!empty($reservationData['type'])) {
+            $typeEnum = ReservationType::from($reservationData['type']);
+            if ($policyClass = $typeEnum->policyClass()) {
+                $policy = app($policyClass);
+
+                // Call policy method dynamically: create/update/delete/edit
+                if (method_exists($policy, $action)) {
+                    return $policy->{$action}($user, $reservation, $oldReservation);
+                }
+            }
+        }
+
+        return true; // no type or no policy = allow
     }
 
     private function canManageReservation(?User $user, array $reservation): bool
