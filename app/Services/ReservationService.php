@@ -82,9 +82,10 @@ class ReservationService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        return self::tryAction(
+        return self::tryTransactionalAction(
             function () use ($reservation) {
                 $reservation_array = $reservation->toArray();
+                $reservation->type->service()?->delete($reservation);
                 $reservation->delete();
                 if (ReservationType::from($reservation_array['type']) !== ReservationType::Unavailability) {
                     event(new ReservationDeleted($reservation->toArray()));
