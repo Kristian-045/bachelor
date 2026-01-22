@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Data\ReservationType;
 use App\Models\SportField;
 use App\Queries\ReservationQuery;
 use Carbon\Carbon;
@@ -24,7 +25,7 @@ class CalendarService
         Carbon::setLocale('en');
         $start = $this->selected_date->copy()->startOfWeek(CarbonInterface::MONDAY);
         $end = $start->copy()->addDays(7);
-        $reservations = (new ReservationQuery())->query([
+        $query = (new ReservationQuery())->query([
             'filter' => [
                 'reservers' => $this->reservers,
                 'sport_fields' => $this->sport_fields,
@@ -32,12 +33,16 @@ class CalendarService
                 'end_time' => '<' . $end,
             ],
         ])->orderBy('start_time')
-            ->with('reserver')
-            ->get()
+            ->with('reserver');
+
+        // Only include Unavailability we are looking on 1 sport_field
+        if (count($this->sport_fields) !== 1) {
+            $query->where('type', '!=', ReservationType::Unavailability->name);
+        }
+
+        $reservations = $query->get()
             ->groupBy(fn($r) => $r->start_time->format('j.n'));
 
-//        todo fix
-        $unavailabilities = [];
         $data = [];
         $date = $start->copy();
         for ($i = 0; $i < 7; $i++) {
@@ -48,7 +53,6 @@ class CalendarService
                 'day_name' => $date->isoFormat('ddd'),
                 'active' => $date->isToday(),
                 'reservations' => $reservations[$formatted] ?? [],
-                'unavailabilities' => $unavailabilities[$formatted] ?? [],
             ];
             $date->addDay();
         }
@@ -57,15 +61,6 @@ class CalendarService
             $data = $this->resolveOverlappingWeekReservation($data);
         }
         return $data;
-    }
-
-    public function getWeekSportFields($start, $end): array
-    {
-        if (count($this->sport_fields) !== 1) {
-            return [];
-        }
-        return [];
-     // todo need to be moved to normal reservation
     }
 
     public function resolveOverlappingWeekReservation($week_reservations): array

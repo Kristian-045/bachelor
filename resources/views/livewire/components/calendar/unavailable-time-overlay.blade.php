@@ -10,11 +10,10 @@ new class extends Component {
     public ?SportField $sport_field;
     public int $start_time_pixels;
     public int $end_time_pixels;
-    public array $unavailabilities;
 
     public ?int $day_index;
 
-    public function mount($sport_field, $day_name, array $unavailabilities): void
+    public function mount($sport_field, $day_name): void
     {
         if ($sport_field === null) return;
 
@@ -33,15 +32,6 @@ new class extends Component {
         $this->start_time_pixels = max(0, $opening_hour - $calendar_start_time) * $hour_slot_heigh + $top_bar_offset;
         $this->end_time_pixels = max(0, $calendar_end_time - $close_hour) * $hour_slot_heigh;
 
-        // unavailabilities
-        $this->unavailabilities = $unavailabilities;
-        foreach ($this->unavailabilities as $index => $unavailability) {
-            $start_time_in_hour = max(Carbon::parse($unavailability['start'])->secondsSinceMidnight() / 3600, $opening_hour);
-            $end_time_in_hour = min(Carbon::parse($unavailability['end'])->secondsSinceMidnight() / 3600, $close_hour);
-
-            $this->unavailabilities[$index]['top'] = ($start_time_in_hour - $calendar_start_time) * $hour_slot_heigh + $top_bar_offset + 1;
-            $this->unavailabilities[$index]['height'] = ($end_time_in_hour - $start_time_in_hour) * $hour_slot_heigh - 1;
-        }
     }
 
 }
@@ -56,14 +46,5 @@ new class extends Component {
             <x-placeholder-pattern
                 class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/20"/>
         </div>
-        @foreach($unavailabilities as $unavailability)
-            <div class="absolute w-full left-0"
-                 style="top:{{$unavailability['top']}}px;
-                 height: {{$unavailability['height']}}px">
-                <livewire:components.calendar.unavailability-slot
-                    key="unavailability-slot-id-{{$unavailability['data']->id}}"
-                    :unavailability="$unavailability['data']" />
-            </div>
-        @endforeach
     @endisset
 </div>

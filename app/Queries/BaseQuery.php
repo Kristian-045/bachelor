@@ -7,13 +7,13 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 abstract class BaseQuery
 {
-    abstract function model(): string;
+    abstract public function model(): string;
 
-    abstract function allowedFilters(): array;
+    abstract public function allowedFilters(): array;
 
-    abstract function allowedSorts(): array;
+    abstract public function allowedSorts(): array;
 
-    abstract function allowedIncludes(): array;
+    abstract public function allowedIncludes(): array;
 
     public function query(array $parameters = []): QueryBuilder
     {
