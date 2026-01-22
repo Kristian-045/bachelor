@@ -2,6 +2,8 @@
 
 namespace App\Data;
 
+use App\Models\CapacityReservation;
+use App\Models\Unavailability;
 use App\Policies\CapacityReservationPolicy;
 use App\Policies\ReservationPolicy;
 use App\Policies\UnavailabilityPolicy;
@@ -38,14 +40,15 @@ enum ReservationType: string
     }
 
     /**
-     * Returns the policy class for authorization.
+     * Returns the model class of extension
+     * (for now used in only in authorization).
      */
-    public function policyClass(): string
+    public function modelClass(): ?string
     {
         return match ($this) {
-            self::Normal => ReservationPolicy::class,
-            self::Capacity => CapacityReservationPolicy::class,
-            self::Unavailability => UnavailabilityPolicy::class,
+            self::Normal => null,
+            self::Capacity => CapacityReservation::class,
+            self::Unavailability => Unavailability::class,
         };
     }
 

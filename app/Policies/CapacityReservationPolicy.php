@@ -5,43 +5,54 @@ namespace App\Policies;
 use App\Data\ActionResult;
 use App\Models\CapacityReservation;
 use App\Models\Group;
+use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 class CapacityReservationPolicy
 {
 
-    public function create(): true
+    public function create(?User $user, array $data = []): bool
     {
-        return true;
-    }
-    public function store(?User $user, array $data = []): bool
-    {
-        // Only logged-in users can create capacity reservations
-        if ($user === null) return false;
-
-        // Determine scope (group or global)
-        $groupId = $data['reserver_type'] === Group::class ? $data['reserver_id'] ?? null : null;
-
-        return $user->canPerform('manage', 'capacity_reservation', $groupId ? Group::find($groupId) : null);
+        return $this->canManageCapacityReservation($user, $data);
     }
 
-    public function update(?User $user, array $updatedData, CapacityReservation $oldReservation): bool
+    public function update(?User $user, array $updatedData, Reservation $oldReservation): bool
     {
-        if ($user === null) return false;
-
-        return $user->canPerform('manage', 'capacity_reservation');
+        return $this->canManageCapacityReservation($user, $updatedData);
     }
 
-    public function delete(?User $user, CapacityReservation $reservation): bool
+    public function delete(?User $user, Reservation $reservation): bool
     {
-        if ($user === null) return false;
-
-        return $user->canPerform('manage', 'capacity_reservation');
+          return $this->canManageCapacityReservation($user, $reservation->toArray());
     }
 
     public function view(?User $user, CapacityReservation $reservation): bool
     {
         return true;
+    }
+
+    private function canManageCapacityReservation(?User $user, array $reservation): bool
+    {
+        // Guest
+        if ($user === null) {
+            return false;
+        }
+
+        // User can manage all reservation
+        if ($user->canPerform('manage', 'capacity_reservation')) {
+            return true;
+        }
+
+        // User can manage group reservations
+        if ($reservation['reserver_type'] === Group::class) {
+            $group = Group::find($reservation['reserver_id']);
+
+            if ($group && $group->exists() && $user->canPerform('manage', 'capacity_reservation', $group)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

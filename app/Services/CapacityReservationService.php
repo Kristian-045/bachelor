@@ -20,6 +20,5 @@ class CapacityReservationService implements ReservationTypeServiceContract
 
     public function delete(Reservation $reservation): void
     {
-        //todo implements email
     }
 }

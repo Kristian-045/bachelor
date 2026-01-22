@@ -13,7 +13,6 @@ class ReservationPolicy
     public function showCreate(?User $user, array $reservation = []): bool
     {
         // create reservation with unspecified reserver
-
         if (empty($reservation) ||
             empty($reservation['reserver_id'] ?? null) ||
             empty($reservation['reserver_type'] ?? null)) {

@@ -11,6 +11,7 @@ use App\Events\Reservation\ReservationUpdated;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
+use App\Models\Unavailability;
 use App\Models\User;
 use Auth;
 use Carbon\Carbon;
@@ -23,6 +24,12 @@ class ReservationService extends BaseService
     public static function create(array $data): ActionResult
     {
         if (Gate::denies('create', [Reservation::class, $data])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        // look if i can create reservation type
+        $type = ReservationType::from($data['type']);
+        if (($model = $type->modelClass()) && Gate::denies('create', [$model, $data])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
@@ -47,6 +54,18 @@ class ReservationService extends BaseService
     public static function update(Reservation $reservation, $data, ?string $auth_token = null): ActionResult
     {
         if (Gate::denies('update', [Reservation::class, $data, $reservation, $auth_token])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        // look if i can delete old reservation type if there is new type
+        $oldType = $reservation->type;
+        $type = ReservationType::from($data['type']);
+        if ($oldType !== $type &&
+            ($model = $oldType->modelClass()) && Gate::denies('delete', [$model, $reservation])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+        // look if i can update reservation type
+        if (($model = $type->modelClass()) && Gate::denies('update', [$model, $data, $reservation])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
@@ -79,6 +98,11 @@ class ReservationService extends BaseService
     public static function delete(Reservation $reservation, ?string $token = null): ActionResult
     {
         if (Gate::denies('delete', [Reservation::class, $reservation, $token])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        // look if i can create reservation type
+        if (($model = $reservation->type->modelClass()) && Gate::denies('delete', [$model, $reservation])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 

@@ -25,8 +25,8 @@ class ReservationRequest extends FormRequest
             'reservation_data.notes' => ['nullable', 'string', 'max:1000'],
 
             // Conditional rules for type
-            'reservation_data.type_data.reason' => ['string', 'max:255'],
-            'reservation_data.type_data.cost' => ['numeric', 'min:0'],
+            'reservation_data.type_data.reason' => ['nullable', 'string', 'max:255'],
+            'reservation_data.type_data.cost' => ['nullable', 'numeric', 'min:0'],
             'reservation_data.type_data.max_people' => ['required_if:reservation_data.type,Capacity', 'integer', 'min:1'],
         ];
 
