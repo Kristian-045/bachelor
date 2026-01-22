@@ -33,9 +33,9 @@ class ReservationService extends BaseService
                 $reservation = Reservation::create($data);
 
                 $type = ReservationType::from($data['type']);
-                $type->service()?->create($reservation, $data['type_data']);
+                $type->service()?->create($reservation, $data['type_data'] ?? []);
 
-                if ($type !== ReservationType::Unavailability){
+                if ($type !== ReservationType::Unavailability) {
                     event(new ReservationCreated($reservation, $plain_token));
                 }
             },
@@ -51,10 +51,25 @@ class ReservationService extends BaseService
         }
 
         [$data, $plain_token] = self::prepareDataForSave($data);
-        return self::tryAction(
+        return self::tryTransactionalAction(
             function () use ($data, $reservation, $plain_token) {
                 $reservation->update($data);
-                event(new ReservationUpdated($reservation, $plain_token));
+                $type = ReservationType::from($data['type']);
+                $oldType = $reservation->type;
+
+                if ($oldType === $type) {
+                    $type->service()?->update($reservation, $data['type_data'] ?? []);
+                } else {
+                    // Delete old extension
+                    if ($relation = $type->relation()) {
+                        $reservation->$relation?->delete();
+                    }
+                    // Create new extension
+                    $type->service()?->create($reservation, $data['type_data'] ?? []);
+                }
+                if ($type !== ReservationType::Unavailability) {
+                    event(new ReservationUpdated($reservation, $plain_token));
+                }
             },
             __('toast.reservation_updated_successfully'),
             __('toast.failed_to_updated_reservation')
@@ -68,9 +83,12 @@ class ReservationService extends BaseService
         }
 
         return self::tryAction(
-            function () use ($reservation, $token) {
-                event(new ReservationDeleted($reservation->toArray()));
+            function () use ($reservation) {
+                $reservation_array = $reservation->toArray();
                 $reservation->delete();
+                if (ReservationType::from($reservation_array['type']) !== ReservationType::Unavailability) {
+                    event(new ReservationDeleted($reservation->toArray()));
+                }
             },
             __('toast.reservation_deleted_successfully'),
             __('toast.failed_to_delete_reservation')

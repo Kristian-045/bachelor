@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('reservation_id')->nullable()->constrained()->cascadeOnDelete();
             $table->foreignId('reservation_template_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->string('reason');
+            $table->string('reason')->nullable();
         });
     }
 

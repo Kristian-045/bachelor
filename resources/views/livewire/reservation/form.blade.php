@@ -144,8 +144,25 @@ new class extends Component {
         $this->setTimeOptions();
         $this->setReserverOptions();
         $this->setSportFieldOptions();
+        $this->setReservationType();
+    }
+
+    private function setReservationType(): void
+    {
         $this->options['type'] = ReservationService::allowedTypesForSelect();
-        $this->reservation_data['type'] = $this->options['type'][0]['value'];
+
+        if ($this->is_creating) {
+            // New reservation: empty type_date
+            $this->reservation_data['type_data'] = [];
+            $this->reservation_data['type'] = $this->options['type'][0]['value'];
+        } else {
+            $typeEnum = $this->reservation->type;
+            if ($typeEnum->relation()) {
+                $this->reservation_data['type_data'] = $this->reservation->{$typeEnum->relation()}?->toArray() ?? [];
+            } else {
+                $this->reservation_data['type_data'] = [];
+            }
+        }
     }
 
     private function setTimeOptions(): void

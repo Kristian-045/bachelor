@@ -61,12 +61,16 @@ enum ReservationType: string
         };
     }
 
-    public static function options(): array
+    /**
+     * Returns the Eloquent relation name for this type.
+     */
+    public function relation(): ?string
     {
-        return array_map(static fn(self $case) => [
-            'value' => $case->name,
-            'label' => __('reservation_' . $case->name),
-        ], self::cases());
+        return match ($this) {
+            self::Normal => null,          // No relation for normal reservations
+            self::Capacity => 'capacity',
+            self::Unavailability => 'unavailability',
+        };
     }
 
 
