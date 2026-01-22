@@ -47,19 +47,16 @@ class RoleService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        return self::tryAction(
+        return self::tryTransactionalAction(
             static function () use ($data, $permissions_ids) {
-                DB::transaction(function () use ($data, $permissions_ids) {
-                    if ($data['default']) {
-                        Role::where('default', true)->update(['default' => false]);
-                    }
-                    Role::create($data)->permissions()->sync($permissions_ids);
-                });
+                if ($data['default']) {
+                    Role::where('default', true)->update(['default' => false]);
+                }
+                $role = Role::create($data);
+                $role->permissions()->sync($permissions_ids);
+                return $role;
             },
-            [
-                'message' => __('toast.role_created_successfully'),
-                'redirect' => route('group.view', $data['group_id']),
-            ],
+            __('toast.role_created_successfully'),
             __('toast.failed_to_create_role')
         );
     }
@@ -71,23 +68,19 @@ class RoleService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        return self::tryAction(
+        return self::tryTransactionalAction(
             static function () use ($role, $data, $permissions_ids) {
-                DB::transaction(function () use ($role, $data, $permissions_ids) {
-                    if ($data['default']) {
-                        Role::where('default', true)->update(['default' => false]);
-                    }
-                    if (!$data['default'] && $role['default']) {
-                        $data['default'] = true; // default cannot be unset
-                    }
-                    $role->update($data);
-                    $role->permissions()->sync($permissions_ids);
-                });
+                if ($data['default']) {
+                    Role::where('default', true)->update(['default' => false]);
+                }
+                if (!$data['default'] && $role['default']) {
+                    $data['default'] = true; // default cannot be unset
+                }
+                $role->update($data);
+                $role->permissions()->sync($permissions_ids);
+                return $role;
             },
-            [
-                'message' => __('toast.role_updated_successfully'),
-                'redirect' => route('group.view', $role->group->id),
-            ],
+            __('toast.role_updated_successfully'),
             __('toast.failed_to_update_role')
         );
     }
@@ -107,16 +100,13 @@ class RoleService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        if ($role->default){
+        if ($role->default) {
             return ActionResult::warning(__('toast.warning_default_role'));
         }
 
         return self::tryAction(
             static fn() => $role->delete(),
-            [
-                'message' => __('toast.role_deleted_successfully'),
-                'redirect' => route('group.view', $role['group_id']),
-            ],
+            __('toast.role_deleted_successfully'),
             __('toast.failed_to_delete_role')
         );
     }

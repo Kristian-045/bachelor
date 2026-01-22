@@ -31,11 +31,11 @@ new class extends Component {
 
     public function mount(Group $group, ?Role $role): void
     {
-        $user_global_permissions=auth()->user()->getGlobalPermissions();
+        $user_global_permissions = auth()->user()->getGlobalPermissions();
 
         $this->permissionModels = Permission::
-            whereIn('code',$user_global_permissions)
-            ->orWhere('scope','group')
+        whereIn('code', $user_global_permissions)
+            ->orWhere('scope', 'group')
             ->get()
             ->groupBy(['model', 'action'])
             ->map(fn($actions) => $actions->map(fn($permissions) => $permissions->sortByDesc('scope')->values()))
@@ -99,14 +99,16 @@ new class extends Component {
         $result = $this->id
             ? RoleService::update($this->role, $data, $permission_ids)
             : RoleService::create($data, $permission_ids);
-        $this->toast(...$result->toToast());
+        $this->toast(
+            ...$result->redirectTo(route('group.view', $result->data['group_id']))->toToast(),
+        );
     }
 
     public function delete(): void
     {
         if ($this->id) {
             $result = RoleService::delete($this->role);
-            $this->toast(...$result->toToast());
+            $this->toast(...$result->redirectTo(route('group.view', $this->group))->toToast());
         }
     }
 }
