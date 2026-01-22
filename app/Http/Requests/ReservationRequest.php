@@ -11,7 +11,6 @@ use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 class ReservationRequest extends FormRequest
 {
@@ -28,7 +27,7 @@ class ReservationRequest extends FormRequest
             // Conditional rules for type
             'reservation_data.type_data.reason' => ['string', 'max:255'],
             'reservation_data.type_data.cost' => ['numeric', 'min:0'],
-            'reservation_data.type_data.max_capacity' => ['required_if:reservation_data.type,Capacity', 'integer', 'min:1'],
+            'reservation_data.type_data.max_people' => ['required_if:reservation_data.type,Capacity', 'integer', 'min:1'],
         ];
 
         // For reserver user/group
@@ -67,7 +66,7 @@ class ReservationRequest extends FormRequest
             // Conditional attributes
             'reservation_data.type_data.reason' => __('reason'),
             'reservation_data.type_data.cost' => __('cost'),
-            'reservation_data.type_data.max_capacity' => __('max capacity'),
+            'reservation_data.type_data.max_people' => __('max people'),
         ];
     }
 

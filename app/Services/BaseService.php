@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use DB;
 use Throwable;
 
 abstract class BaseService
@@ -11,33 +12,34 @@ abstract class BaseService
 
     protected static function tryAction(
         callable $callback,
-        string|array|callable $success,
-        string|array $error
-    ): ActionResult {
+        string   $success_message,
+        string   $error_message
+    ): ActionResult
+    {
         try {
             $result = $callback();
 
-            if (is_string($success)) {
-                $success = ['message' => $success];
-            }
-
-            if (is_callable($success)) {
-                $success = $success($result);
-            }
-
-            return new ActionResult(
-                ...['status' => 'success', ...$success],
-            );
+            return ActionResult::success($success_message, $result);
         } catch (Throwable $e) {
-            if (is_string($error)) {
-                $error = ['message' => $error];
-            }
-
+            //todo remove dd
+            dd($e);
             report($e);
-
-            return new ActionResult(
-                ...['status' => 'error', ...$error],
-            );
+            return ActionResult::error($error_message);
         }
+    }
+
+    protected static function tryTransactionalAction(
+        callable $callback,
+        string   $success,
+        string   $error
+    ): ActionResult
+    {
+        return self::tryAction(
+            function () use ($callback) {
+                return DB::transaction($callback);
+            },
+            $success,
+            $error
+        );
     }
 }

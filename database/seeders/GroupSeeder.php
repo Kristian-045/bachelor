@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Group;
 use App\Models\Permission;
-use App\Models\RecurringReservation;
+use App\Models\ReservationTemplate;
 use App\Models\Reservation;
 use App\Models\SportField;
 use App\Services\RoleService;
@@ -42,7 +42,7 @@ class GroupSeeder extends Seeder
 
                 $group = Group::factory()
                     ->has(Reservation::factory()->count(70)->forSportFields($sport_field_ids))
-                    ->has(RecurringReservation::factory()->count(2))
+                    ->has(ReservationTemplate::factory()->count(2))
                     ->create(['name' => $group_name]);
                 $this->createDefaultRoles($group);
             }

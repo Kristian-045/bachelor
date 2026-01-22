@@ -39,23 +39,13 @@ new class extends Component {
             width: calc(100% / {{ $reservation->column_count }});"
 >
     <flux:dropdown position="left" align="center">
-        <button class="flex w-full bg-sky-200/50 dark:bg-sky-950/50 overflow-hidden cursor-pointer"
-                @mousedown.stop
-                style="height: calc(var(--spacing)*14*{{$reservation->duration_minutes}}/60 - 1px);">
-            <div class="px-2 w-full">
-                <flux:heading class="text-[12px] leading-[14px] md:leading-4">
-                    {{$reservation->start_time->format('H:i')}}
-                    <span class="hidden md:inline">-</span>
-                    {{$reservation->end_time->format('H:i')}}
-                </flux:heading>
-                <flux:text class="">
-                    {{$reservation->reserver->name}}
-                </flux:text>
-                <flux:text class="">
-                    {{$reservation->sportField->name}}
-                </flux:text>
-            </div>
-        </button>
+        @if($reservation['type'] === \App\Data\ReservationType::Normal)
+            <x-calendar.slot.normal :reservation="$reservation"/>
+        @elseif($reservation['type'] === \App\Data\ReservationType::Capacity)
+            <x-calendar.slot.capacity :reservation="$reservation"/>
+        @elseif($reservation['type'] === \App\Data\ReservationType::Unavailability)
+            <x-calendar.slot.unavailability :reservation="$reservation"/>
+        @endif
 
         <flux:menu class="min-w-[170px] max-w-[270px]">
             <flux:menu.group>

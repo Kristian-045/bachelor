@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('recurring_reservations', function (Blueprint $table) {
+        Schema::create('reservation_templates', function (Blueprint $table) {
             $table->id();
             $table->foreignId('sport_field_id')->constrained()->cascadeOnDelete();
             $table->morphs('reserver');

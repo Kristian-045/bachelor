@@ -36,9 +36,9 @@ class Group extends Model
         return $this->morphMany(Reservation::class, 'reserver');
     }
 
-    public function recurringReservations(): MorphMany
+    public function reservationTemplates(): MorphMany
     {
-        return $this->morphMany(RecurringReservation::class, 'reserver');
+        return $this->morphMany(ReservationTemplate::class, 'reserver');
     }
 
     public function users(): BelongsToMany

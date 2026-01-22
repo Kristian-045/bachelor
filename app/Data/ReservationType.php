@@ -6,6 +6,7 @@ use App\Policies\CapacityReservationPolicy;
 use App\Policies\ReservationPolicy;
 use App\Policies\UnavailabilityPolicy;
 use App\Services\CapacityReservationService;
+use App\Services\Interfaces\ReservationTypeServiceContract;
 use App\Services\UnavailabilityService;
 
 enum ReservationType: string
@@ -24,6 +25,16 @@ enum ReservationType: string
             self::Capacity => CapacityReservationService::class,
             self::Unavailability => UnavailabilityService::class,
         };
+    }
+
+    /**
+     * Resolve the service handling type-specific reservation logic (or null for Normal).
+     */
+    public function service(): ?ReservationTypeServiceContract
+    {
+        return $this->serviceClass()
+            ? app($this->serviceClass())
+            : null;
     }
 
     /**

@@ -2,15 +2,15 @@
 
 namespace Database\Factories;
 
-use App\Models\RecurringReservation;
+use App\Models\ReservationTemplate;
 use App\Models\SportField;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<RecurringReservation>
+ * @extends Factory<ReservationTemplate>
  */
-class RecurringReservationFactory extends Factory
+class ReservationTemplateFactory extends Factory
 {
     /**
      * Define the model's default state.

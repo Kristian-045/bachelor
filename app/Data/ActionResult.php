@@ -7,30 +7,48 @@ class ActionResult
     public function __construct(
         public string $status,
         public ?string $message = null,
+        public mixed $data = null,
         public ?string $redirect = null,
     ) {}
 
-    public static function success(?string $message = null): self
-    {
-        return new self('success', $message);
+    /* ---------- Factory methods ---------- */
+
+    public static function success(
+        ?string $message = null,
+        mixed $data = null
+    ): self {
+        return new self('success', $message, $data);
     }
 
-    public static function error(?string $message = null): self
-    {
-        return new self('error', $message);
+    public static function error(
+        ?string $message = null,
+        mixed $data = null
+    ): self {
+        return new self('error', $message, $data);
     }
 
-    public static function warning(?string $message = null): self
-    {
-        return new self('warning', $message);
+    public static function warning(
+        ?string $message = null,
+        mixed $data = null
+    ): self {
+        return new self('warning', $message, $data);
     }
 
-    public function redirectTo($redirect_url): self
-    {
-        $this->redirect = $redirect_url;
+    /* ---------- Helpers ---------- */
 
+    public function withData(mixed $data): self
+    {
+        $this->data = $data;
         return $this;
     }
+
+    public function redirectTo(string $redirectUrl): self
+    {
+        $this->redirect = $redirectUrl;
+        return $this;
+    }
+
+    /* ---------- Presentation ---------- */
 
     public function toToast(): array
     {
@@ -65,6 +83,7 @@ class ActionResult
             'icon' => $preset['icon'],
             'css' => $preset['css'],
         ];
+
         if ($this->redirect) {
             $toast['redirectTo'] = $this->redirect;
         }

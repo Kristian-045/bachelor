@@ -28,10 +28,16 @@ class ReservationService extends BaseService
 
         [$data, $plain_token] = self::prepareDataForSave($data);
 
-        return self::tryAction(
+        return self::tryTransactionalAction(
             static function () use ($data, $plain_token) {
                 $reservation = Reservation::create($data);
-                event(new ReservationCreated($reservation, $plain_token));
+
+                $type = ReservationType::from($data['type']);
+                $type->service()?->create($reservation, $data['type_data']);
+
+                if ($type !== ReservationType::Unavailability){
+                    event(new ReservationCreated($reservation, $plain_token));
+                }
             },
             __('toast.reservation_created_successfully'),
             __('toast.failed_to_create_reservation')
@@ -123,8 +129,8 @@ class ReservationService extends BaseService
         $user = Auth::user();
 
         return array_values(array_filter(ReservationType::cases(), function (ReservationType $type) use ($user) {
-            // Normal reservations can sometimes be created by guests
-            if ($user === null && $type === ReservationType::Normal) {
+            // Normal reservations can create by anybody
+            if ($type === ReservationType::Normal) {
                 return true;
             }
 
@@ -136,6 +142,7 @@ class ReservationService extends BaseService
 
     public static function allowedTypesForSelect(?User $user = null): array
     {
+
         return array_map(fn(ReservationType $type) => [
             'value' => $type->name,
             'label' => __('reservation_' . $type->name),

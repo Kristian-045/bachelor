@@ -2,7 +2,23 @@
 
 namespace App\Services;
 
-class UnavailabilityService
+use App\Models\Reservation;
+use App\Services\Interfaces\ReservationTypeServiceContract;
+
+class UnavailabilityService implements ReservationTypeServiceContract
 {
 
+    public function create(Reservation $reservation, array $typeData): void
+    {
+        $reservation->unavailability()->create($typeData);
+    }
+
+    public function update(Reservation $reservation, array $typeData): void
+    {
+        $reservation->unavailability()->update($typeData);
+    }
+
+    public function delete(Reservation $reservation): void
+    {
+    }
 }

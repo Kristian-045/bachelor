@@ -86,9 +86,9 @@ class User extends Authenticatable
         return $this->morphMany(Reservation::class, 'reserver');
     }
 
-    public function recurringReservations(): MorphMany
+    public function reservationTemplates(): MorphMany
     {
-        return $this->morphMany(RecurringReservation::class, 'reserver');
+        return $this->morphMany(ReservationTemplate::class, 'reserver');
     }
 
     public function groups(): BelongsToMany
@@ -108,8 +108,8 @@ class User extends Authenticatable
         return $this->hasMany(Group::class, 'created_by');
     }
 
-    public function createdRecurringReservations(): HasMany
+    public function createdReservationTemplate(): HasMany
     {
-        return $this->hasMany(RecurringReservation::class, 'created_by');
+        return $this->hasMany(ReservationTemplate::class, 'created_by');
     }
 }

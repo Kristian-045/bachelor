@@ -129,7 +129,7 @@ new class extends Component {
                     TextInput::make('reservation_data.type_data.cost', __('Cost'))
                         ->type('number')
                         ->step('0.01'),
-                    TextInput::make('reservation_data.type_data.max_capacity', __('Max capacity'))
+                    TextInput::make('reservation_data.type_data.max_people', __('Max people'))
                         ->type('number')
                 ])
                 ->visible(fn() => count($this->options['type']) > 1),
