@@ -1,9 +1,9 @@
 
 \chapter{Analýza dostupných rezervačných systémov pre športoviská}
 
-Táto kapitola sa venuje analýze rezervačných systémov, ktoré sú primárne určené pre správu a online rezerváciu športovísk.
+Táto kapitola sa venuje analýze rezervačných systémov.
 Prehľad existujúcich komerčných aj open-source riešení je kľúčový pre pochopenie aktuálnych štandardov,
-identifikáciu osvedčených postupov v odvetví a definovanie východiskových požiadaviek pre návrh vlastného riešenia.
+identifikáciu osvedčených postupov v odvetví a definovanie požiadaviek pre návrh vlastného riešenia.
 
 Analýza sa zameriava na detailné preskúmanie kľúčových vlastností, výhod a nevýhod vybraných systémov.
 Jedným z analyzovaných riešení je aj SuperSaaS, ktorý aktuálne využíva TJ Ochoz u Brna.
@@ -17,7 +17,7 @@ iSport predstavuje špecializované komerčné riešenie zamerané priamo na šp
 čo z neho robí relevantný referenčný systém pre pochopenie odvetvových štandardov a požadovaných funkcionalít.
 Easy!Appointments bol vybraný ako zástupca open-source riešení, pričom pri výbere bola zohľadnená jeho popularita a aktívna komunita vývojárov.
 V súčasnosti neexistuje žiadne dostatočne rozšírené open-source riešenie, ktoré by bolo špecificky zamerané na správu športovísk,
-preto bol zvolený tento univerzálnejší rezervačný systém, ktorý však umožňuje vlastnú inštaláciu a úpravu zdrojového kódu.
+preto bol zvolený tento univerzálnejší rezervačný systém.
 
 \section{SuperSaaS}
 
@@ -126,7 +126,7 @@ ktorý je špecializovaný predovšetkým na správu športovísk, športových 
 a voľnočasových aktivít.
 Systém je navrhnutý s dôrazom na vysokú variabilitu nastavení a podporu
 širokého spektra prevádzkových scenárov, od individuálnych rezervácií
-športových plôch až po skupinové lekcie, kurzy, fitness zariadenia či wellness služby.
+športových plôch až po skupinové lekcie, kurzy či wellness služby.
 
 Rezervačný systém iSport je dostupný ako responzívna webová aplikácia,
 optimalizovaná pre desktopové aj mobilné zariadenia.
@@ -134,8 +134,8 @@ optimalizovaná pre desktopové aj mobilné zariadenia.
 \subsection{Správa rezervácií a pravidlá}
 
 iSport podporuje individuálne aj skupinové rezervácie.
-Individuálne rezervácie sú určené najmä pre športy ako tenis, squash, bedminton,
-bowling alebo prenájom športových hál a wellness priestorov.
+Individuálne rezervácie sú určené najmä pre športy ako tenis
+alebo prenájom športových hál a wellness priestorov.
 Systém umožňuje definovanie rôznych cenových pásiem,
 napríklad v závislosti od času rezervácie alebo dĺžky jej trvania.
 
@@ -177,12 +177,8 @@ a inštruktori majú prístup k prehľadu účastníkov vlastných lekcií.
 
 Oficiálna dokumentácia systému iSport explicitne neuvádza,
 či je vytváranie rezervácií umožnené aj neprihláseným používateľom.
-Na základe analýzy dostupných referenčných implementácií systému
-bolo však zistené, že vytvorenie rezervácie je spravidla viazané
-na prihlásenie alebo registráciu používateľa.
-Registrácia umožňuje systému evidovať históriu rezervácií,
-spravovať permanentky a kredity a uplatňovať storno podmienky
-a obmedzenia vyplývajúce z používateľských skupín.
+Na základe analýzy dostupných referenčných implementácií však nebol identifikovaný žiadny systém,
+ktorý by umožňoval vytváranie rezervácií bez prihlásenia používateľa.
 
 \subsection{Notifikácie}
 
@@ -198,8 +194,7 @@ napríklad narodeninových prianí spojených so zľavovým kupónom.
 
 \subsection{Platby}
 
-iSport podporuje online platby prostredníctvom externých platobných brán,
-ako sú ComGate, GoPay alebo Stripe.
+iSport podporuje online platby prostredníctvom externých platobných brán.
 Možná je aj platba bankovým prevodom,
 pričom systém umožňuje automatické párovanie platieb
 pre vybrané bankové účty.
@@ -366,10 +361,10 @@ Realizácia takejto funkcionality by si vyžadovala dodatočné riešenie
 na strane prevádzkovateľa, napríklad vytvorenie vlastnej webovej stránky,
 do ktorej by boli jednotlivé rezervačné kalendáre integrované samostatne.
 
-Ďalším identifikovaným nedostatkom je skutočnosť, že v prípade zmeny otváracej doby,
-ktorá je v konflikte s už existujúcimi rezerváciami, systém neupozorní administrátora
-na vzniknutý konflikt. Takáto rezervácia zostáva v systéme naďalej evidovaná
-bez akéhokoľvek automatického upozornenia alebo návrhu riešenia.
+Ďalej som si všimol, že pri zmene otváracej doby, ktorá koliduje s
+existujúcimi rezerváciami, systém neupozorní administrátora na konflikt.
+Rezervácie tak zostávajú evidované bez automatickej detekcie, čo asi
+nie je ideálne správanie.
 
 Rezervačný systém iSport je vysoko špecializované riešenie určené primárne pre športové
 centrá a voľnočasové zariadenia. Poskytuje pokročilé funkcie, ako sú správa permanentiek,
@@ -393,35 +388,5 @@ neumožňuje vytváranie opakujúcich sa rezervácií. Používateľ sa nemôže
 vytvoriť si účet – pri každej rezervácii je povinné opätovné zadanie osobných údajov.
 Okrem toho chýbajú integrované funkcie, ako sú online platby, správa členstiev alebo
 kreditov, ktoré sú pre športové centrá často kľúčové.
-
-
-\begin{table}[h]
-\centering
-\caption{Porovnanie výhod a nevýhod analyzovaných rezervačných systémov}
-\label{tab:porovnanie-systemov}
-\begin{tabular}{|p{2.8cm}|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{5.5cm}|}
-\hline
-\textbf{Systém} & \textbf{Výhody} & \textbf{Nevýhody} \\
-\hline
-\textbf{SuperSaaS} &
-Jednoduchá integrácia, bohaté možnosti konfigurácie, dobrá používateľská prívetivosť, cloudové riešenie, podpora čakacích zoznamov
-&
-Chýba centrálne rozhranie pre viacero športovísk, neupozorňuje na konflikty pri zmene otváracej doby, nemožnosť úpravy kódu
-\\
-\hline
-\textbf{iSport} &
-Špecializované pre športové centrá, správa permanentiek a kreditov, evidencia absencií, integrácia s elektronickými zámkami, automatické párovanie platieb
-&
-Nemožnosť úpravy zdrojového kódu, vyššia cena (od 20 € mesačne), iba cloudové riešenie
-\\
-\hline
-\textbf{Easy!\newline Appointments} &
-Open-source, plná kontrola nad dátami, možnosť vlastnej inštalácie, obojsmerná synchronizácia s kalendármi, webhooks a API
-&
-Nie je prispôsobený pre športové centrá, chýbajú opakujúce sa rezervácie, používatelia nemôžu vytvoriť účet, chýbajú online platby a správa členstiev
-\\
-\hline
-\end{tabular}
-\end{table}
 
 
