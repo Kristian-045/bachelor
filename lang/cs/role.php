@@ -13,6 +13,9 @@ return [
     'reservation' => 'Rezervace',
     'recurring_reservation' => 'Opakující se rezervace',
 
+    'capacity_reservation'=>'Kapacitní rezervace',
+    'unavailability'=> 'Nedostupnost',
+
     // Actions
     'view' => 'Zobrazit',
     'view-all' => 'Zobrazit vše',
