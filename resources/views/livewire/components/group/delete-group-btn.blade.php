@@ -2,10 +2,12 @@
 
 use App\Models\Group;
 use App\Services\GroupService;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
+use Mary\Traits\Toast;
 
 new class extends Component {
-    use \Mary\Traits\Toast;
+    use Toast;
 
     public Group $group;
 
@@ -13,16 +15,20 @@ new class extends Component {
     {
     }
 
+    #[On('delete-group')]
     public function delete(): void
     {
         $result = GroupService::delete($this->group);
+        $result->redirectTo(route('group.view-all'));
         $this->toast(...$result->toToast());
     }
 }
 ?>
 <div>
-    <x-mary-button :label="__('Delete group')"
-                   class="btn-error btn-soft w-full"
-                   wire:click="delete()"
+    <livewire:components.universal.confirm-action
+        event="delete-group"
+        :title="__('Delete group')"
+        :text="__('Do you really want to delete this group?')"
+        :button-label="__('Delete group')"
     />
 </div>

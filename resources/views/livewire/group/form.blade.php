@@ -61,6 +61,7 @@ new class extends Component {
             ? GroupService::create($data)
             : GroupService::update($this->group, $data);
 
+        $result->redirectTo(route('group.view', $result->data->id));
         $this->toast(...$result->toToast());
     }
 
