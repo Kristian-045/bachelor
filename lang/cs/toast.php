@@ -44,6 +44,8 @@ return [
     'failed_to_create_sport_field' => 'Nepodařilo se vytvořit sportoviště',
     'sport_field_updated_successfully' => 'Sportoviště bylo úspěšně aktualizováno',
     'failed_to_update_sport_field' => 'Nepodařilo se aktualizovat sportoviště',
+    "sport_field_deleted_successfully" => "Sportoviště bylo úspěšně smazáno",
+    "failed_to_delete_sport_field" => "Nepodařilo se smazat sportoviště",
 
     // ProfileService
     'profile_updated_successfully' => 'Profil byl úspěšně aktualizován',

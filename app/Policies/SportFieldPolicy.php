@@ -6,19 +6,18 @@ use App\Models\User;
 
 class SportFieldPolicy
 {
-   function create(User $user): bool
+   public function create(User $user): bool
    {
-       if ($user->canPerform('manage', 'sport_field')) {
-           return true;
-       }
-       return false;
+       return $user->canPerform('manage', 'sport_field');
    }
 
-   function update(User $user): bool
+   public function update(User $user): bool
    {
-       if ($user->canPerform('manage', 'sport_field')) {
-           return true;
-       }
-       return false;
+       return $user->canPerform('manage', 'sport_field');
+   }
+
+   public function delete(User $user): bool
+   {
+       return $user->canPerform('manage', 'sport_field');
    }
 }

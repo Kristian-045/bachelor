@@ -25,19 +25,16 @@ class extends Component {
         <div class="gap-2 grid lg:grid-cols-1 md:grid-cols-2 items-end">
             <livewire:components.calendar.date-picker/>
             <livewire:components.reservation.open-reservation-form-button/>
-{{--            todo fix ... F--}}
-{{--            @can('create', SportFieldUnavailability::class)--}}
-{{--                <flux:button--}}
-{{--                    href="{{route('sport-field-unavailability.create',['sport_field_id' => $sport_field->id]) }}">--}}
-{{--                    {{__('Create sport field unavailability')}}--}}
-{{--                </flux:button>--}}
-{{--            @endcan--}}
             @can('update', SportField::class)
                 <flux:button href="{{route('sport-field.edit',$sport_field)}}">
                     {{__('Edit group information')}}
                 </flux:button>
             @endcan
-
+            @can('delete', SportField::class)
+                <livewire:components.sport-field.delete-sport-field
+                    :sportField="$sport_field"
+                />
+            @endcan
             <livewire:components.universal.contact-information :model="$sport_field"/>
             <livewire:components.calendar.filter type="sport-field"/>
         </div>

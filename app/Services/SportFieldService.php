@@ -41,4 +41,19 @@ class SportFieldService extends BaseService
         );
     }
 
+    public static function delete(SportField $sportField): ActionResult
+    {
+        if (Gate::denies('delete', SportField::class)) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        return self::tryAction(
+            static function () use ($sportField) {
+                $sportField->delete();
+            },
+            __('toast.sport_field_deleted_successfully'),
+            __('toast.failed_to_delete_sport_field')
+        );
+    }
+
 }
