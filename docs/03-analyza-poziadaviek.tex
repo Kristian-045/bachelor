@@ -25,7 +25,6 @@ z ktorých každá má špecifické prevádzkové požiadavky a spôsob využiti
     \item \textbf{Trávnaté ihrisko} je primárne využívané futbalovým klubom na pravidelné tréningy a zápasy.
         Rezervácie na tomto športovisku majú opakujúci sa charakter, pričom prevádzka vyžaduje koordináciu medzi jednotlivými vekovými kategóriami.
     \item \textbf{Multifunkčné ihrisko} slúži predovšetkým na tenis, no vďaka svojej konštrukcii je vhodné aj pre ďalšie športové aktivity.
-        Toto športovisko je využívané členmi klubu aj verejnosťou.
     \item \textbf{Športová hala} poskytuje priestor pre pravidelné cvičebné aktivity ako aerobik, 4P cvičenie a kondičné cvičenia.
         Prevádzka haly sa vyznačuje organizovanými skupinovými lekciami s pevným rozpisom a kapacitným obmedzením.
 \end{itemize}
@@ -36,7 +35,7 @@ z ktorých každá má špecifické prevádzkové požiadavky a spôsob využiti
 
 Z pohľadu analýzy požiadaviek vystupujú v systéme nasledujúci aktéri,
 ktorí reprezentujú základné typy používateľov pracujúcich so systémom.
-Tieto roly vyjadrujú \emph{účel a spôsob využívania systému},
+Tieto roly vyjadrujú účel a spôsob využívania systému,
 nie konkrétnu implementáciu oprávnení.
 
 \begin{itemize}
@@ -91,8 +90,7 @@ v ktorom zadáva základné kontaktné údaje, ako meno, e-mailová adresa a tel
 
 \paragraph{Správa rezervácie prostredníctvom e-mailového odkazu}
 Po vytvorení rezervácie systém zašle neprihlásenému používateľovi e-mail s unikátnym odkazom, prostredníctvom
-ktorého môže používateľ zobraziť detail svojej rezervácie, prípadne ju upraviť alebo
-zrušiť v súlade so storno podmienkami.
+ktorého môže používateľ zobraziť detail svojej rezervácie, prípadne ju upraviť alebo zrušiť.
 
 \paragraph{Vyhľadávanie a zobrazenie informácií}
 Systém umožňuje neprihlásenému používateľovi vyhľadávať športoviská a skupiny podľa názvu. Zároveň má
@@ -124,12 +122,10 @@ a histórie rezervácií.
 \end{figure}
 
 \paragraph{Prihlásenie a odhlásenie}
-Registrovaný používateľ sa môže prihlásiť do systému pomocou e-mailovej adresy a hesla.
-Systém umožňuje bezpečné odhlásenie z účtu.
+Registrovaný používateľ sa môže bezpečne prihlásiť do systému pomocou e-mailovej adresy a hesla a následne sa z účtu aj odhlásiť.
 
 \paragraph{Správa používateľského profilu}
-Registrovaný používateľ môže upravovať údaje vo svojom profile (meno, e-mail,
-telefónne číslo). Systém umožňuje zmenu hesla a prípadne deaktivovanie účtu.
+Registrovaný používateľ môže upravovať údaje o svojom profile. Systém umožňuje zmenu hesla a prípadne deaktivovanie účtu.
 
 \paragraph{Vytvorenie rezervácie}
 Prihlásený používateľ môže vytvárať rezervácie športovísk bez potreby opakovaného
@@ -226,12 +222,6 @@ Má tiež možnosť definovať opakujúcu sa nedostupnosť
 (napr. každú sobotu od 12:00 do 14:00),
 ktorá sa automaticky aplikuje v kalendári rezervácií.
 
-\paragraph{Správa kalendárnych pravidiel}
-Administrátor môže definovať globálne pravidlá kalendára,
-ako sú minimálna a maximálna dĺžka rezervácie,
-časový odstup medzi rezerváciami
-a povolené časové intervaly pre jednotlivé športoviská.
-
 \paragraph{Globálna správa športových skupín a rezervácií}
 Administrátor môže globálne spravovať športové skupiny a ich rezervácie,
 vrátane možnosti zasahovať do rezervácií vytvorených vedúcimi športových skupín
@@ -244,11 +234,6 @@ Administrátor môže spravovať globálne nastavenia systému,
 ako sú storno podmienky, notifikačné pravidlá,
 časové obmedzenia rezervácií
 a základné konfiguračné parametre aplikácie.
-
-\paragraph{Prevádzkové prehľady}
-Administrátor má k dispozícii prehľady o vyťaženosti športovísk,
-počte rezervácií a využívaní skupinových aktivít
-v zadanom časovom období.
 
 
 \section{Prioritizácia funkčných požiadaviek}
@@ -341,7 +326,6 @@ pre plnohodnotnú prevádzku systému.
 \textbf{Administrátor}
 \begin{itemize}
 \item pokročilé systémové nastavenia
-\item prevádzkové prehľady a štatistiky
 \end{itemize}
 
 
@@ -389,7 +373,7 @@ ktoré umožní jednoduchú orientáciu aj používateľom bez technických znal
 
 \subsubsection{Intuitívnosť rozhrania}
 \begin{itemize}
-    \item Nový používateľ musí byť schopný vytvoriť svoju prvú rezerváciu do 3 minút od prvého spustenia aplikácie bez potreby externej pomoci alebo návodu.
+    \item Rozhranie by malo byť navrhnuté tak, aby nový používateľ dokázal vytvoriť svoju prvú rezerváciu bez potreby externej pomoci alebo podrobného návodu.
     \item Základné operácie (zobrazenie kalendára, výber termínu, vytvorenie rezervácie) musia byť dostupné maximálne do 4 kliknutí od hlavnej stránky.
 \end{itemize}
 
@@ -533,13 +517,7 @@ a nevyžadovalo zložité manuálne zásahy.
 
 \subsubsection{Hardvérové požiadavky}
 \begin{itemize}
-    \item Systém musí byť schopný bežať na serveri s minimálne 2 GB RAM a 2 CPU jadrami.
-\end{itemize}
-
-\subsubsection{Monitoring a diagnostika}
-\begin{itemize}
-    \item Systém musí logovať všetky dôležité udalosti (chyby, prihlásenia, vytvorenie rezervácií) do log súborov.
-    \item Logy musia obsahovať časovú pečiatku, úroveň závažnosti a popis udalosti.
+    \item Systém musí byť schopný fungovať na serveri s minimálne 2 GB RAM a 2 CPU jadrami.
 \end{itemize}
 
 \subsection{Požiadavky na testovanie}
@@ -550,7 +528,6 @@ Testovanie má slúžiť na ukážku reálneho procesu testovania softvéru.
 \subsubsection{Pokrytie testami}
 \begin{itemize}
     \item Systém musí mať implementované automatické testy pre všetky kritické funkcionality (vytvorenie rezervácie, prihlásenie, správa športovísk, správa skupín).
-    \item Testy musia pokrývať minimálne 3 kľúčové používateľské scenáre end-to-end.
     \item Testy musia byť spustiteľné jedným príkazom z príkazového riadku.
 \end{itemize}
 
@@ -576,7 +553,6 @@ z pohľadu bežných používateľov aj administrátorov.
 \subsubsection{Používateľská príručka}
 \begin{itemize}
     \item Dokumentácia musí obsahovať návod na základné operácie (registrácia, vytvorenie rezervácie, správa profilu).
-    \item Musí obsahovať ilustračné obrázky (screenshots) pre každý dôležitý krok.
 \end{itemize}
 
 \subsubsection{Administrátorská príručka}
@@ -592,7 +568,7 @@ Na základe identifikovaných nedostatkov súčasného riešenia a špecifickýc
 funkčné aj nefunkčné požiadavky, ktoré budú slúžiť ako základ pre návrh a implementáciu vlastného riešenia.
 
 V rámci funkčných požiadaviek boli identifikované štyri hlavné používateľské roly -- neprihlásený používateľ,
-registrovaný používateľ, vedúci športovej skupiny a administrátor. Pre každú rolu bol presne vymedzený rozsah operácií
+registrovaný používateľ, vedúci športovej skupiny a administrátor. Pre každého aktéra bol presne vymedzený rozsah operácií
 a funkcionalít. Pomocou metódy MoSCoW boli požiadavky prioritizované do kategórií Must have, Should have, Could have
 a Won't have, čo umožňuje riadiť rozsah implementácie podľa dostupných zdrojov.
 
