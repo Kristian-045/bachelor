@@ -8,7 +8,6 @@ use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use function PHPUnit\Framework\isFalse;
 
 class ReservationPolicy
 {
@@ -20,7 +19,9 @@ class ReservationPolicy
             empty($reservation['reserver_type'] ?? null)) {
             return true;
         }
-        if ($user == null) return false;
+        if ($user === null) {
+            return false;
+        }
 
         return $this->canManageReservation($user, $reservation);
     }
@@ -102,7 +103,7 @@ class ReservationPolicy
             return false;
         }
 
-        if (!$this->canManageReservation($user, $reservation->toArray())){
+        if (!$this->canManageReservation($user, $reservation->toArray())) {
             return false;
         }
 
@@ -152,18 +153,14 @@ class ReservationPolicy
         if ($reservation['reserver_type'] === Group::class) {
             $group = Group::find($reservation['reserver_id']);
 
-            if ($group && $group->exists() && $user->canPerform('manage', 'reservation', $group)) {
+            if ($group instanceof Group && $user->canPerform('manage', 'reservation', $group)) {
                 return true;
             }
         }
 
         // User can manage their own reservations
-        if ($reservation['reserver_type'] === User::class
-            && $reservation['reserver_id'] === $user->id) {
-            return true;
-        }
-
-        return false;
+        return $reservation['reserver_type'] === User::class
+            && $reservation['reserver_id'] === $user->id;
     }
 
 }

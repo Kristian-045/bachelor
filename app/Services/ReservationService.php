@@ -11,7 +11,6 @@ use App\Events\Reservation\ReservationUpdated;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
-use App\Models\Unavailability;
 use App\Models\User;
 use Auth;
 use Carbon\Carbon;
@@ -54,7 +53,7 @@ class ReservationService extends BaseService
         [$data, $plain_token] = self::prepareDataForSave($data);
 
         return self::tryTransactionalAction(
-            function () use ($data, $reservation, $plain_token) {
+            static function () use ($data, $reservation, $plain_token) {
                 $type = ReservationType::from($data['type']);
                 $oldType = $reservation->type;
 
@@ -86,7 +85,7 @@ class ReservationService extends BaseService
         }
 
         return self::tryTransactionalAction(
-            function () use ($reservation) {
+            static function () use ($reservation) {
                 $reservation_array = $reservation->toArray();
                 $reservation->type->service()?->delete($reservation);
                 $reservation->delete();
@@ -134,9 +133,8 @@ class ReservationService extends BaseService
         $data['status'] ??= ReservationStatus::Confirmed;
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
         $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
-        unset($data['date']);
+        unset($data['date'], $data['token']);
 
-        unset($data['token']);
         if ($data['reserver_type'] === Guest::class) {
             $plain_token = Str::random(64);
             $data['token'] = Hash::make($plain_token);
@@ -150,25 +148,27 @@ class ReservationService extends BaseService
     {
         $user = Auth::user();
 
-        return array_values(array_filter(ReservationType::cases(), function (ReservationType $type) use ($user) {
-            // Normal reservations can create by anybody
-            if ($type === ReservationType::Normal) {
-                return true;
-            }
+        return array_values(array_filter(ReservationType::cases(),
+            static function (ReservationType $type) use ($user) {
+                // Normal reservations can create by anybody
+                if ($type === ReservationType::Normal) {
+                    return true;
+                }
 
-            if ($user === null) return false;
+                if ($user === null) {
+                    return false;
+                }
 
-            return $user->canPerformOnAnyGroup('manage', $type->model_name());
-        }));
+                return $user->canPerformOnAnyGroup('manage', $type->model_name());
+            }));
     }
 
-    public static function allowedTypesForSelect(?User $user = null): array
+    public static function allowedTypesForSelect(): array
     {
-
-        return array_map(fn(ReservationType $type) => [
+        return array_map(static fn(ReservationType $type) => [
             'value' => $type->name,
             'label' => __('reservation_' . $type->name),
-        ], self::allowedTypes($user));
+        ], self::allowedTypes());
     }
 
 }
