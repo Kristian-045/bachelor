@@ -23,11 +23,16 @@ new class extends Component {
         $calendar_start_time = config('reservation.start_time_hour');
         $calendar_end_time = config('reservation.end_time_hour');
 
-        $opening_hour = Carbon::parse($sport_field->opening_hours[$this->day_index]['open'])
-                ->secondsSinceMidnight() / 3600;
+        if ($sport_field->opening_hours[$this->day_index]['closed']) {
+            $opening_hour = $calendar_end_time;
+            $close_hour = $calendar_end_time;
+        } else {
+            $opening_hour = Carbon::parse($sport_field->opening_hours[$this->day_index]['open'])
+                    ->secondsSinceMidnight() / 3600;
 
-        $close_hour = Carbon::parse($sport_field->opening_hours[$this->day_index]['close'])
-                ->secondsSinceMidnight() / 3600;
+            $close_hour = Carbon::parse($sport_field->opening_hours[$this->day_index]['close'])
+                    ->secondsSinceMidnight() / 3600;
+        }
 
         $this->start_time_pixels = max(0, $opening_hour - $calendar_start_time) * $hour_slot_heigh + $top_bar_offset;
         $this->end_time_pixels = max(0, $calendar_end_time - $close_hour) * $hour_slot_heigh;
@@ -40,11 +45,11 @@ new class extends Component {
     @isset($sport_field)
         <div class="absolute inset-0" style="height: {{$start_time_pixels}}px">
             <x-placeholder-pattern
-                class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/20"/>
+                class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/40 bg-zinc-400/20"/>
         </div>
         <div class="absolute bottom-0 w-full" style="height: {{$end_time_pixels}}px">
             <x-placeholder-pattern
-                class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 bg-zinc-400/20"/>
+                class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/40 bg-zinc-400/20"/>
         </div>
     @endisset
 </div>

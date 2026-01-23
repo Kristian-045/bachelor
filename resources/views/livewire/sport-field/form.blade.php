@@ -129,6 +129,7 @@ new class extends Component {
         $result = $this->is_creating
             ? SportFieldService::create($this->form_data)
             : SportFieldService::update($this->form_data, $this->sport_field);
+        $result->redirectTo(route('sport-field.view', $result->data->id));
         $this->toast(...$result->toToast());
     }
 }

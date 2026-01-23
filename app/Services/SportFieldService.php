@@ -15,14 +15,11 @@ class SportFieldService extends BaseService
         }
 
         return self::tryAction(
-            function () use ($data) {
+            static function () use ($data) {
                 $data['image_url'] = ImageService::saveImage($data, null, 'sport-field');
                 return SportField::create($data);
             },
-            static fn($sport_field) => [
-                'message' => __('toast.sport_field_created_successfully'),
-                'redirect' => route('sport-field.view', $sport_field->id),
-            ],
+            __('toast.sport_field_created_successfully'),
             __('toast.failed_to_create_sport_field')
         );
     }
@@ -34,17 +31,14 @@ class SportFieldService extends BaseService
         }
 
         return self::tryAction(
-            function () use ($sportField, $data) {
+            static function () use ($sportField, $data) {
                 $data['image_url'] = ImageService::saveImage($data, $sportField, 'sport-field');
                 $sportField->update($data);
+                return $sportField;
             },
-            [
-                'message' => __('toast.sport_field_updated_successfully'),
-                'redirect' => route('sport-field.view', $sportField->id),
-            ],
+            __('toast.sport_field_updated_successfully'),
             __('toast.failed_to_update_sport_field')
         );
     }
-
 
 }
