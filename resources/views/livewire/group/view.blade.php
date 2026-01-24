@@ -34,6 +34,9 @@ class extends Component {
             @can('delete', $group)
                 <livewire:components.group.delete-group-btn :group="$group"/>
             @endcan
+{{--        inside component is @isset on group_user --}}
+            <livewire:components.group.leave-group :group="$group"/>
+
             @can('manage_users',$group)
                 <livewire:components.group.manage-users :group="$group"/>
             @endcan

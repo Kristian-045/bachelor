@@ -23,12 +23,12 @@ class GroupUserService extends BaseService
         }
 
         $default_role_id = $group->roles()->where('default', true)->first()?->id;
-        if (! $default_role_id) {
+        if (!$default_role_id) {
             return ActionResult::error(__('toast.no_default_role_configured'));
         }
 
         $users = collect($users_ids)
-            ->mapWithKeys(fn ($id) => [$id => ['role_id' => $default_role_id]])
+            ->mapWithKeys(fn($id) => [$id => ['role_id' => $default_role_id]])
             ->toArray();
         return self::tryAction(
             function () use ($group, $users, $users_ids) {
@@ -58,7 +58,8 @@ class GroupUserService extends BaseService
 
     public static function deleteUserGroup(GroupUser $group_user): ActionResult
     {
-        if (Gate::denies('manage_users', $group_user->group)) {
+        if (Gate::denies('manage_users', $group_user->group) &&
+            $group_user->user_id !== auth()->id()) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
