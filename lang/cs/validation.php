@@ -169,5 +169,6 @@ return [
     'overlap_unavailability' => 'Vybraný čas se překrývá s nedostupným obdobím.',
     'start_time_after_now' => 'Čas začátku musí být v budoucnosti',
     'sport_field_closed' => 'Športové ihrisko je zatvorené.',
-
+    'reservation_duration_too_short' => 'Délka rezervace musí být alespoň :minutes minut.',
+    'reservation_duration_too_long' => 'Délka rezervace nesmí přesáhnout :minutes minut.',
 ];

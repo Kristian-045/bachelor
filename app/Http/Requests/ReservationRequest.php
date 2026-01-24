@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Data\ReservationType;
 use App\Http\Requests\Rules\StartTimeAfterNow;
+use App\Http\Requests\Validators\ValidateMinMaxReservationDuration;
 use App\Http\Requests\Validators\ValidateOpeningHours;
 use App\Http\Requests\Validators\ValidateTimeAvailable;
 use App\Models\Group;
@@ -93,6 +94,7 @@ class ReservationRequest extends FormRequest
         return [
             new ValidateTimeAvailable,
             new ValidateOpeningHours,
+            new ValidateMinMaxReservationDuration
         ];
     }
 }

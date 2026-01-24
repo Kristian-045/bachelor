@@ -43,7 +43,7 @@
             $watch(() => $wire.get('{{ $field->getName() }}'), v => value = v);"
             class="contents">
 
-            <div class="mary-select-container">
+            <div class="mary-select-container min-w-25">
                 @if($field->isWithLabel())
                     <flux:text class="pb-[6px] text-white font-medium">{{ $field->getLabel() }}</flux:text>
                 @endif
