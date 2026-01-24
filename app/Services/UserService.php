@@ -16,16 +16,14 @@ class UserService extends BaseService
         }
 
         return self::tryAction(
-            function () use ($user, $data) {
+            static function () use ($user, $data) {
                 $user->update($data);
             },
-            [
-                'message' => __('toast.profile_updated_successfully'),
-                'redirect' => route('user.view', $user->id),
-            ],
+            __('toast.profile_updated_successfully'),
             __('toast.failed_to_update_profile')
         );
     }
+
     public static function delete(User $user): ActionResult
     {
         if (Gate::denies('delete', $user)) {
@@ -33,18 +31,37 @@ class UserService extends BaseService
         }
 
         return self::tryAction(
-            function () use ($user) {
-                $user->update(['email'=>'deactivate-'.$user->id.' '.$user->email]);
+            static function () use ($user) {
+                $user->update(['email' => 'deactivate-' . $user->id . ' ' . $user->email]);
                 $user->reservations()->upcoming()->delete();
-                $user->recurringReservations()->delete();
+                $user->reservationTemplates()->delete();
                 $user->groups()->detach();
                 $user->delete();
             },
-            [
-                'message' => __('toast.user_deleted_successfully'),
-                'redirect' => route('user.view', $user->id),
-            ],
+            __('toast.user_deleted_successfully'),
             __('toast.failed_to_delete_user')
+        );
+    }
+
+    public static function restore(User $user): ActionResult
+    {
+        //todo
+        if (Gate::denies('restore', $user)) {
+            if (!$user->trashed()) {
+                return ActionResult::warning(__('toast.user_not_deactivated'));
+            }
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        return self::tryTransactionalAction(
+            static function () use ($user) {
+                $user->restore();
+                $user->update([
+                    'email' => explode(' ', $user->email)[1],
+                ]);
+            },
+            __('toast.user_reactivated_successfully'),
+            __('toast.failed_to_reactivate_user')
         );
     }
 }

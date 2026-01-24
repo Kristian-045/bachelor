@@ -26,7 +26,7 @@ class extends Component {
             ]];
         $this->filters['group-user'] = [
             'filter' => [
-                'user_id'=>$this->user->id
+                'user_id' => $this->user->id
             ]];
     }
 
@@ -54,6 +54,9 @@ class extends Component {
             @endcan
             @can('delete',$user)
                 <livewire:components.user.delete-user-btn :user="$user"/>
+            @endcan
+            @can('restore',$user)
+                <livewire:components.user.restore-user :user="$user"/>
             @endcan
         </div>
     </x-slot:sidebar>

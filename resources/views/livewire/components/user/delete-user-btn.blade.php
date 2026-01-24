@@ -17,6 +17,7 @@ new class extends Component {
     public function delete(): void
     {
         $result = UserService::delete($this->user);
+        $result->redirectTo(route('user.view', $this->user->id));
         $this->toast(...$result->toToast());
     }
 }

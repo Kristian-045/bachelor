@@ -9,7 +9,7 @@ class UserPolicy
 {
     public function update(User $user, User $updatedUser): bool
     {
-        if ($updatedUser->trashed()){
+        if ($updatedUser->trashed()) {
             return false;
         }
 
@@ -22,7 +22,7 @@ class UserPolicy
 
     public function delete(User $user, User $deletedUser): bool
     {
-        if ($deletedUser->trashed()){
+        if ($deletedUser->trashed()) {
             return false;
         }
 
@@ -35,6 +35,11 @@ class UserPolicy
         }
 
         return false;
+    }
+
+    public function restore(User $user, User $restoredUser): bool
+    {
+        return $user->canPerform('manage', 'user') && $restoredUser->trashed();
     }
 
 }
