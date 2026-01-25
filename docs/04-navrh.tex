@@ -189,3 +189,25 @@ Globálne nastavenia systému sú uložené v samostatnej entite (\texttt{settin
 ktorá umožňuje meniť správanie systému bez potreby zásahu do aplikačnej logiky pomocou kľúčov (\texttt{key}) a hodnôt (\texttt{value}).
 Tento prístup zvyšuje flexibilitu systému a uľahčuje jeho administráciu.
 
+
+\section{Zhrnutie návrhu}
+
+V tejto kapitole bol predstavený návrh rezervačného systému vychádzajúci z požiadaviek definovaných v analytickej časti práce.
+Pozornosť bola venovaná najmä návrhu architektúry systému, výberu vhodných technológií a návrhu databázového modelu,
+ktorý tvorí základ pre následnú implementáciu.
+
+Navrhnutá architektúra systému využíva štandardný klient-server model a princíp MVC,
+čo umožňuje jasné oddelenie jednotlivých vrstiev aplikácie, zvyšuje prehľadnosť riešenia
+a uľahčuje jeho údržbu a budúce rozširovanie.
+Zvolený technologický stack založený na TALL stacku predstavuje jednu z možných implementačných alternatív,
+ktorá umožňuje efektívny vývoj, jednoduchú údržbu a nasadenie webovej aplikácie.
+
+Databázový model bol navrhnutý s ohľadom na flexibilitu a podporu rôznych typov používateľov a rezervačných scenárov.
+Využitie polymorfných väzieb a oddelených rozšírení rezervácií umožňuje jednotnú prácu s rezerváciami
+a zároveň jednoduché rozšírenie systému o nové typy funkcionalít bez zásadných zmien v databázovej štruktúre.
+Model riadenia prístupových práv založený na rolách a oprávneniach poskytuje dostatočnú variabilitu
+na prispôsobenie systému potrebám rôznych športových centier.
+
+Navrhnuté riešenie vytvára pevný základ pre implementačnú časť práce,
+v ktorej budú jednotlivé navrhnuté komponenty detailne rozpracované a implementované
+do funkčného rezervačného systému.
