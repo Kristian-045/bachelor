@@ -3,9 +3,9 @@
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
+use App\Models\Setting;
 use App\Models\SportField;
 use App\Models\User;
-use App\Services\GuestService;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -16,6 +16,7 @@ Route::model('user', User::class);
 Route::model('sport_field', SportField::class);
 Route::model('reservation', Reservation::class);
 Route::model('guest', Guest::class);
+Route::model('setting', Setting::class);
 
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');
@@ -60,6 +61,11 @@ Route::prefix('user')->name('user.')->group(function () {
 Route::prefix('guest')->name('guest.')->group(function () {
     Volt::route('{guest}/show', 'guest.view')->name('view')
         ->can('viewDetails,guest');
+});
+
+Route::prefix('setting')->name('setting.')->group(function () {
+    Volt::route('/', 'system-settings.view-all')->name('view-all')
+        ->can('viewAny', Setting::class);
 });
 
 Volt::route('test', 'test.test');

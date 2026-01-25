@@ -190,6 +190,16 @@ class PermissionSeeder extends Seeder
         ],
     ];
 
+    public static array $setting_permissions = [
+        [
+            'name' => 'Manažovanie nastavení',
+            'code' => 'manage_setting_global',
+            'action' => 'manage',
+            'model' => 'setting',
+            'scope' => 'global',
+        ]
+    ];
+
     public function run(): void
     {
         $all = array_merge(
@@ -203,6 +213,7 @@ class PermissionSeeder extends Seeder
             self::$user_permissions,
             self::$sport_field_permissions,
             self::$permissions_permissions,
+            self::$setting_permissions,
         );
 
         Permission::insert($all);

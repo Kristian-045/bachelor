@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             GroupSeeder::class,
             UserSeeder::class,
             GuestSeeder::class,
+            SettingSeeder::class,
         ]);
     }
 }

@@ -10,9 +10,10 @@ return [
     'permission' => 'Oprávnění',
     'group' => 'Skupina',
     'group_user' => 'Členové skupiny',
+    'setting'=>'Systémové nastavení',
+
     'reservation' => 'Rezervace',
     'recurring_reservation' => 'Opakující se rezervace',
-
     'capacity_reservation'=>'Kapacitní rezervace',
     'unavailability'=> 'Nedostupnost',
 
