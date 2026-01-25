@@ -60,8 +60,8 @@ class UserService extends BaseService
                     'email' => explode(' ', $user->email)[1],
                 ]);
             },
-            __('toast.user_reactivated_successfully'),
-            __('toast.failed_to_reactivate_user')
+            __('toast.user_restored_successfully'),
+            __('toast.failed_to_restore_user')
         );
     }
 }

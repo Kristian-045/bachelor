@@ -223,5 +223,11 @@
     "Do you really want to delete this sport field?": "Opravdu chcete toto sportovní hřiště smazat?",
     "This action cannot be undone.": "Tuto akci nelze vrátit zpět.",
     "Leave group": "Opustit skupinu",
-    "Do you really want leave this group?": "Opravdu chcete opustit tuto skupinu?"
+    "Do you really want leave this group?": "Opravdu chcete opustit tuto skupinu?",
+    "Restore account": "Obnovit účet",
+    "Guest information": "Informace o hostu",
+    "Access denied": "Přístup odepřen",
+    "You do not have permission to view guest details.": "Nemáte oprávnění zobrazit detaily hosta.",
+    "Edit guest": "Upravit hosta",
+    "Delete guest": "Odstranit hosta"
 }

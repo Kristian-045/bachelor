@@ -54,6 +54,8 @@ return [
     // UserService
     'user_deleted_successfully' => 'Uživatel byl úspěšně odstraněn',
     'failed_to_delete_user' => 'Nepodařilo se odstranit uživatele',
+    'user_restored_successfully' => 'Uživatel byl úspěšně obnoven.',
+    'failed_to_restore_user' => 'Nepodařilo se obnovit uživatele.',
 
     // SportFieldUnavailabilityService
     'sport_field_unavailability_created_successfully' => 'Nedostupnost sportoviště byla úspěšně vytvořena',
@@ -62,4 +64,13 @@ return [
     'failed_to_update_sport_field_unavailability' => 'Nepodařilo se aktualizovat nedostupnost sportoviště',
     'sport_field_unavailability_deleted_successfully' => 'Nedostupnost sportoviště byla úspěšně odstraněna',
     'failed_to_delete_sport_field_unavailability' => 'Nepodařilo se odstranit nedostupnost sportoviště',
+
+    //GuestService
+    'guest_created_successfully' => 'Host byl úspěšně vytvořen.',
+    'failed_to_create_guest' => 'Nepodařilo se vytvořit hosta.',
+    'guest_updated_successfully' => 'Host byl úspěšně upraven.',
+    'failed_to_update_guest' => 'Nepodařilo se upravit hosta.',
+    'guest_deleted_successfully' => 'Host byl úspěšně odstraněn.',
+    'failed_to_delete_guest' => 'Nepodařilo se odstranit hosta.',
+
 ];

@@ -1,12 +1,22 @@
 <?php
 
 use App\Models\Group;
+use App\Models\Guest;
+use App\Models\Reservation;
+use App\Models\SportField;
+use App\Models\User;
+use App\Services\GuestService;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 Volt::route('/', 'home')->name('home');
 
 Route::model('group', Group::class);
+Route::model('user', User::class);
+Route::model('sport_field', SportField::class);
+Route::model('reservation', Reservation::class);
+Route::model('guest', Guest::class);
+
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');
     Volt::route('{group}/show', 'group.view')->name('view')
@@ -36,20 +46,22 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
     //todo add can to create edit
     Volt::route('create', 'reservation.form')->name('create');
     Volt::route('{reservation}/edit', 'reservation.form')->name('edit');
-    Volt::route('my', 'reservation.my-reservations')->name('my-reservation')->middleware(['auth']);
+    Volt::route('my', 'reservation.my-reservations')->name('my-reservation')
+        ->middleware(['auth']);
 });
 
 Route::prefix('user')->name('user.')->group(function () {
-    Volt::route('/{user_id}/show', 'user.view')->name('view');
-    Volt::route('/{user}/edit-profile', 'user.profile-form')->name('view');
-
+    Volt::route('/{user}/show', 'user.view')->name('view')
+        ->withTrashed()
+        ->can('viewDetails,user');
 });
 
 Route::prefix('guest')->name('guest.')->group(function () {
-    Volt::route('{guest}/show', 'guest.view')->name('view');
+    Volt::route('{guest}/show', 'guest.view')->name('view')
+        ->can('viewDetails,guest');
 });
 
-Volt::route('test','test.test');
+Volt::route('test', 'test.test');
 
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';

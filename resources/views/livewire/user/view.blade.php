@@ -15,18 +15,17 @@ class extends Component {
     public User $user;
     public array $filters;
 
-    public function mount(string $user_id): void
+    public function mount(User $user): void
     {
-        $this->user = User::withTrashed()->findOrFail($user_id);
         $this->filters['reservation'] = [
             'filter' => [
                 'reservers' => [
-                    ['reserver_id' => $user_id, 'reserver_type' => User::class]
+                    ['reserver_id' => $user->id, 'reserver_type' => User::class]
                 ]
             ]];
         $this->filters['group-user'] = [
             'filter' => [
-                'user_id' => $this->user->id
+                'user_id' => $user->id
             ]];
     }
 
@@ -61,19 +60,31 @@ class extends Component {
         </div>
     </x-slot:sidebar>
     <x-slot:content>
-        @can('viewDetails',$user)
         <div class="grid box-padding gap-5 2xl:grid-cols-2 pt-2">
-            <x-card>
-                <flux:heading class="text-[20px] px-4">{{__('User reservations')}}</flux:heading>
-                <flux:separator class="mt-2"/>
-                <livewire:components.table.reservation-table :filter="$filters['reservation']"/>
-            </x-card>
-            <x-card>
-                <flux:heading class="text-[20px] px-4">{{__('User groups')}}</flux:heading>
-                <flux:separator class="mt-2"/>
-                <livewire:components.table.group-user-table :filter="$filters['group-user']"/>
-            </x-card>
+            @can('viewDetails',$user)
+                <x-card>
+                    <flux:heading class="text-[20px] px-4">{{__('User reservations')}}</flux:heading>
+                    <flux:separator class="mt-2"/>
+                    <livewire:components.table.reservation-table :filter="$filters['reservation']"/>
+                </x-card>
+                <x-card>
+                    <flux:heading class="text-[20px] px-4">{{__('User groups')}}</flux:heading>
+                    <flux:separator class="mt-2"/>
+                    <livewire:components.table.group-user-table :filter="$filters['group-user']"/>
+                </x-card>
+            @else
+                <x-card class="box-padding">
+                    <div class="text-center py-10">
+                        <flux:heading class="text-[18px]">
+                            {{ __('Access denied') }}
+                        </flux:heading>
+
+                        <p class="text-sm text-gray-500 mt-2">
+                            {{ __('You do not have permission to view user details.') }}
+                        </p>
+                    </div>
+                </x-card>
+            @endcan
         </div>
-        @endcan
     </x-slot:content>
 </div>
