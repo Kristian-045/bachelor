@@ -36,16 +36,17 @@ Route::prefix('group')->name('group.')->group(function () {
 Route::prefix('sport-field')->name('sport-field.')->group(function () {
     Volt::route('/', 'sport-field.view-all')->name('view-all');
     Volt::route('{sport_field}/show', 'sport-field.view')->name('view');
-    Volt::route('create', 'sport-field.form')->name('create');
-    Volt::route('{sport_field}/edit', 'sport-field.form')->name('edit');
+    Volt::route('create', 'sport-field.form')->name('create')
+        ->can('create', SportField::class);
+    Volt::route('{sport_field}/edit', 'sport-field.form')->name('edit')
+        ->can('update', 'sport_field');
 });
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('{reservation}/view', 'reservation.view')->name('view');
-
-    //todo add can to create edit
     Volt::route('create', 'reservation.form')->name('create');
-    Volt::route('{reservation}/edit', 'reservation.form')->name('edit');
+    Volt::route('{reservation}/edit', 'reservation.form')->name('edit')
+        ->can('edit', 'reservation');
     Volt::route('my', 'reservation.my-reservations')->name('my-reservation')
         ->middleware(['auth']);
 });
