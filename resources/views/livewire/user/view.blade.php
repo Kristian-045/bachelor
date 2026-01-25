@@ -61,6 +61,7 @@ class extends Component {
         </div>
     </x-slot:sidebar>
     <x-slot:content>
+        @can('viewDetails',$user)
         <div class="grid box-padding gap-5 2xl:grid-cols-2 pt-2">
             <x-card>
                 <flux:heading class="text-[20px] px-4">{{__('User reservations')}}</flux:heading>
@@ -73,6 +74,6 @@ class extends Component {
                 <livewire:components.table.group-user-table :filter="$filters['group-user']"/>
             </x-card>
         </div>
-
+        @endcan
     </x-slot:content>
 </div>

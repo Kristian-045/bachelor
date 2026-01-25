@@ -2,11 +2,18 @@
 
 namespace App\Policies;
 
-use App\Models\Reservation;
 use App\Models\User;
 
 class UserPolicy
 {
+    public function viewDetails(User $user, $detailUser): bool
+    {
+        if ($detailUser->id === $user->id) {
+            return true;
+        }
+        return $user->canPerform('manage', 'user');
+    }
+
     public function update(User $user, User $updatedUser): bool
     {
         if ($updatedUser->trashed()) {
@@ -17,7 +24,7 @@ class UserPolicy
             return true;
         }
 
-        return false;
+        return $user->canPerform('manage', 'user');
     }
 
     public function delete(User $user, User $deletedUser): bool
