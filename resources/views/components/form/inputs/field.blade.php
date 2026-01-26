@@ -68,5 +68,7 @@
         <x-form.section :section="$field"/>
     @elseif($field->component() === 'opening-hours-input')
         <x-form.inputs.opening-hours :field="$field"/>
+    @elseif($field->component() === 'group-select')
+        <x-form.inputs.group-select :field="$field"/>
     @endif
 @endif

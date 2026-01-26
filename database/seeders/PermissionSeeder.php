@@ -173,17 +173,17 @@ class PermissionSeeder extends Seeder
         ],
     ];
 
-    public static array $recurring_reservation_permissions = [
+    public static array $reservation_template_permissions = [
         [
             'name' => 'Manažovanie opakujúcich rezervácií',
-            'code' => 'manage_recurring_reservation_group',
+            'code' => 'manage_reservation_template_group',
             'action' => 'manage',
             'model' => 'recurring_reservation',
             'scope' => 'group',
         ],
         [
             'name' => 'Manažovanie opakujúcich rezervácií',
-            'code' => 'manage_recurring_reservation_global',
+            'code' => 'manage_reservation_template_global',
             'action' => 'manage',
             'model' => 'recurring_reservation',
             'scope' => 'global',
@@ -209,7 +209,7 @@ class PermissionSeeder extends Seeder
             self::$reservation_permissions,
             self::$capacity_reservation_permissions,
             self::$unavailability_permissions,
-            self::$recurring_reservation_permissions,
+            self::$reservation_template_permissions,
             self::$user_permissions,
             self::$sport_field_permissions,
             self::$permissions_permissions,

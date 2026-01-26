@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Data\ReservationType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,7 @@ class ReservationTemplate extends Model
 
     protected $casts = [
         'days_of_week' => 'array',
+        'type'=>ReservationType::class,
     ];
 
     public function reserver(): MorphTo

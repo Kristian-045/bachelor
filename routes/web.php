@@ -52,6 +52,11 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
         ->middleware(['auth']);
 });
 
+Route::prefix('reservation-template')->name('reservation-template.')->group(function () {
+    Volt::route('create', 'reservation-template.form')->name('create');
+    Volt::route('{reservation_template}/edit', 'reservation-template.form')->name('edit');
+});
+
 Route::prefix('user')->name('user.')->group(function () {
     Volt::route('/{user}/show', 'user.view')->name('view')
         ->withTrashed()

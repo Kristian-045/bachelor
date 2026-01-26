@@ -229,5 +229,19 @@
     "Access denied": "Přístup odepřen",
     "You do not have permission to view guest details.": "Nemáte oprávnění zobrazit detaily hosta.",
     "Edit guest": "Upravit hosta",
-    "Delete guest": "Odstranit hosta"
+    "Delete guest": "Odstranit hosta",
+    "From date": "Od data",
+    "Until date": "do data",
+    "Select days of week": "Vyberte dny v týdnu",
+    "from date": "od data",
+    "until date": "do data",
+    "days of week": "dny v týdnu",
+    "active": "aktivní",
+    "Mon": "Po",
+    "Tue": "Út",
+    "Wed": "St",
+    "Thu": "Čt",
+    "Fri": "Pá",
+    "Sat": "So",
+    "Sun": "Ne"
 }

@@ -39,6 +39,14 @@ return [
     'failed_to_delete_reservation' => 'Nepodařilo se odstranit rezervaci',
     'failed_to_updated_reservation' => 'Nepodařilo se aktualizovat rezervaci',
 
+    // ReservationTemplateService
+    'reservation_template_created_successfully' => 'Opakovaná rezervace byla úspěšně vytvořena.',
+    'failed_to_create_reservation_template' => 'Opakovanou rezervaci se nepodařilo vytvořit.',
+    'reservation_template_updated_successfully' => 'Opakovaná rezervace byla úspěšně aktualizována.',
+    'failed_to_updated_reservation_template' => 'Opakovanou rezervaci se nepodařilo aktualizovat.',
+    'reservation_template_deleted_successfully' => 'Opakovaná rezervace byla úspěšně odstraněna.',
+    'failed_to_delete_reservation_template' => 'Opakovanou rezervaci se nepodařilo odstranit.',
+
     // SportFieldService
     'sport_field_created_successfully' => 'Sportoviště bylo úspěšně vytvořeno',
     'failed_to_create_sport_field' => 'Nepodařilo se vytvořit sportoviště',

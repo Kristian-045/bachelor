@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Data\ReservationType;
 use App\Models\ReservationTemplate;
 use App\Models\SportField;
 use Carbon\Carbon;
@@ -26,16 +27,10 @@ class ReservationTemplateFactory extends Factory
             'sport_field_id' => SportField::inRandomOrder()->first()->id,
             'start_time' => $start,
             'end_time' => $end,
-            'days_of_week' => [
-                $this->faker->boolean(),
-                $this->faker->boolean(),
-                $this->faker->boolean(),
-                $this->faker->boolean(),
-                $this->faker->boolean(),
-                $this->faker->boolean(),
-                $this->faker->boolean(),
-            ],
-            'is_active' => $this->faker->boolean(),
+            'from_date' => $this->faker->dateTimeBetween('-1 month', 'now')->format('Y-m-d'),
+            'until_date' => $this->faker->dateTimeBetween('now', '+1 month')->format('Y-m-d'),
+            'type' => $this->faker->randomElement(ReservationType::cases())->value,
+            'days_of_week' => array_map(fn() => $this->faker->boolean(), range(1, 7)),
         ];
     }
 }

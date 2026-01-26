@@ -11,12 +11,23 @@ class ValidateMinMaxReservationDuration
 {
     public function __invoke(Validator $validator): void
     {
+
+   $data = $validator->getData()['reservation_data'] ?? [];
+        if (!isset(
+            $data['sport_field_id'],
+            $data['date'],
+            $data['start_time'],
+            $data['end_time'],
+            $data['type']
+        )) {
+            return;
+        }
         $data = $validator->getData()['reservation_data'] ?? [];
 
         if (ReservationType::from($data['type']) === ReservationType::Unavailability) {
             return;
         }
-        
+
         $start = Carbon::parse($data['date'] . ' ' . $data['start_time']);
         $end = Carbon::parse($data['date'] . ' ' . $data['end_time']);
 

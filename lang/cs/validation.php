@@ -171,4 +171,7 @@ return [
     'sport_field_closed' => 'Športové ihrisko je zatvorené.',
     'reservation_duration_too_short' => 'Délka rezervace musí být alespoň :minutes minut.',
     'reservation_duration_too_long' => 'Délka rezervace nesmí přesáhnout :minutes minut.',
+
+    'days_of_week_required' => 'Musí být vybrán alespoň jeden den.',
+    'until_date_after_or_equal' => 'Datum do musí být stejné nebo pozdější než datum od.',
 ];
