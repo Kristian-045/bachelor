@@ -14,7 +14,7 @@
 @endphp
 
 <flux:navbar class="box-padding justify-between block! sm:flex! sticky top-0 bg-white dark:bg-zinc-800 z-10
-shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600"
+shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-0! h-[64px]"
              x-data="{ open: false }">
     <div class="sm:hidden flex justify-between w-full relative z-10 bg-white dark:bg-zinc-800 ">
         <a href="{{ route('home') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse">
