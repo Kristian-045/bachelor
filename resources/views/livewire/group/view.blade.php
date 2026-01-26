@@ -26,6 +26,9 @@ class extends Component {
             @can('showCreate',  [\App\Models\Reservation::class, ['reserver_id' => $group->id, 'reserver_type' => Group::class]])
                 <livewire:components.reservation.open-reservation-form-button/>
             @endcan
+            <livewire:components.reservation-template.form-modal
+                :reserver_id="$group->id"
+                :reserver_type="\App\Models\Group::class"/>
             @can('update', $group)
                 <flux:button href="{{route('group.edit',$group)}}" wire:navigate>
                     {{__('Edit group')}}
@@ -34,7 +37,6 @@ class extends Component {
             @can('delete', $group)
                 <livewire:components.group.delete-group-btn :group="$group"/>
             @endcan
-{{--        inside component is @isset on group_user --}}
             <livewire:components.group.leave-group :group="$group"/>
 
             @can('manage_users',$group)

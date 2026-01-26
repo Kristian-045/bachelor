@@ -123,6 +123,7 @@ new class extends Component {
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation-template');
 
+        unset($this->reservation_data['days_of_week']);
         if ($this->default_values !== null) {
             $this->reservation_data = array_merge($this->reservation_data, $this->default_values);
         }
