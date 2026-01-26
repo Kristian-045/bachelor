@@ -7,7 +7,6 @@ use App\Models\Group;
 use App\Models\Permission;
 use App\Models\Role;
 use Gate;
-use Illuminate\Support\Facades\DB;
 
 class RoleService extends BaseService
 {

@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Data\ActionResult;
 use App\Models\Guest;
 use Gate;
-use Livewire\Volt\Contracts\Action;
 
 class GuestService extends BaseService
 {

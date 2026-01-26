@@ -31,7 +31,7 @@ class GroupUserService extends BaseService
             ->mapWithKeys(fn($id) => [$id => ['role_id' => $default_role_id]])
             ->toArray();
         return self::tryAction(
-            function () use ($group, $users, $users_ids) {
+            static function () use ($group, $users) {
                 $group->users()->syncWithoutDetaching($users);
                 event(new GroupMembersAdded($group, $users));
             },

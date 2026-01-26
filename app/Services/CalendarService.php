@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Data\ReservationType;
-use App\Models\SportField;
 use App\Queries\ReservationQuery;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
@@ -112,7 +111,7 @@ class CalendarService
         }
     }
 
-    private function setColumnCount(&$reservations, $cols, $start, $end): void
+    private function setColumnCount($reservations, $cols, $start, $end): void
     {
         for ($i = $start; $i < $end; $i++) {
             $reservations->get($i)->column_count = $cols;

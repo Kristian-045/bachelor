@@ -7,6 +7,7 @@ use App\Data\SettingType;
 use App\Models\Setting;
 use Cache;
 use Carbon\Carbon;
+use DateTimeInterface;
 use Gate;
 
 class SettingService extends BaseService
@@ -78,12 +79,12 @@ class SettingService extends BaseService
         }
 
         return self::tryAction(
-            static function () use ($key, $value, $type, $setting) {
+            static function () use ($value, $type, $setting) {
 
 
                 // Convert value to string if needed
                 $valueToStore = match ($type) {
-                    SettingType::DATE => $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value,
+                    SettingType::DATE => $value instanceof DateTimeInterface ? $value->format('Y-m-d') : $value,
                     SettingType::BOOL => $value ? '1' : '0',
                     default => (string)$value,
                 };

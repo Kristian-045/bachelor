@@ -35,7 +35,7 @@ abstract class BaseService
     ): ActionResult
     {
         return self::tryAction(
-            function () use ($callback) {
+            static function () use ($callback) {
                 return DB::transaction($callback);
             },
             $success,
