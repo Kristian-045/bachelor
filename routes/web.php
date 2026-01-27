@@ -75,5 +75,47 @@ Route::prefix('setting')->name('setting.')->group(function () {
 
 Volt::route('test', 'test.test');
 
+
+/*
+ * for testing
+ * */
+
+// Route 1: The "Locker"
+Route::get('/lock', function () {
+    return DB::transaction(function () {
+        echo "[" . now()->format('H:i:s') . "] Request 1: Attempting to get lock...<br>";
+
+        // This grabs the "Key" for SportField #1
+        $field = SportField::where('id', 1)->lockForUpdate()->first();
+
+        echo "[" . now()->format('H:i:s') . "] Request 1: Lock ACQUIRED. Holding for 10 seconds...<br>";
+
+        sleep(10); // Simulating a heavy generation process
+
+        echo "[" . now()->format('H:i:s') . "] Request 1: Done! Releasing lock now.";
+        return;
+    });
+});
+
+
+// Route 2: The "Waiter"
+Route::get('/check', function () {
+    return DB::transaction(function () {
+        echo "[" . now()->format('H:i:s') . "] Request 2: Attempting to get lock...<br>";
+
+        // This will PAUSE here if Request 1 is still running
+        $field = SportField::where('id', 1)->lockForUpdate()->first();
+
+        echo "[" . now()->format('H:i:s') . "] Request 2: Lock ACQUIRED! I can now safely check overlaps.";
+        return;
+    });
+});
+
+
+Route::get('/sleep', function () {
+    sleep(10); // Simulating a heavy generation process
+});
+
+
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
