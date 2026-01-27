@@ -77,13 +77,13 @@ new class extends Component {
                 FormSection::make([
                     GroupSelect::make('reservation_data.days_of_week', __('Select days of week'))
                         ->options([
-                            ['value' => 0, 'label' => __('Mon')],
-                            ['value' => 1, 'label' => __('Tue')],
-                            ['value' => 2, 'label' => __('Wed')],
-                            ['value' => 3, 'label' => __('Thu')],
-                            ['value' => 4, 'label' => __('Fri')],
-                            ['value' => 5, 'label' => __('Sat')],
-                            ['value' => 6, 'label' => __('Sun')],
+                            ['value' => 1, 'label' => __('Mon')],
+                            ['value' => 2, 'label' => __('Tue')],
+                            ['value' => 3, 'label' => __('Wed')],
+                            ['value' => 4, 'label' => __('Thu')],
+                            ['value' => 5, 'label' => __('Fri')],
+                            ['value' => 6, 'label' => __('Sat')],
+                            ['value' => 0, 'label' => __('Sun')],
                         ])
                         ->optionValue('value')
                         ->optionLabel('label')

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Http\Requests\Traits\HasReservationValidation;
 use App\Http\Requests\Validators\ValidateMinMaxReservationDuration;
 use App\Http\Requests\Validators\ValidateOpeningHours;
+use App\Http\Requests\Validators\ValidateTemplateOpeningHours;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ReservationTemplateRequest extends FormRequest
@@ -68,10 +69,7 @@ class ReservationTemplateRequest extends FormRequest
     public function after(): array
     {
         return [
-            // Note: ValidateTimeAvailable might not apply to templates
-            // as they don't check against existing reservations at validation time
-            new ValidateOpeningHours,
-            new ValidateMinMaxReservationDuration
+            new ValidateTemplateOpeningHours,
         ];
     }
 }

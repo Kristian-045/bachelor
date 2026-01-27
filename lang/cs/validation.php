@@ -174,4 +174,8 @@ return [
 
     'days_of_week_required' => 'Musí být vybrán alespoň jeden den.',
     'until_date_after_or_equal' => 'Datum do musí být stejné nebo pozdější než datum od.',
+
+    'sport_field_closed_on_days' => 'Sportoviště je v následujících dnech zavřené: :days.',
+    'sport_field_hours_conflict_start' => 'V den :day musí být čas začátku nejdříve od :open.',
+    'sport_field_hours_conflict_end' => 'V den :day musí být čas konce nejpozději do :close.',
 ];
