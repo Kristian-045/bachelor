@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Data\ActionResult;
 use App\Data\ReservationStatus;
 use App\Data\ReservationType;
+use App\Models\Group;
 use App\Models\ReservationTemplate;
+use App\Models\User;
 use Gate;
 
 class ReservationTemplateService extends BaseService
@@ -51,5 +53,39 @@ class ReservationTemplateService extends BaseService
             __('toast.failed_to_delete_reservation_template')
         );
     }
+
+
+    public static function getReserverOptions(): array
+    {
+        if (!auth()->check()) {
+            return [];
+        }
+
+        $user = auth()->user();
+        $reservers = [];
+        $can_manage_global = $user->canPerform('manage','reservation_template');
+        if ($can_manage_global) {
+            $reservers[] = [
+                'id' => $user->id . ':' . User::class,
+                'name' => __('You') . ' - ' . $user->name
+            ];
+        }
+
+        $groups = $can_manage_global
+            ? Group::all()
+            : $user->roles()
+                ->whereHas('permissions', fn($query) => $query->where('code', 'manage_reservation_template_group'))
+                ->with('group')
+                ->get()
+                ->pluck('group');
+
+        $groupOptions = $groups->map(fn($group) => [
+            'id' => $group->id . ':' . Group::class,
+            'name' => __('Group') . ' - ' . $group->name
+        ])->toArray();
+
+        return array_merge($reservers, $groupOptions);
+    }
+
 
 }

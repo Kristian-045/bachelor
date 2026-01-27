@@ -38,7 +38,7 @@ new class extends Component {
 <div class="contents">
     @can('showCreate',[ReservationTemplate::class, $reservation_template])
         <x-mary-modal wire:model="modal" without-trap-focus
-                      box-class="md:w-[1000px] max-w-200!">
+                      box-class="md:w-[1000px] max-w-200! max-h-[90vh]">
             <livewire:reservation-template.form :default_values="$reservation_template"/>
         </x-mary-modal>
         <flux:button @click="$wire.modal=true">

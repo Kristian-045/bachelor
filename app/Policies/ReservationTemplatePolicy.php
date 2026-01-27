@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Data\ReservationType;
 use App\Models\Group;
 use App\Models\ReservationTemplate;
 use App\Models\User;
@@ -15,32 +16,82 @@ class ReservationTemplatePolicy
 
     public function showCreate(User $user, array $data): bool
     {
-        return $this->canManageTemplate($user, $data);
+        if (!$this->canManageTemplate($user, $data)) {
+            return false;
+        }
+
+        return $this->checkTypePolicy('create', $user, $data);
     }
 
     public function create(User $user, array $data): bool
     {
+        if (!$this->canManageTemplate($user, $data)) {
+            return false;
+        }
 
-        return $this->canManageTemplate($user, $data);
+        return $this->checkTypePolicy('create', $user, $data);
     }
 
     public function update(User $user, ReservationTemplate $template): bool
     {
-        return $user->canPerform('manage', 'reservation_template');
+        if (!$user->canPerform('manage', 'reservation_template')) {
+            return false;
+        }
+
+        return $this->checkTypePolicy('update', $user, $template);
     }
 
     public function delete(User $user, ReservationTemplate $template): bool
     {
-        return $user->canPerform('manage', 'reservation_template');
+        if (!$user->canPerform('manage', 'reservation_template')) {
+            return false;
+        }
+
+        return $this->checkTypePolicy('delete', $user, $template);
+    }
+
+    /**
+     * Checks type-specific policy if template has a type.
+     */
+    private function checkTypePolicy(
+        string                     $action,
+        User                       $user,
+        ReservationTemplate|array  $template
+    ): bool {
+        $templateData = $template instanceof ReservationTemplate
+            ? $template->toArray()
+            : $template;
+
+        if (empty($templateData['type'])) {
+            return true; // no type = allow
+        }
+
+        $typeEnum = ReservationType::from($templateData['type']);
+
+        if (!$policyClass = $typeEnum->policyClass()) {
+            return true; // no policy = allow
+        }
+
+        $policy = app($policyClass);
+
+        if (!method_exists($policy, $action)) {
+            return true; // policy exists but doesn't restrict this action
+        }
+
+        return $policy->{$action}($user, $template);
     }
 
     private function canManageTemplate(User $user, array $data): bool
     {
         $group = null;
-        if (isset($data['reserver_type'], $data['reserver_id'])
-            && $data['reserver_type'] === Group::class) {
+
+        if (
+            isset($data['reserver_type'], $data['reserver_id']) &&
+            $data['reserver_type'] === Group::class
+        ) {
             $group = Group::find($data['reserver_id']);
         }
+
         return $user->canPerform('manage', 'reservation_template', $group);
     }
 }

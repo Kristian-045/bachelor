@@ -7,9 +7,11 @@ use App\Data\ReservationType;
 use App\Form\FormSection;
 use App\Form\Inputs\Select;
 use App\Form\Inputs\TextInput;
+use App\Models\ReservationTemplate;
 use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationService;
+use App\Services\ReservationTemplateService;
 use App\Services\TimeService;
 use Carbon\Carbon;
 
@@ -130,10 +132,17 @@ trait HasReservationForm
      */
     protected function setReserverOptions(): void
     {
-        $this->options['reservers'] = ReservationService::getReserverOptions();
+        if ($this->isTemplate()) {
+            $this->options['reservers'] = ReservationTemplateService::getReserverOptions();
+        } else {
+            $this->options['reservers'] = ReservationService::getReserverOptions();
+        }
 
-        $this->reservation_data['reserver_id'] ??= auth()->id();
-        $this->reservation_data['reserver_type'] ??= User::class;
+        if (count($this->options['reservers']) > 1) {
+            [$id,$type] = explode(':',$this->options['reservers'][0]['id']);
+            $this->reservation_data['reserver_id'] ??= $id;
+            $this->reservation_data['reserver_type'] ??= $type;
+        }
 
         $this->reservation_data['reserver'] =
             "{$this->reservation_data['reserver_id']}:{$this->reservation_data['reserver_type']}";
