@@ -126,7 +126,7 @@ new class extends Component {
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation-template');
 
-        if ($result->status = 'success') {
+        if ($result->data instanceof ReservationTemplate) {
             $message_from_generation = ReservationTemplateService::generate($result->data);
             $this->toast(...$message_from_generation->toToast());
             $this->dispatch('calendar-refresh');
