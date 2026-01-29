@@ -27,6 +27,9 @@ class extends Component {
             <livewire:components.reservation.open-reservation-form-button/>
             <livewire:components.reservation-template.form-modal
                 :sport_field_id="$sport_field->id"/>
+            <livewire:components.reservation-template.manage-templates
+                :filter="['filter'=>['sport_fields'=> [$sport_field->id]]]"/>
+
             @can('update', SportField::class)
                 <flux:button href="{{route('sport-field.edit',$sport_field)}}">
                     {{__('Edit group information')}}

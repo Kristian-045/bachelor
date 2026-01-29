@@ -1,0 +1,161 @@
+<?php
+
+use App\Models\Reservation;
+use App\Models\ReservationTemplate;
+use App\Queries\ReservationTemplateQuery;
+use App\Services\ReservationTemplateService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Livewire\Volt\Component;
+use Livewire\WithPagination;
+use Mary\Traits\Toast;
+
+new class extends Component {
+    use WithPagination, Toast;
+
+    public array $filter = [];
+    public array $headers = [];
+    public array $sortBy = ['column' => 'created_at', 'direction' => 'desc'];
+
+    public function mount($filter): void
+    {
+        $this->headers = [
+            ['key' => 'id', 'label' => '#', 'hidden' => true],
+            ['key' => 'from_date', 'label' => __('From date')],
+            ['key' => 'until_date', 'label' => __('Until date')],
+            ['key' => 'generated_until_date', 'label' => __('Generated until')],
+            ['key' => 'reserver_name', 'label' => __('Reservation data'), 'sortable' => false],
+        ];
+    }
+
+    public function with(): array
+    {
+        return [
+            'query' => (new ReservationTemplateQuery())
+                ->query($this->filter)
+                ->orderBy(...array_values($this->sortBy))
+                ->paginate(
+                    perPage: 7,
+                )
+        ];
+    }
+
+    public function delete(ReservationTemplate $template, bool $with_reservations = false): void
+    {
+        $result = $with_reservations
+            ? ReservationTemplateService::deleteWithReservations($template)
+            : ReservationTemplateService::delete($template);
+
+        $this->toast(...$result->toToast());
+    }
+
+}
+?>
+<div>
+    <x-mary-table
+        :headers="$headers"
+        :sort-by="$sortBy"
+        :rows="$query"
+        show-empty-text
+        :empty-text="__('No records found').'.'"
+        with-pagination>
+
+        @scope('cell_from_date', $template)
+        {{ $template->from_date_formatted }}
+        @endscope
+
+        @scope('cell_until_date', $template)
+        {{ $template->until_date_formatted }}
+        @endscope
+
+        @scope('cell_generated_until_date', $template)
+        {{ $template->generated_until_date_formatted }}
+        @endscope
+
+        @scope('actions', $template)
+        <flux:dropdown>
+            <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+            <flux:menu>
+
+                @can('delete',$template)
+                    <flux:menu.item href="#" wire:click="delete({{$template->id}})"
+                                    icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+                    <flux:menu.item href="#" wire:click="delete({{$template->id}}, true)"
+                                    icon="trash" variant="danger">{{__('Delete with reservations')}}</flux:menu.item>
+                @endcan
+            </flux:menu>
+        </flux:dropdown>
+        @endscope
+
+        @scope('cell_reserver_name', $template)
+        <flux:dropdown position="left" align="center">
+            <flux:button icon:trailing="chevron-down">{{__('Details')}}</flux:button>
+            <flux:menu>
+                <flux:menu.group>
+                    <flux:menu.item :href="$template->reserver_link"
+                        @class(['pointer-events-none'=> method_exists($template->reserver, 'trashed') && $template->reserver->trashed()])>
+                        <div class="flex items-center gap-3 ">
+                            <flux:icon.user class="w-5 h-5"/>
+                            <div>
+                                <div class="flex flex-wrap gap-2">
+                                    <flux:heading size="md" class="font-semibold leading-tight">
+                                        {{ $template->reserver->name }}
+                                    </flux:heading>
+                                    @if(method_exists($template->reserver, 'trashed') && $template->reserver->trashed())
+                                        <flux:text>({{__('deleted')}})</flux:text>
+                                    @endif
+                                </div>
+
+                                <flux:text size="sm" class=" mt-0.5">
+                                    {{ __($template->reserver_type_name )}}
+                                </flux:text>
+                            </div>
+                        </div>
+                    </flux:menu.item>
+                </flux:menu.group>
+
+                <flux:menu.group>
+                    <flux:menu.item class="gap-3" :href="route('sport-field.view',$template->sportField)">
+                        <flux:icon.map-pin class="w-5 h-5"/>
+                        {{ $template->sportField->name }}
+                    </flux:menu.item>
+
+                    <flux:menu.item class="gap-3 pointer-events-none">
+                        <flux:icon.clock class="w-5 h-5"/>
+                        {{ $template->start_time->format('H:i') }} – {{ $template->end_time->format('H:i') }}
+                    </flux:menu.item>
+                </flux:menu.group>
+                <flux:menu.group>
+                    <flux:menu.item class="gap-3 pointer-events-none">
+                        <flux:icon.calendar class="w-5 h-5"/>
+                        <div class="flex flex-col">
+                            <flux:text size="sm" class="">{{ __('Repeats on') }}</flux:text>
+                            <flux:text size="md" class="font-medium">{{ $template->days_of_week_formatted }}</flux:text>
+                        </div>
+                    </flux:menu.item>
+                    <flux:menu.item class="gap-3 pointer-events-none">
+                        <flux:icon.information-circle class="w-5 h-5"/>
+                        <div class="flex flex-col">
+                            <flux:text size="sm" class="">{{ __('Reservation type') }}</flux:text>
+                            <flux:text size="md"
+                                       class="font-medium">{{ __('reservation_'.$template->type->value) }}</flux:text>
+                        </div>
+                    </flux:menu.item>
+
+                    @foreach(($template->expansion?->attributes??[]) as $key => $value)
+                        <flux:menu.item class="gap-3 pointer-events-none">
+                            <flux:icon.information-circle class="w-5 h-5"/>
+                            <div class="flex flex-col">
+                                <flux:text size="sm" class="">{{ __(ucfirst($key)) }}</flux:text>
+                                <flux:text size="md"
+                                           class="font-medium">{{ $value }}</flux:text>
+                            </div>
+                        </flux:menu.item>
+                    @endforeach
+
+                </flux:menu.group>
+            </flux:menu>
+        </flux:dropdown>
+        @endscope
+    </x-mary-table>
+</div>

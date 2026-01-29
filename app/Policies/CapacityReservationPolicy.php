@@ -2,12 +2,10 @@
 
 namespace App\Policies;
 
-use App\Data\ActionResult;
+use App\Models\BaseReservation;
 use App\Models\CapacityReservation;
 use App\Models\Group;
-use App\Models\Reservation;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 
 class CapacityReservationPolicy
 {
@@ -17,17 +15,17 @@ class CapacityReservationPolicy
         return $this->canManageCapacityReservation($user, $data);
     }
 
-    public function edit(?User $user, Reservation $reservation): bool
+    public function edit(?User $user, BaseReservation $reservation): bool
     {
         return $this->canManageCapacityReservation($user, $reservation->toArray());
     }
 
-    public function update(?User $user, array $updatedData, Reservation $oldReservation): bool
+    public function update(?User $user, array $updatedData, BaseReservation $oldReservation): bool
     {
         return $this->canManageCapacityReservation($user, $updatedData);
     }
 
-    public function delete(?User $user, Reservation $reservation): bool
+    public function delete(?User $user, BaseReservation $reservation): bool
     {
         return $this->canManageCapacityReservation($user, $reservation->toArray());
     }

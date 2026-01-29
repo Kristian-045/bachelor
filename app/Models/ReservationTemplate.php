@@ -2,60 +2,76 @@
 
 namespace App\Models;
 
-use App\Data\ReservationType;
-use Illuminate\Database\Eloquent\Builder;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-class ReservationTemplate extends Model
+class ReservationTemplate extends BaseReservation
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
 
-    protected $casts = [
-        'days_of_week' => 'array',
-        'type' => ReservationType::class,
-        'from_date' => 'date',
-        'until_date' => 'date',
-        'generated_until_date' => 'date',
-    ];
-
-    public function reserver(): MorphTo
+    protected function casts(): array
     {
-        return $this->morphTo();
+        return array_merge(parent::casts(), [
+            'days_of_week' => 'array',
+            'from_date' => 'date',
+            'until_date' => 'date',
+            'generated_until_date' => 'date',
+            'start_time' => 'datetime:H:i',
+            'end_time' => 'datetime:H:i',
+        ]);
     }
 
-    public function createdBy(): BelongsTo
+    public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function sportField(): BelongsTo
-    {
-        return $this->belongsTo(SportField::class);
-    }
-
     public function reservations(): HasMany
     {
-        return $this->hasMany(Reservation::class);
+        return $this->hasMany(Reservation::class, 'template_id');
     }
 
-    /* =======================
-     | Extensions
-     ======================= */
 
-    public function capacity(): HasOne
+    protected function untilDateFormatted(): Attribute
     {
-        return $this->hasOne(CapacityReservation::class);
+        return Attribute::make(
+            get: fn() => $this->until_date?->format('d.m.Y') ?? '-'
+        );
     }
 
-    public function unavailability(): HasOne
+    protected function fromDateFormatted(): Attribute
     {
-        return $this->hasOne(Unavailability::class);
+        return Attribute::make(
+            get: fn() => $this->from_date?->format('d.m.Y') ?? '-'
+        );
     }
+
+    protected function generatedUntilDateFormatted(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->generated_until_date?->format('d.m.Y') ?? '-'
+        );
+    }
+
+    protected function daysOfWeekFormatted(): Attribute
+{
+    return Attribute::make(
+        get: function () {
+            if (empty($this->days_of_week)) {
+                return '-';
+            }
+
+            return collect($this->days_of_week)
+                ->map(fn($day) => (int)$day)
+                ->sort()
+                ->map(fn($day) => __(Carbon::now()->dayOfWeek($day)->shortDayName))
+                ->values()
+                ->implode(', ');
+        }
+    );
+}
 }

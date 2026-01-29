@@ -110,8 +110,8 @@ class ReservationTemplateService extends BaseService
                         'reserver_type' => $template->reserver_type,
                         'reserver_id' => $template->reserver_id,
                         'type' => $template->type,
-                        'start_time' => Carbon::parse("$date $template->start_time"),
-                        'end_time' => Carbon::parse("$date $template->end_time"),
+                        'start_time' => Carbon::parse("$date {$template->start_time->format('H:i:s')}"),
+                        'end_time' => Carbon::parse("$date {$template->end_time->format('H:i:s')}"),
                         'status' => ReservationStatus::Confirmed,
                         'created_at' => $insertTimestamp,
                         'updated_at' => $insertTimestamp,
@@ -214,7 +214,6 @@ class ReservationTemplateService extends BaseService
                 $dates[] = $date->format('Y-m-d');
             }
         }
-
         return $dates;
     }
 

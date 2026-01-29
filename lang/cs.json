@@ -231,7 +231,7 @@
     "Edit guest": "Upravit hosta",
     "Delete guest": "Odstranit hosta",
     "From date": "Od data",
-    "Until date": "do data",
+    "Until date": "Do data",
     "Select days of week": "Vyberte dny v týdnu",
     "from date": "od data",
     "until date": "do data",
@@ -244,5 +244,10 @@
     "Fri": "Pá",
     "Sat": "So",
     "Sun": "Ne",
-    "Create reservation template": "Vytvořit opakujíci rezervace"
+    "Create reservation template": "Vytvořit opakujíci rezervace",
+    "Manage reservation templates": "Správa opakujúcich rezervací",
+    "Repeats on": "Opakuje se ve dnech",
+    "Last time Generated": "Naposledy vygenerováno",
+    "Reservation data": "Data rezervace",
+    "Generated until": "Vygenerováno do"
 }

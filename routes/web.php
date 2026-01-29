@@ -76,5 +76,7 @@ Route::prefix('setting')->name('setting.')->group(function () {
         ->can('viewAny', Setting::class);
 });
 
+Volt::route('test/','components.table.reservation-template-table');
+
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
