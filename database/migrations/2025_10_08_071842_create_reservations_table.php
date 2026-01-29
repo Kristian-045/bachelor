@@ -24,7 +24,7 @@ return new class extends Migration {
             $table->string('token', 100)->unique()->nullable();
             $table->timestamps();
 
-            $table->index(['field_id', 'start_datetime', 'end_datetime']);
+            $table->index(['field_id', 'start_date', 'end_date']);
         });
     }
 
