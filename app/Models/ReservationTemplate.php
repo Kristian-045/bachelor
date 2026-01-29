@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use App\Data\ReservationType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class ReservationTemplate extends Model
@@ -16,7 +19,10 @@ class ReservationTemplate extends Model
 
     protected $casts = [
         'days_of_week' => 'array',
-        'type'=>ReservationType::class,
+        'type' => ReservationType::class,
+        'from_date' => 'date',
+        'until_date' => 'date',
+        'generated_until_date' => 'date',
     ];
 
     public function reserver(): MorphTo
@@ -32,5 +38,24 @@ class ReservationTemplate extends Model
     public function sportField(): BelongsTo
     {
         return $this->belongsTo(SportField::class);
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
+    /* =======================
+     | Extensions
+     ======================= */
+
+    public function capacity(): HasOne
+    {
+        return $this->hasOne(CapacityReservation::class);
+    }
+
+    public function unavailability(): HasOne
+    {
+        return $this->hasOne(Unavailability::class);
     }
 }

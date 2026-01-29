@@ -21,6 +21,7 @@ return new class extends Migration {
             $table->time('end_time');
             $table->json('days_of_week');
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->date('generated_until_date')->nullable();
             $table->timestamps();
         });
     }

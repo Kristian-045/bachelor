@@ -32,9 +32,9 @@ class SettingService extends BaseService
         $type = Setting::where('key', $key)->value('value_type');
 
         return match ($type) {
-            SettingType::DATE->value => Carbon::parse($value),
-            SettingType::BOOL->value => (bool)$value,
-            SettingType::INT->value => (int)$value,
+            SettingType::DATE => Carbon::parse($value),
+            SettingType::BOOL => (bool)$value,
+            SettingType::INT => (int)$value,
             default => $value,
         };
     }
@@ -67,7 +67,6 @@ class SettingService extends BaseService
         };
 
         if (!$isValid) {
-
             $typeMessages = [
                 SettingType::DATE->value => __('toast.value_must_be_date'),
                 SettingType::BOOL->value => __('toast.value_must_be_boolean'),

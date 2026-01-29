@@ -45,7 +45,6 @@ class UserService extends BaseService
 
     public static function restore(User $user): ActionResult
     {
-        //todo
         if (Gate::denies('restore', $user)) {
             if (!$user->trashed()) {
                 return ActionResult::warning(__('toast.user_not_deactivated'));

@@ -108,7 +108,7 @@ trait HasReservationValidation
                 __('Pole :attribute je povinné, když :other je :value.', [
                     'value' => $capacityLabel,
                 ]),
-            'reservation_data.type_data.max_capacity.required_if' =>
+            'reservation_data.type_data.max_people.required_if' =>
                 __('Pole :attribute je povinné, když :other je :value.', [
                     'value' => $capacityLabel,
                 ]),

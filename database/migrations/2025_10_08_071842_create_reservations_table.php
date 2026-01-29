@@ -23,6 +23,8 @@ return new class extends Migration {
             $table->decimal('total_cost', 8, 2)->default(0);
             $table->string('token', 100)->unique()->nullable();
             $table->timestamps();
+
+            $table->index(['field_id', 'start_datetime', 'end_datetime']);
         });
     }
 

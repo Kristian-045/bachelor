@@ -6,13 +6,18 @@ use App\Data\ActionResult;
 use App\Data\ReservationStatus;
 use App\Data\ReservationType;
 use App\Models\Group;
+use App\Models\Reservation;
 use App\Models\ReservationTemplate;
+use App\Models\SportField;
 use App\Models\User;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Gate;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class ReservationTemplateService extends BaseService
 {
-    //todo when to make them generate reservation
     public static function create(array $data): ActionResult
     {
         if (Gate::denies('create', [ReservationTemplate::class, $data])) {
@@ -20,40 +25,198 @@ class ReservationTemplateService extends BaseService
         }
 
         return self::tryTransactionalAction(
-            static fn() => ReservationTemplate::create($data),
+            static function () use ($data) {
+                $template = ReservationTemplate::create($data);
+                $type = ReservationType::from($data['type']);
+                $type->service()?->create($template, $data['type_data'] ?? []);
+                return $template;
+            },
             __('toast.reservation_template_created_successfully'),
             __('toast.failed_to_create_reservation_template')
         );
     }
 
-    public static function update(ReservationTemplate $reservation, $data): ActionResult
+    public static function updateDates(ReservationTemplate $template, $data): ActionResult
     {
-        if (Gate::denies('update', [ReservationTemplate::class, $reservation, $data])) {
+        if (Gate::denies('update', [ReservationTemplate::class, $template, $data])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryTransactionalAction(
-            static function () use ($data, $reservation) {
-                $reservation->update($data);
+            static function () use ($data, $template) {
+                $template->update($data);
             },
             __('toast.reservation_template_updated_successfully'),
             __('toast.failed_to_updated_reservation_template')
         );
     }
 
-    public static function delete(ReservationTemplate $reservation): ActionResult
+    public static function delete(ReservationTemplate $template): ActionResult
     {
-        if (Gate::denies('delete', [ReservationTemplate::class, $reservation])) {
+        if (Gate::denies('delete', [ReservationTemplate::class, $template])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryTransactionalAction(
-            static fn() => $reservation->delete(),
+            static fn() => $template->delete(),
             __('toast.reservation_template_deleted_successfully'),
             __('toast.failed_to_delete_reservation_template')
         );
     }
 
+    public static function deleteWithReservations(ReservationTemplate $template): ActionResult
+    {
+        if (Gate::denies('delete', [ReservationTemplate::class, $template])) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        return self::tryTransactionalAction(
+            static function () use ($template) {
+                $template->reservations()->delete();
+                $template->delete();
+            },
+            __('toast.reservation_template_deleted_successfully'),
+            __('toast.failed_to_delete_reservation_template')
+        );
+    }
+
+    public static function generate(ReservationTemplate $template): ActionResult
+    {
+        return self::tryAction(
+            static function () use ($template) {
+                self::generateReservations($template);
+            },
+            __('toast.reservations_generated_successfully'),
+            __('toast.failed_to_generate_reservations')
+        );
+    }
+
+    /**
+     * @throws Throwable
+     */
+    private static function generateReservations(ReservationTemplate $template): void
+    {
+        $dates = self::generateDates($template);
+        $dates_chunks = array_chunk($dates, 500);
+
+        foreach ($dates_chunks as $date_chunk) {
+            DB::transaction(static function () use ($template, $date_chunk) {
+                $data = [];
+                $insertTimestamp = now();
+                foreach ($date_chunk as $date) {
+                    $data[$date] = [
+                        'template_id' => $template->id,
+                        'sport_field_id' => $template->sport_field_id,
+                        'reserver_type' => $template->reserver_type,
+                        'reserver_id' => $template->reserver_id,
+                        'type' => $template->type,
+                        'start_time' => Carbon::parse("$date $template->start_time"),
+                        'end_time' => Carbon::parse("$date $template->end_time"),
+                        'status' => ReservationStatus::Confirmed,
+                        'created_at' => $insertTimestamp,
+                        'updated_at' => $insertTimestamp,
+                    ];
+                }
+
+                // Lock sport_field
+                SportField::where('id', $template->sport_field_id)->lockForUpdate()->first();
+
+                // Find overlapping dates
+                $overlapping_dates = Reservation::where('sport_field_id', $template->sport_field_id)
+                    ->where(function ($query) use ($data) {
+                        foreach ($data as $row) {
+                            $query->orWhere(function ($q) use ($row) {
+                                $q->where('start_time', '<', $row['end_time'])
+                                    ->where('end_time', '>', $row['start_time']);
+                            });
+                        }
+                    })
+                    ->pluck('start_time')
+                    ->map(fn($t) => Carbon::parse($t)->toDateString())
+                    ->unique()
+                    ->toArray();
+
+                // Remove overlapping dates
+                $valid = array_diff_key($data, array_flip($overlapping_dates));
+
+                if (empty($valid)) {
+                    return;
+                }
+
+                Reservation::insert($valid);
+
+                $reservation_ids = Reservation::where('sport_field_id', $template->sport_field_id)
+                    ->where('created_at', $insertTimestamp)
+                    ->pluck('id')
+                    ->toArray();
+
+                self::createReservationTypes($template, $reservation_ids);
+
+                $template->update(['generated_until_date' => $date_chunk[count($date_chunk) - 1]]);
+            });
+        }
+    }
+
+    private static function createReservationTypes($template, $reservation_ids): void
+    {
+        $modelClass = $template->type->modelClass();
+        $relation = $template->type->relation();
+
+        // If 'Normal' or no model defined
+        if (!$modelClass || !$relation) {
+            return;
+        }
+
+        $templateExpansion = $template->{$relation};
+        if (!$templateExpansion) {
+            return;
+        }
+        $attributes = $templateExpansion->toArray();
+
+        unset($attributes['id'], $attributes['reservation_id'], $attributes['reservation_template_id']);
+
+        $data = [];
+        foreach ($reservation_ids as $reservation_id) {
+            $data[] =
+                array_merge($attributes, [
+                    'reservation_id' => $reservation_id,
+                    'reservation_template_id' => null,
+                ]);
+        }
+
+        $modelClass::insert($data);
+    }
+
+
+    private static function generateDates(ReservationTemplate $template): array
+    {
+        // Convert string days to integers
+        $allowedDays = array_map('intval', $template->days_of_week);
+
+
+        $startDate = Carbon::now()->max($template->generated_until_date);
+
+        $template->from_date
+            ? Carbon::parse($template->from_date)->max(Carbon::now())
+            : Carbon::parse($template->updated_at);
+
+        $max_generate_date = Carbon::now()->addDays(SettingService::get('reservation_gen_days'));
+
+        $endDate = $template->until_date
+            ? Carbon::parse($template->until_date)->min($max_generate_date)
+            : $max_generate_date;
+
+        $dates = [];
+        $period = CarbonPeriod::create($startDate, $endDate);
+
+        foreach ($period as $date) {
+            if (in_array($date->dayOfWeek, $allowedDays, true)) {
+                $dates[] = $date->format('Y-m-d');
+            }
+        }
+
+        return $dates;
+    }
 
     public static function getReserverOptions(): array
     {
@@ -63,7 +226,7 @@ class ReservationTemplateService extends BaseService
 
         $user = auth()->user();
         $reservers = [];
-        $can_manage_global = $user->canPerform('manage','reservation_template');
+        $can_manage_global = $user->canPerform('manage', 'reservation_template');
         if ($can_manage_global) {
             $reservers[] = [
                 'id' => $user->id . ':' . User::class,
@@ -86,6 +249,4 @@ class ReservationTemplateService extends BaseService
 
         return array_merge($reservers, $groupOptions);
     }
-
-
 }

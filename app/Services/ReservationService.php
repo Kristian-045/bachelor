@@ -11,6 +11,7 @@ use App\Events\Reservation\ReservationUpdated;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
+use App\Models\SportField;
 use App\Models\User;
 use Auth;
 use Carbon\Carbon;
@@ -30,6 +31,9 @@ class ReservationService extends BaseService
 
         return self::tryTransactionalAction(
             static function () use ($data, $plain_token) {
+                // Lock sport field to prevent concurrent reservation
+                SportField::where('id', $data['sport_field_id'])->lockForUpdate()->first();
+
                 $reservation = Reservation::create($data);
 
                 $type = ReservationType::from($data['type']);
@@ -54,6 +58,9 @@ class ReservationService extends BaseService
 
         return self::tryTransactionalAction(
             static function () use ($data, $reservation, $plain_token) {
+                // Lock sport field to prevent concurrent reservation
+                SportField::where('id', $data['sport_field_id'])->lockForUpdate()->first();
+
                 $type = ReservationType::from($data['type']);
                 $oldType = $reservation->type;
 

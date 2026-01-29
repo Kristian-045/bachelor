@@ -46,6 +46,8 @@ return [
     'failed_to_updated_reservation_template' => 'Opakovanou rezervaci se nepodařilo aktualizovat.',
     'reservation_template_deleted_successfully' => 'Opakovaná rezervace byla úspěšně odstraněna.',
     'failed_to_delete_reservation_template' => 'Opakovanou rezervaci se nepodařilo odstranit.',
+    'reservations_generated_successfully' => 'Rezervácie boli úspešne vygenerované.',
+    'failed_to_generate_reservations'     => 'Rezervácie sa nepodarilo vygenerovať.',
 
     // SportFieldService
     'sport_field_created_successfully' => 'Sportoviště bylo úspěšně vytvořeno',

@@ -21,7 +21,9 @@ class CapacityReservation extends Model
         return $this->belongsTo(Reservation::class);
     }
 
-    //todo add template
+    public function reservationTemplate(): BelongsTo{
+         return $this->belongsTo(ReservationTemplate::class);
+    }
 
     //todo add attendees
 }

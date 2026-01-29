@@ -109,6 +109,11 @@ new class extends Component {
 
     public function save()
     {
+        // allow only updates
+        if (!$this->is_creating) {
+            return;
+        }
+
         $this->validate();
 
         // Add created_by for templates
@@ -116,12 +121,16 @@ new class extends Component {
             $this->reservation_data['created_by'] = auth()->id();
         }
 
-        $result = $this->is_creating
-            ? ReservationTemplateService::create($this->reservation_data)
-            : ReservationTemplateService::update($this->reservation_template, $this->reservation_data);
+        $result = ReservationTemplateService::create($this->reservation_data);
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation-template');
+
+        if ($result->status = 'success') {
+            $message_from_generation = ReservationTemplateService::generate($result->data);
+            $this->toast(...$message_from_generation->toToast());
+            $this->dispatch('calendar-refresh');
+        }
 
         unset($this->reservation_data['days_of_week']);
         if ($this->default_values !== null) {
