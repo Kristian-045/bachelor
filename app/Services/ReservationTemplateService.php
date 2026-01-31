@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Gate;
 use Illuminate\Support\Facades\DB;
+use JetBrains\PhpStorm\ArrayShape;
 use Throwable;
 
 class ReservationTemplateService extends BaseService
@@ -85,25 +86,42 @@ class ReservationTemplateService extends BaseService
 
     public static function generate(ReservationTemplate $template): ActionResult
     {
-        return self::tryAction(
-            static function () use ($template) {
-                self::generateReservations($template);
-            },
-            __('toast.reservations_generated_successfully'),
-            __('toast.failed_to_generate_reservations')
-        );
+        try {
+            $result = self::generateReservations($template);
+
+            if ($result['overlaps'] > 0) {
+                $message = __('toast.reservations_generated_with_conflicts', [
+                    'generated' => $result['generated'],
+                    'skipped' => $result['overlaps']
+                ]);
+                return ActionResult::warning($message, $result);
+            }
+
+            $message = __('toast.reservations_generated_successfully', [
+                'count' => $result['generated']
+            ]);
+            return ActionResult::success($message, $result);
+
+        } catch (Throwable $e) {
+            report($e);
+            return ActionResult::error(__('toast.failed_to_generate_reservations'));
+        }
     }
 
     /**
      * @throws Throwable
      */
-    private static function generateReservations(ReservationTemplate $template): void
+    #[ArrayShape(['generated' => "int", 'overlaps' => "int"])]
+    private static function generateReservations(ReservationTemplate $template): array
     {
         $dates = self::generateDates($template);
         $dates_chunks = array_chunk($dates, 500);
 
+        $totalOverlaps = 0;
+        $totalGenerated = 0;
+
         foreach ($dates_chunks as $date_chunk) {
-            DB::transaction(static function () use ($template, $date_chunk) {
+            DB::transaction(static function () use (&$totalGenerated, &$totalOverlaps, $template, $date_chunk) {
                 $data = [];
                 $insertTimestamp = now();
                 foreach ($date_chunk as $date) {
@@ -138,6 +156,7 @@ class ReservationTemplateService extends BaseService
                     ->map(fn($t) => Carbon::parse($t)->toDateString())
                     ->unique()
                     ->toArray();
+                $totalOverlaps += count($overlapping_dates);
 
                 // Remove overlapping dates
                 $valid = array_diff_key($data, array_flip($overlapping_dates));
@@ -148,6 +167,7 @@ class ReservationTemplateService extends BaseService
 
                 Reservation::insert($valid);
 
+                $totalGenerated += count($valid);
                 $reservation_ids = Reservation::where('sport_field_id', $template->sport_field_id)
                     ->where('created_at', $insertTimestamp)
                     ->pluck('id')
@@ -158,6 +178,11 @@ class ReservationTemplateService extends BaseService
                 $template->update(['generated_until_date' => $date_chunk[count($date_chunk) - 1]]);
             });
         }
+
+        return [
+            'generated' => $totalGenerated,
+            'overlaps' => $totalOverlaps,
+        ];
     }
 
     private static function createReservationTypes($template, $reservation_ids): void

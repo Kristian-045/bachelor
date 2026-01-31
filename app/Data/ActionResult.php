@@ -57,21 +57,25 @@ class ActionResult
                 'icon' => 'o-check-circle',
                 'css' => 'alert-success',
                 'title' => __('Success'),
+                'timeout' => 3000,
             ],
             'error' => [
                 'icon' => 'o-x-circle',
                 'css' => 'alert-error',
                 'title' => __('Error'),
+                'timeout' => 6000,
             ],
             'warning' => [
                 'icon' => 'o-exclamation-triangle',
                 'css' => 'alert-warning',
                 'title' => __('Warning'),
+                'timeout' => 6000,
             ],
             'info' => [
                 'icon' => 'o-information-circle',
                 'css' => 'alert-info',
                 'title' => __('Info'),
+                'timeout' => 3000,
             ],
         ];
 
@@ -82,6 +86,7 @@ class ActionResult
             'title' => $this->message,
             'icon' => $preset['icon'],
             'css' => $preset['css'],
+            'timeout' => $preset['timeout'],
         ];
 
         if ($this->redirect) {
