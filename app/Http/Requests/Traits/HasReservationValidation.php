@@ -19,7 +19,6 @@ trait HasReservationValidation
             'reservation_data.sport_field_id' => ['required', 'integer', 'exists:sport_fields,id'],
             'reservation_data.start_time' => ['required', 'date_format:H:i'],
             'reservation_data.end_time' => ['required', 'date_format:H:i', 'after:reservation_data.start_time'],
-            'reservation_data.notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -30,6 +29,7 @@ trait HasReservationValidation
     {
         return [
             'reservation_data.type_data.reason' => ['nullable', 'string', 'max:255'],
+            'reservation_data.type_data.title' => ['nullable', 'string', 'max:255'],
             'reservation_data.type_data.cost' => ['nullable', 'numeric', 'min:0'],
             'reservation_data.type_data.max_people' => ['required_if:reservation_data.type,Capacity', 'integer', 'min:1'],
         ];
@@ -91,6 +91,7 @@ trait HasReservationValidation
     {
         return [
             'reservation_data.type_data.reason' => __('reason'),
+            'reservation_data.type_data.title' => __('title'),
             'reservation_data.type_data.cost' => __('cost'),
             'reservation_data.type_data.max_people' => __('max people'),
         ];

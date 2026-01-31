@@ -10,6 +10,7 @@ use App\Models\Reservation;
 use App\Models\ReservationTemplate;
 use App\Models\SportField;
 use App\Models\User;
+use Arr;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Gate;
@@ -36,15 +37,17 @@ class ReservationTemplateService extends BaseService
         );
     }
 
-    public static function updateDates(ReservationTemplate $template, $data): ActionResult
+    public static function update(ReservationTemplate $template, array $data): ActionResult
     {
-        if (Gate::denies('update', [ReservationTemplate::class, $template, $data])) {
+        if (Gate::denies('update', [ReservationTemplate::class, $data, $template])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
+        $data = Arr::only($data, ['until_date', 'from_date', 'days_of_week']);
 
         return self::tryTransactionalAction(
             static function () use ($data, $template) {
                 $template->update($data);
+                return $template;
             },
             __('toast.reservation_template_updated_successfully'),
             __('toast.failed_to_updated_reservation_template')
@@ -194,11 +197,13 @@ class ReservationTemplateService extends BaseService
         $allowedDays = array_map('intval', $template->days_of_week);
 
 
-        $startDate = Carbon::now()->max($template->generated_until_date);
-
-        $template->from_date
-            ? Carbon::parse($template->from_date)->max(Carbon::now())
-            : Carbon::parse($template->updated_at);
+        $startDate = Carbon::now();
+        if ($template->generated_until_date) {
+            $startDate = $startDate->max($template->generated_until_date->copy()->addDay());
+        }
+        if ($template->from_date) {
+            $startDate = $startDate->max($template->from_date);
+        }
 
         $max_generate_date = Carbon::now()->addDays(SettingService::get('reservation_gen_days'));
 

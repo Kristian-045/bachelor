@@ -23,6 +23,11 @@ class ReservationTemplatePolicy
         return $this->checkTypePolicy('create', $user, $data);
     }
 
+    public function showManage(User $user, array $data): bool
+    {
+        return $this->canManageTemplate($user, $data);
+    }
+
     public function create(User $user, array $data): bool
     {
         if (!$this->canManageTemplate($user, $data)) {
@@ -32,13 +37,15 @@ class ReservationTemplatePolicy
         return $this->checkTypePolicy('create', $user, $data);
     }
 
-    public function update(User $user, ReservationTemplate $template): bool
+    public function edit(User $user, ReservationTemplate $template): bool
     {
-        if (!$user->canPerform('manage', 'reservation_template')) {
-            return false;
-        }
+        return $user->canPerform('manage', 'reservation_template');
+    }
 
-        return $this->checkTypePolicy('update', $user, $template);
+    //only updating dates in template
+    public function update(User $user, array $data, ReservationTemplate $template): bool
+    {
+        return $user->canPerform('manage', 'reservation_template');
     }
 
     public function delete(User $user, ReservationTemplate $template): bool
@@ -54,10 +61,11 @@ class ReservationTemplatePolicy
      * Checks type-specific policy if template has a type.
      */
     private function checkTypePolicy(
-        string                     $action,
-        User                       $user,
-        ReservationTemplate|array  $template
-    ): bool {
+        string                    $action,
+        User                      $user,
+        ReservationTemplate|array $template
+    ): bool
+    {
         $templateData = $template instanceof ReservationTemplate
             ? $template->toArray()
             : $template;

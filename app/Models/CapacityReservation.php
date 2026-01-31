@@ -11,6 +11,7 @@ class CapacityReservation extends Model
     protected $fillable = [
         'reservation_id',
         'reservation_template_id',
+        'title',
         'max_people',
         'cost',
     ];

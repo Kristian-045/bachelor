@@ -249,5 +249,9 @@
     "Repeats on": "Opakuje se ve dnech",
     "Last time Generated": "Naposledy vygenerováno",
     "Reservation data": "Data rezervace",
-    "Generated until": "Vygenerováno do"
+    "Generated until": "Vygenerováno do",
+    "Delete with reservations": "Smazat včetně rezervací",
+    "Details": "Podrobnosti",
+    "Title": "Název",
+    "title": "název"
 }

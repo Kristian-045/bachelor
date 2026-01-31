@@ -25,7 +25,7 @@
                     type="checkbox"
                     wire:model="{{ $field->getName() }}"
                     value="{{ $value }}"
-                    class="hidden peer"
+                    class="sr-only peer"
                     @if($field->isReadonly()) disabled @endif
                 >
                 <span class="flex items-center justify-center px-2 py-1 rounded-lg border-1 min-w-[60px]
@@ -33,6 +33,7 @@
                     bg-base-200 border-base-100
                     hover:border-base-300
                     peer-checked:bg-base-300 peer-checked:text-base-100
+                    peer-focus:ring-2 peer-focus:ring-offset-1
                     peer-disabled:opacity-50 peer-disabled:cursor-not-allowed
 
                     {{ $field->getStyle() }}"

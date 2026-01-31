@@ -71,6 +71,7 @@ trait HasReservationForm
                     TextInput::make('reservation_data.type_data.reason', __('Reason')),
                 ])
                 ->conditionalFields(ReservationType::Capacity->name, [
+                    TextInput::make('reservation_data.type_data.title', __('Title')),
                     TextInput::make('reservation_data.type_data.cost', __('Cost'))
                         ->type('number')
                         ->step('0.01'),
@@ -139,7 +140,7 @@ trait HasReservationForm
         }
 
         if (count($this->options['reservers']) > 1) {
-            [$id,$type] = explode(':',$this->options['reservers'][0]['id']);
+            [$id, $type] = explode(':', $this->options['reservers'][0]['id']);
             $this->reservation_data['reserver_id'] ??= $id;
             $this->reservation_data['reserver_type'] ??= $type;
         }

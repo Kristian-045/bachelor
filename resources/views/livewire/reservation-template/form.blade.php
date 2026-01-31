@@ -21,6 +21,7 @@ new class extends Component {
     public bool $is_creating = true;
     public ReservationTemplate $reservation_template;
     public ?array $default_values = null;
+    public ?string $referer = null;
 
     public function mount(?ReservationTemplate $reservation_template = null, ?array $default_values = []): void
     {
@@ -64,7 +65,9 @@ new class extends Component {
 
     public function fields(): array
     {
-        $sharedFields = $this->getSharedReservationFields();
+        $sharedFields = $this->is_creating
+            ? $this->getSharedReservationFields()
+            : [];
 
         // Add template-specific fields
         $templateFields = [
@@ -100,20 +103,20 @@ new class extends Component {
     {
         $this->initSharedOptions();
 
+        $this->referer = request()->headers->get('referer');
+
         // Set default values for template-specific fields
         if ($this->is_creating) {
             $this->reservation_data['is_active'] ??= true;
             $this->reservation_data['days_of_week'] ??= [];
+        } else {
+            $this->reservation_data['from_date'] = $this->reservation_template->from_date?->format('Y-m-d');
+            $this->reservation_data['until_date'] = $this->reservation_template->until_date?->format('Y-m-d');
         }
     }
 
     public function save()
     {
-        // allow only updates
-        if (!$this->is_creating) {
-            return;
-        }
-
         $this->validate();
 
         // Add created_by for templates
@@ -121,7 +124,9 @@ new class extends Component {
             $this->reservation_data['created_by'] = auth()->id();
         }
 
-        $result = ReservationTemplateService::create($this->reservation_data);
+        $result = $this->is_creating
+            ? ReservationTemplateService::create($this->reservation_data)
+            : ReservationTemplateService::update($this->reservation_template, $this->reservation_data);
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation-template');
@@ -130,9 +135,14 @@ new class extends Component {
             $message_from_generation = ReservationTemplateService::generate($result->data);
             $this->toast(...$message_from_generation->toToast());
             $this->dispatch('calendar-refresh');
+            $this->dispatch('reservation-template-refresh');
         }
 
-        unset($this->reservation_data['days_of_week']);
+        if (!$this->is_creating) {
+            return redirect($this->referer);
+        }
+
+        $this->reservation_data = [];
         if ($this->default_values !== null) {
             $this->reservation_data = array_merge($this->reservation_data, $this->default_values);
         }

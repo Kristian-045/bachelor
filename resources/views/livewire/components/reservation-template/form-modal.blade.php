@@ -15,12 +15,12 @@ use Livewire\Volt\Component;
 
 new class extends Component {
 
-    public array $reservation_template = [];
+    public array $templates_filter = [];
     public bool $modal = false;
 
     public function mount($reserver_type = null, $reserver_id = null, $sport_field_id = null): void
     {
-        $this->reservation_template = [
+        $this->templates_filter = [
             'reserver_id' => $reserver_id,
             'reserver_type' => $reserver_type,
             'sport_field_id' => $sport_field_id
@@ -36,10 +36,10 @@ new class extends Component {
 ?>
 
 <div class="contents">
-    @can('showCreate',[ReservationTemplate::class, $reservation_template])
+    @can('showCreate',[ReservationTemplate::class, $templates_filter])
         <x-mary-modal wire:model="modal" without-trap-focus
                       box-class="md:w-[1000px] max-w-200! max-h-[90vh]">
-            <livewire:reservation-template.form :default_values="$reservation_template"/>
+            <livewire:reservation-template.form :default_values="$templates_filter"/>
         </x-mary-modal>
         <flux:button @click="$wire.modal=true">
             {{__('Create reservation template')}}

@@ -6,6 +6,7 @@ use App\Queries\ReservationTemplateQuery;
 use App\Services\ReservationTemplateService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 use Mary\Traits\Toast;
@@ -40,12 +41,18 @@ new class extends Component {
         ];
     }
 
+    #[On('reservation-template-refresh')]
+    public function reload(): void
+    {
+    }
+
     public function delete(ReservationTemplate $template, bool $with_reservations = false): void
     {
         $result = $with_reservations
             ? ReservationTemplateService::deleteWithReservations($template)
             : ReservationTemplateService::delete($template);
 
+        $this->dispatch('calendar-refresh');
         $this->toast(...$result->toToast());
     }
 
@@ -76,7 +83,10 @@ new class extends Component {
         <flux:dropdown>
             <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
             <flux:menu>
-
+                @can('edit',$template)
+                    <flux:menu.item :href="route('reservation-template.edit',$template->id)"
+                                    icon="pencil-square">{{__('Edit')}}</flux:menu.item>
+                @endcan
                 @can('delete',$template)
                     <flux:menu.item href="#" wire:click="delete({{$template->id}})"
                                     icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
@@ -129,16 +139,19 @@ new class extends Component {
                     <flux:menu.item class="gap-3 pointer-events-none">
                         <flux:icon.calendar class="w-5 h-5"/>
                         <div class="flex flex-col">
-                            <flux:text size="sm" class="">{{ __('Repeats on') }}</flux:text>
-                            <flux:text size="md" class="font-medium">{{ $template->days_of_week_formatted }}</flux:text>
+                            <flux:text size="md" class="">{{ __('Repeats on') }}</flux:text>
+                            <flux:text size="md" class="text-base-300">
+                                {{ $template->days_of_week_formatted }}
+                            </flux:text>
                         </div>
                     </flux:menu.item>
                     <flux:menu.item class="gap-3 pointer-events-none">
                         <flux:icon.information-circle class="w-5 h-5"/>
                         <div class="flex flex-col">
-                            <flux:text size="sm" class="">{{ __('Reservation type') }}</flux:text>
-                            <flux:text size="md"
-                                       class="font-medium">{{ __('reservation_'.$template->type->value) }}</flux:text>
+                            <flux:text size="md" class="">{{ __('Reservation type') }}</flux:text>
+                            <flux:text size="md" class="text-base-300">
+                                {{ __('reservation_'.$template->type->value) }}
+                            </flux:text>
                         </div>
                     </flux:menu.item>
 
@@ -146,9 +159,8 @@ new class extends Component {
                         <flux:menu.item class="gap-3 pointer-events-none">
                             <flux:icon.information-circle class="w-5 h-5"/>
                             <div class="flex flex-col">
-                                <flux:text size="sm" class="">{{ __(ucfirst($key)) }}</flux:text>
-                                <flux:text size="md"
-                                           class="font-medium">{{ $value }}</flux:text>
+                                <flux:text size="md" class="">{{ __(ucfirst($key)) }}</flux:text>
+                                <flux:text size="md" class="text-base-300">{{ $value }}</flux:text>
                             </div>
                         </flux:menu.item>
                     @endforeach
