@@ -43,7 +43,7 @@ class ReservationTemplateService extends BaseService
         if (Gate::denies('update', [ReservationTemplate::class, $data, $template])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
-        $data = Arr::only($data, ['until_date', 'from_date', 'days_of_week']);
+        $data = Arr::only($data, ['title', 'until_date', 'from_date', 'days_of_week']);
 
         return self::tryTransactionalAction(
             static function () use ($data, $template) {

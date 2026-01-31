@@ -76,6 +76,7 @@ new class extends Component {
                     ->type('date'),
                 TextInput::make('reservation_data.until_date', __('Until date'))
                     ->type('date'),
+                TextInput::make('reservation_data.title', __('Title')),
 
                 FormSection::make([
                     GroupSelect::make('reservation_data.days_of_week', __('Select days of week'))

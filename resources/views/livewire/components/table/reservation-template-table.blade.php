@@ -22,6 +22,7 @@ new class extends Component {
     {
         $this->headers = [
             ['key' => 'id', 'label' => '#', 'hidden' => true],
+            ['key' => 'title', 'label' => __('Title')],
             ['key' => 'from_date', 'label' => __('From date')],
             ['key' => 'until_date', 'label' => __('Until date')],
             ['key' => 'generated_until_date', 'label' => __('Generated until')],
@@ -66,7 +67,9 @@ new class extends Component {
         show-empty-text
         :empty-text="__('No records found').'.'"
         with-pagination>
-
+        @scope('cell_from_date', $template)
+        {{ $template->title ?? '-'}}
+        @endscope
         @scope('cell_from_date', $template)
         {{ $template->from_date_formatted }}
         @endscope

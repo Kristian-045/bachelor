@@ -28,6 +28,7 @@ class ReservationTemplateRequest extends FormRequest
     protected function getTemplateSpecificRules(): array
     {
         return [
+            'reservation_data.title'=>['nullable','string','max:50'],
             'reservation_data.from_date' => ['nullable', 'date', 'after_or_equal:' . date('d.m.Y')],
             'reservation_data.until_date' => ['nullable', 'date', 'after_or_equal:reservation_data.from_date'],
             'reservation_data.days_of_week' => ['required', 'array', 'min:1'],
@@ -50,6 +51,7 @@ class ReservationTemplateRequest extends FormRequest
     protected function getTemplateValidationAttributes(): array
     {
         return [
+            'reservation_data.title' => __('title'),
             'reservation_data.from_date' => __('from date'),
             'reservation_data.until_date' => __('until date'),
             'reservation_data.days_of_week' => __('days of week'),

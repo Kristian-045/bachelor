@@ -12,6 +12,7 @@ return new class extends Migration {
     {
         Schema::create('reservation_templates', function (Blueprint $table) {
             $table->id();
+            $table->string('title')->nullable();
             $table->foreignId('sport_field_id')->constrained()->cascadeOnDelete();
             $table->morphs('reserver');
             $table->string('type');
