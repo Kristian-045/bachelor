@@ -25,7 +25,6 @@ new class extends Component {
             ['key' => 'title', 'label' => __('Title')],
             ['key' => 'from_date', 'label' => __('From date')],
             ['key' => 'until_date', 'label' => __('Until date')],
-            ['key' => 'generated_until_date', 'label' => __('Generated until')],
             ['key' => 'reserver_name', 'label' => __('Reservation data'), 'sortable' => false],
         ];
     }
@@ -76,10 +75,6 @@ new class extends Component {
 
         @scope('cell_until_date', $template)
         {{ $template->until_date_formatted }}
-        @endscope
-
-        @scope('cell_generated_until_date', $template)
-        {{ $template->generated_until_date_formatted }}
         @endscope
 
         @scope('actions', $template)
