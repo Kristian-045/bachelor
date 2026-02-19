@@ -35,6 +35,7 @@ class CalendarService
             ->orderBy('start_time')
             ->withCount('attendees')
             ->with([
+                'sportField',
                 'reserver',
                 'capacity',
                 'unavailability',
