@@ -8,17 +8,27 @@ use Illuminate\Support\Collection;
 
 trait HasPermissions
 {
-    public function canPerform(string $action, string $model_name, ?Group $group = null): bool{
+    protected ?Collection $cachedGlobalPermissions = null;
+    protected array $cachedGroupPermissions = [];
+
+    public function canPerform(string $action, string $model_name, ?Group $group = null): bool
+    {
         return $this->can("{$action}_{$model_name}_global") ||
             $this->can("{$action}_{$model_name}_group", $group);
     }
 
     public function getGlobalPermissions(): Collection
     {
-        return Permission::scope('global')
-            ->whereHas('roles.users', function ($query) {
-                $query->where('users.id', $this->id);
-            })->get()->pluck('code');
+        if ($this->cachedGlobalPermissions !== null) {
+            return $this->cachedGlobalPermissions;
+        }
+
+        $this->cachedGlobalPermissions = Permission::scope('global')
+            ->whereHas('roles.users', fn($q) => $q->where('users.id', $this->id))
+            ->get()
+            ->pluck('code');
+
+        return $this->cachedGlobalPermissions;
     }
 
     public function getGlobalPermission_ids(): array
@@ -26,13 +36,25 @@ trait HasPermissions
         return Permission::scope('global')
             ->whereHas('roles.users', function ($query) {
                 $query->where('users.id', $this->id);
-            })->get()->pluck('id')->toArray();
+            })
+            ->get()
+            ->pluck('id')->toArray();
     }
+
     public function getGroupPermission(Group $group)
     {
-        return $this->roles()->wherePivot('group_id', $group->id)->first()
-            ?->permissions()->scope('group')
-            ->get()->pluck('code');
+        if (isset($this->cachedGroupPermissions[$group->id])) {
+            return $this->cachedGroupPermissions[$group->id];
+        }
+
+        $permissions = $this->roles()
+            ->wherePivot('group_id', $group->id)
+            ->first()?->permissions()
+            ->scope('group')
+            ->get()
+            ->pluck('code');
+
+        return $this->cachedGroupPermissions[$group->id] = $permissions;
     }
 
 
@@ -43,10 +65,11 @@ trait HasPermissions
             return true;
         }
 
-        // Check group permissions: does the user have this permission in at least one group?
+        // Check group permissions: does the user have this permission in at least one group
         return $this->roles()
             ->whereHas('permissions', function ($query) use ($action, $model_name) {
-                $query->scope('group')->where('code', "{$action}_{$model_name}_group");
+                $query->scope('group')
+                    ->where('code', "{$action}_{$model_name}_group");
             })
             ->exists();
     }

@@ -28,6 +28,5 @@ class AppServiceProvider extends ServiceProvider
     {
         URL::forceHttps($this->app->isProduction());
         App::setLocale('cs');
-//        Carbon::setLocale('en');
     }
 }
