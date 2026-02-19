@@ -12,7 +12,7 @@ class Reservation extends BaseReservation
 {
     use HasFactory;
 
-     protected function casts(): array
+    protected function casts(): array
     {
         return array_merge(parent::casts(), [
             'start_time' => 'datetime',
@@ -25,6 +25,18 @@ class Reservation extends BaseReservation
     protected $hidden = [
         'token',
     ];
+
+    public function attendees()
+    {
+        return $this->hasManyThrough(
+            ReservationAttendee::class,
+            CapacityReservation::class,
+            'reservation_id',             // FK on capacity_reservations
+            'capacity_reservation_id',  // FK on reservation_attendees
+            'id',                         // local key on reservations
+            'id'                    // local key on capacity_reservations
+        );
+    }
 
     protected function date(): Attribute
     {
@@ -65,13 +77,9 @@ class Reservation extends BaseReservation
         );
     }
 
-
-
     #[Scope]
     protected function upcoming(Builder $query): void
     {
         $query->where('start_time', '>', now());
     }
-
-
 }

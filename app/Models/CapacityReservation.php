@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CapacityReservation extends Model
 {
@@ -28,6 +29,11 @@ class CapacityReservation extends Model
         return $this->belongsTo(ReservationTemplate::class);
     }
 
+    public function attendees(): HasMany
+    {
+        return $this->hasMany(ReservationAttendee::class);
+    }
+
     protected function attributes(): Attribute
     {
         return Attribute::make(
@@ -35,5 +41,4 @@ class CapacityReservation extends Model
         );
     }
 
-    //todo add attendees
 }

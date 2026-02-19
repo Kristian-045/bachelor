@@ -31,8 +31,14 @@ class CalendarService
                 'start_time' => '>' . $start,
                 'end_time' => '<' . $end,
             ],
-        ])->orderBy('start_time')
-            ->with('reserver');
+        ])
+            ->orderBy('start_time')
+            ->withCount('attendees')
+            ->with([
+                'reserver',
+                'capacity',
+                'unavailability',
+            ]);
 
         // Only include Unavailability we are looking on 1 sport_field
         if (count($this->sport_fields) !== 1) {

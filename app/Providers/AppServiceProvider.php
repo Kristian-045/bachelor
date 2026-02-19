@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Group;
+use Auth;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Blade;
