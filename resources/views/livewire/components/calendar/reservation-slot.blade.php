@@ -24,6 +24,18 @@ new class extends Component {
     {
     }
 
+    #[On('reservation-slot-refresh-{reservation.id}')]
+    public function refresh(): void
+    {
+        $this->reservation = Reservation::withCount('attendees')
+        ->with([
+            'sportField',
+            'reserver',
+            'capacity',
+            'unavailability',
+        ])->findOrFail($this->reservation->id);
+    }
+
     public function delete(): void
     {
         $result = ReservationService::delete($this->reservation);
@@ -44,7 +56,7 @@ new class extends Component {
             <x-calendar.slot.tab.normal :reservation="$reservation"/>
         @elseif($reservation['type'] === \App\Data\ReservationType::Capacity)
             <x-calendar.slot.capacity :reservation="$reservation"/>
-            <x-calendar.slot.tab.normal :reservation="$reservation"/>
+            <x-calendar.slot.tab.capacity :reservation="$reservation"/>
         @elseif($reservation['type'] === \App\Data\ReservationType::Unavailability)
             <x-calendar.slot.unavailability :reservation="$reservation"/>
             <x-calendar.slot.tab.unavailability :reservation="$reservation"/>

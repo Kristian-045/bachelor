@@ -1,5 +1,8 @@
 <flux:menu class="min-w-[170px] max-w-[270px]">
     <flux:menu.group>
+        <flux:menu.item class="gap-3 pointer-events-none">
+            {{ $reservation->capacity->title}}
+        </flux:menu.item>
         <flux:menu.item :href="$reservation->reserver_link"
             @class(['pointer-events-none'=> method_exists($reservation->reserver, 'trashed') && $reservation->reserver->trashed()])>
             <div class="flex items-center gap-3 ">
@@ -38,15 +41,11 @@
             {{ $reservation->start_time->format('H:i') }} – {{ $reservation->end_time->format('H:i') }}
         </flux:menu.item>
     </flux:menu.group>
-    {{--            @can('edit', $reservation)--}}
-    <flux:menu.group>
-                <flux:menu.item class="gap-3">
-                    <flux:icon.pencil-square class="w-4 h-4"/>
-                    {{ __('Prihlásiť sa') }}
-                </flux:menu.item>
-
-    </flux:menu.group>
-    {{--            @endcan--}}
+    @auth
+        <flux:menu.group>
+            <livewire:components.calendar.attend :reservation="$reservation"/>
+        </flux:menu.group>
+    @endauth
     @canany(['edit', 'delete'], $reservation)
         <flux:menu.group>
             @can('edit', $reservation)

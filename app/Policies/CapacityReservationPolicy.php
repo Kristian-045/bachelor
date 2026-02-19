@@ -17,7 +17,7 @@ class CapacityReservationPolicy
 
     public function edit(?User $user, BaseReservation $reservation): bool
     {
-        return $this->canManageCapacityReservation($user, $reservation->toArray());
+        return $this->canManageCapacityReservation($user, $reservation);
     }
 
     public function update(?User $user, array $updatedData, BaseReservation $oldReservation): bool
@@ -27,7 +27,7 @@ class CapacityReservationPolicy
 
     public function delete(?User $user, BaseReservation $reservation): bool
     {
-        return $this->canManageCapacityReservation($user, $reservation->toArray());
+        return $this->canManageCapacityReservation($user, $reservation);
     }
 
     public function view(?User $user, CapacityReservation $reservation): bool
@@ -35,23 +35,44 @@ class CapacityReservationPolicy
         return true;
     }
 
-    private function canManageCapacityReservation(?User $user, array $reservation): bool
+    public function attend(?User $login_user, CapacityReservation $reservation, User $user): bool
     {
-        // Guest
+        if ($login_user->id === $user->id) {
+            return true;
+        }
+
+        return $this->canManageCapacityReservation($login_user, $reservation);
+    }
+
+    public function removeAttend(User $login_user, CapacityReservation $reservation, User $user): bool
+    {
+        if ($login_user->id === $user->id) {
+            return true;
+        }
+
+        return $this->canManageCapacityReservation($login_user, $reservation);
+    }
+
+    private function canManageCapacityReservation(?User $user, BaseReservation|CapacityReservation|array $reservation): bool
+    {
         if ($user === null) {
             return false;
         }
 
-        // User can manage all reservation
+        // Global permission
         if ($user->canPerform('manage', 'capacity_reservation')) {
             return true;
         }
 
-        // User can manage group reservations
-        if ($reservation['reserver_type'] === Group::class) {
-            $group = Group::find($reservation['reserver_id']);
+        // Extract reserver_type and reserver_id depending on input
+        $reserverType = is_array($reservation) ? ($reservation['reserver_type'] ?? null) : $reservation->reserver_type;
+        $reserverId = is_array($reservation) ? ($reservation['reserver_id'] ?? null) : $reservation->reserver_id;
 
-            if ($group && $group->exists() && $user->canPerform('manage', 'capacity_reservation', $group)) {
+        if ($reserverType === Group::class && $reserverId) {
+            // Only load Group if needed
+            $group = $reservation instanceof BaseReservation ? $reservation->reserver : Group::find($reserverId);
+
+            if ($group && $user->canPerform('manage', 'capacity_reservation', $group)) {
                 return true;
             }
         }

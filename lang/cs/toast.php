@@ -93,4 +93,18 @@ return [
     'value_must_be_boolean' => 'Hodnota musí být pravda/nepravda',
     'value_must_be_numeric' => 'Hodnota musí být číslo',
     'value_must_be_string' => 'Hodnota musí být text',
+
+    //CapacityService
+    'already_attending_self' => 'Již se účastníte této rezervace',
+    'already_attending_other' => 'Tento uživatel je již přihlášen',
+    'attend_success_self' => 'Byli jste úspěšně přihlášeni',
+    'attend_success_other' => 'Uživatel byl úspěšně přihlášen',
+    'attend_error_self' => 'Nepodařilo se vás přihlásit',
+    'attend_error_other' => 'Nepodařilo se přihlásit uživatele',
+    'not_attending_self' => 'Nejste přihlášeni k této rezervaci',
+    'not_attending_other' => 'Tento uživatel není přihlášen',
+    'remove_attend_success_self' => 'Vaše účast byla zrušena',
+    'remove_attend_success_other' => 'Účast uživatele byla zrušena',
+    'remove_attend_error_self' => 'Nepodařilo se zrušit vaši účast',
+    'remove_attend_error_other' => 'Nepodařilo se zrušit účast uživatele',
 ];

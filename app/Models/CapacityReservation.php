@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CapacityReservation extends Model
@@ -29,9 +30,14 @@ class CapacityReservation extends Model
         return $this->belongsTo(ReservationTemplate::class);
     }
 
-    public function attendees(): HasMany
+    public function attendees(): BelongsToMany
     {
-        return $this->hasMany(ReservationAttendee::class);
+        return $this->belongsToMany(
+            User::class,
+            'reservation_attendees',            // pivot table
+            'capacity_reservation_id',  // foreign key on pivot for this model
+            'user_id'                   // foreign key on pivot for related model
+        );
     }
 
     protected function attributes(): Attribute
