@@ -140,7 +140,7 @@ class ReservationTemplateService extends BaseService
                 }
 
                 // Lock sport_field
-                SportField::where('id', $template->sport_field_id)->lockForUpdate()->first();
+                SportField::lockForUpdate()->find($template->sport_field_id);
 
                 // Find overlapping dates
                 $overlapping_dates = Reservation::where('sport_field_id', $template->sport_field_id)
@@ -168,8 +168,10 @@ class ReservationTemplateService extends BaseService
                 Reservation::insert($valid);
 
                 $totalGenerated += count($valid);
-                $reservation_ids = Reservation::where('sport_field_id', $template->sport_field_id)
-                    ->where('created_at', $insertTimestamp)
+
+                $validStartTimes = array_column($valid, 'start_time');
+                $reservation_ids = Reservation::where('template_id', $template->id)
+                    ->whereIn('start_time', $validStartTimes)
                     ->pluck('id')
                     ->toArray();
 
