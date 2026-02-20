@@ -10,12 +10,12 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class GroupUserQuery extends BaseQuery
 {
-    function model(): string
+    public function model(): string
     {
         return GroupUser::class;
     }
 
-    function allowedFilters(): array
+    public function allowedFilters(): array
     {
         return [
             AllowedFilter::exact('user_id'),
@@ -23,13 +23,13 @@ class GroupUserQuery extends BaseQuery
         ];
     }
 
-    function allowedSorts(): array
+    public function allowedSorts(): array
     {
         return [
         ];
     }
 
-    function allowedIncludes(): array
+    public function allowedIncludes(): array
     {
         return [];
     }

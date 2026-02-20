@@ -41,7 +41,7 @@ class User extends Authenticatable
 
     public function can($abilities, $arguments = []): bool
     {
-        if (! is_string($abilities)) {
+        if (!is_string($abilities)) {
             return false;
         }
 
@@ -59,12 +59,13 @@ class User extends Authenticatable
 
         return false;
     }
+
     public function initials(): string
     {
         return Str::of($this->name)
             ->explode(' ')
             ->take(2)
-            ->map(fn ($word) => Str::substr($word, 0, 1))
+            ->map(fn($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
 
@@ -73,7 +74,7 @@ class User extends Authenticatable
         return Attribute::make(
             get: function ($value) {
                 if ($this->trashed()) {
-                    $deleted_prefix_end_index = strpos($value,' ');
+                    $deleted_prefix_end_index = strpos($value, ' ');
                     return substr($value, $deleted_prefix_end_index + 1);
                 }
                 return $value;
@@ -111,5 +112,17 @@ class User extends Authenticatable
     public function createdReservationTemplate(): HasMany
     {
         return $this->hasMany(ReservationTemplate::class, 'created_by');
+    }
+
+    public function capacityReservations(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            CapacityReservation::class,
+            'reservation_attendees',
+            'user_id',
+            'capacity_reservation_id'
+        )
+            ->using(ReservationAttendee::class)
+            ->withTimestamps();
     }
 }

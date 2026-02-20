@@ -4,34 +4,62 @@ namespace App\Data;
 
 class ActionResult
 {
+    public const SUCCESS = 'success';
+    public const ERROR = 'error';
+    public const WARNING = 'warning';
+
     public function __construct(
-        public string $status,
+        public string  $status,
         public ?string $message = null,
-        public mixed $data = null,
+        public mixed   $data = null,
         public ?string $redirect = null,
-    ) {}
+    )
+    {
+    }
 
     /* ---------- Factory methods ---------- */
 
     public static function success(
         ?string $message = null,
-        mixed $data = null
-    ): self {
-        return new self('success', $message, $data);
+        mixed   $data = null
+    ): self
+    {
+        return new self(self::SUCCESS, $message, $data);
     }
 
     public static function error(
         ?string $message = null,
-        mixed $data = null
-    ): self {
-        return new self('error', $message, $data);
+        mixed   $data = null
+    ): self
+    {
+        return new self(self::ERROR, $message, $data);
     }
 
     public static function warning(
         ?string $message = null,
-        mixed $data = null
-    ): self {
-        return new self('warning', $message, $data);
+        mixed   $data = null
+    ): self
+    {
+        return new self(self::WARNING, $message, $data);
+    }
+
+
+    /* ---------- Status check---------- */
+
+
+    public function isSuccess(): bool
+    {
+        return $this->status === self::SUCCESS;
+    }
+
+    public function isError(): bool
+    {
+        return $this->status === self::ERROR;
+    }
+
+    public function isWarning(): bool
+    {
+        return $this->status === self::WARNING;
     }
 
     /* ---------- Helpers ---------- */

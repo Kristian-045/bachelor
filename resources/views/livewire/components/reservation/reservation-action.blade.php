@@ -17,10 +17,6 @@ new class extends Component {
     #[\Livewire\Attributes\Url(as: 'return')]
     public ?string $redirect_url = null;
 
-    public function mount(Reservation $reservation): void
-    {
-    }
-
     public function delete(): void
     {
         $result = ReservationService::delete($this->reservation, $this->token);

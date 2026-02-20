@@ -94,7 +94,7 @@ return [
     'value_must_be_numeric' => 'Hodnota musí být číslo',
     'value_must_be_string' => 'Hodnota musí být text',
 
-    //CapacityService
+    //CapacityService - attendees
     'already_attending_self' => 'Již se účastníte této rezervace',
     'already_attending_other' => 'Tento uživatel je již přihlášen',
     'attend_success_self' => 'Byli jste úspěšně přihlášeni',
@@ -107,4 +107,6 @@ return [
     'remove_attend_success_other' => 'Účast uživatele byla zrušena',
     'remove_attend_error_self' => 'Nepodařilo se zrušit vaši účast',
     'remove_attend_error_other' => 'Nepodařilo se zrušit účast uživatele',
+    'attendee_no_user_selected' => 'No user selected.',
+    'attendee_user_not_found' => 'The selected user could not be found.',
 ];

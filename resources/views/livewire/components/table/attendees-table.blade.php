@@ -2,6 +2,7 @@
 
 use App\Models\CapacityReservation;
 use App\Models\ReservationAttendee;
+use App\Queries\ReservationAttendeeQuery;
 use App\Services\CapacityReservationService;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\On;
@@ -13,14 +14,12 @@ new class extends Component {
 
     use WithPagination, Toast;
 
-    public CapacityReservation $reservation;
-
+    public array $filter = [];
     public array $headers = [];
     public array $sortBy = ['column' => 'user_name', 'direction' => 'asc'];
 
-    public function mount(CapacityReservation $reservation): void
+    public function mount(array $filter): void
     {
-        $this->reservation = $reservation;
 
         $this->headers = [
             ['key' => 'user_name', 'label' => __('User')],
@@ -31,8 +30,8 @@ new class extends Component {
     public function with(): array
     {
         return [
-            'query' => ReservationAttendee::query()
-                ->where('capacity_reservation_id', $this->reservation->id)
+            'query' => (new ReservationAttendeeQuery())
+                ->query($this->filter)
                 ->withAggregate('user', 'name')
                 ->orderBy(...array_values($this->sortBy))
                 ->paginate(
@@ -40,6 +39,11 @@ new class extends Component {
                     pageName: 'attendees-page'
                 )
         ];
+    }
+
+    #[On('attendees-refresh')]
+    public function refresh()
+    {
     }
 
     #[On('remove-attendee')]
@@ -72,13 +76,14 @@ new class extends Component {
         @endscope
 
         @scope('actions', $attendee)
-        @can('manageAttendees', $this->reservation)
+        @can('manageAttendees', $attendee->capacityReservation)
             <livewire:components.universal.confirm-action
+                :key="'attendance-delete-'.$attendee->id"
                 event="remove-attendee"
-                :payload="['attendee'=>$attendee]"
+                :payload="['attendee' => $attendee]"
                 :title="__('Delete attendee')"
                 :text="__('Do you really want to remove this attendee?')"
-                :button-label="__('Remove')"
+                button-label=""
                 buttonClass="btn-error btn-soft sm:text-nowrap"
                 icon="o-trash"
             />
