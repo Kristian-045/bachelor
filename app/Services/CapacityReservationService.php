@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Data\ActionResult;
 use App\Models\CapacityReservation;
 use App\Models\Reservation;
+use App\Models\ReservationAttendee;
 use App\Models\ReservationTemplate;
 use App\Models\User;
 use App\Policies\CapacityReservationPolicy;
@@ -47,7 +48,7 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
 
         return self::tryAction(static function () use ($reservation, $user) {
             // Attach user
-            return $reservation->attendees()->attach($user->id);
+            $reservation->attendees()->attach($user->id);
         },
             $login_user->id === $user->id
                 ? __('toast.attend_success_self')
@@ -58,33 +59,23 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
         );
     }
 
-    public static function cancelAttendance(CapacityReservation $reservation, ?User $user = null): ActionResult
+    public static function cancelAttendance(ReservationAttendee $attendee): ActionResult
     {
-        $user = $user ?? auth()->user();
+        $login_user = auth()->user();
 
-        if (Gate::denies('removeAttend', [CapacityReservation::class, $reservation, $user])) {
+        // Check permission: pass both the reservation and the attendee
+        if (Gate::denies('removeAttend', [$attendee->capacityReservation, $attendee->user])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $login_user = auth()->user();
-
-        // Check if user is NOT attending
-        if (!$reservation->attendees()->where('user_id', $user->id)->exists()) {
-            if ($login_user->id === $user->id) {
-                return ActionResult::warning(__('toast.not_attending_self'));
-            }
-
-            return ActionResult::warning(__('toast.not_attending_other'));
-        }
-
         return self::tryAction(
-            static function () use ($reservation, $user) {
-                return $reservation->attendees()->detach($user->id);
+            static function () use ($attendee) {
+                return $attendee->delete(); // delete the pivot row
             },
-            $login_user->id === $user->id
+            $login_user->id === $attendee->user_id
                 ? __('toast.remove_attend_success_self')
                 : __('toast.remove_attend_success_other'),
-            $login_user->id === $user->id
+            $login_user->id === $attendee->user_id
                 ? __('toast.remove_attend_error_self')
                 : __('toast.remove_attend_error_other')
         );

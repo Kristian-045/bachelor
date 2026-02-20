@@ -41,11 +41,9 @@
             {{ $reservation->start_time->format('H:i') }} – {{ $reservation->end_time->format('H:i') }}
         </flux:menu.item>
     </flux:menu.group>
-    @auth
-        <flux:menu.group>
-            <livewire:components.calendar.attend :reservation="$reservation"/>
-        </flux:menu.group>
-    @endauth
+
+    <livewire:components.calendar.attend :reservation="$reservation"/>
+
     @canany(['edit', 'delete'], $reservation)
         <flux:menu.group>
             @can('edit', $reservation)

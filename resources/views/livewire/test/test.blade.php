@@ -20,4 +20,6 @@ new class extends Component {
 
 <div class="box-padding">
 
+    <livewire:components.table.attendees-table
+        :reservation="\App\Models\CapacityReservation::findOrFail(1)"/>
 </div>

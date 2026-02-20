@@ -1,8 +1,11 @@
 <?php
 
 
+use App\Data\ActionResult;
 use App\Models\CapacityReservation;
 use App\Models\Reservation;
+use App\Models\ReservationAttendee;
+use App\Models\User;
 use App\Services\CapacityReservationService;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
@@ -12,23 +15,49 @@ new class extends Component {
 
     public CapacityReservation $capacityReservation;
     public Reservation $reservation;
+    public ?ReservationAttendee $attendeePivot = null;
+    public bool $isMyReservation;
+    public bool $isAttending;
 
     public function mount(Reservation $reservation): void
     {
-        //dd($reservation->capacity->attendees);
         $this->capacityReservation = $reservation->capacity;
+        $this->setData();
+    }
+
+    public function setData(): void
+    {
+        $this->isMyReservation = $this->reservation->reserver_type === User::class
+            && $this->reservation->reserver_id === auth()->id();
+
+        $this->attendeePivot = $this->capacityReservation->attendees()
+            ->where('user_id', auth()->id())
+            ->first()?->pivot;
+
+        $this->isAttending = $this->attendeePivot !== null;
     }
 
     public function attend(): void
     {
         $result = CapacityReservationService::attend($this->capacityReservation, auth()->user());
+        if ($result->status === 'success') {
+            $this->setData();
+        }
         $this->toast(...$result->toToast());
         $this->dispatch("reservation-slot-refresh-{$this->reservation->id}");
     }
 
     public function cancelAttendance(): void
     {
-        $result = CapacityReservationService::cancelAttendance($this->capacityReservation, auth()->user());
+        if (!$this->isAttending) {
+            $result = ActionResult::warning(__('toast.not_attending_self'));
+            $this->toast(...$result->toToast());
+            return;
+        }
+        $result = CapacityReservationService::cancelAttendance($this->attendeePivot);
+        if ($result->status === 'success') {
+            $this->setData();
+        }
         $this->toast(...$result->toToast());
         $this->dispatch("reservation-slot-refresh-{$this->reservation->id}");
     }
@@ -36,20 +65,32 @@ new class extends Component {
 };
 ?>
 <div>
+    @auth
+        <flux:menu.group>
+            @can('manage-attendees',$capacityReservation)
+                <flux:menu.item class="gap-3"
+                                :href="route('reservation.view',$capacityReservation->reservation_id)">
+                    <flux:icon.user-group class="w-5 h-5"/>
+                    {{ __('Manage attendees') }}
+                </flux:menu.item>
+            @endcan
 
-    @if(!$capacityReservation->attendees->contains('id', auth()->id()))
-        <flux:menu.item class="gap-3"
-                        wire:click="attend()">
-            <flux:icon.check-circle class="w-5 h-5"/>
-            {{ __('Attend') }}
-        </flux:menu.item>
-    @else
-        <flux:menu.item class="gap-3 cursor-pointer"
-                        variant="danger"
-                        wire:click="cancelAttendance()">
-            <flux:icon.trash class="w-4 h-4"/>
-            {{ __('Cancel attendance') }}
-        </flux:menu.item>
-    @endif
+            @if(!$isAttending)
+                @if(!$isMyReservation)
+                    <flux:menu.item class="gap-3"
+                                    wire:click="attend()">
+                        <flux:icon.check-circle class="w-5 h-5"/>
+                        {{ __('Attend') }}
+                    </flux:menu.item>
+                @endif
+            @else
+                <flux:menu.item class="gap-3 cursor-pointer"
+                                variant="danger"
+                                wire:click="cancelAttendance()">
+                    <flux:icon.trash class="w-4 h-4"/>
+                    {{ __('Cancel attendance') }}
+                </flux:menu.item>
+            @endif
+        </flux:menu.group>
+    @endauth
 </div>
-

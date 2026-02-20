@@ -255,5 +255,14 @@
     "Title": "Název",
     "title": "název",
     "Attend": "Přihlásit se",
-    "Cancel attendance": "Zrušit účast"
+    "Cancel attendance": "Zrušit účast",
+    "Manage attendees": "Spravovat účastníky",
+    "No attendees found": "Nebyli nalezeni žádní účastníci",
+    "Delete attendee": "Smazat účastníka",
+    "Do you really want to remove this attendee?": "Opravdu chcete odstranit tohoto účastníka?",
+    "Remove attendee": "Odstranit účastníka",
+    "Remove": "Odstranit",
+    "Time": "Čas",
+    "Reservation details": "Detaily rezervace",
+    "Additional details": "Další informace"
 }

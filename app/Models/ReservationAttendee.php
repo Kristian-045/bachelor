@@ -4,9 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
-class ReservationAttendee extends Model
+class ReservationAttendee extends Pivot
 {
+    protected $table = 'reservation_attendees';
+
     protected $fillable = [
         'capacity_reservation_id',
         'user_id',
@@ -18,7 +21,7 @@ class ReservationAttendee extends Model
         return $this->belongsTo(CapacityReservation::class);
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

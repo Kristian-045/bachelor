@@ -34,10 +34,12 @@ class CapacityReservation extends Model
     {
         return $this->belongsToMany(
             User::class,
-            'reservation_attendees',            // pivot table
-            'capacity_reservation_id',  // foreign key on pivot for this model
-            'user_id'                   // foreign key on pivot for related model
-        );
+            'reservation_attendees',
+            'capacity_reservation_id',
+            'user_id'
+        )
+        ->using(ReservationAttendee::class)
+        ->withTimestamps();
     }
 
     protected function attributes(): Attribute

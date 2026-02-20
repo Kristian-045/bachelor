@@ -3,12 +3,9 @@
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
-use App\Models\ReservationTemplate;
 use App\Models\Setting;
 use App\Models\SportField;
 use App\Models\User;
-use App\Services\ReservationTemplateService;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -47,7 +44,7 @@ Route::prefix('sport-field')->name('sport-field.')->group(function () {
 });
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
-    Volt::route('{reservation}/view', 'reservation.view')->name('view');
+    Volt::route('{reservation}/show', 'reservation.view')->name('view');
     Volt::route('create', 'reservation.form')->name('create');
     Volt::route('{reservation}/edit', 'reservation.form')->name('edit')
         ->can('edit', 'reservation');

@@ -2,43 +2,35 @@
 
 use App\Models\Reservation;
 use App\Services\ReservationService;
-use Livewire\Volt\Component;
 use Mary\Traits\Toast;
+use Livewire\Attributes\Layout;
+use Livewire\Volt\Component;
 
-new class extends Component {
+new
+#[Layout('components.layouts.sidebar')]
+class extends Component {
     use Toast;
 
     public Reservation $reservation;
 
-    #[\Livewire\Attributes\Url]
-    public ?string $token = null;
-    #[\Livewire\Attributes\Url(as: 'return')]
-    public ?string $redirect_url = null;
-
-    public function mount(Reservation $reservation): void
-    {
-    }
-
-    public function delete()
-    {
-        $result = ReservationService::delete($this->reservation, $this->token);
-        $this->toast(...$result->toToast());
-        $this->redirect(route($this->redirect_url??'home'));
-    }
 }
 ?>
-
 <div>
-    <div>
-        {{json_encode($reservation)}}
-    </div>
-    @can('edit',[Reservation::class,$reservation])
-        <x-mary-button :link="route('reservation.edit',['reservation'=>$reservation, 'token'=>$token])">
-            {{__('Edit')}}
-        </x-mary-button>
-    @endcan
-    @can('delete',[Reservation::class,$reservation])
-        <x-mary-button wire:click="delete" class="btn-error btn-soft">{{__('Delete')}}</x-mary-button>
-    @endcan
+    <x-slot:sidebar>
+        <div class="mt-3 space-y-2">
 
+            <flux:heading size="lg" class=""> {{ __('Reservation details') }} </flux:heading>
+
+            <x-reservation.infromation :reservation="$reservation"/>
+
+            <flux:separator class="my-4"/>
+
+            <livewire:components.reservation.reservation-action :reservation="$reservation"/>
+
+        </div>
+    </x-slot:sidebar>
+
+    <x-slot:content>
+
+    </x-slot:content>
 </div>

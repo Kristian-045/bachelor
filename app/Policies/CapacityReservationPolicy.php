@@ -35,6 +35,11 @@ class CapacityReservationPolicy
         return true;
     }
 
+    public function manageAttendees(?User $user, CapacityReservation $reservation): bool
+    {
+        return $this->canManageCapacityReservation($user, $reservation);
+    }
+
     public function attend(?User $login_user, CapacityReservation $reservation, User $user): bool
     {
         if ($login_user->id === $user->id) {

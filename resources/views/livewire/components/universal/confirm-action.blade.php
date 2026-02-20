@@ -13,16 +13,19 @@ new class extends Component {
     public string $cancelLabel = 'Cancel';
     public string $buttonClass = 'btn-error btn-soft';
     public string $modalButtonClass = 'btn-error btn-soft';
+    public ?string $icon = null;
+    public array $payload = [];
 
     public function confirm(): void
     {
-        $this->dispatch($this->event);
+        $this->dispatch($this->event, ...$this->payload);
         $this->open = false;
     }
 };
 ?>
 <div>
     <x-mary-button
+        :icon="$icon"
         :label="$buttonLabel"
         class="{{ $buttonClass }} w-full"
         wire:click="$set('open', true)"

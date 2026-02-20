@@ -157,7 +157,7 @@ new class extends Component {
                         <flux:menu.item class="gap-3 pointer-events-none">
                             <flux:icon.information-circle class="w-5 h-5"/>
                             <div class="flex flex-col">
-                                <flux:text size="md" class="">{{ __(ucfirst($key)) }}</flux:text>
+                                <flux:text size="md" class="">{{ __(ucfirst(str_replace('_', ' ', $key))) }}</flux:text>
                                 <flux:text size="md" class="text-base-300">{{ $value }}</flux:text>
                             </div>
                         </flux:menu.item>

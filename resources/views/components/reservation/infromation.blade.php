@@ -1,0 +1,37 @@
+{{-- Basic reservation info --}}
+<div>
+    <flux:heading size="sm" class="opacity-75">{{ __('Reserver') }}</flux:heading>
+    <p class="text-base font-medium">{{ $reservation->reserverName }}</p>
+</div>
+
+<div>
+    <flux:heading size="sm" class="opacity-75">{{ __('Reservation type') }}</flux:heading>
+    <p class="text-base font-medium">{{ __('reservation_'.$reservation->type->value) }}</p>
+</div>
+
+<div>
+    <flux:heading size="sm" class="opacity-75">{{ __('Date') }}</flux:heading>
+    <p class="text-base font-medium">{{ $reservation->date }}</p>
+</div>
+
+<div>
+    <flux:heading size="sm" class="opacity-75">{{ __('Time') }}</flux:heading>
+    <p class="text-base font-medium">
+        {{ $reservation->startTimeOnly }} - {{ $reservation->endTimeOnly }}
+    </p>
+</div>
+
+{{-- Expansion attributes (Capacity/Unavailability) --}}
+@if($reservation->expansion?->attributes)
+    <flux:separator class="my-4"/>
+    <flux:heading size="sm" class="opacity-75">{{ __('Additional details') }}</flux:heading>
+    <div class="mt-2 space-y-2">
+        @foreach($reservation->expansion->attributes as $key => $value)
+            <div>
+                <flux:heading size="sm"
+                              class="opacity-75">{{ __(ucfirst(str_replace('_', ' ', $key))) }}</flux:heading>
+                <p class="text-base font-medium">{{ $value }}</p>
+            </div>
+        @endforeach
+    </div>
+@endif

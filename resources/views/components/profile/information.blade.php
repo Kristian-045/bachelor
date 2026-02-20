@@ -1,7 +1,7 @@
 <div class="mt-3 space-y-2">
     @if($name ?? false)
         <div>
-            <flux:heading size="sm" class="text-gray-500">
+            <flux:heading size="sm" class="opacity-75">
                 {{ __('Name') }}
             </flux:heading>
             <p class="text-base font-medium">
@@ -12,7 +12,7 @@
 
     @if($email ?? false)
         <div>
-            <flux:heading size="sm" class="text-gray-500">
+            <flux:heading size="sm" class="opacity-75">
                 {{ __('Email') }}
             </flux:heading>
             <p class="text-base font-medium break-all">
@@ -23,7 +23,7 @@
 
     @if($phone ?? false)
         <div>
-            <flux:heading size="sm" class="text-gray-500">
+            <flux:heading size="sm" class="opacity-75">
                 {{ __('Phone number') }}
             </flux:heading>
             <p class="text-base font-medium">
