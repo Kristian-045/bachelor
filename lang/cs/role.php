@@ -28,6 +28,7 @@ return [
     'see' => 'Zobrazit',
     'manage_role' => 'Spravovat roli',
     'view_hidden'=>'Vidieť skryté',
+    'unlimited_future'=>'Vytvářet bez omezení do budoucna',
 
     // Scopes
     'none' => 'Žádný',

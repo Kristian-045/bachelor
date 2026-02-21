@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Rules\StartTimeAfterNow;
 use App\Http\Requests\Traits\HasReservationValidation;
+use App\Http\Requests\Validators\ValidateFutureReservationLimit;
 use App\Http\Requests\Validators\ValidateMinMaxReservationDuration;
 use App\Http\Requests\Validators\ValidateOpeningHours;
 use App\Http\Requests\Validators\ValidateTimeAvailable;
@@ -25,7 +26,7 @@ class ReservationRequest extends FormRequest
 
         // Add custom rule for start_time
         $rules['reservation_data.start_time'] = array_merge(
-            (array) $rules['reservation_data.start_time'],
+            (array)$rules['reservation_data.start_time'],
             [new StartTimeAfterNow()]
         );
 
@@ -89,7 +90,8 @@ class ReservationRequest extends FormRequest
         return [
             new ValidateTimeAvailable,
             new ValidateOpeningHours,
-            new ValidateMinMaxReservationDuration
+            new ValidateMinMaxReservationDuration,
+            new ValidateFutureReservationLimit,
         ];
     }
 }

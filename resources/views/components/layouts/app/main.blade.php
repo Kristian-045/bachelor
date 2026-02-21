@@ -50,7 +50,7 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
         @endforeach
     </div>
     {{--    user desktop--}}
-    <div class="hidden sm:flex">
+    <div class="hidden sm:flex items-center">
         <flux:button x-data x-on:click="$flux.dark = ! $flux.dark"
                      icon="moon"
                      variant="subtle"

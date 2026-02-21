@@ -144,6 +144,13 @@ class PermissionSeeder extends Seeder
             'model' => 'reservation',
             'scope' => 'global',
         ],
+        [
+            'name' => 'Vytvářet bez omezení do budoucna',
+            'code' => 'unlimited_future_reservation_global',
+            'action' => 'unlimited_future',
+            'model' => 'reservation',
+            'scope' => 'global',
+        ],
     ];
 
     public static array $capacity_reservation_permissions = [
