@@ -3,8 +3,8 @@
 namespace App\Queries;
 
 use App\Models\Reservation;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use PHPUnit\Util\Filter;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\Enums\FilterOperator;
 
@@ -25,6 +25,14 @@ class ReservationQuery extends BaseQuery
                             $sub_q->where('reserver_id', $pair['reserver_id'])
                                 ->where('reserver_type', $pair['reserver_type']);
                         });
+
+                        // get user attendance on capacity reservation
+                        if ($pair['reserver_type'] === User::class) {
+                            $q->orWhereHas('attendees', function (Builder $sub_q) use ($pair) {
+                                $sub_q->where('user_id', $pair['reserver_id']);
+                            });
+                        }
+
                     }
                 });
             }),
