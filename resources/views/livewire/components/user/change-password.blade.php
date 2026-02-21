@@ -11,6 +11,8 @@ new class extends Component {
     public string $password = '';
     public string $password_confirmation = '';
 
+    public bool $modal = false;
+
     /**
      * Update the password for the currently authenticated user.
      */
@@ -37,10 +39,10 @@ new class extends Component {
     }
 }; ?>
 
-<section class="w-full">
-    @include('partials.settings-heading')
+<div class="contents">
+    <x-mary-modal wire:model="modal" without-trap-focus
+                  box-class="md:w-[400px] max-w-200! max-h-[90vh]">
 
-    <x-settings.layout :heading="__('Update password')" :subheading="__('Ensure your account is using a long, random password to stay secure')">
         <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">
             <flux:input
                 wire:model="current_password"
@@ -76,5 +78,8 @@ new class extends Component {
                 </x-action-message>
             </div>
         </form>
-    </x-settings.layout>
-</section>
+    </x-mary-modal>
+    <x-mary-button @click="$wire.modal=true">
+        {{__('Change password')}}
+    </x-mary-button>
+</div>

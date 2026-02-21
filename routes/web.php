@@ -75,5 +75,4 @@ Route::prefix('setting')->name('setting.')->group(function () {
 
 Volt::route('test/','test.test');
 
-require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';

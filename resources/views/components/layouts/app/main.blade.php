@@ -69,8 +69,8 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-0! h-[64px]"
                     <flux:menu.separator/>
 
                     <flux:menu.radio.group>
-                        <flux:menu.item :href="route('profile.edit')" icon="cog-6-tooth" icon:variant="outline">
-                            {{ __('Settings') }}
+                        <flux:menu.item :href="route('user.view',auth()->id())" icon="cog-6-tooth" icon:variant="outline">
+                            {{ __('User settings') }}
                         </flux:menu.item>
                     </flux:menu.radio.group>
 
@@ -129,8 +129,8 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-0! h-[64px]"
                 </div>
             </flux:navlist.item>
 
-            <flux:navlist.item :href="route('profile.edit')" icon="cog-6-tooth" wire:navigate>
-                {{ __('Settings') }}
+            <flux:navlist.item :href="route('user.view', auth()->id())" icon="cog-6-tooth" wire:navigate>
+                {{ __('User settings') }}
             </flux:navlist.item>
 
             <form method="POST" action="{{ route('logout') }}" class="w-full">

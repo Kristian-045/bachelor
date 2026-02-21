@@ -51,6 +51,9 @@ class extends Component {
             @can('update',$user)
                 <livewire:components.user.profile-form-modal :user="$user"/>
             @endcan
+            @if($user->id === auth()->id())
+                <livewire:components.user.change-password/>
+            @endif
             @can('delete',$user)
                 <livewire:components.user.delete-user-btn :user="$user"/>
             @endcan

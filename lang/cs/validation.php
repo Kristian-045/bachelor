@@ -161,7 +161,11 @@ return [
         ],
     ],
 
-    'attributes' => [],
+    'attributes' => [
+        'current_password' => 'aktuální heslo',
+        'password' => 'heslo',
+        'password_confirmation' => 'potvrzení hesla',
+    ],
 
     'overlap_reservation' => 'Vybraný čas se překrývá s existující rezervací.',
     'sport_field_will_open_at' => 'Sportoviště bude otevřené až od :time.',
