@@ -19,7 +19,12 @@ abstract class BaseService
         try {
             $result = $callback();
 
+            if ($result instanceof ActionResult) {
+                return $result;
+            }
+
             return ActionResult::success($success_message, $result);
+
         } catch (Throwable $e) {
             //todo remove dd
             dd($e);

@@ -3,12 +3,12 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Http\Requests\Validators\ValidateAttendReservation;
 use App\Models\CapacityReservation;
 use App\Models\Reservation;
 use App\Models\ReservationAttendee;
 use App\Models\ReservationTemplate;
 use App\Models\User;
-use App\Policies\CapacityReservationPolicy;
 use App\Services\Interfaces\ReservationTypeServiceContract;
 use Illuminate\Support\Facades\Gate;
 
@@ -37,23 +37,22 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $login_user = auth()->user();
-        // Check if user is already attending
-        if ($reservation->attendees()->where('user_id', $user->id)->exists()) {
-            if ($login_user->id === $user->id) {
-                return ActionResult::warning(__('toast.already_attending_self'));
-            }
-            return ActionResult::warning(__('toast.already_attending_other'));
-        }
+        return self::tryTransactionalAction(static function () use ($reservation, $user) {
+            // Lock reservation row to prevent race conditions and overbooking
+            $lockedReservation = CapacityReservation::where('id', $reservation->id)
+                ->lockForUpdate()
+                ->first();
 
-        return self::tryAction(static function () use ($reservation, $user) {
+            if ($validation = ValidateAttendReservation::validate($lockedReservation, $user)) {
+                return $validation;
+            }
             // Attach user
-            $reservation->attendees()->attach($user->id);
+            $lockedReservation->attendees()->attach($user->id);
         },
-            $login_user->id === $user->id
+            auth()->id() === $user->id
                 ? __('toast.attend_success_self')
                 : __('toast.attend_success_other'),
-            $login_user->id === $user->id
+            auth()->id() === $user->id
                 ? __('toast.attend_error_self')
                 : __('toast.attend_error_other')
         );
@@ -63,14 +62,13 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
     {
         $login_user = auth()->user();
 
-        // Check permission: pass both the reservation and the attendee
         if (Gate::denies('removeAttend', [$attendee->capacityReservation, $attendee->user])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryAction(
             static function () use ($attendee) {
-                return $attendee->delete(); // delete the pivot row
+                return $attendee->delete(); // Delete the pivot row
             },
             $login_user->id === $attendee->user_id
                 ? __('toast.remove_attend_success_self')

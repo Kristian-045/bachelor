@@ -50,7 +50,7 @@ class extends Component {
                     <x-card>
                         <flux:heading class="text-[20px] px-4">{{__('Attendees')}}</flux:heading>
                         <flux:separator class="my-2"/>
-                        <div class="px-4">
+                        <div class="px-4 py-2">
                             <livewire:components.attendee.add-attendees :reservation="$reservation->capacity"/>
                         </div>
                         <livewire:components.table.attendees-table :filter="$filters['attendees']"/>

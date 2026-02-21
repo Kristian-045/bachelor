@@ -107,6 +107,8 @@ return [
     'remove_attend_success_other' => 'Účast uživatele byla zrušena',
     'remove_attend_error_self' => 'Nepodařilo se zrušit vaši účast',
     'remove_attend_error_other' => 'Nepodařilo se zrušit účast uživatele',
-    'attendee_no_user_selected' => 'No user selected.',
-    'attendee_user_not_found' => 'The selected user could not be found.',
+    'attendee_no_user_selected' => 'Nebyl vybrán žádný uživatel.',
+    'attendee_user_not_found' => 'Vybraný uživatel nebyl nalezen.',
+    'capacity_reservation_full' => 'Tato rezervace je již plně obsazena.',
+
 ];
