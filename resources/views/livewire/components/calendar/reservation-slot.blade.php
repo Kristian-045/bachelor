@@ -1,5 +1,6 @@
 <?php
 
+use App\Data\ReservationType;
 use App\Models\GroupUser;
 use App\Models\Reservation;
 use App\Queries\ReservationQuery;
@@ -18,7 +19,7 @@ use Mary\Traits\Toast;
 new class extends Component {
     use Toast;
 
-    public ?Reservation $reservation;
+    public Reservation $reservation;
 
     public function mount($reservation = null): void
     {
@@ -28,12 +29,12 @@ new class extends Component {
     public function refresh(): void
     {
         $this->reservation = Reservation::withCount('attendees')
-        ->with([
-            'sportField',
-            'reserver',
-            'capacity',
-            'unavailability',
-        ])->findOrFail($this->reservation->id);
+            ->with([
+                'sportField',
+                'reserver',
+                'capacity',
+                'unavailability',
+            ])->findOrFail($this->reservation->id);
     }
 
     public function delete(): void
@@ -41,6 +42,7 @@ new class extends Component {
         $result = ReservationService::delete($this->reservation);
         $this->toast(...$result->toToast());
         $this->dispatch('calendar-refresh');
+        $this->skipRender();
     }
 };
 ?>
@@ -51,16 +53,15 @@ new class extends Component {
             width: calc(100% / {{ $reservation->column_count }});"
 >
     <flux:dropdown position="left" align="center">
-        @if($reservation['type'] === \App\Data\ReservationType::Normal)
+        @if($reservation['type'] === ReservationType::Normal)
             <x-calendar.slot.normal :reservation="$reservation"/>
             <x-calendar.slot.tab.normal :reservation="$reservation"/>
-        @elseif($reservation['type'] === \App\Data\ReservationType::Capacity)
+        @elseif($reservation['type'] === ReservationType::Capacity)
             <x-calendar.slot.capacity :reservation="$reservation"/>
             <x-calendar.slot.tab.capacity :reservation="$reservation"/>
-        @elseif($reservation['type'] === \App\Data\ReservationType::Unavailability)
+        @elseif($reservation['type'] === ReservationType::Unavailability)
             <x-calendar.slot.unavailability :reservation="$reservation"/>
             <x-calendar.slot.tab.unavailability :reservation="$reservation"/>
         @endif
-
     </flux:dropdown>
 </div>

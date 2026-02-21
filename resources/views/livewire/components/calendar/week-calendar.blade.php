@@ -32,7 +32,7 @@ new class extends Component {
     #[On('calendar-refresh')]
     public function refresh($date = null): void
     {
-        if ($date != null) {
+        if ($date !== null) {
             $this->date = $date;
         }
         $this->refresh++;

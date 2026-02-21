@@ -21,7 +21,6 @@ abstract class BaseReservation extends Model
         ];
     }
 
-
     /*
      |--------------------------------------------------------------------------
      | Accessors (shared)
@@ -116,4 +115,3 @@ abstract class BaseReservation extends Model
     }
 
 }
-
