@@ -33,7 +33,7 @@ new class extends component {
 ?>
 
 <div class="box-padding space-y-4">
-    <flux:heading size="lg" class="pb-4">{{ __('Settings') }}</flux:heading>
+    <flux:heading size="xl" class="pb-4">{{ __('System settings') }}</flux:heading>
 
     <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         @foreach($settings as $key => $setting)

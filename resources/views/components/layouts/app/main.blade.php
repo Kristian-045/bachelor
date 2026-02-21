@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+@php use App\Models\Setting; @endphp
+    <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 <head>
     @include('partials.head')
@@ -7,10 +8,15 @@
 
 @php
     $links = [
-        ['route'=>route('reservation.my-reservation'),'name'=>__('My reservations')],
         ['route'=>route('group.view-all'),'name'=>__('Groups')],
         ['route'=>route('sport-field.view-all'),'name'=>__('Sport fields')],
     ];
+    if (auth()->user()!== null){
+        array_unshift($links, [
+          'route'=>route('reservation.my-reservation'),'name'=>__('My reservations')
+        ]);
+    }
+
 @endphp
 
 <flux:navbar class="box-padding justify-between block! sm:flex! sticky top-0 bg-white dark:bg-zinc-800 z-10
@@ -79,10 +85,16 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                     <flux:menu.separator/>
 
                     <flux:menu.radio.group>
-                        <flux:menu.item :href="route('user.view',auth()->id())" icon="cog-6-tooth"
+                        <flux:menu.item :href="route('user.view',auth()->id())" icon="user"
                                         icon:variant="outline">
-                            {{ __('User settings') }}
+                            {{ __('My profile') }}
                         </flux:menu.item>
+                        @can('view-any',Setting::class)
+                            <flux:menu.item :href="route('setting.view-all')" icon="cog-6-tooth"
+                                            icon:variant="outline">
+                                {{ __('System settings') }}
+                            </flux:menu.item>
+                        @endcan
                     </flux:menu.radio.group>
 
                     <flux:menu.separator/>
@@ -141,7 +153,7 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
             </flux:navlist.item>
 
             <flux:navlist.item :href="route('user.view', auth()->id())" icon="cog-6-tooth" wire:navigate>
-                {{ __('User settings') }}
+                {{ __('My profile') }}
             </flux:navlist.item>
 
             <form method="POST" action="{{ route('logout') }}" class="w-full">
