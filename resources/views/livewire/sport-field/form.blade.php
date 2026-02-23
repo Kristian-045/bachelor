@@ -9,6 +9,7 @@ use App\Form\Inputs\Select;
 use App\Form\Inputs\TextArea;
 use App\Form\Inputs\TextInput;
 use App\Http\Requests\SportFieldRequest;
+use App\Livewire\Forms\SportFieldForm;
 use App\Livewire\Traits\HasForm;
 use App\Models\SportField;
 use App\Services\SportFieldService;
@@ -21,46 +22,20 @@ new class extends Component {
     use Toast, WithFileUploads, HasForm;
 
     public SportField $sport_field;
-    public array $form_data = [];
+
+
+    public SportFieldForm $form_data;
     public bool $is_creating = true;
 
     public function mount(?SportField $sport_field): void
     {
         if ($sport_field && $sport_field->exists) {
-            $this->form_data = $sport_field->toArray();
+            $this->sport_field = $sport_field;
+            $this->form_data->fill($sport_field->toArray());
             $this->is_creating = false;
         } else {
-            $this->setDefaultValues();
+            $this->form_data->setDefaults();
         }
-    }
-
-    public function setDefaultValues(): void
-    {
-        $first_time_option = TimeService::getMinutesOptions()[0]['id'];
-        $this->form_data = [
-            'min_booking_duration' => $first_time_option,
-            'max_booking_duration' => $first_time_option,
-            'opening_hours' => array_fill(0, 7, [
-                'closed' => false,
-                'open' => '06:00',
-                'close' => '22:00',
-            ]),
-        ];
-    }
-
-    public function rules(): array
-    {
-        return (new SportFieldRequest())->rules();
-    }
-
-    public function messages(): array
-    {
-        return (new SportFieldRequest())->messages();
-    }
-
-    public function validationAttributes(): array
-    {
-        return (new SportFieldRequest())->validationAttributes();
     }
 
     public function fields(): array
@@ -124,11 +99,10 @@ new class extends Component {
 
     public function save()
     {
-        $this->validate();
-
         $result = $this->is_creating
-            ? SportFieldService::create($this->form_data)
-            : SportFieldService::update($this->form_data, $this->sport_field);
+            ? $this->form_data->store()
+            : $this->form_data->update($sport_field);
+
         if ($result->data !== null) {
             $result->redirectTo(route('sport-field.view', $result->data->id));
         }
@@ -138,6 +112,7 @@ new class extends Component {
 ?>
 
 <div class="box-padding">
+
     <form wire:submit="save">
         <x-form.section :section="$this->createMainSection(
             fields: $this->fields(),

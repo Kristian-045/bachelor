@@ -159,6 +159,12 @@ return [
         'attribute-name' => [
             'rule-name' => 'vlastní zpráva',
         ],
+        'max_booking_duration' => [
+            'gte' => 'Maximální délka rezervace musí být větší nebo rovna minimální délce rezervace.',
+        ],
+        'opening_hours.*.close' => [
+            'after' => 'Pole :attribute musí být čas po otevírací dobe.',
+        ],
     ],
 
     'attributes' => [

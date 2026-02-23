@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Data\ActionResult;
 use DB;
 use Throwable;
+use Validator;
 
 abstract class BaseService
 {
@@ -46,5 +47,16 @@ abstract class BaseService
             $success,
             $error
         );
+    }
+
+    protected static function validateWithRequest(array $data, string $requestClass): void
+    {
+        $request = new $requestClass();
+
+        Validator::make($data,
+            $request->rules(),
+            $request->messages(),
+            $request->validationAttributes()
+        )->validate();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Http\Requests\SportFieldRequest;
 use App\Models\SportField;
 use Illuminate\Support\Facades\Gate;
 
@@ -13,6 +14,8 @@ class SportFieldService extends BaseService
         if (Gate::denies('create', SportField::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
+
+        self::validateWithRequest($data, SportFieldRequest::class);
 
         return self::tryAction(
             static function () use ($data) {
