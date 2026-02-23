@@ -1,0 +1,71 @@
+<?php
+
+use App\Models\User;
+use Livewire\Volt\Volt;
+
+test('profile page is displayed', function () {
+    $this->actingAs($user = User::factory()->create());
+
+    $this->get(route('user.view', $user->id))
+        ->assertOk()
+        ->assertSeeText($user->name)
+        ->assertSeeText($user->email)
+        ->assertSeeText($user->phone);
+
+});
+
+test('profile information can be updated', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    $response = Volt::test('components.user.profile-form-modal')
+        ->set('user', $user)
+        ->set('form_data.name', 'Test User')
+        ->set('form_data.email', 'test@example.com')
+        ->set('form_data.phone', '123456789')
+        ->call('save');
+
+    $response->assertHasNoErrors();
+
+    $user->refresh();
+
+    expect($user->name)->toEqual('Test User')
+        ->and($user->email)->toEqual('test@example.com')
+        ->and($user->phone)->toEqual('123456789')
+        ->and($user->email_verified_at)->toBeNull();
+});
+
+test('email verification status is unchanged when email address is unchanged', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    $response = Volt::test('components.user.profile-form-modal')
+        ->set('user', $user)
+        ->set('form_data.name', 'Test User')
+        ->set('form_data.email', $user->email)
+        ->set('form_data.phone', '123456789')
+        ->call('save');
+
+    $response->assertHasNoErrors();
+
+    expect($user->refresh()->email_verified_at)->not->toBeNull();
+});
+
+test('user can delete their account', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    $response = Volt::test('components.user.delete-user-btn')
+        ->set('user', $user)
+        ->call('delete');
+
+    $response
+        ->assertHasNoErrors()
+        ->assertRedirect('/');
+
+    expect($user->fresh())->trashed()->toBeTrue()
+        ->and(auth()->check())->toBeFalse();
+});

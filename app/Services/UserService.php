@@ -17,6 +17,9 @@ class UserService extends BaseService
 
         return self::tryAction(
             static function () use ($user, $data) {
+                if ($user->email !== $data['email']) {
+                    $user->email_verified_at = null;
+                }
                 $user->update($data);
             },
             __('toast.profile_updated_successfully'),
@@ -30,8 +33,10 @@ class UserService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        return self::tryAction(
+        return self::tryTransactionalAction(
             static function () use ($user) {
+                auth()->logout();
+
                 $user->update(['email' => 'deactivate-' . $user->id . ' ' . $user->email]);
                 $user->reservations()->upcoming()->delete();
                 $user->reservationTemplates()->delete();

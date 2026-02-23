@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Services\UserService;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
 
@@ -14,18 +15,27 @@ new class extends Component {
     {
     }
 
+    #[On('deactivate-user-account')]
     public function delete(): void
     {
+        $isSelf = $this->user->id === auth()->id();
+
         $result = UserService::delete($this->user);
-        $result->redirectTo(route('user.view', $this->user->id));
+
+        if ($isSelf && $result->isSuccess()){
+            $result->redirectTo(route('home'));
+        }
+
         $this->toast(...$result->toToast());
     }
 }
 ?>
 
 <div>
-    <x-mary-button :label="__('Deactivate account')"
-                   class="btn-error btn-soft w-full"
-                   wire:click="delete()"
+    <livewire:components.universal.confirm-action
+        event="deactivate-user-account"
+        :title="__('Deactivate account')"
+        :text="__('Do you really want to deactivate this account?')"
+        :button-label="__('Deactivate account')"
     />
 </div>
