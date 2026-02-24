@@ -1,0 +1,29 @@
+<?php
+
+use App\Models\SportField;
+use App\Services\SportFieldService;
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseMissing;
+
+beforeEach(function () {
+    $this->admin = $this->userWithPermission('manage_sport_field_global');
+    $this->sportField = SportField::factory()->create();
+});
+
+it('prevents guest from deleting sport field', function () {
+    $this->assertGuestDenied(fn() => SportFieldService::destroy($this->sportField));
+});
+
+it('prevents user without permission from deleting sport field', function () {
+    $this->assertUserDenied(fn() => SportFieldService::destroy($this->sportField));
+});
+
+it('deletes sport field with valid permission', function () {
+    actingAs($this->admin);
+
+    $result = SportFieldService::destroy($this->sportField);
+
+    expect($result->isSuccess())->toBeTrue();
+
+    assertDatabaseMissing('sport_fields', ['id' => $this->sportField->id]);
+});

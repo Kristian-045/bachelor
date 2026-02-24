@@ -7,22 +7,6 @@ use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
-dataset('invalid field values', [
-    'end time before start time' => [fn() => [
-        'opening_hours' => [
-            'start_time' => '18:00',
-            'end_time' => '08:00',
-        ]
-    ]],
-    'max duration less than min' => [fn() => [
-        'min_booking_duration' => 120,
-        'max_booking_duration' => 60
-    ]],
-    'negative hourly rate' => [fn() => ['hourly_rate' => -1]],
-    'image too large' => [fn() => [
-        'image' => UploadedFile::fake()->create('field.jpg', 5000)
-    ]],
-]);
 
 
 beforeEach(function () {
@@ -48,7 +32,7 @@ it('fails validation when required field is missing', function (string $field) {
     unset($data[$field]);
 
     expect(fn() => SportFieldService::store($data))->toThrow(ValidationException::class);
-})->with(['name', 'hourly_rate', 'min_booking_duration', 'max_booking_duration', 'opening_hours']);
+})->with('sport-field required fields');
 
 
 it('fails validation with invalid data', function (callable $overrides) {
@@ -57,7 +41,7 @@ it('fails validation with invalid data', function (callable $overrides) {
     $data = defaultData($overrides());
 
     expect(fn() => SportFieldService::store($data))->toThrow(ValidationException::class);
-})->with('invalid field values');
+})->with('sport-field invalid values');
 
 it('creates sport field with valid data and permission', function () {
     Storage::fake('public');
