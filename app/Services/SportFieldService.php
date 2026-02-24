@@ -48,7 +48,7 @@ class SportFieldService extends BaseService
 
     public static function destroy(SportField $sportField): ActionResult
     {
-        if (Gate::denies('destroy', SportField::class)) {
+        if (Gate::denies('delete', SportField::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 

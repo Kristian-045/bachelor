@@ -103,10 +103,11 @@ new class extends Component {
             ? $this->form_data->store()
             : $this->form_data->update($this->sport_field);
 
-        if ($result->data !== null) {
-            $result->redirectTo(route('sport-field.view', $result->data->id));
-        }
         $this->toast(...$result->toToast());
+
+        if ($result->isSuccess()) {
+            $this->redirect(route('sport-field.view', $result->data->id), navigate: true);
+        }
     }
 }
 ?>

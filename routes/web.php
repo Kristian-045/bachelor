@@ -38,9 +38,11 @@ Route::prefix('sport-field')->name('sport-field.')->group(function () {
     Volt::route('/', 'sport-field.view-all')->name('view-all');
     Volt::route('{sport_field}/show', 'sport-field.view')->name('view');
     Volt::route('create', 'sport-field.form')->name('create')
-        ->can('create', SportField::class);
+        ->can('create', SportField::class)
+        ->middleware('auth');
     Volt::route('{sport_field}/edit', 'sport-field.form')->name('edit')
-        ->can('update', 'sport_field');
+        ->can('update', 'sport_field')
+        ->middleware('auth');
 });
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
@@ -73,6 +75,6 @@ Route::prefix('setting')->name('setting.')->group(function () {
         ->can('viewAny', Setting::class);
 });
 
-Volt::route('test/','test.test');
+Volt::route('test/', 'test.test');
 
 require __DIR__ . '/auth.php';

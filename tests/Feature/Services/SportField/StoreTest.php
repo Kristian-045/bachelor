@@ -7,11 +7,10 @@ use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
-
-
 beforeEach(function () {
     $this->admin = $this->userWithPermission('manage_sport_field_global');
 });
+
 function defaultData(array $overrides = []): array
 {
     return array_merge(SportField::factory()->make()->toArray(), $overrides);

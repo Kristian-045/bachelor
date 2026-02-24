@@ -21,7 +21,7 @@ class SportFieldPolicy
         return $user->canPerform('manage', 'sport_field');
     }
 
-    public function destroy(User $user): bool
+    public function delete(User $user): bool
     {
         return $user->canPerform('manage', 'sport_field');
     }
