@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Gate;
 
 class SportFieldService extends BaseService
 {
-    public static function create(array $data): ActionResult
+    public static function store(array $data): ActionResult
     {
-        if (Gate::denies('create', SportField::class)) {
+        if (Gate::denies('store', SportField::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
@@ -33,6 +33,8 @@ class SportFieldService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
+        self::validateWithRequest($data, SportFieldRequest::class);
+
         return self::tryAction(
             static function () use ($sportField, $data) {
                 $data['image_url'] = ImageService::saveImage($data, $sportField, 'sport-field');
@@ -44,9 +46,9 @@ class SportFieldService extends BaseService
         );
     }
 
-    public static function delete(SportField $sportField): ActionResult
+    public static function destroy(SportField $sportField): ActionResult
     {
-        if (Gate::denies('delete', SportField::class)) {
+        if (Gate::denies('destroy', SportField::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 

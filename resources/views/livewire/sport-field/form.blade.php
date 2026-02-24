@@ -97,11 +97,11 @@ new class extends Component {
         ];
     }
 
-    public function save()
+    public function save(): void
     {
         $result = $this->is_creating
             ? $this->form_data->store()
-            : $this->form_data->update($sport_field);
+            : $this->form_data->update($this->sport_field);
 
         if ($result->data !== null) {
             $result->redirectTo(route('sport-field.view', $result->data->id));

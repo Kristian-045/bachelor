@@ -10,6 +10,6 @@ Route::get('/user', function (Request $request) {
 
 Route::get('/sport-field', function (Request $request) {
 
-    $result = SportFieldService::create($request->all());
+    $result = SportFieldService::store($request->all());
     return response()->json($result->toToast());
 });

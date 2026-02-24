@@ -11,8 +11,18 @@
 |
 */
 
+use Tests\Traits\HasPermissionHelpers;
+use Tests\Traits\HasServiceAuthorization;
+
 pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    ->use(
+        Illuminate\Foundation\Testing\RefreshDatabase::class,
+        HasPermissionHelpers::class,
+        HasServiceAuthorization::class
+    )
+    ->beforeEach(function () {
+        $this->seed();
+    })
     ->in('Feature');
 
 /*
