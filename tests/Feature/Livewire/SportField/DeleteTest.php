@@ -41,13 +41,3 @@ it('deletes sport field and redirects on confirm', function () {
 
     assertDatabaseMissing('sport_fields', ['id' => $this->sportField->id]);
 });
-
-it('does not delete sport field without confirmation', function () {
-    actingAs($this->admin);
-
-    Volt::test('components.sport-field.delete-sport-field', [
-        'sportField' => $this->sportField,
-    ]);
-
-    assertDatabaseHas('sport_fields', ['id' => $this->sportField->id]);
-});

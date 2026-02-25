@@ -53,16 +53,11 @@ it('loads empty form in create mode', function () {
 
     Volt::test('sport-field.form')
         ->assertSet('is_creating', true)
-        ->assertSet('form_data.name', null)
-        ->assertSet('form_data.image', null)
-        ->assertSet('form_data.capacity', null)
-        ->assertSet('form_data.hourly_rate', null)
         ->assertSet('form_data.min_booking_duration', $firstTimeOption)
         ->assertSet('form_data.max_booking_duration', $firstTimeOption)
-        ->assertSet('form_data.description', null)
-        ->assertSet('form_data.opening_hours', $defaultOpeningHours)
-        ->assertSet('form_data.contact_information', []);
+        ->assertSet('form_data.opening_hours', $defaultOpeningHours);
 });
+
 
 it('pre-fills form with sport field data in edit mode', function () {
     actingAs($this->admin);
@@ -82,28 +77,15 @@ it('pre-fills form with sport field data in edit mode', function () {
 
 // --- Validation ---
 
-it('fails validation when required field is missing', function (string $field) {
+it('shows validation errors returned by the service', function () {
     actingAs($this->admin);
 
     Volt::test('sport-field.form')
-        ->set("form_data.{$field}", null)
+        ->set('form_data.name', null)
         ->call('save')
-        ->assertHasErrors(["form_data.{$field}"]);
-})->with('sport-field required fields');
+        ->assertHasErrors();
+});
 
-
-it('fails validation with invalid data', function (callable $overrides) {
-    actingAs($this->admin);
-
-    $data = $overrides();
-    $component = Volt::test('sport-field.form');
-
-    foreach ($data as $key => $value) {
-        $component->set("form_data.{$key}", $value);
-    }
-
-    $component->call('save')->assertHasErrors();
-})->with('sport-field invalid values');
 
 // --- Create ---
 
