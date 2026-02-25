@@ -11,6 +11,7 @@
 |
 */
 
+use Database\Factories\ReservationFactory;
 use Database\Seeders\PermissionSeeder;
 use Tests\Traits\HasPermissionHelpers;
 use Tests\Traits\HasServiceAuthorization;
@@ -22,6 +23,7 @@ pest()->extend(Tests\TestCase::class)
         HasServiceAuthorization::class
     )
     ->beforeEach(function () {
+        ReservationFactory::resetState();
         $this->seed(PermissionSeeder::class);
     })
     ->in('Feature');

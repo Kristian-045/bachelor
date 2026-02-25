@@ -30,7 +30,7 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
         $reservation->capacity()->delete();
     }
 
-    public static function attend(CapacityReservation $reservation, ?User $user = null): ActionResult
+    public function attend(CapacityReservation $reservation, ?User $user = null): ActionResult
     {
         $user = $user ?? auth()->user();
 
@@ -59,7 +59,7 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
         );
     }
 
-    public static function cancelAttendance(ReservationAttendee $attendee): ActionResult
+    public function cancelAttendance(ReservationAttendee $attendee): ActionResult
     {
         $login_user = auth()->user();
 

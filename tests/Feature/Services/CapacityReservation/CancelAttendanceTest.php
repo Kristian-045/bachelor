@@ -8,6 +8,8 @@ use App\Services\CapacityReservationService;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
+    $this->service = app(CapacityReservationService::class);
+
     $this->admin = $this->userWithPermission('manage_capacity_reservation_global');
     $this->user = User::factory()->create();
 
@@ -23,7 +25,7 @@ it('prevents guest from cancelling attendance', function () {
     $this->capacityReservation->attendees()->attach($this->user->id);
     $attendee = ReservationAttendee::where('user_id', $this->user->id)->first();
 
-    $result = CapacityReservationService::cancelAttendance($attendee);
+    $result = $this->service->cancelAttendance($attendee);
 
     expect($result->isSuccess())->toBeFalse();
 });
@@ -35,7 +37,7 @@ it('prevents user from cancelling another users attendance without permission', 
 
     actingAs($this->user);
 
-    $result = CapacityReservationService::cancelAttendance($attendee);
+    $result = $this->service->cancelAttendance($attendee);
 
     expect($result->isSuccess())->toBeFalse();
 });
@@ -46,7 +48,7 @@ it('allows user to cancel their own attendance', function () {
 
     actingAs($this->user);
 
-    $result = CapacityReservationService::cancelAttendance($attendee);
+    $result = $this->service->cancelAttendance($attendee);
 
     expect($result->isSuccess())->toBeTrue()
         ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeFalse();
@@ -58,7 +60,7 @@ it('allows admin to cancel another users attendance', function () {
 
     actingAs($this->admin);
 
-    $result = CapacityReservationService::cancelAttendance($attendee);
+    $result = $this->service->cancelAttendance($attendee);
 
     expect($result->isSuccess())->toBeTrue()
         ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeFalse();

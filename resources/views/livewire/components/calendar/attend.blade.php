@@ -37,9 +37,9 @@ new class extends Component {
         $this->isAttending = $this->attendeePivot !== null;
     }
 
-    public function attend(): void
+    public function attend(CapacityReservationService $service): void
     {
-        $result = CapacityReservationService::attend($this->capacityReservation, auth()->user());
+        $result = $service->attend($this->capacityReservation, auth()->user());
         if ($result->status === 'success') {
             $this->setData();
         }
@@ -47,14 +47,14 @@ new class extends Component {
         $this->dispatch("reservation-slot-refresh-{$this->reservation->id}");
     }
 
-    public function cancelAttendance(): void
+    public function cancelAttendance(CapacityReservationService $service): void
     {
         if (!$this->isAttending) {
             $result = ActionResult::warning(__('toast.not_attending_self'));
             $this->toast(...$result->toToast());
             return;
         }
-        $result = CapacityReservationService::cancelAttendance($this->attendeePivot);
+        $result = $service->cancelAttendance($this->attendeePivot);
         if ($result->status === 'success') {
             $this->setData();
         }
