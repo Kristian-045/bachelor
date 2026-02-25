@@ -84,6 +84,27 @@ class ReservationFactory extends Factory
         return $this;
     }
 
+    public function type(ReservationType $type): static
+    {
+        return $this->state([
+            'type' => $this,
+        ]);
+    }
+
+    public function unavailability(): static
+    {
+        return $this->state([
+            'type' => ReservationType::Unavailability,
+        ]);
+    }
+
+    public function capacity(): static
+    {
+        return $this->state([
+            'type' => ReservationType::Capacity,
+        ]);
+    }
+
     public static function resetState(): void
     {
         self::$lastEndTimes = [];

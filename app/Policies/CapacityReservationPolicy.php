@@ -40,7 +40,7 @@ class CapacityReservationPolicy
         return $this->canManageCapacityReservation($user, $reservation);
     }
 
-    public function attend(?User $login_user, CapacityReservation $reservation, User $user): bool
+    public function attend(User $login_user, CapacityReservation $reservation, User $user): bool
     {
         if ($login_user->id === $user->id) {
             return true;
