@@ -4,8 +4,10 @@ namespace Database\Factories;
 
 use App\Data\ReservationStatus;
 use App\Data\ReservationType;
+use App\Models\Group;
 use App\Models\Reservation;
 use App\Models\SportField;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -36,8 +38,10 @@ class ReservationFactory extends Factory
 
         return [
             'sport_field_id' => self::$sportFieldId,
-            'type'=> ReservationType::Normal,
-            'status'=> ReservationStatus::Confirmed,
+            'reserver_type' => User::class,
+            'reserver_id' => User::factory(),
+            'type' => ReservationType::Normal,
+            'status' => ReservationStatus::Confirmed,
             'start_time' => $start,
             'end_time' => $end,
             'total_cost' => random_int(6, 15),
@@ -55,21 +59,35 @@ class ReservationFactory extends Factory
         $start = $start->addMinutes(30 * $this->faker->numberBetween(0, 10));
 
         // get opening hours of facility
-        $close_hour =  $sportField->opening_hours[$start->dayOfWeek]['close'];
+        $close_hour = $sportField->opening_hours[$start->dayOfWeek]['close'];
         $close_date_time = $start->copy()->setTimeFromTimeString($close_hour);
 
         if ($start->diffInMinutes($close_date_time, false) < 90) {
-            $open_hour= $sportField->opening_hours[$start->addDay()->dayOfWeek]['open'];
+            $open_hour = $sportField->opening_hours[$start->addDay()->dayOfWeek]['open'];
             $start = $start->setTimeFromTimeString($open_hour);
         }
 
         return $start;
     }
 
+    public function forGroup(): static
+    {
+        return $this->state([
+            'reserver_type' => Group::class,
+            'reserver_id' => Group::factory(),
+        ]);
+    }
+
     public function forSportFields(array $ids): static
     {
         self::$sportFieldIds = $ids;
         return $this;
+    }
+
+    public static function resetState(): void
+    {
+        self::$lastEndTimes = [];
+        self::$sportFieldIds = [];
     }
 
 }

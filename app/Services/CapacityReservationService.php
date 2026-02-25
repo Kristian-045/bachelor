@@ -27,6 +27,7 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
 
     public function delete(Reservation|ReservationTemplate $reservation): void
     {
+        $reservation->capacity()->delete();
     }
 
     public static function attend(CapacityReservation $reservation, ?User $user = null): ActionResult
