@@ -20,10 +20,11 @@ trait HasPermissionHelpers
     {
         $permission = Permission::where('code', $permissionCode)->firstOrFail();
 
-        $role = Role::factory()->create();
+        $group = Group::factory()->create();
+
+        $role = Role::factory()->forGroup($group)->create();
         $role->permissions()->attach($permission);
 
-        $group = Group::factory()->create();
         $user->groups()->attach($group, ['role_id' => $role->id]);
 
         $user->unsetRelation('groups');

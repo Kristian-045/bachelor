@@ -20,8 +20,16 @@ class RoleFactory extends Factory
     {
         return [
             'name' => $this->faker->word(),
-            'group_id' => Group::inRandomOrder()->first(),
+            'group_id' => Group::factory(),
             'description' => $this->faker->sentence(),
         ];
     }
+
+    public function forGroup(Group $group): static
+    {
+        return $this->state([
+            'group_id' => $group->id,
+        ]);
+    }
+
 }

@@ -28,7 +28,7 @@ class ReservationFactory extends Factory
     public function definition(): array
     {
         self::$sportFieldId = empty(self::$sportFieldIds)
-            ? SportField::inRandomOrder()->first()?->id
+            ? SportField::factory()->create()->id
             : $this->faker->randomElement(self::$sportFieldIds);
 
         $start = $this->getStartTime(self::$sportFieldId);
@@ -87,7 +87,7 @@ class ReservationFactory extends Factory
     public function type(ReservationType $type): static
     {
         return $this->state([
-            'type' => $this,
+            'type' => $type,
         ]);
     }
 
