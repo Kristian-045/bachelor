@@ -26,9 +26,9 @@ class GroupFactory extends Factory
             ],
             'rules' => $this->faker->text(),
             'created_by' => null,
-            'created_at' => now(),
             'is_public' => true,
-            'parent_id' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
         ];
     }
 }

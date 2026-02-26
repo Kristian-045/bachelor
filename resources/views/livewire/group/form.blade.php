@@ -8,6 +8,7 @@ use App\Form\Inputs\SwitchInput;
 use App\Form\Inputs\TextArea;
 use App\Form\Inputs\TextInput;
 use App\Http\Requests\GroupRequest;
+use App\Livewire\Forms\GroupForm;
 use App\Livewire\Traits\HasForm;
 use App\Models\Group;
 use App\Services\GroupService;
@@ -20,46 +21,26 @@ new class extends Component {
     use WithFileUploads, Toast, HasForm;
 
     public ?Group $group;
-    public array $form_data = [];
-    public array $contact_data = [];
+    public GroupForm $form_data;
 
     public bool $is_creating = true;
 
     public function mount(?Group $group): void
     {
         if ($group && $group->exists) {
-            $this->form_data = $group->toArray();
-            $this->contact_data = $group->contact_information;
+            $this->sport_field = $group;
+            $this->form_data->fill($group->toArray());
             $this->is_creating = false;
         } else {
-            $this->form_data['is_public'] = true;
+            $this->form_data->setDefaults();
         }
-    }
-
-    protected function rules(): array
-    {
-        $request = new GroupRequest();
-        if (!$this->is_creating && $this->group) {
-            $request->setGroupId($this->group->id);
-        }
-        return $request->rules();
-    }
-
-    protected function validationAttributes(): array
-    {
-        return (new GroupRequest())->validationAttributes();
     }
 
     public function save()
     {
-        $this->validate();
-
-        $data = $this->form_data;
-        $data['contact_information'] = $this->contact_data;
-
         $result = $this->is_creating
-            ? GroupService::create($data)
-            : GroupService::update($this->group, $data);
+            ? $this->form_data->store()
+            : $this->form_data->update($this->group);
 
         $result->redirectTo(route('group.view', $result->data->id));
         $this->toast(...$result->toToast());
@@ -79,13 +60,13 @@ new class extends Component {
                 ->placeholder(__('Description')),
             TextArea::make('form_data.rules', __('Rules'))
                 ->placeholder(__('Rules')),
-            TextInput::make('contact_data.name',
+            TextInput::make('form_data.contact_information.name',
                 __('Contact person') . ' - ' . __('Name'))
                 ->placeholder(__('John Doe')),
-            TextInput::make('contact_data.email',
+            TextInput::make('form_data.contact_information.email',
                 __('Contact person') . ' - ' . __('Email'))
                 ->placeholder(__('name@example.com')),
-            TextInput::make('contact_data.phone',
+            TextInput::make('form_data.contact_information.phone',
                 __('Contact person') . ' - ' . __('Phone number'))
                 ->placeholder('+420 123 456 789')
         ];

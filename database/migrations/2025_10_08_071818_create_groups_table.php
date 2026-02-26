@@ -23,9 +23,6 @@ return new class extends Migration
             $table->softDeletes();
             $table->timestamps();
         });
-        Schema::table('groups', function (Blueprint $table) {
-            $table->foreignId('parent_id')->nullable()->constrained('groups')->cascadeOnDelete();
-        });
     }
 
     /**

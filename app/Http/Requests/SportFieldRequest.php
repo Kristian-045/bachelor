@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use function Livewire\Volt\placeholder;
 class SportFieldRequest extends FormRequest
 {
-    public static function rules(): array
+    public function rules(): array
     {
         $opening_hours_rules = [];
         for ($i = 0; $i < 7; $i++) {
@@ -35,7 +35,7 @@ class SportFieldRequest extends FormRequest
         ];
     }
 
-    public static function validationAttributes(): array
+    public function validationAttributes(): array
     {
         return [
             'name' => __('name'),

@@ -29,5 +29,7 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="APP_TIMEZONE" value="Europe/Prague"/>
+        <env name="DEVELOPING" value="false"/>
     </php>
 </phpunit>

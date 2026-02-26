@@ -75,6 +75,9 @@ Route::prefix('setting')->name('setting.')->group(function () {
         ->can('viewAny', Setting::class);
 });
 
-Volt::route('test/', 'test.test');
+//Volt::route('test/', 'test.test');
+Route::get('test', function () {
+   return Group::factory()->create();
+});
 
 require __DIR__ . '/auth.php';

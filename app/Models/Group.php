@@ -26,11 +26,6 @@ class Group extends Model
         'deleted_at' => 'datetime',
     ];
 
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(self::class, 'parent_id', 'id');
-    }
-
     public function reservations(): MorphMany
     {
         return $this->morphMany(Reservation::class, 'reserver');

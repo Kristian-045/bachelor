@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Http\Requests\GroupRequest;
 use App\Http\Requests\SportFieldRequest;
 use App\Models\SportField;
 use Illuminate\Support\Facades\Gate;
@@ -15,7 +16,7 @@ class SportFieldService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        self::validateWithRequest($data, SportFieldRequest::class);
+        $data = self::validateWithRequest($data, new SportFieldRequest());
 
         return self::tryAction(
             static function () use ($data) {
@@ -33,7 +34,7 @@ class SportFieldService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        self::validateWithRequest($data, SportFieldRequest::class);
+        $data = self::validateWithRequest($data, new SportFieldRequest());
 
         return self::tryAction(
             static function () use ($sportField, $data) {

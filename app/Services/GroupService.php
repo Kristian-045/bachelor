@@ -3,21 +3,25 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Http\Requests\GroupRequest;
 use App\Models\Group;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class GroupService extends BaseService
 {
-    public static function create(array $data): ActionResult
+    public function store(array $data): ActionResult
     {
         if (Gate::denies('create', Group::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
+        $data = self::validateWithRequest($data, new GroupRequest());
+
         return self::tryAction(
             static function () use ($data) {
                 $data['image_url'] = ImageService::saveImage($data, null, 'group');
+                $data['created_by'] = auth()->id();
                 return Group::create($data);
             },
             __('toast.group_created_successfully'),
@@ -25,14 +29,17 @@ class GroupService extends BaseService
         );
     }
 
-    public static function update(Group $group, array $data): ActionResult
+    public function update(Group $group, array $data): ActionResult
     {
         if (Gate::denies('update', $group)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
+        $data = self::validateWithRequest($data, (new GroupRequest())->setGroupId($group->id));
+
         return self::tryAction(
             static function () use ($group, $data) {
+                //unset
                 $data['image_url'] = ImageService::saveImage($data, $group, 'group');
                 $group->update($data);
                 return $group;
@@ -42,7 +49,7 @@ class GroupService extends BaseService
         );
     }
 
-    public static function delete(Group $group): ActionResult
+    public function destroy(Group $group): ActionResult
     {
         if (Gate::denies('delete', $group)) {
             return ActionResult::error(__(self::$unauthorizedMessage));

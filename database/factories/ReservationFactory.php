@@ -105,6 +105,32 @@ class ReservationFactory extends Factory
         ]);
     }
 
+    public function upcoming(): static
+    {
+        return $this->state(function (array $attributes) {
+            $start = now()->addDays(2)->setMinutes(0)->setSeconds(0);
+            $end = (clone $start)->addMinutes(90);
+
+            return [
+                'start_time' => $start,
+                'end_time' => $end,
+            ];
+        });
+    }
+
+    public function past(): static
+    {
+        return $this->state(function (array $attributes) {
+            $start = now()->subDays(2)->setMinutes(0)->setSeconds(0);
+            $end = (clone $start)->addMinutes(90);
+
+            return [
+                'start_time' => $start,
+                'end_time' => $end,
+            ];
+        });
+    }
+
     public static function resetState(): void
     {
         self::$lastEndTimes = [];

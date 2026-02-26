@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\ActionResult;
 use DB;
+use Illuminate\Foundation\Http\FormRequest;
 use Throwable;
 use Validator;
 
@@ -27,8 +28,9 @@ abstract class BaseService
             return ActionResult::success($success_message, $result);
 
         } catch (Throwable $e) {
-            //todo remove dd
-            dd($e);
+            if (config('app.developing')){
+                dd($e);
+            }
             report($e);
             return ActionResult::error($error_message);
         }
@@ -49,14 +51,14 @@ abstract class BaseService
         );
     }
 
-    protected static function validateWithRequest(array $data, string $requestClass): void
+    protected static function validateWithRequest(array $data, FormRequest $request): array
     {
-        $request = new $requestClass();
-
-        Validator::make($data,
+        return Validator::make(
+            $data,
             $request->rules(),
             $request->messages(),
             $request->validationAttributes()
         )->validate();
     }
+
 }

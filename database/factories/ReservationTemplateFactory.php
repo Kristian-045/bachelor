@@ -24,7 +24,7 @@ class ReservationTemplateFactory extends Factory
         $end = $start->copy()->addHours(random_int(1, 4));
 
         return [
-            'sport_field_id' => SportField::inRandomOrder()->first()->id,
+            'sport_field_id' => SportField::inRandomOrder()->first()?->id ?? SportField::factory()->create()->id,
             'start_time' => $start,
             'end_time' => $end,
             'from_date' => $this->faker->dateTimeBetween('-1 month', 'now')->format('Y-m-d'),
