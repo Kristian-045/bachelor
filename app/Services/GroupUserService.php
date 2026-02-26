@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 
 class GroupUserService extends BaseService
 {
-    public static function attachUsers(Group $group, array $users_ids): ActionResult
+    public function attachUsers(Group $group, array $users_ids): ActionResult
     {
         if (empty($users_ids)) {
             return ActionResult::warning(__('toast.no_users_provided'));
@@ -40,7 +40,7 @@ class GroupUserService extends BaseService
         );
     }
 
-    public static function updateRole(GroupUser $group_user, int $role_id): ActionResult
+    public function updateRole(GroupUser $group_user, int $role_id): ActionResult
     {
         if (Gate::denies('manage_users', $group_user->group)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
@@ -56,7 +56,7 @@ class GroupUserService extends BaseService
         );
     }
 
-    public static function deleteUserGroup(GroupUser $group_user): ActionResult
+    public function destroyUserGroup(GroupUser $group_user): ActionResult
     {
         if (Gate::denies('manage_users', $group_user->group) &&
             $group_user->user_id !== auth()->id()) {
@@ -64,9 +64,10 @@ class GroupUserService extends BaseService
         }
 
         return self::tryAction(
-            static function () use ($group_user) {
-                event(new GroupMemberDeleted($group_user->toArray()));
+            function () use ($group_user) {
+                $group_user_array =$group_user->toArray();
                 $group_user->delete();
+                event(new GroupMemberDeleted($group_user_array));
             },
             __('toast.user_removed_from_group'),
             __('toast.failed_to_remove_user_from_group')

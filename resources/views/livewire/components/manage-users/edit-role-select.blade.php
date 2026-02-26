@@ -23,7 +23,8 @@ new class extends Component {
 
     public function updatedSelectedRoleId($role_id): void
     {
-        $result = GroupUserService::updateRole($this->groupUser, $role_id);
+        $service = app(GroupUserService::class);
+        $result = $service->updateRole($this->groupUser, $role_id);
         $this->toast(...$result->toToast());
     }
 };

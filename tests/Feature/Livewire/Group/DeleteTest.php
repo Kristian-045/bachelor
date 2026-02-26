@@ -4,7 +4,6 @@ use App\Models\Group;
 use App\Models\User;
 use Livewire\Volt\Volt;
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\assertDatabaseMissing;
 use function Pest\Laravel\assertSoftDeleted;
 
 beforeEach(function () {

@@ -18,11 +18,13 @@ class GroupService extends BaseService
 
         $data = self::validateWithRequest($data, new GroupRequest());
 
-        return self::tryAction(
+        return self::tryTransactionalAction(
             static function () use ($data) {
                 $data['image_url'] = ImageService::saveImage($data, null, 'group');
                 $data['created_by'] = auth()->id();
-                return Group::create($data);
+                $group = Group::create($data);
+                RoleService::createDefaultRolesForGroup($group);
+                return $group;
             },
             __('toast.group_created_successfully'),
             __('toast.failed_to_create_group')

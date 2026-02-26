@@ -38,9 +38,9 @@ new class extends Component {
             ->merge($selectedOptions);
     }
 
-    public function attachUsers(): void
+    public function attachUsers(GroupUserService $service): void
     {
-        $result = GroupUserService::attachUsers($this->group, $this->user_searchable_ids);
+        $result = $service->attachUsers($this->group, $this->user_searchable_ids);
 
         $this->user_searchable_ids = [];
         $this->dispatch('user-group-refresh');

@@ -21,10 +21,10 @@ new class extends Component {
     }
 
     #[On('leave-group')]
-    public function leave(): void
+    public function leave(GroupUserService $service): void
     {
-        $result = GroupUserService::deleteUserGroup($this->group_user);
-        $result->redirectTo(route('group.view',$this->group));
+        $result = $service->destroyUserGroup($this->group_user);
+        $result->redirectTo(route('group.view', $this->group));
         $this->toast(...$result->toToast());
     }
 }

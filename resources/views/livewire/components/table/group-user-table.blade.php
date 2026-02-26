@@ -46,9 +46,9 @@ new class extends Component {
         ];
     }
 
-    public function delete(GroupUser $group_user): void
+    public function delete(GroupUser $group_user, GroupUserService $service): void
     {
-        $result = GroupUserService::deleteUserGroup($group_user);
+        $result = $service->destroyUserGroup($group_user);
         $this->toast(...$result->toToast());
     }
 }
@@ -84,8 +84,8 @@ new class extends Component {
                 <flux:menu.item :href="route('group.view',$group_user->group)"
                                 icon="eye">{{__('View')}}</flux:menu.item>
                 @can('manage_users',$group_user->group)
-                <flux:menu.item href="#" wire:click="delete({{$group_user->id}})"
-                                icon="trash" variant="danger">{{__('Remove member')}}</flux:menu.item>
+                    <flux:menu.item href="#" wire:click="delete({{$group_user->id}})"
+                                    icon="trash" variant="danger">{{__('Remove member')}}</flux:menu.item>
                 @endcan
             </flux:menu>
         </flux:dropdown>

@@ -19,9 +19,9 @@ new class extends Component {
 
     }
 
-    public function deleteUserGroup(): void
+    public function deleteUserGroup(GroupUserService $service): void
     {
-        $result = GroupUserService::deleteUserGroup($this->groupUser);
+        $result = $service->destroyUserGroup($this->groupUser);
         $this->dispatch('user-group-refresh');
         $this->toast(...$result->toToast());
     }
