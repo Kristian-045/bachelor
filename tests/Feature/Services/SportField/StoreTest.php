@@ -8,6 +8,7 @@ use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
+    $this->service = app(SportFieldService::class);
     $this->admin = $this->userWithPermission('manage_sport_field_global');
 });
 
@@ -17,11 +18,11 @@ function defaultData(array $overrides = []): array
 }
 
 it('prevents guest from creating sport field', function () {
-    $this->assertGuestDenied(fn() => SportFieldService::store(defaultData()));
+    $this->assertGuestDenied(fn() => $this->service->store(defaultData()));
 });
 
 it('prevents user without permission from creating sport field', function () {
-    $this->assertUserDenied(fn() => SportFieldService::store(defaultData()));
+    $this->assertUserDenied(fn() => $this->service->store(defaultData()));
 });
 
 it('fails validation when required field is missing', function (string $field) {
@@ -30,7 +31,7 @@ it('fails validation when required field is missing', function (string $field) {
     $data = defaultData();
     unset($data[$field]);
 
-    expect(fn() => SportFieldService::store($data))->toThrow(ValidationException::class);
+    expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
 })->with('sport-field required fields');
 
 
@@ -39,7 +40,7 @@ it('fails validation with invalid data', function (callable $overrides) {
 
     $data = defaultData($overrides());
 
-    expect(fn() => SportFieldService::store($data))->toThrow(ValidationException::class);
+    expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
 })->with('sport-field invalid values');
 
 it('creates sport field with valid data and permission', function () {
@@ -49,7 +50,7 @@ it('creates sport field with valid data and permission', function () {
     $data = defaultData();
     $data['image'] = UploadedFile::fake()->image('sport-field.jpg');
 
-    $result = SportFieldService::store($data);
+    $result = $this->service->store($data);
 
     $expected = collect($data)
         ->except(['opening_hours', 'contact_information', 'image'])

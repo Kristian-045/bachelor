@@ -40,11 +40,13 @@ class SportFieldForm extends Form
 
     public function store()
     {
-        return $this->mapServiceErrorsToForm(fn() => SportFieldService::store($this->all()));
+        $service = app(SportFieldService::class);
+        return $this->mapServiceErrorsToForm(fn() => $service->store($this->all()));
     }
 
     public function update(SportField $sportField)
     {
-        return $this->mapServiceErrorsToForm(fn() => SportFieldService::update($this->all(), $sportField));
+        $service = app(SportFieldService::class);
+        return $this->mapServiceErrorsToForm(fn() => $service->update($this->all(), $sportField));
     }
 }

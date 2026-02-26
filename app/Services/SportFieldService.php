@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Gate;
 
 class SportFieldService extends BaseService
 {
-    public static function store(array $data): ActionResult
+    public function store(array $data): ActionResult
     {
         if (Gate::denies('store', SportField::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
@@ -27,7 +27,7 @@ class SportFieldService extends BaseService
         );
     }
 
-    public static function update(array $data, SportField $sportField): ActionResult
+    public function update(array $data, SportField $sportField): ActionResult
     {
         if (Gate::denies('update', SportField::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
@@ -46,7 +46,7 @@ class SportFieldService extends BaseService
         );
     }
 
-    public static function destroy(SportField $sportField): ActionResult
+    public function destroy(SportField $sportField): ActionResult
     {
         if (Gate::denies('delete', SportField::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
