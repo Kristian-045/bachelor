@@ -14,7 +14,7 @@ use function Pest\Laravel\assertSoftDeleted;
 beforeEach(function () {
     $this->service = app(GroupService::class);
     $this->group = Group::factory()->create(['image_url' => 'groups/test-image.jpg']);
-    $this->admin = $this->userWithPermission('delete_group_global');
+    $this->admin = $this->userWithPermissions('delete_group_global');
 });
 
 it('prevents guest from deleting group', function () {

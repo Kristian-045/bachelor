@@ -23,9 +23,11 @@ Route::prefix('group')->name('group.')->group(function () {
     Volt::route('{group}/show', 'group.view')->name('view')
         ->can('view', [Group::class, 'group']);
     Volt::route('create', 'group.form')->name('create')
-        ->can('create', Group::class);
+        ->can('create', Group::class)
+        ->middleware('auth');
     Volt::route('{group}/edit', 'group.form')->name('edit')
-        ->can('update', 'group');
+        ->can('update', 'group')
+        ->middleware('auth');
     Route::name('role.')->group(function () {
         Volt::route('{group}/role/create', 'role.form')->name('create')
             ->can('manage_roles', 'group');
@@ -77,7 +79,7 @@ Route::prefix('setting')->name('setting.')->group(function () {
 
 //Volt::route('test/', 'test.test');
 Route::get('test', function () {
-   return Group::factory()->create();
+    return Group::factory()->create();
 });
 
 require __DIR__ . '/auth.php';

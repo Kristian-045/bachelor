@@ -11,7 +11,7 @@ use function Pest\Laravel\assertDatabaseHas;
 beforeEach(function () {
     $this->service = app(GroupService::class);
     $this->group = Group::factory()->create();
-    $this->admin = $this->userWithPermission('update_group_global');
+    $this->admin = $this->userWithPermissions('update_group_global');
 });
 
 

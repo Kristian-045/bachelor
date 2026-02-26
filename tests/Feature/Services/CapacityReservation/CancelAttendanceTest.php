@@ -10,7 +10,7 @@ use function Pest\Laravel\actingAs;
 beforeEach(function () {
     $this->service = app(CapacityReservationService::class);
 
-    $this->admin = $this->userWithPermission('manage_capacity_reservation_global');
+    $this->admin = $this->userWithPermissions('manage_capacity_reservation_global');
     $this->user = User::factory()->create();
 
     $this->reservation = Reservation::factory()->capacity()->create();

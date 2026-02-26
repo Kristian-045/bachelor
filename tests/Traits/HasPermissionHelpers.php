@@ -9,10 +9,14 @@ use App\Models\User;
 
 trait HasPermissionHelpers
 {
-    protected function userWithPermission($permissionCode): User
+    protected function userWithPermissions(string|array $permissionCodes): User
     {
         $user = User::factory()->create();
-        $this->grantManagePermission($user, $permissionCode);
+        $permissionCodes = is_array($permissionCodes) ? $permissionCodes : [$permissionCodes];
+
+        foreach ($permissionCodes as $code) {
+            $this->grantManagePermission($user, $code);
+        }
         return $user;
     }
 

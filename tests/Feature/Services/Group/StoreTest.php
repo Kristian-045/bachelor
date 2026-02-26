@@ -10,7 +10,7 @@ use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
     $this->service = app(GroupService::class);
-    $this->admin = $this->userWithPermission('create_group_global');
+    $this->admin = $this->userWithPermissions('create_group_global');
 });
 
 function defaultGroupData(array $overrides = []): array

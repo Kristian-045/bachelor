@@ -9,7 +9,7 @@ use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
     $this->service = app(SportFieldService::class);
-    $this->admin = $this->userWithPermission('manage_sport_field_global');
+    $this->admin = $this->userWithPermissions('manage_sport_field_global');
 });
 
 function defaultData(array $overrides = []): array
@@ -45,7 +45,7 @@ it('fails validation with invalid data', function (callable $overrides) {
 
 it('creates sport field with valid data and permission', function () {
     Storage::fake('public');
-    actingAs($this->userWithPermission('manage_sport_field_global'));
+    actingAs($this->userWithPermissions('manage_sport_field_global'));
 
     $data = defaultData();
     $data['image'] = UploadedFile::fake()->image('sport-field.jpg');

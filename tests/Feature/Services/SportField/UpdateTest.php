@@ -9,7 +9,7 @@ use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
     $this->service = app(SportFieldService::class);
-    $this->admin = $this->userWithPermission('manage_sport_field_global');
+    $this->admin = $this->userWithPermissions('manage_sport_field_global');
     $this->sportField = SportField::factory()->create();
 });
 
