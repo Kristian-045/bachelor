@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\GroupService;
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 use function Pest\Laravel\assertSoftDeleted;
 
@@ -32,11 +33,6 @@ it('soft deletes the group', function () {
     expect($result->isSuccess())->toBeTrue();
     assertSoftDeleted('groups', ['id' => $this->group->id]);
 });
-
-function assertDatabaseHas(string $string, array $array)
-{
-
-}
 
 it('deletes upcoming reservations when group is deleted', function () {
     actingAs($this->admin);
@@ -109,23 +105,31 @@ it('rolls back all changes if deletion fails', function () {
     actingAs($this->admin);
 
     $role = Role::factory()->for($this->group)->create();
-    $user = User::factory()->create();
-
-    $this->group->users()->attach($user->id, [
-        'role_id' => $role->id,
-    ]);
-
+    $users = User::factory()->count(3)->create();
+    $this->group->users()->attach(
+        $users->pluck('id')->mapWithKeys(fn($id) => [
+            $id => ['role_id' => $role->id],
+        ])->toArray()
+    );
+    $upcoming = Reservation::factory()
+        ->upcoming()
+        ->for($this->group, 'reserver')
+        ->create();
     $template = ReservationTemplate::factory()
         ->for($this->group, 'reserver')
         ->create();
 
-    // Force a failure mid-transaction
-    DB::shouldReceive('transaction')->andThrow(new \Exception('DB failure'));
+    // Partial mock: make $group->delete() throw mid-transaction
+    $groupMock = Mockery::mock($this->group)->makePartial();
+    $groupMock->shouldReceive('delete')->andThrow(new \Exception('Simulated failure'));
 
-    $result = $this->service->destroy($this->group);
+    $result = $this->service->destroy($groupMock);
 
     expect($result->isSuccess())->toBeFalse();
-    assertDatabaseHas('groups', ['id' => $this->group->id, 'deleted_at' => null]);
+    // Everything should still exist due to rollback
+    assertDatabaseHas('reservations', ['id' => $upcoming->id]);
     assertDatabaseHas('reservation_templates', ['id' => $template->id]);
-    expect($this->group->users()->count())->toBe(1);
+    assertDatabaseHas('roles', ['id' => $role->id]);
+    expect($this->group->users()->count())->toBe(3);
+    assertDatabaseHas('groups', ['id' => $this->group->id]);
 });

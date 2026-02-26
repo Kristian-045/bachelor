@@ -14,24 +14,31 @@ beforeEach(function () {
     $this->admin = $this->userWithPermission('update_group_global');
 });
 
+
+function updateGroupData(array $overrides = []): array
+{
+    return array_merge(Group::factory()->make()->toArray(), $overrides);
+}
+
+
 it('prevents guest from updating group', function () {
-    $this->assertGuestDenied(fn() => $this->service->update($this->group, defaultGroupData()));
+    $this->assertGuestDenied(fn() => $this->service->update($this->group, updateGroupData()));
 });
 
 it('prevents user without permission from updating group', function () {
-    $this->assertUserDenied(fn() => $this->service->update($this->group, defaultGroupData()));
+    $this->assertUserDenied(fn() => $this->service->update($this->group, updateGroupData()));
 });
 
 it('fails validation when required field is missing', function (string $field) {
     actingAs($this->admin);
-    $data = defaultGroupData();
+    $data = updateGroupData();
     unset($data[$field]);
     expect(fn() => $this->service->update($this->group, $data))->toThrow(ValidationException::class);
 })->with('group required fields');
 
 it('fails validation with invalid data', function (callable $overrides) {
     actingAs($this->admin);
-    $data = defaultGroupData($overrides());
+    $data = updateGroupData($overrides());
     expect(fn() => $this->service->update($this->group, $data))->toThrow(ValidationException::class);
 })->with('group invalid values');
 
@@ -39,7 +46,7 @@ it('updates group with valid data and permission', function () {
     Storage::fake('public');
     actingAs($this->admin);
 
-    $data = defaultGroupData();
+    $data = updateGroupData();
     $data['image'] = UploadedFile::fake()->image('group-updated.jpg');
 
     $result = $this->service->update($this->group, $data);
@@ -60,7 +67,7 @@ it('does not change created_by when updating group', function () {
     actingAs($this->admin);
 
     $originalCreatedBy = $this->group->created_by;
-    $result = $this->service->update($this->group, defaultGroupData(['created_by' => 9999]));
+    $result = $this->service->update($this->group, updateGroupData(['created_by' => 9999]));
 
     expect($result->isSuccess())->toBeTrue()
         ->and($result->data->created_by)->toBe($originalCreatedBy);
@@ -74,7 +81,7 @@ it('does not change created_by when updating group', function () {
 it('allows update with the same name as the group being updated', function () {
     actingAs($this->admin);
 
-    $data = defaultGroupData(['name' => $this->group->name]);
+    $data = updateGroupData(['name' => $this->group->name]);
 
     $result = $this->service->update($this->group, $data);
 
@@ -85,7 +92,7 @@ it('fails validation when name is already taken by another group', function () {
     actingAs($this->admin);
 
     $otherGroup = Group::factory()->create();
-    $data = defaultGroupData(['name' => $otherGroup->name]);
+    $data = updateGroupData(['name' => $otherGroup->name]);
 
     expect(fn() => $this->service->update($this->group, $data))->toThrow(ValidationException::class);
 });
