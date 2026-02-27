@@ -29,8 +29,8 @@ new class extends Component {
         $this->roles = $group->roles()->get();
 
         $this->headers = [
-            ['key' => 'user_name', 'label' => __('User name')],
-            ['key' => 'user_email', 'label' => __('User email')],
+            ['key' => 'user.name', 'label' => __('User name')],
+            ['key' => 'user.email', 'label' => __('User email')],
             ['key' => 'role.name', 'label' => __('Role'), 'sortable' => false],
         ];
     }
@@ -45,8 +45,7 @@ new class extends Component {
     public function getGroupUsers(): LengthAwarePaginator
     {
         return GroupUser::query()
-            ->withAggregate('user', 'name')
-            ->withAggregate('user', 'email')
+            ->with(['user', 'role'])
             ->where('group_id', $this->group->id)
             ->orderBy(...array_values($this->sortBy))
             ->paginate(7);

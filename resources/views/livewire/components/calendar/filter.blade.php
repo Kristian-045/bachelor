@@ -3,6 +3,7 @@
 use App\Models\Group;
 use App\Models\SportField;
 use App\Models\User;
+use App\Services\SportFieldService;
 use Illuminate\Support\Collection;
 use Livewire\Volt\Component;
 
@@ -22,16 +23,16 @@ new class extends Component {
     public function mount(string $type): void
     {
         $this->user = auth()->user();
-        if ($type == 'my-reservations') {
+        if ($type === 'my-reservations') {
             $this->groups = $this->user->groups()->whereHas('reservations')->get();
-        } else if ($type == 'sport-field') {
+        } else if ($type === 'sport-field') {
             $this->groups = Group::whereHas('reservations')->get();
             $this->show_sport_fields_filter = false;
-        } else if ($type == 'group') {
+        } else if ($type === 'group') {
             $this->show_reserver_filter = false;
         }
 
-        $this->sport_fields = SportField::all();
+        $this->sport_fields = app(SportFieldService::class)->getAll();
     }
 
     public function filter()

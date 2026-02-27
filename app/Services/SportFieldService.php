@@ -6,10 +6,25 @@ use App\Data\ActionResult;
 use App\Http\Requests\GroupRequest;
 use App\Http\Requests\SportFieldRequest;
 use App\Models\SportField;
+use Cache;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 
 class SportFieldService extends BaseService
 {
+    protected static ?Collection $cache = null;
+
+    //todo add to testing and add invalidate cache
+    public function getAll(): Collection
+    {
+        if (self::$cache === null) {
+            self::$cache = Cache::remember('sport_fields_all', 3600,
+                fn() => SportField::all()
+            );
+        }
+        return self::$cache;
+    }
+
     public function store(array $data): ActionResult
     {
         if (Gate::denies('store', SportField::class)) {

@@ -8,9 +8,9 @@ new class extends Component {
 
     public Group $group;
 
-    public function mount(Group $group): void
+    public function mount(Group $group)
     {
-        $this->group = $group;
+        $this->group = $group->load('roles');
     }
 
 };

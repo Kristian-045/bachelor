@@ -12,6 +12,7 @@ use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationService;
 use App\Services\ReservationTemplateService;
+use App\Services\SportFieldService;
 use App\Services\TimeService;
 use Carbon\Carbon;
 
@@ -154,7 +155,8 @@ trait HasReservationForm
      */
     protected function setSportFieldOptions(): void
     {
-        $fields = SportField::all();
+        $fields = app(SportFieldService::class)->getAll();
+
         $this->options['sport_fields'] = $fields;
 
         $this->reservation_data['sport_field_id'] ??= $fields->first()?->id;
