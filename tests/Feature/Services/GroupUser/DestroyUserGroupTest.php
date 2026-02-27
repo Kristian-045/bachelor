@@ -78,7 +78,7 @@ it('fires GroupMemberDeleted event before deleting the record', function () {
     $this->service->destroyUserGroup($this->groupUser);
 
     Event::assertDispatched(GroupMemberDeleted::class, function ($event) use ($expectedData) {
-        return $event->group_user['id'] == $expectedData['id'];
+        return $event->group_user['id'] === $expectedData['id'];
     });
 });
 

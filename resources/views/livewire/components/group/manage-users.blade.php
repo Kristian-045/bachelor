@@ -26,6 +26,8 @@ new class extends Component {
     public function mount(Group $group): void
     {
         $this->group = $group;
+        $this->roles = $group->roles()->get();
+
         $this->headers = [
             ['key' => 'user_name', 'label' => __('User name')],
             ['key' => 'user_email', 'label' => __('User email')],
@@ -64,9 +66,10 @@ new class extends Component {
             <livewire:components.manage-users.create-user-group :group="$group"/>
 
             <x-mary-table :headers="$headers" :rows="$groupUsers" :sort-by="$sortBy" with-pagination>
-                @scope('cell_role.name', $row)
+                @scope('cell_role.name', $row, $roles)
                 <livewire:components.manage-users.edit-role-select
                     :groupUser="$row"
+                    :roles="$roles"
                     :key="uniqid('', true)"/>
                 @endscope
 

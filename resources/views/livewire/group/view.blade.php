@@ -11,11 +11,6 @@ class extends Component {
     use Toast;
 
     public Group $group;
-
-    public function mount(Group $group): void
-    {
-    }
-
 }; ?>
 
 <div>

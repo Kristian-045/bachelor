@@ -46,6 +46,16 @@ class GroupUserService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
+        //todo add to translations
+        if (
+            $group_user->group
+                ->roles()
+                ->whereKey($role_id)
+                ->doesntExist()
+        ) {
+            return ActionResult::error(__('toast.invalid_role'));
+        }
+
         return self::tryAction(
             static function () use ($group_user, $role_id) {
                 $group_user->update(['role_id' => $role_id]);
@@ -64,8 +74,8 @@ class GroupUserService extends BaseService
         }
 
         return self::tryAction(
-            function () use ($group_user) {
-                $group_user_array =$group_user->toArray();
+            static function () use ($group_user) {
+                $group_user_array = $group_user->toArray();
                 $group_user->delete();
                 event(new GroupMemberDeleted($group_user_array));
             },

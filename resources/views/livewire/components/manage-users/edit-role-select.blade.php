@@ -15,9 +15,9 @@ new class extends Component {
     public Collection $roles;
     public int $selectedRoleId;
 
-    public function mount(GroupUser $groupUser): void
+    public function mount(GroupUser $groupUser, Collection $roles): void
     {
-        $this->roles = $groupUser->group->roles;
+        $this->roles = $roles;
         $this->selectedRoleId = $groupUser->role_id;
     }
 

@@ -11,10 +11,6 @@ new class extends Component {
 
     public Group $group;
 
-    public function mount(Group $group): void
-    {
-    }
-
     #[On('delete-group')]
     public function delete(GroupService $service): void
     {
