@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\GroupService;
 use App\Services\SportFieldService;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
      * @var array
      */
     public $singletons = [
+        GroupService::class => GroupService::class,
         SportFieldService::class => SportFieldService::class,
     ];
 

@@ -5,11 +5,20 @@ namespace App\Services;
 use App\Data\ActionResult;
 use App\Http\Requests\GroupRequest;
 use App\Models\Group;
+use App\Services\Traits\HasServiceCache;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class GroupService extends BaseService
 {
+    use HasServiceCache;
+
+    public function getAll()
+    {
+        return $this->remember('group.all', fn() => Group::all());
+    }
+
     public function store(array $data): ActionResult
     {
         if (Gate::denies('create', Group::class)) {
@@ -19,11 +28,12 @@ class GroupService extends BaseService
         $data = self::validateWithRequest($data, new GroupRequest());
 
         return self::tryTransactionalAction(
-            static function () use ($data) {
+            function () use ($data) {
                 $data['image_url'] = ImageService::saveImage($data, null, 'group');
                 $data['created_by'] = auth()->id();
                 $group = Group::create($data);
                 RoleService::createDefaultRolesForGroup($group);
+                $this->forget('group.all');
                 return $group;
             },
             __('toast.group_created_successfully'),
@@ -40,10 +50,10 @@ class GroupService extends BaseService
         $data = self::validateWithRequest($data, (new GroupRequest())->setGroupId($group->id));
 
         return self::tryAction(
-            static function () use ($group, $data) {
-                //unset
+            function () use ($group, $data) {
                 $data['image_url'] = ImageService::saveImage($data, $group, 'group');
                 $group->update($data);
+                $this->forget('group.all');
                 return $group;
             },
             __('toast.group_updated_successfully'),
@@ -58,7 +68,7 @@ class GroupService extends BaseService
         }
 
         return self::tryAction(
-            static function () use ($group) {
+            function () use ($group) {
                 DB::transaction(static function () use ($group) {
                     $group->reservations()->upcoming()->delete();
                     $group->reservationTemplates()->delete();
@@ -67,6 +77,7 @@ class GroupService extends BaseService
                     $group->delete();
                 });
                 ImageService::deleteImage($group);
+                $this->forget('group.all');
             },
             __('toast.group_deleted_successfully'),
             __('toast.failed_to_delete_group')

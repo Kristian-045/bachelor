@@ -120,7 +120,7 @@ class ReservationService extends BaseService
         ];
 
         $groups = $user->can('manage_reservation_global')
-            ? Group::all()
+            ? app(GroupService::class)->getAll()
             : $user->roles()
                 ->whereHas('permissions', fn($query) => $query->where('code', 'manage_reservation_group'))
                 ->with('group')

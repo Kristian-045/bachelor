@@ -74,3 +74,12 @@ it('sets created_by to the authenticated user when creating group', function () 
     ]);
 });
 
+it('invalidates the cache after creating a group', function () {
+    actingAs($this->admin);
+
+    $before = $this->service->getAll();
+    $this->service->store(defaultGroupData());
+    $after = $this->service->getAll();
+
+    expect($after->count())->toBe($before->count() + 1);
+});

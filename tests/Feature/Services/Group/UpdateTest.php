@@ -97,3 +97,13 @@ it('fails validation when name is already taken by another group', function () {
     expect(fn() => $this->service->update($this->group, $data))->toThrow(ValidationException::class);
 });
 
+it('invalidates the cache after updating a group', function () {
+    actingAs($this->admin);
+    $group = Group::factory()->create();
+
+    $this->service->getAll();
+    $this->service->update($group, updateGroupData(['name' => 'Updated Name']));
+
+    expect($this->service->getAll()->firstWhere('id', $group->id)->name)
+        ->toBe('Updated Name');
+});

@@ -12,23 +12,23 @@ beforeEach(function () {
     $this->admin = $this->userWithPermissions('manage_sport_field_global');
 });
 
-function defaultData(array $overrides = []): array
+function defaultSportFieldData(array $overrides = []): array
 {
     return array_merge(SportField::factory()->make()->toArray(), $overrides);
 }
 
 it('prevents guest from creating sport field', function () {
-    $this->assertGuestDenied(fn() => $this->service->store(defaultData()));
+    $this->assertGuestDenied(fn() => $this->service->store(defaultSportFieldData()));
 });
 
 it('prevents user without permission from creating sport field', function () {
-    $this->assertUserDenied(fn() => $this->service->store(defaultData()));
+    $this->assertUserDenied(fn() => $this->service->store(defaultSportFieldData()));
 });
 
 it('fails validation when required field is missing', function (string $field) {
     actingAs($this->admin);
 
-    $data = defaultData();
+    $data = defaultSportFieldData();
     unset($data[$field]);
 
     expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
@@ -38,7 +38,7 @@ it('fails validation when required field is missing', function (string $field) {
 it('fails validation with invalid data', function (callable $overrides) {
     actingAs($this->admin);
 
-    $data = defaultData($overrides());
+    $data = defaultSportFieldData($overrides());
 
     expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
 })->with('sport-field invalid values');
@@ -47,7 +47,7 @@ it('creates sport field with valid data and permission', function () {
     Storage::fake('public');
     actingAs($this->userWithPermissions('manage_sport_field_global'));
 
-    $data = defaultData();
+    $data = defaultSportFieldData();
     $data['image'] = UploadedFile::fake()->image('sport-field.jpg');
 
     $result = $this->service->store($data);
@@ -62,4 +62,14 @@ it('creates sport field with valid data and permission', function () {
 
     assertDatabaseHas('sport_fields', $expected);
     Storage::disk('public')->assertExists($result->data->image_url);
+});
+
+it('invalidates the cache after creating a sport field', function () {
+    actingAs($this->admin);
+
+    $before = $this->service->getAll();
+    $this->service->store(defaultSportFieldData());
+    $after = $this->service->getAll();
+
+    expect($after->count())->toBe($before->count() + 1);
 });

@@ -133,3 +133,14 @@ it('rolls back all changes if deletion fails', function () {
     expect($this->group->users()->count())->toBe(3);
     assertDatabaseHas('groups', ['id' => $this->group->id]);
 });
+
+it('invalidates the cache after deleting a group', function () {
+    actingAs($this->admin);
+    $group = Group::factory()->create();
+
+    $before = $this->service->getAll();
+    $this->service->destroy($group);
+    $after = $this->service->getAll();
+
+    expect($after->count())->toBe($before->count() - 1);
+});

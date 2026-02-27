@@ -6,24 +6,20 @@ use App\Data\ActionResult;
 use App\Http\Requests\GroupRequest;
 use App\Http\Requests\SportFieldRequest;
 use App\Models\SportField;
+use App\Services\Traits\HasServiceCache;
 use Cache;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 
 class SportFieldService extends BaseService
 {
-    protected static ?Collection $cache = null;
+    use HasServiceCache;
 
-    //todo add to testing and add invalidate cache
     public function getAll(): Collection
     {
-        if (self::$cache === null) {
-            self::$cache = Cache::remember('sport_fields_all', 3600,
-                fn() => SportField::all()
-            );
-        }
-        return self::$cache;
+        return $this->remember('sport_field.all', fn () => SportField::all());
     }
+
 
     public function store(array $data): ActionResult
     {
@@ -34,9 +30,11 @@ class SportFieldService extends BaseService
         $data = self::validateWithRequest($data, new SportFieldRequest());
 
         return self::tryAction(
-            static function () use ($data) {
+            function () use ($data) {
                 $data['image_url'] = ImageService::saveImage($data, null, 'sport-field');
-                return SportField::create($data);
+                $sport_field = SportField::create($data);
+                $this->forget('sport_field.all');
+                return $sport_field;
             },
             __('toast.sport_field_created_successfully'),
             __('toast.failed_to_create_sport_field')
@@ -52,9 +50,10 @@ class SportFieldService extends BaseService
         $data = self::validateWithRequest($data, new SportFieldRequest());
 
         return self::tryAction(
-            static function () use ($sportField, $data) {
+            function () use ($sportField, $data) {
                 $data['image_url'] = ImageService::saveImage($data, $sportField, 'sport-field');
                 $sportField->update($data);
+                $this->forget('sport_field.all');
                 return $sportField;
             },
             __('toast.sport_field_updated_successfully'),
@@ -69,8 +68,9 @@ class SportFieldService extends BaseService
         }
 
         return self::tryAction(
-            static function () use ($sportField) {
+            function () use ($sportField) {
                 $sportField->delete();
+                $this->forget('sport_field.all');
             },
             __('toast.sport_field_deleted_successfully'),
             __('toast.failed_to_delete_sport_field')

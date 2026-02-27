@@ -28,3 +28,14 @@ it('deletes sport field with valid permission', function () {
 
     assertDatabaseMissing('sport_fields', ['id' => $this->sportField->id]);
 });
+
+it('invalidates the cache after deleting a sport field', function () {
+    actingAs($this->admin);
+    $sportField = SportField::factory()->create();
+
+    $before = $this->service->getAll();
+    $this->service->destroy($sportField);
+    $after = $this->service->getAll();
+
+    expect($after->count())->toBe($before->count() - 1);
+});

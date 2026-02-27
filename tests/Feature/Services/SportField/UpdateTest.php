@@ -13,23 +13,23 @@ beforeEach(function () {
     $this->sportField = SportField::factory()->create();
 });
 
-function updateData(array $overrides = []): array
+function updateSportFieldData(array $overrides = []): array
 {
     return array_merge(SportField::factory()->make()->toArray(), $overrides);
 }
 
 it('prevents guest from updating sport field', function () {
-    $this->assertGuestDenied(fn() => $this->service->update(updateData(), $this->sportField));
+    $this->assertGuestDenied(fn() => $this->service->update(updateSportFieldData(), $this->sportField));
 });
 
 it('prevents user without permission from updating sport field', function () {
-    $this->assertUserDenied(fn() => $this->service->update(updateData(), $this->sportField));
+    $this->assertUserDenied(fn() => $this->service->update(updateSportFieldData(), $this->sportField));
 });
 
 it('fails validation when required field is missing', function (string $field) {
     actingAs($this->admin);
 
-    $data = updateData();
+    $data = updateSportFieldData();
     unset($data[$field]);
 
     expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
@@ -38,7 +38,7 @@ it('fails validation when required field is missing', function (string $field) {
 it('fails validation with invalid data', function (callable $overrides) {
     actingAs($this->admin);
 
-    $data = updateData($overrides());
+    $data = updateSportFieldData($overrides());
 
     expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
 })->with('sport-field invalid values');
@@ -47,7 +47,7 @@ it('updates sport field with valid data and permission', function () {
     Storage::fake('public');
     actingAs($this->admin);
 
-    $data = updateData();
+    $data = updateSportFieldData();
     $data['image'] = UploadedFile::fake()->image('sport-field.jpg');
 
     $result = $this->service->update($data, $this->sportField);
@@ -68,7 +68,7 @@ it('updates sport field without changing image', function () {
     actingAs($this->admin);
 
     $originalImageUrl = $this->sportField->image_url;
-    $data = updateData();
+    $data = updateSportFieldData();
 
     $result = $this->service->update($data, $this->sportField);
 
@@ -80,11 +80,22 @@ it('replaces old image when new image is uploaded', function () {
     Storage::fake('public');
     actingAs($this->admin);
 
-    $data = updateData();
+    $data = updateSportFieldData();
     $data['image'] = UploadedFile::fake()->image('new-sport-field.jpg');
 
     $result = $this->service->update($data, $this->sportField);
 
     expect($result->isSuccess())->toBeTrue();
     Storage::disk('public')->assertExists($result->data->image_url);
+});
+
+it('invalidates the cache after updating a sport field', function () {
+    actingAs($this->admin);
+    $sportField = SportField::factory()->create();
+
+    $this->service->getAll();
+    $this->service->update(updateSportFieldData(['name' => 'Updated Name']), $sportField);
+
+    expect($this->service->getAll()->firstWhere('id', $sportField->id)->name)
+        ->toBe('Updated Name');
 });
