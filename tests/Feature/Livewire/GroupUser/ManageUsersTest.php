@@ -18,13 +18,16 @@ it('returns paginated group users and renders only the first 7', function () {
         ]);
     }
 
-    $test = Volt::test('components.group.manage-users', ['group' => $group]);
+    $sortedUsers = $users->sortBy('name')->values();
 
-    foreach ($users->take(7) as $user) {
+    $test = Volt::test('components.group.manage-users', ['group' => $group])
+        ->set('manageUsersModal', true);
+
+    foreach ($sortedUsers->take(7) as $user) {
         $test->assertSee($user->name);
     }
 
-    $test->assertDontSee($users->get(7)->name);
+    $test->assertDontSee($sortedUsers->get(7)->name);
 });
 
 it('updates the user list when a refresh event is dispatched', function () {
