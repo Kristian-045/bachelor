@@ -1,8 +1,8 @@
 <?php
 
+use App\Livewire\Traits\WithSorting;
 use App\Models\Group;
-use App\Models\GroupUser;
-use App\Models\Role;
+use App\Queries\GroupUserQuery;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\On;
@@ -10,18 +10,14 @@ use Livewire\Volt\Component;
 use Livewire\WithPagination;
 
 new class extends Component {
-    use WithPagination;
+    use WithPagination, WithSorting;
 
     public Group $group;
     public array $headers;
-    public array $sortBy = ['column' => 'user_name', 'direction' => 'asc'];
+    public array $sortBy = ['column' => 'user.name', 'direction' => 'asc'];
     public Collection $roles;
     public bool $manageUsersModal = false;
-
-    #[On('user-group-refresh')]
-    public function refresh()
-    {
-    }
+    public array $queryParams = [];
 
     public function mount(Group $group): void
     {
@@ -33,8 +29,14 @@ new class extends Component {
             ['key' => 'user.email', 'label' => __('User email')],
             ['key' => 'role.name', 'label' => __('Role'), 'sortable' => false],
         ];
+
+        $this->queryParams = [
+            'filter' => ['group_id' => $group->id]
+        ];
+
     }
 
+    #[On('user-group-refresh')]
     public function with(): array
     {
         return [
@@ -44,10 +46,11 @@ new class extends Component {
 
     public function getGroupUsers(): LengthAwarePaginator
     {
-        return GroupUser::query()
-            ->with(['user', 'role'])
-            ->where('group_id', $this->group->id)
-            ->orderBy(...array_values($this->sortBy))
+        $this->queryParams['sort'] = $this->getSortParameter();
+
+        return (new GroupUserQuery())
+            ->query($this->queryParams)
+            ->with(['role', 'user'])
             ->paginate(7);
     }
 };
@@ -69,13 +72,13 @@ new class extends Component {
                 <livewire:components.manage-users.edit-role-select
                     :groupUser="$row"
                     :roles="$roles"
-                    :key="uniqid('', true)"/>
+                    :key="'manage-users-role-'.$row->id"/>
                 @endscope
 
                 @scope('actions', $row)
                 <livewire:components.manage-users.delete-user-group
                     :groupUser="$row"
-                    :key="uniqid('', true)"/>
+                    :key="'manage-users-delete-'.$row->id"/>
                 @endscope
             </x-mary-table>
         </div>
