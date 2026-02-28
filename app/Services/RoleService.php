@@ -42,7 +42,7 @@ class RoleService extends BaseService
     public static function create(array $data, array $permissions_ids): ActionResult
     {
         if (Gate::denies('manage_roles', Group::findOrFail($data['group_id'])) ||
-            self::checkAttachPermissions($permissions_ids)) {
+            self::canManageGlobalRoles($permissions_ids)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
@@ -63,7 +63,7 @@ class RoleService extends BaseService
     public static function update(Role $role, array $data, array $permissions_ids): ActionResult
     {
         if (Gate::denies('manage_roles', $role->group) ||
-            self::checkAttachPermissions($permissions_ids)) {
+            self::canManageGlobalRoles($permissions_ids)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
@@ -84,13 +84,16 @@ class RoleService extends BaseService
         );
     }
 
-    public static function checkAttachPermissions(array $permissions_id): bool
+    //todo test / maybe rewrite so it is also in policy
+    public static function canManageGlobalRoles(array $permissions_id): bool
     {
-        $user_global_permissions = auth()->user()->getGlobalPermission_ids();
-        return Permission::whereIn('id', $permissions_id)
+        $is_attaching_global = Permission::whereIn('id', $permissions_id)
             ->where('scope', 'global')
-            ->whereNotIn('id', $user_global_permissions)
             ->exists();
+        if ($is_attaching_global) {
+            return auth()->user()->canPerform('manage_global', 'permission');
+        }
+        return true;
     }
 
     public static function delete(Role $role): ActionResult

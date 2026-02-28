@@ -46,7 +46,6 @@ class GroupUserService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        //todo add to translations
         if (
             $group_user->group
                 ->roles()

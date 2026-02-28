@@ -21,6 +21,7 @@ return [
     'failed_to_update_role' => 'Nepodařilo se aktualizovat roli',
     'user_removed_from_group' => 'Uživatel byl odebrán ze skupiny',
     'failed_to_remove_user_from_group' => 'Nepodařilo se odebrat uživatele ze skupiny',
+    'invalid_role'=>'Zadaná role neexistuje v této skupině.',
 
     // RoleService
     'role_created_successfully' => 'Role byla úspěšně vytvořena',

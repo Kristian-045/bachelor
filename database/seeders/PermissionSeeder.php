@@ -52,9 +52,9 @@ class PermissionSeeder extends Seeder
 
     public static array $permissions_permissions = [
         [
-            'name' => 'Update povolenie globálne',
-            'code' => 'update_permission_global',
-            'action' => 'update',
+            'name' => 'Manažovať globálne oprávnenia',
+            'code' => 'manage_global_permission_global',
+            'action' => 'manage_global',
             'model' => 'permission',
             'scope' => 'global',
         ],

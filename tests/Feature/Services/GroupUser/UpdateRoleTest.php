@@ -60,10 +60,21 @@ it('does not fire GroupMemberUpdated event when update fails', function () {
     actingAs($this->admin);
 
     $mock = Mockery::mock($this->groupUser)->makePartial();
-    $mock->shouldReceive('update')->andThrow(new \Exception('DB failure'));
+    $mock->shouldReceive('update')->andThrow(new Exception('DB failure'));
 
     $result = $this->service->updateRole($mock, $this->newRole->id);
 
     expect($result->isSuccess())->toBeFalse();
     Event::assertNotDispatched(GroupMemberUpdated::class);
+});
+
+it('fails when role does not belong to the group', function () {
+    actingAs($this->admin);
+
+    $otherGroup = Group::factory()->create();
+    $foreignRole = Role::factory()->for($otherGroup)->create();
+
+    $result = $this->service->updateRole($this->groupUser, $foreignRole->id);
+
+    expect($result->isSuccess())->toBeFalse();
 });
