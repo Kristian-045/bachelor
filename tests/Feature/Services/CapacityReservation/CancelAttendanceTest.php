@@ -21,48 +21,51 @@ beforeEach(function () {
     ]);
 
 });
-it('prevents guest from cancelling attendance', function () {
-    $this->capacityReservation->attendees()->attach($this->user->id);
-    $attendee = ReservationAttendee::where('user_id', $this->user->id)->first();
 
-    $result = $this->service->cancelAttendance($attendee);
+describe('CapacityReservationService - cancelAttendance', function () {
 
-    expect($result->isSuccess())->toBeFalse();
+    it('prevents guest from cancelling attendance', function () {
+        $this->capacityReservation->attendees()->attach($this->user->id);
+        $attendee = ReservationAttendee::where('user_id', $this->user->id)->first();
+
+        $result = $this->service->cancelAttendance($attendee);
+
+        expect($result->isSuccess())->toBeFalse();
+    });
+
+    it('prevents user from cancelling another users attendance without permission', function () {
+        $otherUser = User::factory()->create();
+        $this->capacityReservation->attendees()->attach($otherUser->id);
+        $attendee = ReservationAttendee::where('user_id', $otherUser->id)->first();
+
+        actingAs($this->user);
+
+        $result = $this->service->cancelAttendance($attendee);
+
+        expect($result->isSuccess())->toBeFalse();
+    });
+
+    it('allows user to cancel their own attendance', function () {
+        $this->capacityReservation->attendees()->attach($this->user->id);
+        $attendee = ReservationAttendee::where('user_id', $this->user->id)->first();
+
+        actingAs($this->user);
+
+        $result = $this->service->cancelAttendance($attendee);
+
+        expect($result->isSuccess())->toBeTrue()
+            ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeFalse();
+    });
+
+    it('allows admin to cancel another users attendance', function () {
+        $this->capacityReservation->attendees()->attach($this->user->id);
+        $attendee = ReservationAttendee::where('user_id', $this->user->id)->first();
+
+        actingAs($this->admin);
+
+        $result = $this->service->cancelAttendance($attendee);
+
+        expect($result->isSuccess())->toBeTrue()
+            ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeFalse();
+    });
 });
-
-it('prevents user from cancelling another users attendance without permission', function () {
-    $otherUser = User::factory()->create();
-    $this->capacityReservation->attendees()->attach($otherUser->id);
-    $attendee = ReservationAttendee::where('user_id', $otherUser->id)->first();
-
-    actingAs($this->user);
-
-    $result = $this->service->cancelAttendance($attendee);
-
-    expect($result->isSuccess())->toBeFalse();
-});
-
-it('allows user to cancel their own attendance', function () {
-    $this->capacityReservation->attendees()->attach($this->user->id);
-    $attendee = ReservationAttendee::where('user_id', $this->user->id)->first();
-
-    actingAs($this->user);
-
-    $result = $this->service->cancelAttendance($attendee);
-
-    expect($result->isSuccess())->toBeTrue()
-        ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeFalse();
-});
-
-it('allows admin to cancel another users attendance', function () {
-    $this->capacityReservation->attendees()->attach($this->user->id);
-    $attendee = ReservationAttendee::where('user_id', $this->user->id)->first();
-
-    actingAs($this->admin);
-
-    $result = $this->service->cancelAttendance($attendee);
-
-    expect($result->isSuccess())->toBeTrue()
-        ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeFalse();
-});
-

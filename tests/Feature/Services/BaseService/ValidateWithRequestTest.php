@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 use Tests\Feature\Services\BaseService\ConcreteServiceTestClass as ConcreteService;
 
-describe('validateWithRequest', function () {
+describe('BaseService - validateWithRequest', function () {
 
     it('returns validated data when all rules pass', function () {
         $request = new class extends FormRequest {

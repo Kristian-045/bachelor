@@ -17,109 +17,112 @@ afterEach(function () {
     Carbon::setTestNow();
 });
 
-it('returns 7 days starting from monday', function () {
-    $service = new CalendarService(sport_fields: [$this->sportField->id]);
+describe('CalendarService - weekReservation', function (){
 
-    $result = $service->getWeekReservations();
+    it('returns 7 days starting from monday', function () {
+        $service = new CalendarService(sport_fields: [$this->sportField->id]);
 
-    expect($result)->toHaveCount(7);
+        $result = $service->getWeekReservations();
 
-    $firstDay = collect($result)->first();
-    expect($firstDay['full_date']->dayOfWeek)->toBe(UnitValue::MONDAY);
-});
+        expect($result)->toHaveCount(7);
 
-it('marks today as active', function () {
-    $service = new CalendarService(sport_fields: [$this->sportField->id]);
+        $firstDay = collect($result)->first();
+        expect($firstDay['full_date']->dayOfWeek)->toBe(UnitValue::MONDAY);
+    });
 
-    $result = $service->getWeekReservations();
+    it('marks today as active', function () {
+        $service = new CalendarService(sport_fields: [$this->sportField->id]);
 
-    $todayFormatted = $this->today->format('j.n');
+        $result = $service->getWeekReservations();
 
-    if (isset($result[$todayFormatted])) {
-        expect($result[$todayFormatted]['active'])->toBeTrue();
-    }
+        $todayFormatted = $this->today->format('j.n');
 
-    collect($result)
-        ->except($todayFormatted)
-        ->each(fn($day) => expect($day['active'])->toBeFalse());
-});
+        if (isset($result[$todayFormatted])) {
+            expect($result[$todayFormatted]['active'])->toBeTrue();
+        }
 
-it('includes reservations for the sport field in the correct day', function () {
-    $monday = Carbon::today()->startOfWeek(UnitValue::MONDAY);
+        collect($result)
+            ->except($todayFormatted)
+            ->each(fn($day) => expect($day['active'])->toBeFalse());
+    });
 
-    $reservation = Reservation::factory()->forSportFields([$this->sportField->id])->create([
-        'start_time' => $monday->copy()->setTime(10, 0),
-        'end_time' => $monday->copy()->setTime(11, 0),
-    ]);
+    it('includes reservations for the sport field in the correct day', function () {
+        $monday = Carbon::today()->startOfWeek(UnitValue::MONDAY);
 
-    $service = new CalendarService(
-        sport_fields: [$this->sportField->id],
-        selected_date: $monday,
-    );
+        $reservation = Reservation::factory()->forSportFields([$this->sportField->id])->create([
+            'start_time' => $monday->copy()->setTime(10, 0),
+            'end_time' => $monday->copy()->setTime(11, 0),
+        ]);
 
-    $result = $service->getWeekReservations();
-    $dayKey = $monday->format('j.n');
+        $service = new CalendarService(
+            sport_fields: [$this->sportField->id],
+            selected_date: $monday,
+        );
 
-    expect($result[$dayKey]['reservations'])->toHaveCount(1)
-        ->and($result[$dayKey]['reservations']->first()->id)->toBe($reservation->id);
-});
+        $result = $service->getWeekReservations();
+        $dayKey = $monday->format('j.n');
 
-it('excludes reservations outside the week', function () {
-    $monday = Carbon::today()->startOfWeek(UnitValue::MONDAY);
+        expect($result[$dayKey]['reservations'])->toHaveCount(1)
+            ->and($result[$dayKey]['reservations']->first()->id)->toBe($reservation->id);
+    });
 
-    Reservation::factory()->forSportFields([$this->sportField->id])->create([
-        'start_time' => $monday->copy()->subWeek()->setTime(10, 0),
-        'end_time' => $monday->copy()->subWeek()->setTime(11, 0),
-    ]);
+    it('excludes reservations outside the week', function () {
+        $monday = Carbon::today()->startOfWeek(UnitValue::MONDAY);
 
-    $service = new CalendarService(
-        sport_fields: [$this->sportField->id],
-        selected_date: $monday,
-    );
+        Reservation::factory()->forSportFields([$this->sportField->id])->create([
+            'start_time' => $monday->copy()->subWeek()->setTime(10, 0),
+            'end_time' => $monday->copy()->subWeek()->setTime(11, 0),
+        ]);
 
-    $result = $service->getWeekReservations();
+        $service = new CalendarService(
+            sport_fields: [$this->sportField->id],
+            selected_date: $monday,
+        );
 
-    $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
-    expect($totalReservations)->toBe(0);
-});
+        $result = $service->getWeekReservations();
 
-it('excludes unavailability reservations when multiple sport fields given', function () {
-    $anotherSportField = SportField::factory()->create();
-    $monday = Carbon::today()->startOfWeek(UnitValue::MONDAY);
+        $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
+        expect($totalReservations)->toBe(0);
+    });
 
-    Reservation::factory()->forSportFields([$this->sportField->id])->create([
-        'start_time' => $monday->copy()->setTime(10, 0),
-        'end_time' => $monday->copy()->setTime(11, 0),
-        'type' => ReservationType::Unavailability,
-    ]);
+    it('excludes unavailability reservations when multiple sport fields given', function () {
+        $anotherSportField = SportField::factory()->create();
+        $monday = Carbon::today()->startOfWeek(UnitValue::MONDAY);
 
-    $service = new CalendarService(
-        sport_fields: [$this->sportField->id, $anotherSportField->id],
-        selected_date: $monday,
-    );
+        Reservation::factory()->forSportFields([$this->sportField->id])->create([
+            'start_time' => $monday->copy()->setTime(10, 0),
+            'end_time' => $monday->copy()->setTime(11, 0),
+            'type' => ReservationType::Unavailability,
+        ]);
 
-    $result = $service->getWeekReservations();
+        $service = new CalendarService(
+            sport_fields: [$this->sportField->id, $anotherSportField->id],
+            selected_date: $monday,
+        );
 
-    $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
-    expect($totalReservations)->toBe(0);
-});
+        $result = $service->getWeekReservations();
 
-it('includes unavailability reservations when single sport field given', function () {
-    $monday = Carbon::today()->startOfWeek(UnitValue::MONDAY);
+        $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
+        expect($totalReservations)->toBe(0);
+    });
 
-    Reservation::factory()->forSportFields([$this->sportField->id])->create([
-        'start_time' => $monday->copy()->setTime(10, 0),
-        'end_time' => $monday->copy()->setTime(11, 0),
-        'type' => ReservationType::Unavailability,
-    ]);
+    it('includes unavailability reservations when single sport field given', function () {
+        $monday = Carbon::today()->startOfWeek(UnitValue::MONDAY);
 
-    $service = new CalendarService(
-        sport_fields: [$this->sportField->id],
-        selected_date: $monday,
-    );
+        Reservation::factory()->forSportFields([$this->sportField->id])->create([
+            'start_time' => $monday->copy()->setTime(10, 0),
+            'end_time' => $monday->copy()->setTime(11, 0),
+            'type' => ReservationType::Unavailability,
+        ]);
 
-    $result = $service->getWeekReservations();
+        $service = new CalendarService(
+            sport_fields: [$this->sportField->id],
+            selected_date: $monday,
+        );
 
-    $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
-    expect($totalReservations)->toBe(1);
+        $result = $service->getWeekReservations();
+
+        $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
+        expect($totalReservations)->toBe(1);
+    });
 });

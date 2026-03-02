@@ -18,84 +18,87 @@ function updateSportFieldData(array $overrides = []): array
     return array_merge(SportField::factory()->make()->toArray(), $overrides);
 }
 
-it('prevents guest from updating sport field', function () {
-    $this->assertGuestDenied(fn() => $this->service->update(updateSportFieldData(), $this->sportField));
-});
+describe('SportFieldService - update', function () {
 
-it('prevents user without permission from updating sport field', function () {
-    $this->assertUserDenied(fn() => $this->service->update(updateSportFieldData(), $this->sportField));
-});
+    it('prevents guest from updating sport field', function () {
+        $this->assertGuestDenied(fn() => $this->service->update(updateSportFieldData(), $this->sportField));
+    });
 
-it('fails validation when required field is missing', function (string $field) {
-    actingAs($this->admin);
+    it('prevents user without permission from updating sport field', function () {
+        $this->assertUserDenied(fn() => $this->service->update(updateSportFieldData(), $this->sportField));
+    });
 
-    $data = updateSportFieldData();
-    unset($data[$field]);
+    it('fails validation when required field is missing', function (string $field) {
+        actingAs($this->admin);
 
-    expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
-})->with('sport-field required fields');
+        $data = updateSportFieldData();
+        unset($data[$field]);
 
-it('fails validation with invalid data', function (callable $overrides) {
-    actingAs($this->admin);
+        expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
+    })->with('sport-field required fields');
 
-    $data = updateSportFieldData($overrides());
+    it('fails validation with invalid data', function (callable $overrides) {
+        actingAs($this->admin);
 
-    expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
-})->with('sport-field invalid values');
+        $data = updateSportFieldData($overrides());
 
-it('updates sport field with valid data and permission', function () {
-    Storage::fake('public');
-    actingAs($this->admin);
+        expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
+    })->with('sport-field invalid values');
 
-    $data = updateSportFieldData();
-    $data['image'] = UploadedFile::fake()->image('sport-field.jpg');
+    it('updates sport field with valid data and permission', function () {
+        Storage::fake('public');
+        actingAs($this->admin);
 
-    $result = $this->service->update($data, $this->sportField);
+        $data = updateSportFieldData();
+        $data['image'] = UploadedFile::fake()->image('sport-field.jpg');
 
-    $expected = collect($data)
-        ->except(['opening_hours', 'contact_information', 'image'])
-        ->toArray();
+        $result = $this->service->update($data, $this->sportField);
 
-    expect($result->isSuccess())->toBeTrue()
-        ->and($result->data)->toBeInstanceOf(SportField::class)
-        ->and($result->data->toArray())->toMatchArray($expected);
+        $expected = collect($data)
+            ->except(['opening_hours', 'contact_information', 'image'])
+            ->toArray();
 
-    assertDatabaseHas('sport_fields', $expected);
-    Storage::disk('public')->assertExists($result->data->image_url);
-});
+        expect($result->isSuccess())->toBeTrue()
+            ->and($result->data)->toBeInstanceOf(SportField::class)
+            ->and($result->data->toArray())->toMatchArray($expected);
 
-it('updates sport field without changing image', function () {
-    actingAs($this->admin);
+        assertDatabaseHas('sport_fields', $expected);
+        Storage::disk('public')->assertExists($result->data->image_url);
+    });
 
-    $originalImageUrl = $this->sportField->image_url;
-    $data = updateSportFieldData();
+    it('updates sport field without changing image', function () {
+        actingAs($this->admin);
 
-    $result = $this->service->update($data, $this->sportField);
+        $originalImageUrl = $this->sportField->image_url;
+        $data = updateSportFieldData();
 
-    expect($result->isSuccess())->toBeTrue()
-        ->and($result->data->image_url)->toBe($originalImageUrl);
-});
+        $result = $this->service->update($data, $this->sportField);
 
-it('replaces old image when new image is uploaded', function () {
-    Storage::fake('public');
-    actingAs($this->admin);
+        expect($result->isSuccess())->toBeTrue()
+            ->and($result->data->image_url)->toBe($originalImageUrl);
+    });
 
-    $data = updateSportFieldData();
-    $data['image'] = UploadedFile::fake()->image('new-sport-field.jpg');
+    it('replaces old image when new image is uploaded', function () {
+        Storage::fake('public');
+        actingAs($this->admin);
 
-    $result = $this->service->update($data, $this->sportField);
+        $data = updateSportFieldData();
+        $data['image'] = UploadedFile::fake()->image('new-sport-field.jpg');
 
-    expect($result->isSuccess())->toBeTrue();
-    Storage::disk('public')->assertExists($result->data->image_url);
-});
+        $result = $this->service->update($data, $this->sportField);
 
-it('invalidates the cache after updating a sport field', function () {
-    actingAs($this->admin);
-    $sportField = SportField::factory()->create();
+        expect($result->isSuccess())->toBeTrue();
+        Storage::disk('public')->assertExists($result->data->image_url);
+    });
 
-    $this->service->getAll();
-    $this->service->update(updateSportFieldData(['name' => 'Updated Name']), $sportField);
+    it('invalidates the cache after updating a sport field', function () {
+        actingAs($this->admin);
+        $sportField = SportField::factory()->create();
 
-    expect($this->service->getAll()->firstWhere('id', $sportField->id)->name)
-        ->toBe('Updated Name');
+        $this->service->getAll();
+        $this->service->update(updateSportFieldData(['name' => 'Updated Name']), $sportField);
+
+        expect($this->service->getAll()->firstWhere('id', $sportField->id)->name)
+            ->toBe('Updated Name');
+    });
 });

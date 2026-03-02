@@ -9,7 +9,7 @@ use RuntimeException;
 use Symfony\Component\VarDumper\VarDumper;
 use Tests\Feature\Services\BaseService\ConcreteServiceTestClass as ConcreteService;
 
-describe('tryAction', function () {
+describe('BaseService - tryAction', function () {
 
     it('returns a success ActionResult when the callback returns a plain value', function () {
         $result = ConcreteService::callTryAction(

@@ -8,7 +8,7 @@ use DB;
 use RuntimeException;
 use Tests\Feature\Services\BaseService\ConcreteServiceTestClass as ConcreteService;
 
-describe('tryTransactionalAction', function () {
+describe('BaseService - tryTransactionalAction', function () {
 
     it('commits and returns a success result when the callback succeeds', function () {
         DB::shouldReceive('transaction')

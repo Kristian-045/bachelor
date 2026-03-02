@@ -18,68 +18,71 @@ function defaultGroupData(array $overrides = []): array
     return array_merge(Group::factory()->make()->toArray(), $overrides);
 }
 
-it('prevents guest from creating group', function () {
-    $this->assertGuestDenied(fn() => $this->service->store(defaultGroupData()));
-});
+describe('GroupService - store', function () {
 
-it('prevents user without permission from creating group', function () {
-    $this->assertUserDenied(fn() => $this->service->store(defaultGroupData()));
-});
+    it('prevents guest from creating group', function () {
+        $this->assertGuestDenied(fn() => $this->service->store(defaultGroupData()));
+    });
 
-it('fails validation when required field is missing', function (string $field) {
-    actingAs($this->admin);
-    $data = defaultGroupData();
-    unset($data[$field]);
-    expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
-})->with('group required fields');
+    it('prevents user without permission from creating group', function () {
+        $this->assertUserDenied(fn() => $this->service->store(defaultGroupData()));
+    });
 
-it('fails validation with invalid data', function (callable $overrides) {
-    actingAs($this->admin);
-    $data = defaultGroupData($overrides());
-    expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
-})->with('group invalid values');
+    it('fails validation when required field is missing', function (string $field) {
+        actingAs($this->admin);
+        $data = defaultGroupData();
+        unset($data[$field]);
+        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+    })->with('group required fields');
 
-it('creates group with valid data and permission', function () {
-    Storage::fake('public');
-    actingAs($this->admin);
+    it('fails validation with invalid data', function (callable $overrides) {
+        actingAs($this->admin);
+        $data = defaultGroupData($overrides());
+        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+    })->with('group invalid values');
 
-    $data = defaultGroupData();
-    $data['image'] = UploadedFile::fake()->image('group.jpg');
+    it('creates group with valid data and permission', function () {
+        Storage::fake('public');
+        actingAs($this->admin);
 
-    $result = $this->service->store($data);
+        $data = defaultGroupData();
+        $data['image'] = UploadedFile::fake()->image('group.jpg');
 
-    $expected = collect($data)
-        ->except(['contact_information', 'image', 'created_at', 'updated_at','created_by'])
-        ->toArray();
+        $result = $this->service->store($data);
 
-    expect($result->isSuccess())->toBeTrue()
-        ->and($result->data)->toBeInstanceOf(Group::class)
-        ->and($result->data->toArray())->toMatchArray($expected);
+        $expected = collect($data)
+            ->except(['contact_information', 'image', 'created_at', 'updated_at', 'created_by'])
+            ->toArray();
 
-    assertDatabaseHas('groups', $expected);
-    Storage::disk('public')->assertExists($result->data->image_url);
-});
+        expect($result->isSuccess())->toBeTrue()
+            ->and($result->data)->toBeInstanceOf(Group::class)
+            ->and($result->data->toArray())->toMatchArray($expected);
 
-it('sets created_by to the authenticated user when creating group', function () {
-    actingAs($this->admin);
+        assertDatabaseHas('groups', $expected);
+        Storage::disk('public')->assertExists($result->data->image_url);
+    });
 
-    $result = $this->service->store(defaultGroupData());
+    it('sets created_by to the authenticated user when creating group', function () {
+        actingAs($this->admin);
 
-    expect($result->isSuccess())->toBeTrue()
-        ->and($result->data->created_by)->toBe($this->admin->id);
+        $result = $this->service->store(defaultGroupData());
 
-    assertDatabaseHas('groups', [
-        'id' => $result->data->id,
-        'created_by' => $this->admin->id,
-    ]);
-});
+        expect($result->isSuccess())->toBeTrue()
+            ->and($result->data->created_by)->toBe($this->admin->id);
 
-it('invalidates the cache after creating a group', function () {
-    actingAs($this->admin);
+        assertDatabaseHas('groups', [
+            'id' => $result->data->id,
+            'created_by' => $this->admin->id,
+        ]);
+    });
 
-    $before = $this->service->getAll();
-    $this->service->store(defaultGroupData());
-    $after = $this->service->getAll();
+    it('invalidates the cache after creating a group', function () {
+        actingAs($this->admin);
 
-    expect($after->count())->toBe($before->count() + 1);
+        $before = $this->service->getAll();
+        $this->service->store(defaultGroupData());
+        $after = $this->service->getAll();
+
+        expect($after->count())->toBe($before->count() + 1);
+    });
 });

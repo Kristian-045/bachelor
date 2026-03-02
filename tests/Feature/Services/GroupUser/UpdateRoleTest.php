@@ -26,58 +26,62 @@ beforeEach(function () {
     $this->admin = $this->userWithPermissions('manage_group_user_global');
 });
 
-it('prevents guest from updating role', function () {
-    $this->assertGuestDenied(fn() => $this->service->updateRole($this->groupUser, $this->newRole->id));
-});
 
-it('prevents user without permission from updating role', function () {
-    $this->assertUserDenied(fn() => $this->service->updateRole($this->groupUser, $this->newRole->id));
-});
+describe('GroupUserService - updateRole', function () {
 
-it('updates the role of a group user', function () {
-    actingAs($this->admin);
-
-    $result = $this->service->updateRole($this->groupUser, $this->newRole->id);
-
-    expect($result->isSuccess())->toBeTrue();
-
-    assertDatabaseHas('group_user', [
-        'id' => $this->groupUser->id,
-        'role_id' => $this->newRole->id,
-    ]);
-});
-
-it('fires GroupMemberUpdated event after updating role', function () {
-    Event::fake();
-    actingAs($this->admin);
-
-    $this->service->updateRole($this->groupUser, $this->newRole->id);
-
-    Event::assertDispatched(GroupMemberUpdated::class, function ($event) {
-        return $event->group_user->id === $this->groupUser->id;
+    it('prevents guest from updating role', function () {
+        $this->assertGuestDenied(fn() => $this->service->updateRole($this->groupUser, $this->newRole->id));
     });
-});
 
-it('does not fire GroupMemberUpdated event when update fails', function () {
-    Event::fake();
-    actingAs($this->admin);
+    it('prevents user without permission from updating role', function () {
+        $this->assertUserDenied(fn() => $this->service->updateRole($this->groupUser, $this->newRole->id));
+    });
 
-    $mock = Mockery::mock($this->groupUser)->makePartial();
-    $mock->shouldReceive('update')->andThrow(new Exception('DB failure'));
+    it('updates the role of a group user', function () {
+        actingAs($this->admin);
 
-    $result = $this->service->updateRole($mock, $this->newRole->id);
+        $result = $this->service->updateRole($this->groupUser, $this->newRole->id);
 
-    expect($result->isSuccess())->toBeFalse();
-    Event::assertNotDispatched(GroupMemberUpdated::class);
-});
+        expect($result->isSuccess())->toBeTrue();
 
-it('fails when role does not belong to the group', function () {
-    actingAs($this->admin);
+        assertDatabaseHas('group_user', [
+            'id' => $this->groupUser->id,
+            'role_id' => $this->newRole->id,
+        ]);
+    });
 
-    $otherGroup = Group::factory()->create();
-    $foreignRole = Role::factory()->for($otherGroup)->create();
+    it('fires GroupMemberUpdated event after updating role', function () {
+        Event::fake();
+        actingAs($this->admin);
 
-    $result = $this->service->updateRole($this->groupUser, $foreignRole->id);
+        $this->service->updateRole($this->groupUser, $this->newRole->id);
 
-    expect($result->isSuccess())->toBeFalse();
+        Event::assertDispatched(GroupMemberUpdated::class, function ($event) {
+            return $event->group_user->id === $this->groupUser->id;
+        });
+    });
+
+    it('does not fire GroupMemberUpdated event when update fails', function () {
+        Event::fake();
+        actingAs($this->admin);
+
+        $mock = Mockery::mock($this->groupUser)->makePartial();
+        $mock->shouldReceive('update')->andThrow(new Exception('DB failure'));
+
+        $result = $this->service->updateRole($mock, $this->newRole->id);
+
+        expect($result->isSuccess())->toBeFalse();
+        Event::assertNotDispatched(GroupMemberUpdated::class);
+    });
+
+    it('fails when role does not belong to the group', function () {
+        actingAs($this->admin);
+
+        $otherGroup = Group::factory()->create();
+        $foreignRole = Role::factory()->for($otherGroup)->create();
+
+        $result = $this->service->updateRole($this->groupUser, $foreignRole->id);
+
+        expect($result->isSuccess())->toBeFalse();
+    });
 });

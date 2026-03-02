@@ -11,31 +11,34 @@ beforeEach(function () {
     $this->sportField = SportField::factory()->create();
 });
 
-it('prevents guest from deleting sport field', function () {
-    $this->assertGuestDenied(fn() => $this->service->destroy($this->sportField));
-});
+describe('SportFieldService - destroy', function () {
 
-it('prevents user without permission from deleting sport field', function () {
-    $this->assertUserDenied(fn() => $this->service->destroy($this->sportField));
-});
+    it('prevents guest from deleting sport field', function () {
+        $this->assertGuestDenied(fn() => $this->service->destroy($this->sportField));
+    });
 
-it('deletes sport field with valid permission', function () {
-    actingAs($this->admin);
+    it('prevents user without permission from deleting sport field', function () {
+        $this->assertUserDenied(fn() => $this->service->destroy($this->sportField));
+    });
 
-    $result = $this->service->destroy($this->sportField);
+    it('deletes sport field with valid permission', function () {
+        actingAs($this->admin);
 
-    expect($result->isSuccess())->toBeTrue();
+        $result = $this->service->destroy($this->sportField);
 
-    assertDatabaseMissing('sport_fields', ['id' => $this->sportField->id]);
-});
+        expect($result->isSuccess())->toBeTrue();
 
-it('invalidates the cache after deleting a sport field', function () {
-    actingAs($this->admin);
-    $sportField = SportField::factory()->create();
+        assertDatabaseMissing('sport_fields', ['id' => $this->sportField->id]);
+    });
 
-    $before = $this->service->getAll();
-    $this->service->destroy($sportField);
-    $after = $this->service->getAll();
+    it('invalidates the cache after deleting a sport field', function () {
+        actingAs($this->admin);
+        $sportField = SportField::factory()->create();
 
-    expect($after->count())->toBe($before->count() - 1);
+        $before = $this->service->getAll();
+        $this->service->destroy($sportField);
+        $after = $this->service->getAll();
+
+        expect($after->count())->toBe($before->count() - 1);
+    });
 });

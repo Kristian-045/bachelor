@@ -28,99 +28,102 @@ beforeEach(function () {
     };
 });
 
-it('starts with an empty cache', function () {
-    expect($this->service->getCacheContents())->toBeEmpty();
-});
+describe('HasServiceCache', function () {
 
-it('stores the result of the callback in cache', function () {
-    $this->service->rememberPublic('test.key', fn() => 'test-value');
-
-    expect($this->service->getCacheContents())->toHaveKey('test.key');
-});
-
-it('returns the value from the callback', function () {
-    $result = $this->service->rememberPublic('test.key', fn() => 'test-value');
-
-    expect($result)->toBe('test-value');
-});
-
-it('only calls the callback once for the same key', function () {
-    $callCount = 0;
-
-    $this->service->rememberPublic('test.key', function () use (&$callCount) {
-        $callCount++;
-        return 'value';
-    });
-    $this->service->rememberPublic('test.key', function () use (&$callCount) {
-        $callCount++;
-        return 'value';
+    it('starts with an empty cache', function () {
+        expect($this->service->getCacheContents())->toBeEmpty();
     });
 
-    expect($callCount)->toBe(1);
-});
+    it('stores the result of the callback in cache', function () {
+        $this->service->rememberPublic('test.key', fn() => 'test-value');
 
-it('caches null values without re-invoking the callback', function () {
-    $callCount = 0;
-
-    $this->service->rememberPublic('test.key', function () use (&$callCount) {
-        $callCount++;
-        return null;
-    });
-    $result = $this->service->rememberPublic('test.key', function () use (&$callCount) {
-        $callCount++;
-        return 'not-null';
+        expect($this->service->getCacheContents())->toHaveKey('test.key');
     });
 
-    expect($callCount)->toBe(1)
-        ->and($result)->toBeNull();
-});
+    it('returns the value from the callback', function () {
+        $result = $this->service->rememberPublic('test.key', fn() => 'test-value');
 
-it('stores different keys independently', function () {
-    $this->service->rememberPublic('key.one', fn() => 'value-one');
-    $this->service->rememberPublic('key.two', fn() => 'value-two');
-
-    expect($this->service->getCacheContents())
-        ->toHaveKey('key.one')
-        ->toHaveKey('key.two');
-});
-
-it('forgets a specific key', function () {
-    $this->service->rememberPublic('key.one', fn() => 'value-one');
-    $this->service->rememberPublic('key.two', fn() => 'value-two');
-
-    $this->service->forgetPublic('key.one');
-
-    expect($this->service->getCacheContents())
-        ->not->toHaveKey('key.one')
-        ->toHaveKey('key.two');
-});
-
-it('re-invokes the callback after a key is forgotten', function () {
-    $callCount = 0;
-
-    $this->service->rememberPublic('test.key', function () use (&$callCount) {
-        $callCount++;
-        return 'value';
-    });
-    $this->service->forgetPublic('test.key');
-    $this->service->rememberPublic('test.key', function () use (&$callCount) {
-        $callCount++;
-        return 'value';
+        expect($result)->toBe('test-value');
     });
 
-    expect($callCount)->toBe(2);
-});
+    it('only calls the callback once for the same key', function () {
+        $callCount = 0;
 
-it('forgets all cached keys at once', function () {
-    $this->service->rememberPublic('key.one', fn() => 'value-one');
-    $this->service->rememberPublic('key.two', fn() => 'value-two');
-    $this->service->rememberPublic('key.three', fn() => 'value-three');
+        $this->service->rememberPublic('test.key', function () use (&$callCount) {
+            $callCount++;
+            return 'value';
+        });
+        $this->service->rememberPublic('test.key', function () use (&$callCount) {
+            $callCount++;
+            return 'value';
+        });
 
-    $this->service->forgetAllPublic();
+        expect($callCount)->toBe(1);
+    });
 
-    expect($this->service->getCacheContents())->toBeEmpty();
-});
+    it('caches null values without re-invoking the callback', function () {
+        $callCount = 0;
 
-it('forgetting a non-existent key does not throw', function () {
-    expect(fn() => $this->service->forgetPublic('non.existent'))->not->toThrow(\Exception::class);
+        $this->service->rememberPublic('test.key', function () use (&$callCount) {
+            $callCount++;
+            return null;
+        });
+        $result = $this->service->rememberPublic('test.key', function () use (&$callCount) {
+            $callCount++;
+            return 'not-null';
+        });
+
+        expect($callCount)->toBe(1)
+            ->and($result)->toBeNull();
+    });
+
+    it('stores different keys independently', function () {
+        $this->service->rememberPublic('key.one', fn() => 'value-one');
+        $this->service->rememberPublic('key.two', fn() => 'value-two');
+
+        expect($this->service->getCacheContents())
+            ->toHaveKey('key.one')
+            ->toHaveKey('key.two');
+    });
+
+    it('forgets a specific key', function () {
+        $this->service->rememberPublic('key.one', fn() => 'value-one');
+        $this->service->rememberPublic('key.two', fn() => 'value-two');
+
+        $this->service->forgetPublic('key.one');
+
+        expect($this->service->getCacheContents())
+            ->not->toHaveKey('key.one')
+            ->toHaveKey('key.two');
+    });
+
+    it('re-invokes the callback after a key is forgotten', function () {
+        $callCount = 0;
+
+        $this->service->rememberPublic('test.key', function () use (&$callCount) {
+            $callCount++;
+            return 'value';
+        });
+        $this->service->forgetPublic('test.key');
+        $this->service->rememberPublic('test.key', function () use (&$callCount) {
+            $callCount++;
+            return 'value';
+        });
+
+        expect($callCount)->toBe(2);
+    });
+
+    it('forgets all cached keys at once', function () {
+        $this->service->rememberPublic('key.one', fn() => 'value-one');
+        $this->service->rememberPublic('key.two', fn() => 'value-two');
+        $this->service->rememberPublic('key.three', fn() => 'value-three');
+
+        $this->service->forgetAllPublic();
+
+        expect($this->service->getCacheContents())->toBeEmpty();
+    });
+
+    it('forgetting a non-existent key does not throw', function () {
+        expect(fn() => $this->service->forgetPublic('non.existent'))->not->toThrow(\Exception::class);
+    });
 });

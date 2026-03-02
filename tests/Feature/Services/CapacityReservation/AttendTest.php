@@ -19,55 +19,58 @@ beforeEach(function () {
 });
 
 
-it('prevents guest from attending', function () {
-    $result = $this->service->attend($this->capacityReservation, $this->user);
+describe('CapacityReservationService - attend', function () {
 
-    expect($result->isSuccess())->toBeFalse();
-});
+    it('prevents guest from attending', function () {
+        $result = $this->service->attend($this->capacityReservation, $this->user);
 
-it('prevents managing attendance for another user without permission', function () {
-    $otherUser = User::factory()->create();
-    actingAs($this->user);
+        expect($result->isSuccess())->toBeFalse();
+    });
 
-    $result = $this->service->attend($this->capacityReservation, $otherUser);
+    it('prevents managing attendance for another user without permission', function () {
+        $otherUser = User::factory()->create();
+        actingAs($this->user);
 
-    expect($result->isSuccess())->toBeFalse();
-});
+        $result = $this->service->attend($this->capacityReservation, $otherUser);
 
-it('allows user to attend for themselves', function () {
-    actingAs($this->user);
+        expect($result->isSuccess())->toBeFalse();
+    });
 
-    $result = $this->service->attend($this->capacityReservation, $this->user);
+    it('allows user to attend for themselves', function () {
+        actingAs($this->user);
 
-    expect($result->isSuccess())->toBeTrue()
-        ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeTrue();
-});
+        $result = $this->service->attend($this->capacityReservation, $this->user);
 
-it('allows managing attendance for another user with permission', function () {
-    actingAs($this->admin);
+        expect($result->isSuccess())->toBeTrue()
+            ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeTrue();
+    });
 
-    $result = $this->service->attend($this->capacityReservation, $this->user);
+    it('allows managing attendance for another user with permission', function () {
+        actingAs($this->admin);
 
-    expect($result->isSuccess())->toBeTrue()
-        ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeTrue();
-});
+        $result = $this->service->attend($this->capacityReservation, $this->user);
 
-it('prevents attending when already attending', function () {
-    actingAs($this->user);
-    $this->capacityReservation->attendees()->attach($this->user->id);
+        expect($result->isSuccess())->toBeTrue()
+            ->and($this->capacityReservation->attendees()->where('user_id', $this->user->id)->exists())->toBeTrue();
+    });
 
-    $result = $this->service->attend($this->capacityReservation, $this->user);
+    it('prevents attending when already attending', function () {
+        actingAs($this->user);
+        $this->capacityReservation->attendees()->attach($this->user->id);
 
-    expect($result->isSuccess())->toBeFalse();
-});
+        $result = $this->service->attend($this->capacityReservation, $this->user);
 
-it('prevents attending when reservation is full', function () {
-    actingAs($this->user);
+        expect($result->isSuccess())->toBeFalse();
+    });
 
-    $users = User::factory(5)->create();
-    $users->each(fn($u) => $this->capacityReservation->attendees()->attach($u->id));
+    it('prevents attending when reservation is full', function () {
+        actingAs($this->user);
 
-    $result = $this->service->attend($this->capacityReservation, $this->user);
+        $users = User::factory(5)->create();
+        $users->each(fn($u) => $this->capacityReservation->attendees()->attach($u->id));
 
-    expect($result->isSuccess())->toBeFalse();
+        $result = $this->service->attend($this->capacityReservation, $this->user);
+
+        expect($result->isSuccess())->toBeFalse();
+    });
 });
