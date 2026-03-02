@@ -95,7 +95,7 @@ it('creates sport field and redirects on valid submit', function () {
 
     $sportField = SportField::factory()->make();
 
-    Volt::test('sport-field.form')
+    $component = Volt::test('sport-field.form')
         ->set('form_data.name', $sportField->name)
         ->set('form_data.hourly_rate', $sportField->hourly_rate)
         ->set('form_data.min_booking_duration', $sportField->min_booking_duration)
@@ -103,6 +103,9 @@ it('creates sport field and redirects on valid submit', function () {
         ->set('form_data.opening_hours', $sportField->opening_hours)
         ->call('save')
         ->assertRedirect();
+
+    $createdSportField = SportField::where('name', $sportField->name)->first();
+    $component->assertRedirectToRoute('sport-field.view', $createdSportField);
 
     assertDatabaseHas('sport_fields', ['name' => $sportField->name]);
 });
@@ -116,7 +119,7 @@ it('updates sport field and redirects on valid submit', function () {
     Volt::test('sport-field.form', ['sport_field' => $this->sportField])
         ->set('form_data.name', 'Updated Name')
         ->call('save')
-        ->assertRedirect();
+        ->assertRedirectToRoute('sport-field.view', $this->sportField);
 
     assertDatabaseHas('sport_fields', [
         'id' => $this->sportField->id,

@@ -8,7 +8,7 @@ use function Pest\Laravel\assertDatabaseHas;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
-    $this->admin = $this->userWithPermissions(['create_group_global','update_group_global']);
+    $this->admin = $this->userWithPermissions(['create_group_global', 'update_group_global']);
     $this->group = Group::factory()->create();
 });
 
@@ -83,14 +83,16 @@ it('creates group and redirects on valid submit', function () {
 
     $group = Group::factory()->make();
 
-    Volt::test('group.form')
+    $component = Volt::test('group.form')
         ->set('form_data.name', $group->name)
         ->set('form_data.is_public', $group->is_public)
         ->set('form_data.description', $group->description)
         ->set('form_data.rules', $group->rules)
         ->set('form_data.contact_information', $group->contact_information)
-        ->call('save')
-        ->assertRedirect();
+        ->call('save');
+
+    $createdGroup = Group::whereName($group->name)->sole();
+    $component->assertRedirect(route('group.view', $createdGroup->id));
 
     assertDatabaseHas('groups', ['name' => $group->name]);
 });
@@ -104,7 +106,7 @@ it('updates group and redirects on valid submit', function () {
     Volt::test('group.form', ['group' => $this->group])
         ->set('form_data.name', 'Updated Group Name')
         ->call('save')
-        ->assertRedirect();
+        ->assertRedirectToRoute('group.view', $this->group);
 
     assertDatabaseHas('groups', [
         'id' => $this->group->id,
