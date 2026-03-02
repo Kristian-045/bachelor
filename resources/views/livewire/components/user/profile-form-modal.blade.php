@@ -75,8 +75,8 @@ new class extends Component {
     {
         $validated_data = $this->validate()['form_data'];
         $result = UserService::update($this->user, $validated_data);
-        $result->redirectTo(route('user.view', $this->user->id));
         $this->toast(...$result->toToast());
+        $this->redirect(route('user.view', $this->user->id), navigate: true);
     }
 
 }

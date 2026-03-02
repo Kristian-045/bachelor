@@ -73,9 +73,8 @@ new class extends Component {
         $validated_data = $this->validate()['form_data'];
         $result = GuestService::update($this->guest, $validated_data);
 
-        // redirect to guest view page
-        $result->redirectTo(route('guest.view', $this->guest->id));
         $this->toast(...$result->toToast());
+        $this->redirect(route('guest.view', $this->guest->id), navigate: true);
     }
 
 }

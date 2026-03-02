@@ -18,8 +18,8 @@ new class extends Component {
     public function delete(): void
     {
         $result = GuestService::delete($this->guest);
-        $result->redirectTo(route('reservation.my-reservation'));
         $this->toast(...$result->toToast());
+        $this->redirect(route('reservation.my-reservation'), navigate: true);
     }
 }
 ?>

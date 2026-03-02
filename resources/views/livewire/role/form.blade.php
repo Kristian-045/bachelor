@@ -99,16 +99,17 @@ new class extends Component {
         $result = $this->id
             ? RoleService::update($this->role, $data, $permission_ids)
             : RoleService::create($data, $permission_ids);
-        $this->toast(
-            ...$result->redirectTo(route('group.view', $result->data['group_id']))->toToast(),
-        );
+        $this->toast(...$result->toToast());
+        $this->redirect(route('group.view', $result->data['group_id']), navigate: true);
     }
 
     public function delete(): void
     {
         if ($this->id) {
             $result = RoleService::delete($this->role);
-            $this->toast(...$result->redirectTo(route('group.view', $this->group))->toToast());
+
+            $this->toast(...$result->toToast());
+            $this->redirect(route('group.view', $this->group), navigate: true);
         }
     }
 }

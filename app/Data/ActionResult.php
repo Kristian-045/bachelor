@@ -8,13 +8,19 @@ class ActionResult
     public const ERROR = 'error';
     public const WARNING = 'warning';
 
+    public readonly string $status;
+    public readonly ?string $message;
+    public readonly mixed $data;
+
     public function __construct(
-        public string  $status,
-        public ?string $message = null,
-        public mixed   $data = null,
-        public ?string $redirect = null,
+        string  $status,
+        ?string $message = null,
+        mixed   $data = null,
     )
     {
+        $this->status = $status;
+        $this->message = $message;
+        $this->data = $data;
     }
 
     /* ---------- Factory methods ---------- */
@@ -66,14 +72,7 @@ class ActionResult
 
     public function withData(mixed $data): self
     {
-        $this->data = $data;
-        return $this;
-    }
-
-    public function redirectTo(string $redirectUrl): self
-    {
-        $this->redirect = $redirectUrl;
-        return $this;
+        return new self($this->status, $this->message, $data);
     }
 
     /* ---------- Presentation ---------- */
@@ -116,10 +115,6 @@ class ActionResult
             'css' => $preset['css'],
             'timeout' => $preset['timeout'],
         ];
-
-        if ($this->redirect) {
-            $toast['redirectTo'] = $this->redirect;
-        }
 
         return $toast;
     }

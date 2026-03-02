@@ -23,7 +23,7 @@ new class extends Component {
         $result = UserService::delete($this->user);
 
         if ($isSelf && $result->isSuccess()){
-            $result->redirectTo(route('home'));
+            $this->redirect(route('home'), navigate: true);
         }
 
         $this->toast(...$result->toToast());
