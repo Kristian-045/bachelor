@@ -3,6 +3,7 @@
 namespace Tests\Feature\Services\BaseService;
 
 use App\Data\ActionResult;
+use App\Models\User;
 use DB;
 use RuntimeException;
 use Tests\Feature\Services\BaseService\ConcreteServiceTestClass as ConcreteService;
@@ -12,10 +13,10 @@ describe('tryTransactionalAction', function () {
     it('commits and returns a success result when the callback succeeds', function () {
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(fn (callable $cb) => $cb());
+            ->andReturnUsing(fn(callable $cb) => $cb());
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn () => ['saved' => true],
+            fn() => ['saved' => true],
             'toast.success',
             'toast.error',
         );
@@ -28,10 +29,10 @@ describe('tryTransactionalAction', function () {
     it('uses the provided success message', function () {
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(fn (callable $cb) => $cb());
+            ->andReturnUsing(fn(callable $cb) => $cb());
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn () => null,
+            fn() => null,
             'toast.tx-success',
             'toast.tx-error',
         );
@@ -45,7 +46,7 @@ describe('tryTransactionalAction', function () {
             ->andThrow(new RuntimeException('db error'));
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn () => null,
+            fn() => null,
             'toast.success',
             'toast.error',
         );
@@ -56,13 +57,27 @@ describe('tryTransactionalAction', function () {
             ->and($result->data)->toBeNull();
     });
 
+    it('rolls back database changes when the callback throws', function () {
+        ConcreteService::callTryTransactionalAction(
+            function () {
+                User::factory()->create(['name' => 'Bob']);
+                throw new RuntimeException('something failed');
+            },
+            'toast.success',
+            'toast.error',
+        );
+
+        // Bob was created inside the transaction but must not exist after rollback
+        expect(User::where('name', 'Bob')->exists())->toBeFalse();
+    });
+
     it('uses the provided error message on failure', function () {
         DB::shouldReceive('transaction')
             ->once()
             ->andThrow(new RuntimeException());
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn () => null,
+            fn() => null,
             'toast.tx-success',
             'toast.tx-error',
         );
@@ -75,10 +90,10 @@ describe('tryTransactionalAction', function () {
 
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(fn (callable $cb) => $cb());
+            ->andReturnUsing(fn(callable $cb) => $cb());
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn () => $inner,
+            fn() => $inner,
             'toast.success',
             'toast.error',
         );
@@ -94,10 +109,10 @@ describe('tryTransactionalAction', function () {
 
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(fn (callable $cb) => $cb());
+            ->andReturnUsing(fn(callable $cb) => $cb());
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn () => $inner,
+            fn() => $inner,
             'toast.success',
             'toast.error',
         );
