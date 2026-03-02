@@ -16,10 +16,13 @@ beforeEach(function () {
     $this->group = Group::factory()->create();
     $this->role = Role::factory()->for($this->group)->create(['default' => true]);
     $this->member = User::factory()->create();
-    $this->group->users()->attach($this->member->id, ['role_id' => $this->role->id]);
-    $this->groupUser = GroupUser::where('group_id', $this->group->id)
-        ->where('user_id', $this->member->id)
-        ->first();
+
+    $this->groupUser = GroupUser::factory()
+        ->forGroup($this->group)
+        ->forUser($this->member)
+        ->forRole($this->role)
+        ->create();
+
     $this->admin = $this->userWithPermissions('manage_group_user_global');
 });
 

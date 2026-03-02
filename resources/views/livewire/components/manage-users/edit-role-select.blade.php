@@ -17,10 +17,10 @@ new class extends Component {
 
     public function mount(GroupUser $groupUser, Collection $roles): void
     {
-        $this->roles = $roles;
         $this->selectedRoleId = $groupUser->role_id;
     }
 
+    // called automatically when role changes
     public function updatedSelectedRoleId($role_id): void
     {
         $service = app(GroupUserService::class);
