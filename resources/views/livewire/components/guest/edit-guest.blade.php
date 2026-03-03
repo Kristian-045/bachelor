@@ -71,7 +71,9 @@ new class extends Component {
     public function save(): void
     {
         $validated_data = $this->validate()['form_data'];
-        $result = GuestService::update($this->guest, $validated_data);
+
+        $service = app(GuestService::class);
+        $result = $service->update($this->guest, $validated_data);
 
         $this->toast(...$result->toToast());
         $this->redirect(route('guest.view', $this->guest->id), navigate: true);

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Services\BaseService;
+namespace Tests\Feature\Services\Base;
 
 use App\Data\ActionResult;
 use App\Services\BaseService;

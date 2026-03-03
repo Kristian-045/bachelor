@@ -17,7 +17,8 @@ new class extends Component {
 
     public function delete(): void
     {
-        $result = GuestService::delete($this->guest);
+        $service = app(GuestService::class);
+        $result = $service->destroy($this->guest);
         $this->toast(...$result->toToast());
         $this->redirect(route('reservation.my-reservation'), navigate: true);
     }

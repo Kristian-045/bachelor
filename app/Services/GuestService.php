@@ -3,13 +3,16 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Http\Requests\GuestRequest;
 use App\Models\Guest;
 use Gate;
 
 class GuestService extends BaseService
 {
-    public static function create(array $data): ActionResult
+    public function store(array $data): ActionResult
     {
+        $data = self::validateWithRequest($data, new GuestRequest());
+
         return self::tryAction(
             static fn() => Guest::create($data),
             __('toast.guest_created_successfully'),
@@ -17,11 +20,14 @@ class GuestService extends BaseService
         );
     }
 
-    public static function update(Guest $guest, array $data): ActionResult
+    public function update(Guest $guest, array $data): ActionResult
     {
         if (Gate::denies('update', $guest)) {
-            return  ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage));
         }
+
+        $data = self::validateWithRequest($data, new GuestRequest());
+
         return self::tryAction(
             static fn() => $guest->update($data),
             __('toast.guest_updated_successfully'),
@@ -29,7 +35,7 @@ class GuestService extends BaseService
         );
     }
 
-    public static function delete(Guest $guest): ActionResult
+    public function destroy(Guest $guest): ActionResult
     {
         if (Gate::denies('delete', $guest)) {
             return ActionResult::error(__(self::$unauthorizedMessage));

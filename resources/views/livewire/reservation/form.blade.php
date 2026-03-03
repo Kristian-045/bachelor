@@ -7,6 +7,7 @@ use App\Livewire\Traits\HasForm;
 use App\Livewire\Traits\HasReservationForm;
 use App\Models\Guest;
 use App\Models\Reservation;
+use App\Services\GroupService;
 use App\Services\GuestService;
 use App\Services\ReservationService;
 use Livewire\Volt\Component;
@@ -130,7 +131,8 @@ new class extends Component {
      */
     protected function createGuest(): void
     {
-        $guest_id = GuestService::create($this->guest_data)->data->id;
+        $service = app(GuestService::class);
+        $guest_id = $service->store($this->guest_data)->data->id;
         $this->reservation_data['reserver_id'] = $guest_id;
         $this->reservation_data['reserver_type'] = Guest::class;
     }

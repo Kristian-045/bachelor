@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\Feature\Services\BaseService;
+namespace Tests\Feature\Services\Base;
 
 use App\Data\ActionResult;
 use App\Models\User;
 use DB;
 use RuntimeException;
-use Tests\Feature\Services\BaseService\ConcreteServiceTestClass as ConcreteService;
+use Tests\Feature\Services\Base\ConcreteServiceTestClass as ConcreteService;
 
 describe('BaseService - tryTransactionalAction', function () {
 

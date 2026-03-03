@@ -1,13 +1,13 @@
 <?php
 
-namespace Tests\Feature\Services\BaseService;
+namespace Tests\Feature\Services\Base;
 
 use App\Data\ActionResult;
 use Config;
 use Exception;
 use RuntimeException;
 use Symfony\Component\VarDumper\VarDumper;
-use Tests\Feature\Services\BaseService\ConcreteServiceTestClass as ConcreteService;
+use Tests\Feature\Services\Base\ConcreteServiceTestClass as ConcreteService;
 
 describe('BaseService - tryAction', function () {
 

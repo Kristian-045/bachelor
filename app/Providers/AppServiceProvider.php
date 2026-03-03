@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Services\CalendarService;
+use App\Services\CapacityReservationService;
 use App\Services\GroupService;
+use App\Services\GroupUserService;
+use App\Services\GuestService;
 use App\Services\SportFieldService;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
@@ -24,8 +28,13 @@ class AppServiceProvider extends ServiceProvider
      * @var array
      */
     public $singletons = [
+        CalendarService::class => CalendarService::class,
+        CapacityReservationService::class => CapacityReservationService::class,
         GroupService::class => GroupService::class,
+        GroupUserService::class => GroupUserService::class,
+        GuestService::class => GuestService::class,
         SportFieldService::class => SportFieldService::class,
+
     ];
 
     /**
