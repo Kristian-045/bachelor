@@ -8,6 +8,7 @@ use App\Data\ReservationType;
 use App\Events\Reservation\ReservationCreated;
 use App\Events\Reservation\ReservationDeleted;
 use App\Events\Reservation\ReservationUpdated;
+use App\Http\Requests\ReservationRequest;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
@@ -21,11 +22,14 @@ use Illuminate\Support\Str;
 
 class ReservationService extends BaseService
 {
-    public static function create(array $data): ActionResult
+    public function store(array $data): ActionResult
     {
         if (Gate::denies('create', [Reservation::class, $data])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
+
+        //todo uncomment later
+//        $data = self::validateWithRequest($data, new ReservationRequest());
 
         [$data, $plain_token] = self::prepareDataForSave($data);
 
@@ -48,7 +52,7 @@ class ReservationService extends BaseService
         );
     }
 
-    public static function update(Reservation $reservation, $data, ?string $auth_token = null): ActionResult
+    public function update(Reservation $reservation, $data, ?string $auth_token = null): ActionResult
     {
         if (Gate::denies('update', [Reservation::class, $data, $reservation, $auth_token])) {
             return ActionResult::error(__(self::$unauthorizedMessage));

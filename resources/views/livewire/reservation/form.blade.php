@@ -3,6 +3,7 @@
 use App\Form\FormSection;
 use App\Form\Inputs\TextInput;
 use App\Http\Requests\ReservationRequest;
+use App\Livewire\Forms\GuestForm;
 use App\Livewire\Traits\HasForm;
 use App\Livewire\Traits\HasReservationForm;
 use App\Models\Guest;
@@ -19,7 +20,7 @@ new class extends Component {
     public bool $is_creating = true;
     public ?string $redirect_to = null;
     public Reservation $reservation;
-    public array $guest_data = [];
+    public GuestForm $guest_data;
     public ?array $default_values = null;
     public ?string $referer = null;
 
@@ -40,30 +41,16 @@ new class extends Component {
         $this->setData();
     }
 
-    public function rules(): array
-    {
-        return (new ReservationRequest())->rules();
-    }
 
-    public function validationAttributes(): array
-    {
-        return (new ReservationRequest())->validationAttributes();
-    }
-
-    public function messages(): array
-    {
-        return (new ReservationRequest())->messages();
-    }
-
-    public function boot(): void
-    {
-        $afterCallbacks = (new ReservationRequest())->after();
-        $this->withValidator(function ($validator) use ($afterCallbacks) {
-            foreach ($afterCallbacks as $callback) {
-                $validator->after($callback);
-            }
-        });
-    }
+//    public function boot(): void
+//    {
+//        $afterCallbacks = (new ReservationRequest())->after();
+//        $this->withValidator(function ($validator) use ($afterCallbacks) {
+//            foreach ($afterCallbacks as $callback) {
+//                $validator->after($callback);
+//            }
+//        });
+//    }
 
     public function fields(): array
     {
@@ -98,15 +85,14 @@ new class extends Component {
 
     public function save()
     {
-        $this->validate();
-
         if ($this->is_creating && !auth()->check()) {
             $this->createGuest();
         }
 
+        $service = app(ReservationService::class);
         $result = $this->is_creating
-            ? ReservationService::create($this->reservation_data)
-            : ReservationService::update($this->reservation, $this->reservation_data, $this->token ?? null);
+            ? $service->store($this->reservation_data)
+            : $service->update($this->reservation, $this->reservation_data, $this->token ?? null);
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');
@@ -127,19 +113,25 @@ new class extends Component {
     }
 
     /**
-     * Create guest for non-authenticated users (only for reservations)
+     * Create guest for non-authenticated users
      */
     protected function createGuest(): void
     {
-        $service = app(GuestService::class);
-        $guest_id = $service->store($this->guest_data)->data->id;
-        $this->reservation_data['reserver_id'] = $guest_id;
+        $guest =$this->guest_data->store();
+        $this->reservation_data['reserver_id'] = $guest->data->id;
         $this->reservation_data['reserver_type'] = Guest::class;
     }
 }
 ?>
 
 <div class="box-padding">
+    @if ($errors->any())
+        <div class="mt-2 space-y-1 text-sm text-red-600">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
     <form wire:submit="save">
         <x-form.section :section="$this->createMainSection(
             fields: $this->fields(),

@@ -144,10 +144,10 @@ trait HasReservationForm
             [$id, $type] = explode(':', $this->options['reservers'][0]['id']);
             $this->reservation_data['reserver_id'] ??= $id;
             $this->reservation_data['reserver_type'] ??= $type;
+            $this->reservation_data['reserver'] =
+                "{$this->reservation_data['reserver_id']}:{$this->reservation_data['reserver_type']}";
         }
 
-        $this->reservation_data['reserver'] =
-            "{$this->reservation_data['reserver_id']}:{$this->reservation_data['reserver_type']}";
     }
 
     /**

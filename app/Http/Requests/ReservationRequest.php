@@ -21,7 +21,6 @@ class ReservationRequest extends FormRequest
             $this->getTypeSpecificRules(),
             $this->getReserverRules(),
             $this->getReservationSpecificRules(),
-            $this->getGuestRules()
         );
 
         // Add custom rule for start_time
@@ -43,41 +42,14 @@ class ReservationRequest extends FormRequest
         ];
     }
 
-    /**
-     * Get guest rules for non-authenticated users
-     */
-    protected function getGuestRules(): array
-    {
-        if (auth()->check()) {
-            return [];
-        }
 
-        return [
-            'guest_data.name' => ['exclude_if:is_creating,false', 'required', 'string', 'max:255'],
-            'guest_data.email' => ['exclude_if:is_creating,false', 'required', 'email', 'max:255'],
-            'guest_data.phone' => ['exclude_if:is_creating,false', 'required', 'string', 'max:20'],
-        ];
-    }
 
     public function validationAttributes(): array
     {
         return array_merge(
             $this->getSharedValidationAttributes(),
             $this->getTypeSpecificValidationAttributes(),
-            $this->getGuestValidationAttributes()
         );
-    }
-
-    /**
-     * Get guest validation attributes
-     */
-    protected function getGuestValidationAttributes(): array
-    {
-        return [
-            'guest_data.name' => __('name'),
-            'guest_data.email' => __('email'),
-            'guest_data.phone' => __('phone'),
-        ];
     }
 
     public function messages(): array
