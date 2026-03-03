@@ -8,6 +8,7 @@ use App\Services\GroupService;
 use App\Services\GroupUserService;
 use App\Services\GuestService;
 use App\Services\SportFieldService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -44,5 +45,7 @@ class AppServiceProvider extends ServiceProvider
     {
         URL::forceHttps($this->app->isProduction());
         App::setLocale('cs');
+
+        Model::preventLazyLoading(!$this->app->isProduction());
     }
 }

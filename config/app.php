@@ -28,8 +28,6 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
-    'developing' => (bool)env('DEVELOPING', false),
-
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

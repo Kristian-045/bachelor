@@ -90,7 +90,7 @@ describe('BaseService - tryAction', function () {
     });
 
     it('calls dd() and does not return when app.developing is true', function () {
-        Config::set('app.developing', true);
+        app()->detectEnvironment(fn() => 'local');
 
         $ddWasCalled = false;
 
@@ -112,7 +112,7 @@ describe('BaseService - tryAction', function () {
         }
 
         VarDumper::setHandler(null);
-        Config::set('app.developing', false);
+        app()->detectEnvironment(fn() => 'testing');
 
         expect($ddWasCalled)->toBeTrue();
     });

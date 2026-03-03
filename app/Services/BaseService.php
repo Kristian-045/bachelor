@@ -28,7 +28,7 @@ abstract class BaseService
             return ActionResult::success($success_message, $result);
 
         } catch (Throwable $e) {
-            if (config('app.developing')){
+            if (app()->isLocal()) {
                 dd($e);
             }
             report($e);
