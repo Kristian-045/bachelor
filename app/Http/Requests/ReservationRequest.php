@@ -40,7 +40,7 @@ class ReservationRequest extends FormRequest
             'start_time' => ['required', 'date_format:H:i', new StartTimeAfterNow()],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
             'sport_field_id' => ['required', 'integer', 'exists:sport_fields,id'],
-            'type' => [new Enum(ReservationType::class)],
+            'type' => [Rule::enum(ReservationType::class)],
             'type_data' => ['nullable', 'array'],
         ];
     }

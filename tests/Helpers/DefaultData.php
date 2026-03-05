@@ -3,11 +3,45 @@
 use App\Data\ReservationType;
 use App\Models\Guest;
 use App\Models\SportField;
+use App\Models\User;
 use Carbon\Carbon;
 
 function defaultGuestData(array $overrides = []): array
 {
     return array_merge(Guest::factory()->make()->toArray(), $overrides);
+}
+
+
+function validGuestData(array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'John Doe',
+        'email' => 'john@example.com',
+        'phone' => '123456789',
+    ], $overrides);
+}
+
+function validGuestReservationData(array $overrides = []): array
+{
+    return array_merge([
+        'date' => test()->start->toDateString(),
+        'start_time' => test()->start->format('H:i'),
+        'end_time' => test()->end->format('H:i'),
+        'sport_field_id' => test()->sportField->id,
+        'type' => ReservationType::Normal->value,
+    ], $overrides);
+}
+function validReservationData(array $overrides = []): array
+{
+    return array_merge([
+        'date' => test()->start->toDateString(),
+        'start_time' => test()->start->format('H:i'),
+        'end_time' => test()->end->format('H:i'),
+        'sport_field_id' => test()->sportField->id,
+        'type' => ReservationType::Normal->value,
+        'reserver_id' => test()->user->id,
+        'reserver_type' => User::class,
+    ], $overrides);
 }
 
 // validators

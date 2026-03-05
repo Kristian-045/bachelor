@@ -15,9 +15,11 @@ use App\Models\Reservation;
 use App\Models\SportField;
 use Auth;
 use Carbon\Carbon;
+use DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Throwable;
 
 class ReservationService extends BaseService
 {
@@ -57,34 +59,36 @@ class ReservationService extends BaseService
                 if ($data['type'] !== ReservationType::Unavailability) {
                     event(new ReservationCreated($reservation, $plain_token));
                 }
+                return $reservation;
             },
             __('toast.reservation_created_successfully'),
             __('toast.failed_to_create_reservation')
         );
     }
 
+    /**
+     * @throws Throwable
+     */
     public function storeAsGuest(array $reservation_data, array $guest_data): ActionResult
     {
-        $guest_service = new GuestService();
-        $guest_result = remapValidationErrors(
-            fn() => $guest_service->store($guest_data),
-            'guest_data'
-        );
+        return DB::transaction(function () use ($reservation_data, $guest_data) {
+            $guest_service = new GuestService();
 
-        if ($guest_result->isError()) {
-            return $guest_result;
-        }
+            $guest_result = remapValidationErrors(
+                fn() => $guest_service->store($guest_data),
+                'guest_data'
+            );
 
-        $reservation_data['reserver_id'] = $guest_result->data->id;
-        $reservation_data['reserver_type'] = Guest::class;
+            if ($guest_result->isError()) {
+                return $guest_result;
+            }
 
-        $reservation_result = $this->store($reservation_data, true);
+            // Assign guest as reserver
+            $reservation_data['reserver_id'] = $guest_result->data->id;
+            $reservation_data['reserver_type'] = Guest::class;
 
-        if ($reservation_result->isError()) {
-            $guest_service->destroy($guest_result->data);
-        }
-
-        return $reservation_result;
+            return $this->store($reservation_data, true);
+        });
     }
 
     public function update(Reservation $reservation, $data, ?string $auth_token = null): ActionResult
