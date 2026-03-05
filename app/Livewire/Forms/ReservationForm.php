@@ -43,7 +43,7 @@ class ReservationForm extends Form
             $reservation_arr['date'] = $reservation->start_time->format('Y-m-d');
             $reservation_arr['start_time'] = $reservation->start_time->format('H:i');
             $reservation_arr['end_time'] = $reservation->end_time->format('H:i');
-            $reservation_arr['type_data'] = $reservation->expansion->except(['id', 'reservation_id', 'reservation_template_id']);
+            $reservation_arr['type_data'] = $reservation->expansion?->except(['id', 'reservation_id', 'reservation_template_id']) ?? [];
             $this->fill($reservation_arr);
         }
 

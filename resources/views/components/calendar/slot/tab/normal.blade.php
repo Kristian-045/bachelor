@@ -43,7 +43,7 @@
         <flux:menu.group>
             @can('edit', $reservation)
                 <flux:menu.item class="gap-3"
-                                :href="route('reservation.edit',$reservation).'?return=' .request()->header('referer')">
+                                :href="route('reservation.edit',$reservation)">
                     <flux:icon.pencil-square class="w-4 h-4"/>
                     {{ __('Edit') }}
                 </flux:menu.item>
