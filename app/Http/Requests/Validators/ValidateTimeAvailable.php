@@ -6,7 +6,7 @@ use App\Models\Reservation;
 use Carbon\Carbon;
 use Illuminate\Validation\Validator;
 
-readonly class ValidateTimeAvailable
+class ValidateTimeAvailable
 {
     public function __construct(private ?int $updatingId = null)
     {
