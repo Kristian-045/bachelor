@@ -18,15 +18,8 @@ class ValidateAttendReservation
         }
 
         if ($reservation->attendees()->count() >= $reservation->max_people) {
-            return ActionResult::warning(__('toast.reservation_full'));
-        }
-
-        //check capacity
-        $currentCount = $reservation->attendees()->count();
-        if ($currentCount >= $reservation->max_people) {
             return ActionResult::warning(__('toast.capacity_reservation_full'));
         }
-
 
         return null;
     }

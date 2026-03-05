@@ -78,10 +78,10 @@ Route::prefix('setting')->name('setting.')->group(function () {
 });
 
 if (app()->isLocal()) {
-    Volt::route('test/', 'test.test');
-//    Route::get('test', function () {
-//        dd(Reservation::latest()->first());
-//    });
+//    Volt::route('test/', 'test.test');
+    Route::get('test', function () {
+       return SportField::factory()->create();
+    });
 }
 
 

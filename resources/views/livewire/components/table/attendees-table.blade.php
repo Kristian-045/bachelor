@@ -34,6 +34,7 @@ new class extends Component {
                 ->query($this->filter)
                 ->withAggregate('user', 'name')
                 ->orderBy(...array_values($this->sortBy))
+                ->with('capacityReservation')
                 ->paginate(
                     perPage: 7,
                     pageName: 'attendees-page'
@@ -49,7 +50,8 @@ new class extends Component {
     #[On('remove-attendee')]
     public function remove(ReservationAttendee $attendee): void
     {
-        $result = CapacityReservationService::cancelAttendance($attendee);
+        $service = app(CapacityReservationService::class);
+        $result = $service->cancelAttendance($attendee);
 
         $this->toast(...$result->toToast());
     }

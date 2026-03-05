@@ -55,7 +55,8 @@ new class extends Component {
             return;
         }
 
-        $result = CapacityReservationService::attend($this->reservation, $user);
+        $service = app(CapacityReservationService::class);
+        $result = $service->attend($this->reservation, $user);
 
         $this->user_searchable_id = null;
 

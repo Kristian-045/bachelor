@@ -11,7 +11,6 @@ class ValidateMinMaxReservationDuration
 {
     public function __invoke(Validator $validator): void
     {
-
         $data = $validator->getData();
 
         if ($data['type'] === ReservationType::Unavailability) {

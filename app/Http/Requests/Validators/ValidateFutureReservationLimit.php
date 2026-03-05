@@ -24,7 +24,7 @@ class ValidateFutureReservationLimit
 
         if ($data['start_time']->copy()->startOfDay() > $max_date) {
             $validator->errors()->add(
-                'reservation_data.date',
+                'date',
                 __('validation.future_limit_exceeded', ['days' => $limit_count])
             );
         }
