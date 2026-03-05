@@ -2,14 +2,16 @@
 
 namespace App\Data;
 
+use App\Http\Requests\CapacityReservationRequest;
+use App\Http\Requests\UnavailabilityRequest;
 use App\Models\CapacityReservation;
 use App\Models\Unavailability;
 use App\Policies\CapacityReservationPolicy;
-use App\Policies\ReservationPolicy;
 use App\Policies\UnavailabilityPolicy;
 use App\Services\CapacityReservationService;
 use App\Services\Interfaces\ReservationTypeServiceContract;
 use App\Services\UnavailabilityService;
+use Illuminate\Foundation\Http\FormRequest;
 
 enum ReservationType: string
 {
@@ -39,7 +41,7 @@ enum ReservationType: string
             : null;
     }
 
-   public function policyClass(): ?string
+    public function policyClass(): ?string
     {
         return match ($this) {
             self::Capacity => CapacityReservationPolicy::class,
@@ -85,5 +87,25 @@ enum ReservationType: string
         };
     }
 
+    /**
+     * Returns the Request class for this type.
+     */
+    public function requestClass(): ?string
+    {
+        return match ($this) {
+            self::Normal => null,
+            self::Capacity => CapacityReservationRequest::class,
+            self::Unavailability => UnavailabilityRequest::class,
+        };
+    }
+
+    public function requestInstance(): ?FormRequest
+    {
+        $class = $this->requestClass();
+        if (!$class) {
+            return null;
+        }
+        return new $class();
+    }
 
 }

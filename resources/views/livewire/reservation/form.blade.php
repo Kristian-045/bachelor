@@ -67,18 +67,16 @@ new class extends Component {
     {
         if ($this->is_creating && !auth()->check()) {
             $result = $this->reservation_data->storeAsGuest($this->guest_data);
-        }
-        else if ($this->is_creating){
+        } else if ($this->is_creating) {
             $result = $this->reservation_data->store();
-        }
-        else{
+        } else {
             $result = $this->reservation_data->update($this->reservation);
         }
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');
 
-        if ($result->isSuccess() ){
+        if ($result->isSuccess()) {
             $this->resetValidation();
         }
         if ($result->isSuccess() && !$this->is_creating) {
@@ -91,14 +89,6 @@ new class extends Component {
 ?>
 
 <div class="box-padding">
-    {{--    //todo delete--}}
-    @if ($errors->any())
-        <div class="mt-2 space-y-1 text-sm text-red-600">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
     <form wire:submit="save">
         <x-form.section :section="$this->createMainSection(
             fields: $this->fields(),

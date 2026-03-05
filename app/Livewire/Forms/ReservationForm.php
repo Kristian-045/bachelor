@@ -10,6 +10,7 @@ use App\Livewire\Traits\HasForm;
 use App\Models\Reservation;
 use App\Services\GuestService;
 use App\Services\ReservationService;
+use Illuminate\Validation\ValidationException;
 use Livewire\Form;
 
 class ReservationForm extends Form
@@ -79,10 +80,21 @@ class ReservationForm extends Form
     public function storeAsGuest(GuestForm $guest_data): ActionResult
     {
         $service = app(ReservationService::class);
-        return remapValidationErrors(
-            fn() => $service->storeAsGuest($this->all(), $guest_data->all()),
-            'reservation_data'
-        );
+
+        try {
+            return $service->storeAsGuest($this->all(), $guest_data->all());
+        } catch (ValidationException $e) {
+            $prefixedErrors = collect($e->errors())
+                ->mapWithKeys(function ($messages, $key) {
+                    if (str_contains($key, 'guest_data.')) {
+                        return [$key => $messages];
+                    }
+                    return ["reservation_data.{$key}" => $messages];
+                })
+                ->all();
+
+            throw ValidationException::withMessages($prefixedErrors);
+        }
     }
 
     public function update(Reservation $reservation): ActionResult

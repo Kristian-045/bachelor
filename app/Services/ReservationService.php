@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
 
 class ReservationService extends BaseService
 {
-    //for guest can be set to true only in store as guest
+    //for guest can be set to true only in storeAsGuest
     public function store(array $data, $forGuest = false): ActionResult
     {
         if (Gate::denies('store', [Reservation::class, $data, $forGuest])) {
@@ -31,9 +31,16 @@ class ReservationService extends BaseService
         $request = new ReservationRequest();
         $data = self::validateWithRequest($data, $request);
 
-        //todo validate child
-
         [$data, $plain_token] = $this->prepareDataForSave($data);
+
+        // validate type data
+        $type_request = $data['type']->requestInstance();
+        if ($type_request) {
+            $data['type_data'] = remapValidationErrors(
+                static fn() => self::validateWithRequest($data['type_data'], $type_request),
+                'type_data'
+            );
+        }
 
         return self::tryTransactionalAction(
             static function () use ($data, $plain_token, $request) {
@@ -90,9 +97,16 @@ class ReservationService extends BaseService
         $request->setUpdatingId($reservation->id);
         self::validateWithRequest($data, $request);
 
-        //todo validate child
-
         [$data, $plain_token] = $this->prepareDataForSave($data);
+
+        // validate type data
+        $type_request = $data['type']->requestInstance();
+        if ($type_request) {
+            $data['type_data'] = remapValidationErrors(
+                static fn() => self::validateWithRequest($data['type_data'], $type_request),
+                'type_data'
+            );
+        }
 
         return self::tryTransactionalAction(
             static function () use ($data, $reservation, $plain_token, $request) {

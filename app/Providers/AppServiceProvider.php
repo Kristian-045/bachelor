@@ -7,6 +7,7 @@ use App\Services\CapacityReservationService;
 use App\Services\GroupService;
 use App\Services\GroupUserService;
 use App\Services\GuestService;
+use App\Services\ReservationService;
 use App\Services\SportFieldService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         GroupService::class => GroupService::class,
         GroupUserService::class => GroupUserService::class,
         GuestService::class => GuestService::class,
+        ReservationService::class => ReservationService::class,
         SportFieldService::class => SportFieldService::class,
 
     ];
