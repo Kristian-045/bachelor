@@ -100,6 +100,7 @@ new class extends Component {
             ? RoleService::update($this->role, $data, $permission_ids)
             : RoleService::create($data, $permission_ids);
         $this->toast(...$result->toToast());
+        //todo redirect only if success and test what is wrong
         $this->redirect(route('group.view', $result->data['group_id']), navigate: true);
     }
 

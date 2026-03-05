@@ -144,7 +144,7 @@ new class extends Component {
                 @endfor
 
                 {{-- Draggable Slot Component --}}
-                @can('showCreate',  [Reservation::class, count($reservers)==1? $reservers[0]:[] ])
+                @can('create',  [Reservation::class, count($reservers)==1? $reservers[0]:[] ])
                     <livewire:components.calendar.drag-slot
                         :key="'drag-'.$day_reservations['date']"
                         :date="$day_reservations['full_date']"

@@ -10,7 +10,7 @@ use App\Models\User;
 class CapacityReservationPolicy
 {
 
-    public function create(?User $user, array $data = []): bool
+    public function store(?User $user, array $data = []): bool
     {
         return $this->canManageCapacityReservation($user, $data);
     }

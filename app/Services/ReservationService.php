@@ -8,12 +8,11 @@ use App\Data\ReservationType;
 use App\Events\Reservation\ReservationCreated;
 use App\Events\Reservation\ReservationDeleted;
 use App\Events\Reservation\ReservationUpdated;
+use App\Form\Helpers\ReserverOption;
 use App\Http\Requests\ReservationRequest;
-use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\SportField;
-use App\Models\User;
 use Auth;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -22,28 +21,33 @@ use Illuminate\Support\Str;
 
 class ReservationService extends BaseService
 {
-    public function store(array $data): ActionResult
+    //for guest can be set to true only in store as guest
+    public function store(array $data, $forGuest = false): ActionResult
     {
-        if (Gate::denies('create', [Reservation::class, $data])) {
+        if (Gate::denies('store', [Reservation::class, $data, $forGuest])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        //todo uncomment later
-//        $data = self::validateWithRequest($data, new ReservationRequest());
+        $request = new ReservationRequest();
+        $data = self::validateWithRequest($data, $request);
 
-        [$data, $plain_token] = self::prepareDataForSave($data);
+        //todo validate child
+
+        [$data, $plain_token] = $this->prepareDataForSave($data);
 
         return self::tryTransactionalAction(
-            static function () use ($data, $plain_token) {
+            static function () use ($data, $plain_token, $request) {
                 // Lock sport field to prevent concurrent reservation
                 SportField::where('id', $data['sport_field_id'])->lockForUpdate()->first();
 
+                self::validateAfterWithRequest($data, $request);
+
                 $reservation = Reservation::create($data);
 
-                $type = ReservationType::from($data['type']);
-                $type->service()?->create($reservation, $data['type_data'] ?? []);
+                //create reservation expansion
+                $data['type']->service()?->store($reservation, $data['type_data'] ?? []);
 
-                if ($type !== ReservationType::Unavailability) {
+                if ($data['type'] !== ReservationType::Unavailability) {
                     event(new ReservationCreated($reservation, $plain_token));
                 }
             },
@@ -52,20 +56,52 @@ class ReservationService extends BaseService
         );
     }
 
+    public function storeAsGuest(array $reservation_data, array $guest_data): ActionResult
+    {
+        $guest_service = new GuestService();
+        $guest_result = remapValidationErrors(
+            fn() => $guest_service->store($guest_data),
+            'guest_data'
+        );
+
+        if ($guest_result->isError()) {
+            return $guest_result;
+        }
+
+        $reservation_data['reserver_id'] = $guest_result->data->id;
+        $reservation_data['reserver_type'] = Guest::class;
+
+        $reservation_result = $this->store($reservation_data, true);
+
+        if ($reservation_result->isError()) {
+            $guest_service->destroy($guest_result->data);
+        }
+
+        return $reservation_result;
+    }
+
     public function update(Reservation $reservation, $data, ?string $auth_token = null): ActionResult
     {
         if (Gate::denies('update', [Reservation::class, $data, $reservation, $auth_token])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        [$data, $plain_token] = self::prepareDataForSave($data);
+        $request = new ReservationRequest();
+        $request->setUpdatingId($reservation->id);
+        self::validateWithRequest($data, $request);
+
+        //todo validate child
+
+        [$data, $plain_token] = $this->prepareDataForSave($data);
 
         return self::tryTransactionalAction(
-            static function () use ($data, $reservation, $plain_token) {
+            static function () use ($data, $reservation, $plain_token, $request) {
                 // Lock sport field to prevent concurrent reservation
                 SportField::where('id', $data['sport_field_id'])->lockForUpdate()->first();
 
-                $type = ReservationType::from($data['type']);
+                self::validateAfterWithRequest($data, $request);
+
+                $type = $data['type'];
                 $oldType = $reservation->type;
 
                 $reservation->update($data);
@@ -78,7 +114,7 @@ class ReservationService extends BaseService
                         $reservation->$relation?->delete();
                     }
                     // Create new extension
-                    $type->service()?->create($reservation, $data['type_data'] ?? []);
+                    $type->service()?->store($reservation, $data['type_data'] ?? []);
                 }
                 if ($type !== ReservationType::Unavailability) {
                     event(new ReservationUpdated($reservation, $plain_token));
@@ -89,7 +125,7 @@ class ReservationService extends BaseService
         );
     }
 
-    public static function delete(Reservation $reservation, ?string $token = null): ActionResult
+    public function delete(Reservation $reservation, ?string $token = null): ActionResult
     {
         if (Gate::denies('delete', [Reservation::class, $reservation, $token])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
@@ -98,7 +134,7 @@ class ReservationService extends BaseService
         return self::tryTransactionalAction(
             static function () use ($reservation) {
                 $reservation_array = $reservation->toArray();
-                $reservation->type->service()?->delete($reservation);
+                $reservation->type->service()?->destroy($reservation);
                 $reservation->delete();
                 if (ReservationType::from($reservation_array['type']) !== ReservationType::Unavailability) {
                     event(new ReservationDeleted($reservation->toArray()));
@@ -109,18 +145,14 @@ class ReservationService extends BaseService
         );
     }
 
-    public static function getReserverOptions(): array
+    public function getReserverOptions(): array
     {
-        if (!auth()->check()) {
-            return [];
-        }
+        if (!auth()->check()) return [];
 
         $user = auth()->user();
-        $reservers = [
-            [
-                'id' => $user->id . ':' . User::class,
-                'name' => __('You') . ' - ' . $user->name
-            ]
+
+        $options = [
+            ReserverOption::fromUser($user)
         ];
 
         $groups = $user->can('manage_reservation_global')
@@ -131,19 +163,18 @@ class ReservationService extends BaseService
                 ->get()
                 ->pluck('group');
 
-        $groupOptions = $groups->map(fn($group) => [
-            'id' => $group->id . ':' . Group::class,
-            'name' => __('Group') . ' - ' . $group->name
-        ])->toArray();
+        $groupOptions = $groups->map(fn($group) => ReserverOption::fromGroup($group));
 
-        return array_merge($reservers, $groupOptions);
+        // Convert everything to the exact array format for Livewire
+        return array_map(fn($option) => $option->toSelectArray(), array_merge($options, $groupOptions->all()));
     }
 
-    private static function prepareDataForSave(array $data): array
+    private function prepareDataForSave(array $data): array
     {
         $data['status'] ??= ReservationStatus::Confirmed;
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
         $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
+        $data['type'] = ReservationType::from($data['type']);
         unset($data['date'], $data['token']);
 
         if ($data['reserver_type'] === Guest::class) {
@@ -174,7 +205,7 @@ class ReservationService extends BaseService
             }));
     }
 
-    public static function allowedTypesForSelect(): array
+    public function allowedTypesForSelect(): array
     {
         return array_map(static fn(ReservationType $type) => [
             'value' => $type->name,

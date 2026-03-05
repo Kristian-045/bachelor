@@ -14,7 +14,7 @@ class Select extends BaseInput
 
     private array $conditional_fields = [];
 
-    function component(): string
+    public function component(): string
     {
         return 'mary-select';
     }

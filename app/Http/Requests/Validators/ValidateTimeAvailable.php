@@ -6,28 +6,22 @@ use App\Models\Reservation;
 use Carbon\Carbon;
 use Illuminate\Validation\Validator;
 
-class ValidateTimeAvailable
+readonly class ValidateTimeAvailable
 {
+    public function __construct(private ?int $updatingId = null)
+    {
+    }
+
     public function __invoke(Validator $validator): void
     {
-        $data = $validator->getData()['reservation_data'] ?? [];
+        $data = $validator->getData();
 
-        if (!isset(
-            $data['sport_field_id'],
-            $data['date'],
-            $data['start_time'],
-            $data['end_time']
-        )) {
-            return;
-        }
+        $start = $data['start_time'];
+        $end = $data['end_time'];
 
-        $start = Carbon::parse($data['date'].' '.$data['start_time']);
-        $end   = Carbon::parse($data['date'].' '.$data['end_time']);
-
-        $reservationId = $data['id'] ?? null;
 
         $conflict = Reservation::where('sport_field_id', $data['sport_field_id'])
-            ->where('id', '!=', $reservationId)
+            ->where('id', '!=', $this->updatingId)
             ->where(function ($q) use ($start, $end) {
                 $q->where('start_time', '<', $end)
                     ->where('end_time', '>', $start);
@@ -35,10 +29,10 @@ class ValidateTimeAvailable
             ->exists();
 
         if ($conflict) {
-            $validator->errors()->add('reservation_data.date',
+            $validator->errors()->add('date',
                 __('validation.overlap_reservation'));
-            $validator->errors()->add('reservation_data.start_time', ' ');
-            $validator->errors()->add('reservation_data.end_time', ' ');
+            $validator->errors()->add('start_time', ' ');
+            $validator->errors()->add('end_time', ' ');
         }
     }
 }

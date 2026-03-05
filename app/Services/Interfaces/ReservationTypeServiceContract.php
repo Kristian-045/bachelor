@@ -8,9 +8,9 @@ use App\Models\ReservationTemplate;
 interface ReservationTypeServiceContract
 {
     /**
-     * Called after main reservation is created
+     * Called after main reservation is stored
      */
-    public function create(Reservation|ReservationTemplate $reservation, array $typeData): void;
+    public function store(Reservation|ReservationTemplate $reservation, array $typeData): void;
 
     /**
      * Called after main reservation is updated
@@ -18,7 +18,7 @@ interface ReservationTypeServiceContract
     public function update(Reservation|ReservationTemplate $reservation, array $typeData): void;
 
     /**
-     * Called before or after reservation delete
+     * Called before main reservation is deleted
      */
-    public function delete(Reservation|ReservationTemplate $reservation): void;
+    public function destroy(Reservation|ReservationTemplate $reservation): void;
 }

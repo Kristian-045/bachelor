@@ -45,7 +45,7 @@
 
             <div class="mary-select-container min-w-25">
                 @if($field->isWithLabel())
-                    <flux:text class="pb-[6px] text-white font-medium">{{ $field->getLabel() }}</flux:text>
+                    <flux:text class="pb-1.5 text-white font-medium">{{ $field->getLabel() }}</flux:text>
                 @endif
                 <x-mary-select
                     x-model="value"

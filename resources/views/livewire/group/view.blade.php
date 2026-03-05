@@ -18,7 +18,7 @@ class extends Component {
         <h1 class="text-2xl first-letter:uppercase pb-4">{{__('Group')}}: {{$group->name}}</h1>
         <div class="gap-2 grid lg:grid-cols-1 md:grid-cols-2 items-end">
             <livewire:components.calendar.date-picker/>
-            @can('showCreate',  [\App\Models\Reservation::class, ['reserver_id' => $group->id, 'reserver_type' => Group::class]])
+            @can('create',  [\App\Models\Reservation::class, ['reserver_id' => $group->id, 'reserver_type' => Group::class]])
                 <livewire:components.reservation.open-reservation-form-button/>
             @endcan
             <livewire:components.reservation-template.form-modal

@@ -7,7 +7,7 @@ use App\Models\User;
 
 class UnavailabilityPolicy
 {
-    public function create(?User $user, array $data = []): bool
+    public function store(?User $user, array $data = []): bool
     {
         return $user?->canPerform('manage', 'unavailability') ?? false;
     }

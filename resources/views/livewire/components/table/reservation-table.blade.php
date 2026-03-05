@@ -45,7 +45,8 @@ new class extends Component {
 
     public function delete(Reservation $reservation): void
     {
-        $result = ReservationService::delete($reservation);
+        $service = app(ReservationService::class);
+        $result = $service->delete($reservation);
         $this->toast(...$result->toToast());
     }
 }

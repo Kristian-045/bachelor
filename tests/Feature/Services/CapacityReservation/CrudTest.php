@@ -16,7 +16,7 @@ describe('CapacityReservationService - create', function () {
             'cost' => 99.99,
         ];
 
-        $service->create($reservation, $data);
+        $service->store($reservation, $data);
 
         $this->assertDatabaseHas('capacity_reservations', [
             'reservation_id' => $reservation->id,
@@ -68,7 +68,7 @@ describe('CapacityReservationService - delete', function () {
 
         $service = new CapacityReservationService();
 
-        $service->delete($reservation);
+        $service->destroy($reservation);
 
         $this->assertDatabaseMissing('capacity_reservations', [
             'reservation_id' => $reservation->id,

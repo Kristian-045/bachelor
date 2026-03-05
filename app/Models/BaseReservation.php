@@ -104,6 +104,20 @@ abstract class BaseReservation extends Model
      |--------------------------------------------------------------------------
      */
 
+    public function extension(): Model|null
+    {
+        $extensions = [
+            $this->capacity,
+            $this->unavailability,
+        ];
+        foreach ($extensions as $relation) {
+            if ($relation !== null) {
+                return $relation;
+            }
+        }
+        return null;
+    }
+
     public function capacity(): HasOne
     {
         return $this->hasOne(CapacityReservation::class);

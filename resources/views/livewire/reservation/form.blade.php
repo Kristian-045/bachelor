@@ -2,15 +2,12 @@
 
 use App\Form\FormSection;
 use App\Form\Inputs\TextInput;
-use App\Http\Requests\ReservationRequest;
 use App\Livewire\Forms\GuestForm;
+use App\Livewire\Forms\ReservationForm;
 use App\Livewire\Traits\HasForm;
 use App\Livewire\Traits\HasReservationForm;
 use App\Models\Guest;
 use App\Models\Reservation;
-use App\Services\GroupService;
-use App\Services\GuestService;
-use App\Services\ReservationService;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
 
@@ -18,43 +15,34 @@ new class extends Component {
     use Toast, HasForm, HasReservationForm;
 
     public bool $is_creating = true;
-    public ?string $redirect_to = null;
-    public Reservation $reservation;
+    public ?Reservation $reservation = null;
+    public ReservationForm $reservation_data;
     public GuestForm $guest_data;
-    public ?array $default_values = null;
+    public array $default_values = [];
     public ?string $referer = null;
 
     #[\Livewire\Attributes\Url]
-    public string $token;
+    public ?string $token = null;
 
-    public function mount(?Reservation $reservation = null, ?array $default_values = []): void
+    public function mount(?Reservation $reservation = null, array $default_values = []): void
     {
         if ($reservation && $reservation->exists) {
-            $this->reservation_data = $reservation->toArray();
             $this->is_creating = false;
         }
 
-        if ($default_values) {
-            $this->reservation_data = array_merge($this->reservation_data, $default_values);
-        }
+        $this->reservation_data->token = $this->token;
 
-        $this->setData();
+        $this->referer = request()->headers->get('referer');
+
+        $this->initSharedOptions();
+
+        $this->reservation_data->setDefaults($this->options, $reservation, $default_values);
     }
-
-
-//    public function boot(): void
-//    {
-//        $afterCallbacks = (new ReservationRequest())->after();
-//        $this->withValidator(function ($validator) use ($afterCallbacks) {
-//            foreach ($afterCallbacks as $callback) {
-//                $validator->after($callback);
-//            }
-//        });
-//    }
 
     public function fields(): array
     {
         $fields = [];
+        //guest form
         $fields[] = FormSection::make([
             TextInput::make('guest_data.name', __('Name'))
                 ->placeholder(__('John Doe'))
@@ -75,56 +63,35 @@ new class extends Component {
         return array_merge($fields, $this->getSharedReservationFields());
     }
 
-    private function setData(): void
-    {
-        $this->referer = request()->headers->get('referer');
-        $this->redirect_to = request()->query('return');
-
-        $this->initSharedOptions();
-    }
-
     public function save()
     {
         if ($this->is_creating && !auth()->check()) {
-            $this->createGuest();
+            $result = $this->reservation_data->storeAsGuest($this->guest_data);
         }
-
-        $service = app(ReservationService::class);
-        $result = $this->is_creating
-            ? $service->store($this->reservation_data)
-            : $service->update($this->reservation, $this->reservation_data, $this->token ?? null);
+        else if ($this->is_creating){
+            $result = $this->reservation_data->store();
+        }
+        else{
+            $result = $this->reservation_data->update($this->reservation);
+        }
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');
 
-        if ($this->redirect_to) {
-            return redirect($this->redirect_to);
+        if ($result->isSuccess() ){
+            $this->resetValidation();
         }
-
-        if (!$this->is_creating) {
+        if ($result->isSuccess() && !$this->is_creating) {
             return redirect($this->referer);
         }
 
-        if ($this->default_values !== null) {
-            $this->reservation_data = array_merge($this->reservation_data, $this->default_values);
-        }
-
-        $this->setData();
-    }
-
-    /**
-     * Create guest for non-authenticated users
-     */
-    protected function createGuest(): void
-    {
-        $guest =$this->guest_data->store();
-        $this->reservation_data['reserver_id'] = $guest->data->id;
-        $this->reservation_data['reserver_type'] = Guest::class;
+        $this->reservation_data->setDefaults($this->options, $this->reservation, $this->default_values);
     }
 }
 ?>
 
 <div class="box-padding">
+    {{--    //todo delete--}}
     @if ($errors->any())
         <div class="mt-2 space-y-1 text-sm text-red-600">
             @foreach ($errors->all() as $error)

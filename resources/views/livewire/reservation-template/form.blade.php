@@ -31,11 +31,12 @@ new class extends Component {
             $this->is_creating = false;
         }
 
-        if ($default_values) {
-            $this->reservation_data = array_merge($this->reservation_data, $default_values);
-        }
+        //todo fix
+//        if ($default_values) {
+//            $this->reservation_data = array_merge($this->reservation_data, $default_values);
+//        }
 
-        $this->setData();
+//        $this->setData();
     }
 
     public function rules(): array
@@ -154,11 +155,12 @@ new class extends Component {
 ?>
 
 <div class="box-padding">
-    <form wire:submit="save">
-        <x-form.section :section="$this->createMainSection(
-            fields: $this->fields(),
-            heading: $is_creating ? __('Create reservation template') : __('Edit reservation template'),
-            button_text: $is_creating ? __('Create') : __('Edit')
-        )"/>
-    </form>
+{{--    //todo fix--}}
+{{--    <form wire:submit="save">--}}
+{{--        <x-form.section :section="$this->createMainSection(--}}
+{{--            fields: $this->fields(),--}}
+{{--            heading: $is_creating ? __('Create reservation template') : __('Edit reservation template'),--}}
+{{--            button_text: $is_creating ? __('Create') : __('Edit')--}}
+{{--        )"/>--}}
+{{--    </form>--}}
 </div>

@@ -28,12 +28,12 @@ class GroupForm extends Form
     public function store(): ActionResult
     {
         $service = app(GroupService::class);
-        return $this->mapServiceErrorsToForm(fn() => $service->store($this->all()));
+        return remapValidationErrors(fn() => $service->store($this->all()));
     }
 
     public function update(Group $group): ActionResult
     {
         $service = app(GroupService::class);
-        return $this->mapServiceErrorsToForm(fn() => $service->update($group, $this->all()));
+        return remapValidationErrors(fn() => $service->update($group, $this->all()));
     }
 }

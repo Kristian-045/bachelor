@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Data\ActionResult;
 use DB;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 use Validator;
 
@@ -26,6 +27,10 @@ abstract class BaseService
             }
 
             return ActionResult::success($success_message, $result);
+
+        } catch (ValidationException $e) {
+            // Rethrow validation errors from validators
+            throw $e;
 
         } catch (Throwable $e) {
             if (app()->isLocal()) {
@@ -59,6 +64,22 @@ abstract class BaseService
             $request->messages(),
             $request->validationAttributes()
         )->validate();
+    }
+
+    protected static function validateAfterWithRequest(array $data, FormRequest $request): void
+    {
+        $validator = Validator::make(
+            $data,
+            [],
+            $request->messages(),
+            $request->validationAttributes()
+        );
+
+        foreach ($request->after() as $afterValidator) {
+            $validator->after($afterValidator);
+        }
+
+        $validator->validate();
     }
 
 }

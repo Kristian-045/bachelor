@@ -77,9 +77,12 @@ Route::prefix('setting')->name('setting.')->group(function () {
         ->can('viewAny', Setting::class);
 });
 
-//Volt::route('test/', 'test.test');
-Route::get('test', function () {
-    return Group::factory()->create();
-});
+if (app()->isLocal()) {
+    Volt::route('test/', 'test.test');
+//    Route::get('test', function () {
+//        dd(Reservation::latest()->first());
+//    });
+}
+
 
 require __DIR__ . '/auth.php';

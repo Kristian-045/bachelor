@@ -9,16 +9,18 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class StartTimeAfterNow implements DataAwareRule, ValidationRule
 {
-    protected $data = [];
+    protected $date = [];
+    protected $startTime = [];
     public function setData(array $data)
     {
-        $this->data = $data['reservation_data'];
+        $this->date= $data['date'];
+        $this->startTime = $data['start_time'];
         return $this;
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $date = Carbon::parse($this->data['date'].$this->data['start_time']);
+        $date = Carbon::parse($this->date.$this->startTime);
 
         if($date->isPast()){
             $fail(__('validation.start_time_after_now'));

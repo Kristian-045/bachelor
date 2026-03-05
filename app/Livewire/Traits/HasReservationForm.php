@@ -7,18 +7,16 @@ use App\Data\ReservationType;
 use App\Form\FormSection;
 use App\Form\Inputs\Select;
 use App\Form\Inputs\TextInput;
-use App\Models\ReservationTemplate;
-use App\Models\SportField;
-use App\Models\User;
 use App\Services\ReservationService;
 use App\Services\ReservationTemplateService;
 use App\Services\SportFieldService;
 use App\Services\TimeService;
-use Carbon\Carbon;
 
 trait HasReservationForm
 {
-    public array $reservation_data = [];
+//    todo fix this inside reservation template
+    //public array $reservation_data = [];
+    public string $reserver = '';
     public array $options = [];
 
     /**
@@ -36,9 +34,11 @@ trait HasReservationForm
     {
         return [
             // Reserver selection (for logged-in users)
+            //todo fix in template removed reservatio data
             FormSection::make([
-                Select::make('reservation_data.reserver', __('For'))
+                Select::make('reserver', __('For'))
                     ->options($this->options['reservers']),
+
             ])->visible(fn() => auth()->check() && $this->is_creating)
                 ->style('md:col-span-2'),
 
@@ -50,13 +50,11 @@ trait HasReservationForm
             // Time fields
             FormSection::make([
                 Select::make('reservation_data.start_time', __('Start time'))
-                    ->options($this->options['time'])
-                    ->option_label('id')
-                    ->icon('o-clock'),
+                    ->options($this->options['times'])
+                    ->option_label('id'),
                 Select::make('reservation_data.end_time', __('End time'))
-                    ->options($this->options['time'])
-                    ->option_label('id')
-                    ->icon('o-clock'),
+                    ->options($this->options['times'])
+                    ->option_label('id'),
             ])->layout(FormSectionLayoutEnum::Flex),
 
             // Sport field selection
@@ -65,7 +63,7 @@ trait HasReservationForm
 
             // Reservation type with conditional fields
             Select::make('reservation_data.type', __('Reservation type'))
-                ->options($this->options['type'])
+                ->options($this->options['types'])
                 ->option_label('label')
                 ->option_value('value')
                 ->conditionalFields(ReservationType::Unavailability->name, [
@@ -79,7 +77,7 @@ trait HasReservationForm
                     TextInput::make('reservation_data.type_data.max_people', __('Max people'))
                         ->type('number')
                 ])
-                ->visible(fn() => count($this->options['type']) > 1),
+                ->visible(fn() => count($this->options['types']) > 1),
         ];
     }
 
@@ -94,123 +92,40 @@ trait HasReservationForm
         $this->setReservationType();
     }
 
-    /**
-     * Set time options
-     */
     protected function setTimeOptions(): void
     {
-        $this->options['time'] = TimeService::getTimeOptions();
-
-        $start = $this->getParsedTime('start_time', 0);
-        $end = $this->getParsedTime('end_time', 2);
-
-        if (!$this->isTemplate()) {
-            $this->reservation_data['date'] = $start->format('Y-m-d');
-        }
-
-        $this->reservation_data['start_time'] = $start->format('H:i');
-        $this->reservation_data['end_time'] = $end->format('H:i');
+        $this->options['times'] = TimeService::getTimeOptions();
     }
 
-    /**
-     * Parse time from reservation data or use default
-     */
-    protected function getParsedTime(string $key, int $defaultIndex): Carbon
-    {
-        if (!empty($this->reservation_data[$key])) {
-            // For templates, times are stored as time strings (H:i:s)
-            // For reservations, times are stored as datetime strings
-            if ($this->isTemplate() || !isset($this->reservation)) {
-                return Carbon::parse($this->reservation_data[$key]);
-            }
-            return $this->reservation->{$key};
-        }
-
-        return Carbon::parse($this->options['time'][$defaultIndex]['id']);
-    }
-
-    /**
-     * Set reserver options
-     */
     protected function setReserverOptions(): void
     {
         if ($this->isTemplate()) {
             $this->options['reservers'] = ReservationTemplateService::getReserverOptions();
         } else {
-            $this->options['reservers'] = ReservationService::getReserverOptions();
+            $service = app(ReservationService::class);
+            $this->options['reservers'] = $service->getReserverOptions();
         }
-
-        if (count($this->options['reservers']) > 1) {
-            [$id, $type] = explode(':', $this->options['reservers'][0]['id']);
-            $this->reservation_data['reserver_id'] ??= $id;
-            $this->reservation_data['reserver_type'] ??= $type;
-            $this->reservation_data['reserver'] =
-                "{$this->reservation_data['reserver_id']}:{$this->reservation_data['reserver_type']}";
-        }
-
     }
 
-    /**
-     * Set sport field options
-     */
     protected function setSportFieldOptions(): void
     {
         $fields = app(SportFieldService::class)->getAll();
-
         $this->options['sport_fields'] = $fields;
-
-        $this->reservation_data['sport_field_id'] ??= $fields->first()?->id;
     }
 
-    /**
-     * Set reservation type options
-     */
     protected function setReservationType(): void
     {
-        $this->options['type'] = ReservationService::allowedTypesForSelect();
-
-        if ($this->is_creating) {
-            // New reservation/template: empty type_data
-            $this->reservation_data['type_data'] = [];
-            $this->reservation_data['type'] = $this->options['type'][0]['value'];
-        } else {
-            // Editing existing reservation/template
-            $model = $this->isTemplate()
-                ? $this->reservation_template
-                : $this->reservation;
-
-            $typeEnum = $model->type;
-            if ($typeEnum->relation()) {
-                $this->reservation_data['type_data'] = $model->{$typeEnum->relation()}?->toArray() ?? [];
-            } else {
-                $this->reservation_data['type_data'] = [];
-            }
-        }
+        $service = app(ReservationService::class);
+        $this->options['types'] = $service->allowedTypesForSelect();
     }
 
     /**
      * Update reserver data when selection changes
      */
-    public function updatedReservationDataReserver($value): void
+    public function updatedReserver($value): void
     {
         [$id, $type] = explode(':', $value);
-        $this->reservation_data['reserver_id'] = $id;
-        $this->reservation_data['reserver_type'] = $type;
-    }
-
-    /**
-     * Update sport field ID when selection changes
-     */
-    public function updatedReservationDataSportFieldId($value): void
-    {
-        $this->reservation_data['sport_field_id'] = (int)$value;
-    }
-
-    /**
-     * Prepare data before saving (override in component if needed)
-     */
-    protected function prepareReservationData(): array
-    {
-        return $this->reservation_data;
+        $this->reservation_data->reserver_id = $id;
+        $this->reservation_data->reserver_type = $type;
     }
 }

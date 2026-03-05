@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\Hash;
 
 class ReservationPolicy
 {
-    public function showCreate(?User $user, array $reservation = []): bool
+    public function create(?User $user, array $reservation = []): bool
     {
+
         // create reservation with unspecified reserver
         if (empty($reservation) ||
             empty($reservation['reserver_id'] ?? null) ||
@@ -26,19 +27,26 @@ class ReservationPolicy
         return $this->canManageReservation($user, $reservation);
     }
 
-    public function create(?User $user, array $reservation = []): bool
+    public function store(?User $user, array $reservation = [], bool $for_guest = false): bool
     {
-        // Guest can create reservation for Guest type
-        if ($user === null && $reservation['reserver_type'] === Guest::class
-            && ReservationType::from($reservation['type']) === ReservationType::Normal) {
-            return true;
+        // Guest reservation
+        if ($for_guest === true &&
+            $user === null) {
+
+            $reserver_type = $reservation['reserver_type'] ?? null;
+            $reservation_type = $reservation['type'] ?? null;
+
+            if ($reservation_type === ReservationType::Normal->value &&
+                $reserver_type === Guest::class) {
+                return true;
+            }
         }
 
         if (!$this->canManageReservation($user, $reservation)) {
             return false;
         }
 
-        return $this->checkTypePolicy('create', $user, $reservation);
+        return $this->checkTypePolicy('store', $user, $reservation);
     }
 
     public function edit(?User $user, Reservation $reservation, ?string $token = null): bool
@@ -48,6 +56,7 @@ class ReservationPolicy
             return false;
         }
 
+        // for guests
         if ($reservation->type === ReservationType::Normal &&
             Hash::check($token ?? request()->query('token'), $reservation->token)) {
             return true;
@@ -71,6 +80,7 @@ class ReservationPolicy
             return false;
         }
 
+        // for guests
         if (ReservationType::from($updated_reservation['type']) === ReservationType::Normal &&
             Hash::check($token ?? request()->query('token'), $old_reservation->token)) {
             return true;
@@ -94,6 +104,7 @@ class ReservationPolicy
             return false;
         }
 
+        //for guests
         if ($reservation->type === ReservationType::Normal &&
             Hash::check($token ?? request()->query('token'), $reservation->token)) {
             return true;
