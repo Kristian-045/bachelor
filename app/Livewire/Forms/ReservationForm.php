@@ -30,6 +30,10 @@ class ReservationForm extends Form
 
     public function setDefaults(array $options, ?Reservation $reservation, array $default_values): void
     {
+        //resets values
+        $this->type = ReservationType::Normal->value;
+        $this->type_data = [];
+
         //fill default values
         $this->fill($default_values);
 
@@ -39,8 +43,8 @@ class ReservationForm extends Form
             $reservation_arr['date'] = $reservation->start_time->format('Y-m-d');
             $reservation_arr['start_time'] = $reservation->start_time->format('H:i');
             $reservation_arr['end_time'] = $reservation->end_time->format('H:i');
+            $reservation_arr['type_data'] = $reservation->expansion->except(['id', 'reservation_id', 'reservation_template_id']);
             $this->fill($reservation_arr);
-
         }
 
         if (!isset($this->reserver_id, $this->reserver_type) &&
@@ -58,8 +62,7 @@ class ReservationForm extends Form
 
         $this->sport_field_id ??= $options['sport_field_id'][0] ?? null;
 
-        $this->type = ReservationType::Normal->value;
-        $this->type_data = [];
+
     }
 
 
