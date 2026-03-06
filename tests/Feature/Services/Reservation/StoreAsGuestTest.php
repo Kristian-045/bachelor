@@ -28,63 +28,65 @@ beforeEach(function () {
     setDayLimit(30);
 });
 
+describe('ReservationService - StoreAsGuest', function () {
 // Success
-it('creates guest and reservation successfully', function () {
-    $result = $this->service->storeAsGuest(validGuestReservationData(), validGuestData());
+    it('creates guest and reservation successfully', function () {
+        $result = $this->service->storeAsGuest(validGuestReservationData(), validGuestData());
 
-    expect($result->isSuccess())->toBeTrue();
+        expect($result->isSuccess())->toBeTrue();
 
-    $guest = Guest::where('email', 'john@example.com')->first();
+        $guest = Guest::where('email', 'john@example.com')->first();
 
-    assertDatabaseHas('guests', ['email' => 'john@example.com']);
-    assertDatabaseHas('reservations', [
-        'id' => $result->data->id,
-        'reserver_type' => Guest::class,
-        'reserver_id' => $guest->id,
-    ]);
+        assertDatabaseHas('guests', ['email' => 'john@example.com']);
+        assertDatabaseHas('reservations', [
+            'id' => $result->data->id,
+            'reserver_type' => Guest::class,
+            'reserver_id' => $guest->id,
+        ]);
 
-});
-
-it('fires ReservationCreated event with a plain token', function () {
-    Event::fake();
-
-    $this->service->storeAsGuest(validGuestReservationData(), validGuestData());
-
-    Event::assertDispatched(ReservationCreated::class, function ($event) {
-        return $event->plain_token !== null;
     });
-});
 
-it('stores a hashed token on the reservation', function () {
-    $result = $this->service->storeAsGuest(validGuestReservationData(), validGuestData());
+    it('fires ReservationCreated event with a plain token', function () {
+        Event::fake();
 
-    assertDatabaseHas('reservations', [
-        'id' => $result->data->id,
-    ]);
+        $this->service->storeAsGuest(validGuestReservationData(), validGuestData());
 
-    expect($result->data->token)->not->toBeNull();
-});
+        Event::assertDispatched(ReservationCreated::class, function ($event) {
+            return $event->plain_token !== null;
+        });
+    });
+
+    it('stores a hashed token on the reservation', function () {
+        $result = $this->service->storeAsGuest(validGuestReservationData(), validGuestData());
+
+        assertDatabaseHas('reservations', [
+            'id' => $result->data->id,
+        ]);
+
+        expect($result->data->token)->not->toBeNull();
+    });
 
 // Reservation validation failure — guest cleanup
-it('deletes guest when reservation fails', function () {
-    $reservationData = validGuestReservationData(['sport_field_id' => 99999]);
-    $guestData = validGuestData();
+    it('deletes guest when reservation fails', function () {
+        $reservationData = validGuestReservationData(['sport_field_id' => 99999]);
+        $guestData = validGuestData();
 
-    try {
-        $this->service->storeAsGuest($reservationData, $guestData);
-    } catch (ValidationException $e) {
-        // Expected — validation fails, but we continue to check cleanup
-    }
+        try {
+            $this->service->storeAsGuest($reservationData, $guestData);
+        } catch (ValidationException $e) {
+            // Expected — validation fails, but we continue to check cleanup
+        }
 
-    assertDatabaseMissing('guests', ['email' => 'john@example.com']);
-});
+        assertDatabaseMissing('guests', ['email' => 'john@example.com']);
+    });
 
 // Only Normal type allowed for guests
-it('denies guest reservation for non-Normal type', function () {
-    $result = $this->service->storeAsGuest(
-        validGuestReservationData(['type' => ReservationType::Capacity->value]),
-        validGuestData()
-    );
+    it('denies guest reservation for non-Normal type', function () {
+        $result = $this->service->storeAsGuest(
+            validGuestReservationData(['type' => ReservationType::Capacity->value]),
+            validGuestData()
+        );
 
-    expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue();
+    });
 });

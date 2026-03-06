@@ -10,22 +10,24 @@ beforeEach(function () {
     $this->admin = $this->userWithPermissions('manage_user_global');
 });
 
-it('prevents guest from deleting', function () {
-    $guest = Guest::factory()->create();
-    $this->assertGuestDenied(fn() => $this->service->destroy($guest));
-});
+describe('GuestService - destroy', function () {
+    it('prevents guest from deleting', function () {
+        $guest = Guest::factory()->create();
+        $this->assertGuestDenied(fn() => $this->service->destroy($guest));
+    });
 
-it('prevents user without permission from deleting guest', function () {
-    $guest = Guest::factory()->create();
-    $this->assertUserDenied(fn() => $this->service->destroy($guest));
-});
+    it('prevents user without permission from deleting guest', function () {
+        $guest = Guest::factory()->create();
+        $this->assertUserDenied(fn() => $this->service->destroy($guest));
+    });
 
-it('deletes guest with permission', function () {
-    actingAs($this->admin);
-    $guest = Guest::factory()->create();
+    it('deletes guest with permission', function () {
+        actingAs($this->admin);
+        $guest = Guest::factory()->create();
 
-    $result = $this->service->destroy($guest);
+        $result = $this->service->destroy($guest);
 
-    expect($result->isSuccess())->toBeTrue();
-    assertDatabaseMissing('guests', ['id' => $guest->id]);
+        expect($result->isSuccess())->toBeTrue();
+        assertDatabaseMissing('guests', ['id' => $guest->id]);
+    });
 });

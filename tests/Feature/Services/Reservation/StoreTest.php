@@ -35,173 +35,175 @@ beforeEach(function () {
     setDayLimit(30);
 });
 
-// Auth
-it('prevents unauthenticated user from creating reservation for themselves', function () {
-    $result = $this->service->store(validReservationData());
+describe('ReservationService - Store', function () {
+    // Auth
+    it('prevents unauthenticated user from creating reservation for themselves', function () {
+        $result = $this->service->store(validReservationData());
 
-    expect($result->isError())->toBeTrue();
-});
+        expect($result->isError())->toBeTrue();
+    });
 
-it('allows authenticated user to create reservation for themselves', function () {
-    actingAs($this->user);
+    it('allows authenticated user to create reservation for themselves', function () {
+        actingAs($this->user);
 
-    $result = $this->service->store(validReservationData());
+        $result = $this->service->store(validReservationData());
 
-    expect($result->isSuccess())->toBeTrue();
-});
+        expect($result->isSuccess())->toBeTrue();
+    });
 
-it('prevents user from creating reservation on behalf of another user', function () {
-    $otherUser = User::factory()->create();
-    actingAs($otherUser);
+    it('prevents user from creating reservation on behalf of another user', function () {
+        $otherUser = User::factory()->create();
+        actingAs($otherUser);
 
-    $result = $this->service->store(validReservationData([
-        'reserver_id' => $this->user->id,
-        'reserver_type' => User::class,
-    ]));
+        $result = $this->service->store(validReservationData([
+            'reserver_id' => $this->user->id,
+            'reserver_type' => User::class,
+        ]));
 
-    expect($result->isError())->toBeTrue();
-});
+        expect($result->isError())->toBeTrue();
+    });
 
-it('allows admin to create reservation on behalf of another user', function () {
-    actingAs($this->admin);
+    it('allows admin to create reservation on behalf of another user', function () {
+        actingAs($this->admin);
 
-    $result = $this->service->store(validReservationData([
-        'reserver_id' => $this->user->id,
-        'reserver_type' => User::class,
-    ]));
+        $result = $this->service->store(validReservationData([
+            'reserver_id' => $this->user->id,
+            'reserver_type' => User::class,
+        ]));
 
-    expect($result->isSuccess())->toBeTrue();
-});
+        expect($result->isSuccess())->toBeTrue();
+    });
 
-it('allows user to create reservation on behalf of their group', function () {
-    $group = $this->admin->groups->first();
-    actingAs($this->admin);
+    it('allows user to create reservation on behalf of their group', function () {
+        $group = $this->admin->groups->first();
+        actingAs($this->admin);
 
-    $result = $this->service->store(validReservationData([
-        'reserver_id' => $group->id,
-        'reserver_type' => Group::class,
-    ]));
+        $result = $this->service->store(validReservationData([
+            'reserver_id' => $group->id,
+            'reserver_type' => Group::class,
+        ]));
 
-    expect($result->isSuccess())->toBeTrue();
-});
+        expect($result->isSuccess())->toBeTrue();
+    });
 
-// Validation
-it('fails validation when required field is missing', function (string $field) {
-    actingAs($this->user);
-    $data = validReservationData();
-    unset($data[$field]);
+    // Validation
+    it('fails validation when required field is missing', function (string $field) {
+        actingAs($this->user);
+        $data = validReservationData();
+        unset($data[$field]);
 
-    expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
-})->with('reservation required fields');
+        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+    })->with('reservation required fields');
 
-it('fails validation with invalid data', function (callable $overrides) {
-    actingAs($this->user);
+    it('fails validation with invalid data', function (callable $overrides) {
+        actingAs($this->user);
 
-    expect(fn() => $this->service->store(validReservationData($overrides())))
-        ->toThrow(ValidationException::class);
-})->with('reservation invalid values');
+        expect(fn() => $this->service->store(validReservationData($overrides())))
+            ->toThrow(ValidationException::class);
+    })->with('reservation invalid values');
 
-it('throws when enum value is invalid', function () {
-    actingAs($this->user);
+    it('throws when enum value is invalid', function () {
+        actingAs($this->user);
 
-    expect(fn() => $this->service->store(
-        validReservationData(['type' => 'invalid'])
-    ))->toThrow(ValueError::class);
-});
+        expect(fn() => $this->service->store(
+            validReservationData(['type' => 'invalid'])
+        ))->toThrow(ValueError::class);
+    });
 
-// Validators
-it('fails when reservation overlaps existing reservation', function () {
-    actingAs($this->user);
+    // Validators
+    it('fails when reservation overlaps existing reservation', function () {
+        actingAs($this->user);
 
-    Reservation::factory()->create([
-        'sport_field_id' => $this->sportField->id,
-        'start_time' => $this->start,
-        'end_time' => $this->end,
-    ]);
+        Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'start_time' => $this->start,
+            'end_time' => $this->end,
+        ]);
 
-    expect(fn() => $this->service->store(validReservationData()))
-        ->toThrow(ValidationException::class);
-});
+        expect(fn() => $this->service->store(validReservationData()))
+            ->toThrow(ValidationException::class);
+    });
 
-it('fails when reservation is outside opening hours', function () {
-    actingAs($this->user);
+    it('fails when reservation is outside opening hours', function () {
+        actingAs($this->user);
 
-    $data = validReservationData([
-        'start_time' => '07:00',
-        'end_time' => '08:00',
-    ]);
+        $data = validReservationData([
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+        ]);
 
-    expect(fn() => $this->service->store($data))
-        ->toThrow(ValidationException::class);
-});
+        expect(fn() => $this->service->store($data))
+            ->toThrow(ValidationException::class);
+    });
 
-it('fails when reservation duration is shorter than minimum', function () {
-    actingAs($this->user);
+    it('fails when reservation duration is shorter than minimum', function () {
+        actingAs($this->user);
 
-    $data = validReservationData([
-        'end_time' => $this->start->copy()->addMinutes(30)->format('H:i'), // < min 60
-    ]);
+        $data = validReservationData([
+            'end_time' => $this->start->copy()->addMinutes(30)->format('H:i'), // < min 60
+        ]);
 
-    expect(fn() => $this->service->store($data))
-        ->toThrow(ValidationException::class);
-});
+        expect(fn() => $this->service->store($data))
+            ->toThrow(ValidationException::class);
+    });
 
-it('fails when reservation is too far in the future', function () {
-    actingAs($this->user);
+    it('fails when reservation is too far in the future', function () {
+        actingAs($this->user);
 
-    setDayLimit(5);
+        setDayLimit(5);
 
-    $start = Carbon::now()->addDays(10)->setTime(10, 0);
-    $end = $start->copy()->addMinutes(90);
+        $start = Carbon::now()->addDays(10)->setTime(10, 0);
+        $end = $start->copy()->addMinutes(90);
 
-    $data = validReservationData([
-        'date' => $start->toDateString(),
-        'start_time' => $start->format('H:i'),
-        'end_time' => $end->format('H:i'),
-    ]);
+        $data = validReservationData([
+            'date' => $start->toDateString(),
+            'start_time' => $start->format('H:i'),
+            'end_time' => $end->format('H:i'),
+        ]);
 
-    expect(fn() => $this->service->store($data))
-        ->toThrow(ValidationException::class);
-});
+        expect(fn() => $this->service->store($data))
+            ->toThrow(ValidationException::class);
+    });
 
-// Persistence
-it('persists reservation to the database', function () {
-    actingAs($this->user);
+    // Persistence
+    it('persists reservation to the database', function () {
+        actingAs($this->user);
 
-    $this->service->store(validReservationData());
+        $this->service->store(validReservationData());
 
-    assertDatabaseHas('reservations', [
-        'sport_field_id' => $this->sportField->id,
-        'reserver_id' => $this->user->id,
-        'reserver_type' => User::class,
-        'type' => ReservationType::Normal->value,
-    ]);
-});
+        assertDatabaseHas('reservations', [
+            'sport_field_id' => $this->sportField->id,
+            'reserver_id' => $this->user->id,
+            'reserver_type' => User::class,
+            'type' => ReservationType::Normal->value,
+        ]);
+    });
 
 
-// Events
-it('fires ReservationCreated event for normal reservation', function () {
-    Event::fake();
-    actingAs($this->user);
+    // Events
+    it('fires ReservationCreated event for normal reservation', function () {
+        Event::fake();
+        actingAs($this->user);
 
-    $this->service->store(validReservationData());
+        $this->service->store(validReservationData());
 
-    Event::assertDispatched(ReservationCreated::class);
-});
+        Event::assertDispatched(ReservationCreated::class);
+    });
 
-it('does not fire ReservationCreated when store fails', function () {
-    Event::fake();
-    actingAs($this->user);
+    it('does not fire ReservationCreated when store fails', function () {
+        Event::fake();
+        actingAs($this->user);
 
-    // Create a conflicting reservation first
-    Reservation::factory()->create([
-        'sport_field_id' => $this->sportField->id,
-        'start_time' => $this->start,
-        'end_time' => $this->end,
-    ]);
+        // Create a conflicting reservation first
+        Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'start_time' => $this->start,
+            'end_time' => $this->end,
+        ]);
 
-    expect(fn() => $this->service->store(validReservationData()))
-        ->toThrow(ValidationException::class);
+        expect(fn() => $this->service->store(validReservationData()))
+            ->toThrow(ValidationException::class);
 
-    Event::assertNotDispatched(ReservationCreated::class);
+        Event::assertNotDispatched(ReservationCreated::class);
+    });
 });

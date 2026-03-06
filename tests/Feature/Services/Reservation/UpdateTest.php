@@ -52,243 +52,245 @@ function validUpdateReservationData(array $overrides = []): array
     ], $overrides));
 }
 
-// Auth
-it('prevents unauthenticated user from updating reservation', function () {
-    $result = $this->service->update($this->reservation, validUpdateReservationData());
+describe('ReservationService - Update', function () {
+    // Auth
+    it('prevents unauthenticated user from updating reservation', function () {
+        $result = $this->service->update($this->reservation, validUpdateReservationData());
 
-    expect($result->isError())->toBeTrue();
-});
+        expect($result->isError())->toBeTrue();
+    });
 
-it('allows owner to update their own reservation', function () {
-    actingAs($this->user);
+    it('allows owner to update their own reservation', function () {
+        actingAs($this->user);
 
-    $result = $this->service->update($this->reservation, validUpdateReservationData());
+        $result = $this->service->update($this->reservation, validUpdateReservationData());
 
-    expect($result->isSuccess())->toBeTrue();
-});
+        expect($result->isSuccess())->toBeTrue();
+    });
 
-it('prevents user from updating another users reservation', function () {
-    $otherUser = User::factory()->create();
-    actingAs($otherUser);
+    it('prevents user from updating another users reservation', function () {
+        $otherUser = User::factory()->create();
+        actingAs($otherUser);
 
-    $result = $this->service->update($this->reservation, validUpdateReservationData());
+        $result = $this->service->update($this->reservation, validUpdateReservationData());
 
-    expect($result->isError())->toBeTrue();
-});
+        expect($result->isError())->toBeTrue();
+    });
 
-it('allows admin to update any reservation', function () {
-    actingAs($this->admin);
+    it('allows admin to update any reservation', function () {
+        actingAs($this->admin);
 
-    $result = $this->service->update($this->reservation, validUpdateReservationData());
+        $result = $this->service->update($this->reservation, validUpdateReservationData());
 
-    expect($result->isSuccess())->toBeTrue();
-});
+        expect($result->isSuccess())->toBeTrue();
+    });
 
-it('allows guest to update their reservation with valid token', function () {
-    $plainToken = Str::random(64);
-    $guestReservation = Reservation::factory()->create([
-        'sport_field_id' => $this->sportField->id,
-        'type' => ReservationType::Normal,
-        'reserver_type' => Guest::class,
-        'reserver_id' => Guest::factory()->create()->id,
-        'token' => Hash::make($plainToken),
-        'start_time' => $this->start,
-        'end_time' => $this->end,
-    ]);
+    it('allows guest to update their reservation with valid token', function () {
+        $plainToken = Str::random(64);
+        $guestReservation = Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'type' => ReservationType::Normal,
+            'reserver_type' => Guest::class,
+            'reserver_id' => Guest::factory()->create()->id,
+            'token' => Hash::make($plainToken),
+            'start_time' => $this->start,
+            'end_time' => $this->end,
+        ]);
 
-    $result = $this->service->update($guestReservation, validUpdateReservationData([
-        'reserver_id' => $guestReservation->reserver_id,
-        'reserver_type' => Guest::class,
-    ]), $plainToken);
+        $result = $this->service->update($guestReservation, validUpdateReservationData([
+            'reserver_id' => $guestReservation->reserver_id,
+            'reserver_type' => Guest::class,
+        ]), $plainToken);
 
-    expect($result->isSuccess())->toBeTrue();
-});
+        expect($result->isSuccess())->toBeTrue();
+    });
 
-it('prevents guest from updating with invalid token', function () {
-    $guestReservation = Reservation::factory()->create([
-        'sport_field_id' => $this->sportField->id,
-        'type' => ReservationType::Normal,
-        'reserver_type' => Guest::class,
-        'reserver_id' => Guest::factory()->create()->id,
-        'token' => Hash::make(Str::random(64)),
-        'start_time' => $this->start,
-        'end_time' => $this->end,
-    ]);
+    it('prevents guest from updating with invalid token', function () {
+        $guestReservation = Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'type' => ReservationType::Normal,
+            'reserver_type' => Guest::class,
+            'reserver_id' => Guest::factory()->create()->id,
+            'token' => Hash::make(Str::random(64)),
+            'start_time' => $this->start,
+            'end_time' => $this->end,
+        ]);
 
-    $result = $this->service->update($guestReservation, validUpdateReservationData([
-        'reserver_type' => Guest::class,
-        'reserver_id' => $guestReservation->reserver_id,
-    ]), 'wrong-token');
+        $result = $this->service->update($guestReservation, validUpdateReservationData([
+            'reserver_type' => Guest::class,
+            'reserver_id' => $guestReservation->reserver_id,
+        ]), 'wrong-token');
 
-    expect($result->isError())->toBeTrue();
-});
+        expect($result->isError())->toBeTrue();
+    });
 
-it('prevents updating a past reservation without manage_old permission', function () {
-    actingAs($this->user);
+    it('prevents updating a past reservation without manage_old permission', function () {
+        actingAs($this->user);
 
-    $pastReservation = Reservation::factory()->create([
-        'sport_field_id' => $this->sportField->id,
-        'reserver_id' => $this->user->id,
-        'reserver_type' => User::class,
-        'type' => ReservationType::Normal,
-        'start_time' => Carbon::now()->subDays(2)->setTime(10, 0),
-        'end_time' => Carbon::now()->subDays(2)->setTime(11, 30),
-    ]);
+        $pastReservation = Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'reserver_id' => $this->user->id,
+            'reserver_type' => User::class,
+            'type' => ReservationType::Normal,
+            'start_time' => Carbon::now()->subDays(2)->setTime(10, 0),
+            'end_time' => Carbon::now()->subDays(2)->setTime(11, 30),
+        ]);
 
-    $result = $this->service->update($pastReservation, validUpdateReservationData());
+        $result = $this->service->update($pastReservation, validUpdateReservationData());
 
-    expect($result->isError())->toBeTrue();
-});
+        expect($result->isError())->toBeTrue();
+    });
 
-it('allows updating a past reservation with manage_old permission', function () {
-    $adminWithOld = $this->userWithPermissions(['manage_reservation_global', 'manage_old_reservation_global']);
-    actingAs($adminWithOld);
+    it('allows updating a past reservation with manage_old permission', function () {
+        $adminWithOld = $this->userWithPermissions(['manage_reservation_global', 'manage_old_reservation_global']);
+        actingAs($adminWithOld);
 
-    $pastReservation = Reservation::factory()->create([
-        'sport_field_id' => $this->sportField->id,
-        'reserver_id' => $this->user->id,
-        'reserver_type' => User::class,
-        'type' => ReservationType::Normal,
-        'start_time' => Carbon::now()->subDays(2)->setTime(10, 0),
-        'end_time' => Carbon::now()->subDays(2)->setTime(11, 30),
-    ]);
+        $pastReservation = Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'reserver_id' => $this->user->id,
+            'reserver_type' => User::class,
+            'type' => ReservationType::Normal,
+            'start_time' => Carbon::now()->subDays(2)->setTime(10, 0),
+            'end_time' => Carbon::now()->subDays(2)->setTime(11, 30),
+        ]);
 
-    $result = $this->service->update($pastReservation, validUpdateReservationData());
+        $result = $this->service->update($pastReservation, validUpdateReservationData());
 
-    expect($result->isSuccess())->toBeTrue();
-});
+        expect($result->isSuccess())->toBeTrue();
+    });
 
-// Validation
-it('fails validation when required field is missing', function (string $field) {
-    actingAs($this->user);
-    $data = validUpdateReservationData();
-    unset($data[$field]);
+    // Validation
+    it('fails validation when required field is missing', function (string $field) {
+        actingAs($this->user);
+        $data = validUpdateReservationData();
+        unset($data[$field]);
 
-    expect(fn() => $this->service->update($this->reservation, $data))
-        ->toThrow(ValidationException::class);
-})->with('reservation required fields');
+        expect(fn() => $this->service->update($this->reservation, $data))
+            ->toThrow(ValidationException::class);
+    })->with('reservation required fields');
 
-it('fails validation with invalid data', function (callable $overrides) {
-    actingAs($this->user);
+    it('fails validation with invalid data', function (callable $overrides) {
+        actingAs($this->user);
 
-    expect(fn() => $this->service->update($this->reservation, validUpdateReservationData($overrides())))
-        ->toThrow(ValidationException::class);
-})->with('reservation invalid values');
+        expect(fn() => $this->service->update($this->reservation, validUpdateReservationData($overrides())))
+            ->toThrow(ValidationException::class);
+    })->with('reservation invalid values');
 
-it('allows update with same time slot as the reservation being updated', function () {
-    actingAs($this->user);
+    it('allows update with same time slot as the reservation being updated', function () {
+        actingAs($this->user);
 
-    $result = $this->service->update($this->reservation, validUpdateReservationData([
-        'date' => $this->start->toDateString(),
-        'start_time' => $this->start->format('H:i'),
-        'end_time' => $this->end->format('H:i'),
-    ]));
-
-    expect($result->isSuccess())->toBeTrue();
-});
-
-// after validators
-it('prevents overlapping reservations', function () {
-    actingAs($this->user);
-
-    Reservation::factory()->create([
-        'sport_field_id' => $this->sportField->id,
-        'start_time' => $this->start,
-        'end_time' => $this->end,
-    ]);
-
-    expect(fn() => $this->service->update(
-        $this->reservation,
-        validUpdateReservationData([
+        $result = $this->service->update($this->reservation, validUpdateReservationData([
             'date' => $this->start->toDateString(),
             'start_time' => $this->start->format('H:i'),
             'end_time' => $this->end->format('H:i'),
-        ])
-    )
-    )->toThrow(ValidationException::class);
-});
+        ]));
 
-it('prevents reservation outside opening hours', function () {
-    actingAs($this->user);
+        expect($result->isSuccess())->toBeTrue();
+    });
 
-    expect(fn() => $this->service->update(
-        $this->reservation,
-        validUpdateReservationData([
-            'start_time' => '07:00',
-            'end_time' => '08:00',
-        ])
-    )
-    )->toThrow(ValidationException::class);
-});
+    // after validators
+    it('prevents overlapping reservations', function () {
+        actingAs($this->user);
 
-it('prevents reservation shorter than minimum duration', function () {
-    actingAs($this->user);
+        Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'start_time' => $this->start,
+            'end_time' => $this->end,
+        ]);
 
-    expect(fn() => $this->service->update(
-        $this->reservation,
-        validUpdateReservationData([
-            'start_time' => '10:00',
-            'end_time' => '10:30',
-        ])
-    )
-    )->toThrow(ValidationException::class);
-});
+        expect(fn() => $this->service->update(
+            $this->reservation,
+            validUpdateReservationData([
+                'date' => $this->start->toDateString(),
+                'start_time' => $this->start->format('H:i'),
+                'end_time' => $this->end->format('H:i'),
+            ])
+        )
+        )->toThrow(ValidationException::class);
+    });
 
-it('prevents reservation beyond future limit', function () {
-    actingAs($this->user);
+    it('prevents reservation outside opening hours', function () {
+        actingAs($this->user);
 
-    $future = Carbon::now()->addDays(31);
+        expect(fn() => $this->service->update(
+            $this->reservation,
+            validUpdateReservationData([
+                'start_time' => '07:00',
+                'end_time' => '08:00',
+            ])
+        )
+        )->toThrow(ValidationException::class);
+    });
 
-    expect(fn() => $this->service->update(
-        $this->reservation,
-        validUpdateReservationData([
-            'date' => $future->toDateString(),
-        ])
-    )
-    )->toThrow(ValidationException::class);
-});
+    it('prevents reservation shorter than minimum duration', function () {
+        actingAs($this->user);
 
-// Persistence
-it('updates the reservation in the database', function () {
-    actingAs($this->user);
-    $newStart = $this->start->copy()->addDays(2)->setTime(14, 0);
-    $newEnd = $newStart->copy()->addMinutes(90);
+        expect(fn() => $this->service->update(
+            $this->reservation,
+            validUpdateReservationData([
+                'start_time' => '10:00',
+                'end_time' => '10:30',
+            ])
+        )
+        )->toThrow(ValidationException::class);
+    });
 
-    $this->service->update($this->reservation, validUpdateReservationData([
-        'date' => $newStart->toDateString(),
-        'start_time' => $newStart->format('H:i'),
-        'end_time' => $newEnd->format('H:i'),
-    ]));
+    it('prevents reservation beyond future limit', function () {
+        actingAs($this->user);
 
-    assertDatabaseHas('reservations', [
-        'id' => $this->reservation->id,
-        'start_time' => $newStart,
-        'end_time' => $newEnd,
-    ]);
-});
+        $future = Carbon::now()->addDays(31);
 
-// Events
-it('fires ReservationUpdated event', function () {
-    Event::fake();
-    actingAs($this->user);
+        expect(fn() => $this->service->update(
+            $this->reservation,
+            validUpdateReservationData([
+                'date' => $future->toDateString(),
+            ])
+        )
+        )->toThrow(ValidationException::class);
+    });
 
-    $this->service->update($this->reservation, validUpdateReservationData());
+    // Persistence
+    it('updates the reservation in the database', function () {
+        actingAs($this->user);
+        $newStart = $this->start->copy()->addDays(2)->setTime(14, 0);
+        $newEnd = $newStart->copy()->addMinutes(90);
 
-    Event::assertDispatched(ReservationUpdated::class);
-});
+        $this->service->update($this->reservation, validUpdateReservationData([
+            'date' => $newStart->toDateString(),
+            'start_time' => $newStart->format('H:i'),
+            'end_time' => $newEnd->format('H:i'),
+        ]));
 
-it('does not fire ReservationUpdated when update fails', function () {
-    Event::fake();
-    actingAs($this->user);
+        assertDatabaseHas('reservations', [
+            'id' => $this->reservation->id,
+            'start_time' => $newStart,
+            'end_time' => $newEnd,
+        ]);
+    });
 
-    $conflicting = Reservation::factory()->create([
-        'sport_field_id' => $this->sportField->id,
-        'start_time' => $this->start->copy()->addDays(2)->setTime(10, 0),
-        'end_time' => $this->start->copy()->addDays(2)->setTime(11, 30),
-    ]);
+    // Events
+    it('fires ReservationUpdated event', function () {
+        Event::fake();
+        actingAs($this->user);
 
-    expect(fn() => $this->service->update($this->reservation, validUpdateReservationData()))
-        ->toThrow(ValidationException::class);
+        $this->service->update($this->reservation, validUpdateReservationData());
 
-    Event::assertNotDispatched(ReservationUpdated::class);
+        Event::assertDispatched(ReservationUpdated::class);
+    });
+
+    it('does not fire ReservationUpdated when update fails', function () {
+        Event::fake();
+        actingAs($this->user);
+
+        $conflicting = Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'start_time' => $this->start->copy()->addDays(2)->setTime(10, 0),
+            'end_time' => $this->start->copy()->addDays(2)->setTime(11, 30),
+        ]);
+
+        expect(fn() => $this->service->update($this->reservation, validUpdateReservationData()))
+            ->toThrow(ValidationException::class);
+
+        Event::assertNotDispatched(ReservationUpdated::class);
+    });
 });
