@@ -22,7 +22,7 @@ class StartTimeAfterNow implements DataAwareRule, ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (empty([$this->date, $this->startTime])) {
+        if (!isset($this->date, $this->startTime)) {
             return;
         }
 
