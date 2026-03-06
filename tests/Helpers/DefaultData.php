@@ -1,6 +1,7 @@
 <?php
 
 use App\Data\ReservationType;
+use App\Models\Group;
 use App\Models\Guest;
 use App\Models\SportField;
 use App\Models\User;
@@ -11,6 +12,15 @@ function defaultGuestData(array $overrides = []): array
     return array_merge(Guest::factory()->make()->toArray(), $overrides);
 }
 
+function defaultSportFieldData(array $overrides = []): array
+{
+    return array_merge(SportField::factory()->make()->toArray(), $overrides);
+}
+
+function defaultGroupData(array $overrides = []): array
+{
+    return array_merge(Group::factory()->make()->toArray(), $overrides);
+}
 
 function validGuestData(array $overrides = []): array
 {

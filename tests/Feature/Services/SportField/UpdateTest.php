@@ -13,7 +13,7 @@ beforeEach(function () {
     $this->sportField = SportField::factory()->create();
 });
 
-function updateSportFieldData(array $overrides = []): array
+function defaultSportFieldData(array $overrides = []): array
 {
     return array_merge(SportField::factory()->make()->toArray(), $overrides);
 }
@@ -21,17 +21,17 @@ function updateSportFieldData(array $overrides = []): array
 describe('SportFieldService - update', function () {
 
     it('prevents guest from updating sport field', function () {
-        $this->assertGuestDenied(fn() => $this->service->update(updateSportFieldData(), $this->sportField));
+        $this->assertGuestDenied(fn() => $this->service->update(defaultSportFieldData(), $this->sportField));
     });
 
     it('prevents user without permission from updating sport field', function () {
-        $this->assertUserDenied(fn() => $this->service->update(updateSportFieldData(), $this->sportField));
+        $this->assertUserDenied(fn() => $this->service->update(defaultSportFieldData(), $this->sportField));
     });
 
     it('fails validation when required field is missing', function (string $field) {
         actingAs($this->admin);
 
-        $data = updateSportFieldData();
+        $data = defaultSportFieldData();
         unset($data[$field]);
 
         expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
@@ -40,7 +40,7 @@ describe('SportFieldService - update', function () {
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
 
-        $data = updateSportFieldData($overrides());
+        $data = defaultSportFieldData($overrides());
 
         expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
     })->with('sport-field invalid values');
@@ -49,7 +49,7 @@ describe('SportFieldService - update', function () {
         Storage::fake('public');
         actingAs($this->admin);
 
-        $data = updateSportFieldData();
+        $data = defaultSportFieldData();
         $data['image'] = UploadedFile::fake()->image('sport-field.jpg');
 
         $result = $this->service->update($data, $this->sportField);
@@ -70,7 +70,7 @@ describe('SportFieldService - update', function () {
         actingAs($this->admin);
 
         $originalImageUrl = $this->sportField->image_url;
-        $data = updateSportFieldData();
+        $data = defaultSportFieldData();
 
         $result = $this->service->update($data, $this->sportField);
 
@@ -82,7 +82,7 @@ describe('SportFieldService - update', function () {
         Storage::fake('public');
         actingAs($this->admin);
 
-        $data = updateSportFieldData();
+        $data = defaultSportFieldData();
         $data['image'] = UploadedFile::fake()->image('new-sport-field.jpg');
 
         $result = $this->service->update($data, $this->sportField);
@@ -96,7 +96,7 @@ describe('SportFieldService - update', function () {
         $sportField = SportField::factory()->create();
 
         $this->service->getAll();
-        $this->service->update(updateSportFieldData(['name' => 'Updated Name']), $sportField);
+        $this->service->update(defaultSportFieldData(['name' => 'Updated Name']), $sportField);
 
         expect($this->service->getAll()->firstWhere('id', $sportField->id)->name)
             ->toBe('Updated Name');

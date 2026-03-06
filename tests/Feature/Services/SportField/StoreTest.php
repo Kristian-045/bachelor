@@ -12,11 +12,6 @@ beforeEach(function () {
     $this->admin = $this->userWithPermissions('manage_sport_field_global');
 });
 
-function defaultSportFieldData(array $overrides = []): array
-{
-    return array_merge(SportField::factory()->make()->toArray(), $overrides);
-}
-
 describe('SportFieldService - store', function () {
 
     it('prevents guest from creating sport field', function () {

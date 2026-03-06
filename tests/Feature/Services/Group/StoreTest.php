@@ -13,11 +13,6 @@ beforeEach(function () {
     $this->admin = $this->userWithPermissions('create_group_global');
 });
 
-function defaultGroupData(array $overrides = []): array
-{
-    return array_merge(Group::factory()->make()->toArray(), $overrides);
-}
-
 describe('GroupService - store', function () {
 
     it('prevents guest from creating group', function () {
