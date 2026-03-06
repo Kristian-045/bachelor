@@ -72,7 +72,7 @@ class ReservationService extends BaseService
     public function storeAsGuest(array $reservation_data, array $guest_data): ActionResult
     {
         return DB::transaction(function () use ($reservation_data, $guest_data) {
-            $guest_service = new GuestService();
+            $guest_service = app(GuestService::class);
 
             $guest_result = remapValidationErrors(
                 fn() => $guest_service->store($guest_data),
@@ -137,6 +137,7 @@ class ReservationService extends BaseService
                 if ($type !== ReservationType::Unavailability) {
                     event(new ReservationUpdated($reservation, $plain_token));
                 }
+                return $reservation;
             },
             __('toast.reservation_updated_successfully'),
             __('toast.failed_to_updated_reservation')
@@ -204,7 +205,7 @@ class ReservationService extends BaseService
 
 
     // Return reservation types the given user can create.
-    public static function allowedTypes(): array
+    public function allowedTypes(): array
     {
         $user = Auth::user();
 
@@ -228,7 +229,7 @@ class ReservationService extends BaseService
         return array_map(static fn(ReservationType $type) => [
             'value' => $type->name,
             'label' => __('reservation_' . $type->name),
-        ], self::allowedTypes());
+        ], $this->allowedTypes());
     }
 
 }

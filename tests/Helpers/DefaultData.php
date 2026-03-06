@@ -41,6 +41,7 @@ function validGuestReservationData(array $overrides = []): array
         'type' => ReservationType::Normal->value,
     ], $overrides);
 }
+
 function validReservationData(array $overrides = []): array
 {
     return array_merge([
@@ -53,6 +54,19 @@ function validReservationData(array $overrides = []): array
         'reserver_type' => User::class,
     ], $overrides);
 }
+
+function validCapacityReservationData(array $overrides = []): array
+{
+    return validReservationData(array_merge([
+        'type' => ReservationType::Capacity->value,
+        'type_data' => [
+            'max_people' => 10,
+            'title' => 'Test Event',
+            'cost' => 5.00,
+        ],
+    ], $overrides));
+}
+
 
 // validators
 function reservationData(SportField $sportField, Carbon $start, Carbon $end): array

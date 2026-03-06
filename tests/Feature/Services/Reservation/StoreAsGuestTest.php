@@ -1,9 +1,11 @@
 <?php
 
+use App\Data\ActionResult;
 use App\Events\Reservation\ReservationCreated;
 use App\Data\ReservationType;
 use App\Models\Guest;
 use App\Models\SportField;
+use App\Services\GuestService;
 use App\Services\ReservationService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
@@ -88,5 +90,22 @@ describe('ReservationService - StoreAsGuest', function () {
         );
 
         expect($result->isError())->toBeTrue();
+    });
+
+    it('returns guest error when guest creation fails', function () {
+        $reservationData = validGuestReservationData();
+
+        $mock = Mockery::mock(GuestService::class);
+        $this->app->instance(GuestService::class, $mock);
+        $mock->shouldReceive('store')
+            ->andReturn(ActionResult::error('error'));
+
+        $result = $this->service->storeAsGuest($reservationData, []);
+
+        expect($result->isError())->toBeTrue();
+        assertDatabaseMissing('reservations', [
+            'sport_field_id' => $reservationData['sport_field_id'],
+            'start_time' => $reservationData['start_time'],
+        ]);
     });
 });

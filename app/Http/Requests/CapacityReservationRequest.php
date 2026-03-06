@@ -22,7 +22,7 @@ class CapacityReservationRequest extends FormRequest
     {
         return [
             'title'=>'nullable|string',
-            'cost'=>'nullable|numeric',
+            'cost'=>'required|numeric',
             'max_people'=>'required|int|gt:0',
         ];
     }

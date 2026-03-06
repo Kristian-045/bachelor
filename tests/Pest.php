@@ -28,6 +28,11 @@ pest()->extend(Tests\TestCase::class)
     })
     ->in('Feature');
 
+//add to group livewire so i can exclude livewire tests
+pest()
+    ->beforeEach(function () {
+    })->group('livewire')
+    ->in('Feature/Livewire');
 /*
 |--------------------------------------------------------------------------
 | Expectations
