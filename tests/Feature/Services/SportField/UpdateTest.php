@@ -13,11 +13,6 @@ beforeEach(function () {
     $this->sportField = SportField::factory()->create();
 });
 
-function defaultSportFieldData(array $overrides = []): array
-{
-    return array_merge(SportField::factory()->make()->toArray(), $overrides);
-}
-
 describe('SportFieldService - update', function () {
 
     it('prevents guest from updating sport field', function () {
