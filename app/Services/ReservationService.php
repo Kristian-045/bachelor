@@ -143,7 +143,7 @@ class ReservationService extends BaseService
         );
     }
 
-    public function delete(Reservation $reservation, ?string $token = null): ActionResult
+    public function destroy(Reservation $reservation, ?string $token = null): ActionResult
     {
         if (Gate::denies('delete', [Reservation::class, $reservation, $token])) {
             return ActionResult::error(__(self::$unauthorizedMessage));

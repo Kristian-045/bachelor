@@ -40,7 +40,7 @@ new class extends Component {
     public function delete(): void
     {
         $service = app(ReservationService::class);
-        $result = $service->delete($this->reservation);
+        $result = $service->destroy($this->reservation);
         $this->toast(...$result->toToast());
         $this->dispatch('calendar-refresh');
         $this->skipRender();

@@ -20,7 +20,7 @@ new class extends Component {
     public function delete(): void
     {
         $service = app(ReservationService::class);
-        $result = $service->delete($this->reservation, $this->token);
+        $result = $service->destroy($this->reservation, $this->token);
         $this->toast(...$result->toToast());
         $this->redirect(route($this->redirect_url ?? 'home'));
     }
@@ -29,7 +29,7 @@ new class extends Component {
 <div class="mt-4 grid gap-2">
     @can('edit', [Reservation::class, $reservation])
         <x-mary-button
-            :link="route('reservation.edit', ['reservation' => $reservation, 'token' => $token])">
+                :link="route('reservation.edit', ['reservation' => $reservation, 'token' => $token])">
             {{ __('Edit') }}
         </x-mary-button>
     @endcan

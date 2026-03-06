@@ -46,7 +46,7 @@ new class extends Component {
     public function delete(Reservation $reservation): void
     {
         $service = app(ReservationService::class);
-        $result = $service->delete($reservation);
+        $result = $service->destroy($reservation);
         $this->toast(...$result->toToast());
     }
 }
@@ -77,12 +77,12 @@ new class extends Component {
                 <flux:menu.item :href="route('reservation.view',$reservation->id)"
                                 icon="eye">{{__('View')}}</flux:menu.item>
                 @can('edit',$reservation)
-                <flux:menu.item :href="route('reservation.edit',$reservation->id)"
-                                icon="pencil-square">{{__('Edit')}}</flux:menu.item>
+                    <flux:menu.item :href="route('reservation.edit',$reservation->id)"
+                                    icon="pencil-square">{{__('Edit')}}</flux:menu.item>
                 @endcan
                 @can('delete',$reservation)
-                <flux:menu.item href="#" wire:click="delete({{$reservation->id}})"
-                                icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+                    <flux:menu.item href="#" wire:click="delete({{$reservation->id}})"
+                                    icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
                 @endcan
             </flux:menu>
         </flux:dropdown>
