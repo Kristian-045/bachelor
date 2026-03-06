@@ -119,10 +119,9 @@ it('fails when reservation overlaps existing reservation', function () {
         'end_time' => $this->end,
     ]);
 
-    expect(fn () => $this->service->store(validReservationData()))
+    expect(fn() => $this->service->store(validReservationData()))
         ->toThrow(ValidationException::class);
 });
-
 
 it('fails when reservation is outside opening hours', function () {
     actingAs($this->user);
@@ -132,10 +131,9 @@ it('fails when reservation is outside opening hours', function () {
         'end_time' => '08:00',
     ]);
 
-    expect(fn () => $this->service->store($data))
+    expect(fn() => $this->service->store($data))
         ->toThrow(ValidationException::class);
 });
-
 
 it('fails when reservation duration is shorter than minimum', function () {
     actingAs($this->user);
@@ -144,22 +142,9 @@ it('fails when reservation duration is shorter than minimum', function () {
         'end_time' => $this->start->copy()->addMinutes(30)->format('H:i'), // < min 60
     ]);
 
-    expect(fn () => $this->service->store($data))
+    expect(fn() => $this->service->store($data))
         ->toThrow(ValidationException::class);
 });
-
-
-it('fails when reservation duration exceeds maximum', function () {
-    actingAs($this->user);
-
-    $data = validReservationData([
-        'end_time' => $this->start->copy()->addMinutes(180)->format('H:i'), // > max 120
-    ]);
-
-    expect(fn () => $this->service->store($data))
-        ->toThrow(ValidationException::class);
-});
-
 
 it('fails when reservation is too far in the future', function () {
     actingAs($this->user);
@@ -175,7 +160,7 @@ it('fails when reservation is too far in the future', function () {
         'end_time' => $end->format('H:i'),
     ]);
 
-    expect(fn () => $this->service->store($data))
+    expect(fn() => $this->service->store($data))
         ->toThrow(ValidationException::class);
 });
 

@@ -187,7 +187,7 @@ it('allows update with same time slot as the reservation being updated', functio
     expect($result->isSuccess())->toBeTrue();
 });
 
-// ValidateTimeAvailable
+// after validators
 it('prevents overlapping reservations', function () {
     actingAs($this->user);
 
@@ -197,49 +197,55 @@ it('prevents overlapping reservations', function () {
         'end_time' => $this->end,
     ]);
 
-    expect(fn () => $this->service->store(validReservationData()))
-        ->toThrow(ValidationException::class);
+    expect(fn() => $this->service->update(
+        $this->reservation,
+        validUpdateReservationData([
+            'date' => $this->start->toDateString(),
+            'start_time' => $this->start->format('H:i'),
+            'end_time' => $this->end->format('H:i'),
+        ])
+    )
+    )->toThrow(ValidationException::class);
 });
 
-// ValidateMinMaxReservationDuration
-it('prevents reservation shorter than minimum duration', function () {
-    actingAs($this->user);
-
-    $shortEnd = $this->start->copy()->addMinutes(30); // min = 60
-
-    expect(fn () => $this->service->store(validReservationData([
-        'end_time' => $shortEnd->format('H:i'),
-    ])))->toThrow(ValidationException::class);
-});
-
-// ValidateOpeningHours
 it('prevents reservation outside opening hours', function () {
     actingAs($this->user);
 
-    $invalidStart = $this->start->copy()->setTime(23, 0);
-    $invalidEnd = $invalidStart->copy()->addMinutes(90);
-
-    expect(fn () => $this->service->store(validReservationData([
-        'date' => $invalidStart->toDateString(),
-        'start_time' => $invalidStart->format('H:i'),
-        'end_time' => $invalidEnd->format('H:i'),
-    ])))->toThrow(ValidationException::class);
+    expect(fn() => $this->service->update(
+        $this->reservation,
+        validUpdateReservationData([
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+        ])
+    )
+    )->toThrow(ValidationException::class);
 });
 
-// ValidateFutureReservationLimit
+it('prevents reservation shorter than minimum duration', function () {
+    actingAs($this->user);
+
+    expect(fn() => $this->service->update(
+        $this->reservation,
+        validUpdateReservationData([
+            'start_time' => '10:00',
+            'end_time' => '10:30',
+        ])
+    )
+    )->toThrow(ValidationException::class);
+});
+
 it('prevents reservation beyond future limit', function () {
     actingAs($this->user);
 
-    setDayLimit(1);
+    $future = Carbon::now()->addDays(31);
 
-    $farStart = Carbon::now()->addDays(5)->setTime(10, 0);
-    $farEnd = $farStart->copy()->addMinutes(90);
-
-    expect(fn () => $this->service->store(validReservationData([
-        'date' => $farStart->toDateString(),
-        'start_time' => $farStart->format('H:i'),
-        'end_time' => $farEnd->format('H:i'),
-    ])))->toThrow(ValidationException::class);
+    expect(fn() => $this->service->update(
+        $this->reservation,
+        validUpdateReservationData([
+            'date' => $future->toDateString(),
+        ])
+    )
+    )->toThrow(ValidationException::class);
 });
 
 // Persistence
