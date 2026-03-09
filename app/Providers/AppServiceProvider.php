@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Blaze\Blaze;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -45,6 +46,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Blaze::optimize()
+            //components
+            ->in(resource_path('views/components/calendar'))
+            ->in(resource_path('views/components/form'))
+            ->in(resource_path('views/components/profile'))
+            ->in(resource_path('views/components/reservation'))
+            ->in(resource_path('views/components/settings'))
+            ->in(resource_path('views/components/skeleton'));
+
         URL::forceHttps($this->app->isProduction());
         App::setLocale('cs');
 

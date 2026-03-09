@@ -37,7 +37,10 @@ class CalendarService
             ->with([
                 'sportField',
                 'reserver',
-                'capacity',
+                'capacity.attendees' => function ($query) {
+                    // Only fetch the currently authenticated user's pivot
+                    $query->where('user_id', auth()->id());
+                },
                 'unavailability',
             ]);
 
