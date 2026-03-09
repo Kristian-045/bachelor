@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Data\ActionResult;
 use App\Data\ReservationStatus;
 use App\Data\ReservationType;
+use App\Http\Requests\ReservationTemplateRequest;
 use App\Models\Group;
 use App\Models\Reservation;
 use App\Models\ReservationTemplate;
@@ -21,23 +22,17 @@ use Throwable;
 class ReservationTemplateService extends BaseService
 {
 
-//        //todo implement this in service from livewire
-//        if ($result->data instanceof ReservationTemplate) {
-//            $message_from_generation = ReservationTemplateService::generate($result->data);
-//            $this->toast(...$message_from_generation->toToast());
-//            $this->dispatch('calendar-refresh');
-//            $this->dispatch('reservation-template-refresh');
-//
-
-    //todo add created_by to service
-
     public function store(array $data): ActionResult
     {
         if (Gate::denies('create', [ReservationTemplate::class, $data])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
+        $request = new ReservationTemplateRequest();
+        $data = self::validateWithRequest($data, $request);
+        $data['created_by'] = auth()->id();
 
+        self::validateAfterWithRequest($data, $request);
 
         return self::tryTransactionalAction(
             static function () use ($data) {

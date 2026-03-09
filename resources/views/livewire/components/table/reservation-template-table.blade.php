@@ -35,6 +35,7 @@ new class extends Component {
             'query' => (new ReservationTemplateQuery())
                 ->query($this->filter)
                 ->orderBy(...array_values($this->sortBy))
+                ->with(['reserver','sportField','creator'])
                 ->paginate(
                     perPage: 7,
                 )

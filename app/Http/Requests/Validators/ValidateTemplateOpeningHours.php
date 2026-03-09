@@ -11,16 +11,7 @@ class ValidateTemplateOpeningHours
 {
     public function __invoke(Validator $validator): void
     {
-        $data = $validator->getData()['reservation_data'] ?? [];
-
-        if (!isset(
-            $data['sport_field_id'],
-            $data['days_of_week'],
-            $data['start_time'],
-            $data['end_time']
-        )) {
-            return;
-        }
+        $data = $validator->getData() ?? [];
 
         $sportField = SportField::find($data['sport_field_id']);
         if (!$sportField) {
@@ -83,7 +74,7 @@ class ValidateTemplateOpeningHours
         // Closed days error
         if (!empty($closedDays)) {
             $validator->errors()->add(
-                'reservation_data.days_of_week',
+                'days_of_week',
                 __('validation.sport_field_closed_on_days', [
                     'days' => implode(', ', $closedDays),
                 ])
@@ -93,14 +84,14 @@ class ValidateTemplateOpeningHours
         // Start time errors
         if (!empty($startTimeConflicts)) {
             $validator->errors()->add(
-                'reservation_data.start_time', implode(' ', $startTimeConflicts)
+                'start_time', implode(' ', $startTimeConflicts)
             );
         }
 
         // End time errors
         if (!empty($endTimeConflicts)) {
             $validator->errors()->add(
-                'reservation_data.end_time', implode(' ', $endTimeConflicts)
+                'end_time', implode(' ', $endTimeConflicts)
             );
         }
     }
