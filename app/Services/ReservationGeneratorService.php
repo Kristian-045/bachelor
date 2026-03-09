@@ -154,8 +154,13 @@ class ReservationGeneratorService
         // Convert string days to integers
         $allowedDays = array_map('intval', $template->days_of_week);
 
+        $startDate = Carbon::now()->setTime(0, 0, 0);
 
-        $startDate = Carbon::now();
+        //add day if reservation would be in past
+        if (Carbon::now() > Carbon::parse($template->start_time)) {
+            $startDate->addDay();
+        }
+
         if ($template->generated_until_date) {
             $startDate = $startDate->max($template->generated_until_date->copy()->addDay());
         }

@@ -1,0 +1,86 @@
+<?php
+
+use App\Models\Reservation;
+use App\Models\SportField;
+use App\Models\User;
+use App\Services\ReservationGeneratorService;
+use App\Services\SettingService;
+use Carbon\Carbon;
+
+beforeEach(function () {
+    $this->service = app(ReservationGeneratorService::class);
+    $this->sportField = SportField::factory()->create();
+    $this->user = User::factory()->create();
+
+    Carbon::setTestNow(Carbon::parse('2026-01-05')); // Monday
+    setGenDays(14);
+});
+
+afterEach(function () {
+    Carbon::setTestNow();
+    SettingService::forgetCache();
+});
+
+
+describe('ReservationGenerator', function () {
+
+    it('respects from_date', function () {
+
+        $template = makeTemplate([
+            'from_date' => '2026-01-12'
+        ]);
+
+        $this->service->generate($template);
+
+        $dates = Reservation::pluck('start_time')
+            ->map->format('Y-m-d')
+            ->toArray();
+
+        expect($dates)->toEqual([
+            '2026-01-12',
+            '2026-01-14',
+            '2026-01-16',
+            '2026-01-19',
+        ]);
+    });
+
+    it('respects until_date', function () {
+
+        $template = makeTemplate([
+            'until_date' => '2026-01-07'
+        ]);
+
+        $this->service->generate($template);
+
+        $dates = Reservation::pluck('start_time')
+            ->map->format('Y-m-d')
+            ->toArray();
+
+        expect($dates)->toEqual([
+            '2026-01-05',
+            '2026-01-07',
+        ]);
+
+    });
+    it('uses max_generate_date when template has no until_date', function () {
+
+        $template = makeTemplate([
+            'until_date' => null,
+        ]);
+
+        $this->service->generate($template);
+
+        $reservations = $template->reservations()->get();
+
+        expect($reservations)->not->toBeEmpty();
+
+        $lastReservationDate = $reservations
+            ->max('start_time')
+            ->format('Y-m-d');
+
+        expect($lastReservationDate)->toBe(
+            Carbon::now()->addDays(SettingService::get('reservation_gen_days'))->format('Y-m-d')
+        );
+    });
+
+});

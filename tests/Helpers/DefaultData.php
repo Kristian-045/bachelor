@@ -1,10 +1,14 @@
 <?php
 
 use App\Data\ReservationType;
+use App\Data\SettingType;
 use App\Models\Group;
 use App\Models\Guest;
+use App\Models\ReservationTemplate;
+use App\Models\Setting;
 use App\Models\SportField;
 use App\Models\User;
+use App\Services\SettingService;
 use Carbon\Carbon;
 
 function defaultGuestData(array $overrides = []): array
@@ -95,4 +99,29 @@ function durationData(SportField $sportField, Carbon $start, Carbon $end, Reserv
         'end_time' => $end,
         'type' => $type,
     ];
+}
+
+function setGenDays(int $days): void
+{
+    Setting::updateOrCreate([
+        'key' => 'reservation_gen_days'], [
+        'value' => $days,
+        'value_type' => SettingType::INT
+    ]);
+    SettingService::forgetCache();
+}
+
+function makeTemplate(array $overrides = []): ReservationTemplate
+{
+    return ReservationTemplate::factory()
+        ->forDays([Carbon::MONDAY, Carbon::WEDNESDAY, Carbon::FRIDAY])
+        ->withDates('2026-01-05', '2026-01-19')
+        ->create(array_merge([
+            'sport_field_id' => test()->sportField->id,
+            'reserver_type' => User::class,
+            'reserver_id' => test()->user->id,
+            'type' => ReservationType::Normal,
+            'start_time' => '10:00:00',
+            'end_time' => '12:00:00',
+        ], $overrides));
 }

@@ -1,0 +1,88 @@
+<?php
+
+use App\Data\ReservationType;
+use App\Models\CapacityReservation;
+use App\Models\Reservation;
+use App\Models\SportField;
+use App\Models\User;
+use App\Services\ReservationGeneratorService;
+use App\Services\SettingService;
+use Carbon\Carbon;
+
+beforeEach(function () {
+    $this->service = app(ReservationGeneratorService::class);
+    $this->sportField = SportField::factory()->create();
+    $this->user = User::factory()->create();
+
+    Carbon::setTestNow(Carbon::parse('2026-01-05')); // Monday
+    setGenDays(14);
+});
+
+afterEach(function () {
+    Carbon::setTestNow();
+    SettingService::forgetCache();
+});
+
+
+describe('ReservationGenerator', function () {
+
+    it('does nothing for normal reservations', function () {
+
+        $template = makeTemplate([
+            'type' => ReservationType::Normal
+        ]);
+
+        $this->service->generate($template);
+
+        expect($template->reservations()->count())->toBeGreaterThan(0);
+    });
+
+    it('creates capacity reservations for generated reservations', function () {
+
+        $template = makeTemplate([
+            'type' => ReservationType::Capacity,
+        ]);
+
+        CapacityReservation::factory()->create([
+            'reservation_template_id' => $template->id,
+            'reservation_id' => null,
+            'max_people' => 10,
+            'cost' => 20.5,
+        ]);
+
+        $this->service->generate($template);
+
+        $reservations = Reservation::where('template_id', $template->id)->get();
+
+        expect($reservations)->not->toBeEmpty();
+
+        foreach ($reservations as $reservation) {
+            $capacity = CapacityReservation::where('reservation_id', $reservation->id)->first();
+
+            expect($capacity)->not->toBeNull()
+                ->and($capacity->max_people)->toBe(10)
+                ->and($capacity->cost)->toBe(20.5);
+        }
+    });
+
+
+    it('skips type creation when template expansion does not exist', function () {
+
+        $template = makeTemplate([
+            'type' => ReservationType::Capacity,
+        ]);
+
+        // Important: do NOT create CapacityReservation for template
+
+        $this->service->generate($template);
+
+        $reservations = Reservation::where('template_id', $template->id)->get();
+
+        expect($reservations)->not->toBeEmpty()
+            ->and(
+                CapacityReservation::whereIn('reservation_id', $reservations->pluck('id'))->count()
+            )->toBe(0);
+
+    });
+
+});
