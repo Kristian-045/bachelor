@@ -85,7 +85,8 @@ new class extends Component {
 
         //generate reservation from template
         if ($result->data instanceof ReservationTemplate) {
-            $generation_result = ReservationTemplateService::generate($result->data);
+            $service = app(ReservationTemplateService::class);
+            $generation_result = $service->generate($result->data);
             $this->toast(...$generation_result->toToast());
         }
 

@@ -96,10 +96,10 @@ class ReservationTemplateService extends BaseService
         );
     }
 
-    public static function generate(ReservationTemplate $template): ActionResult
+    public function generate(ReservationTemplate $template): ActionResult
     {
         try {
-            $result = self::generateReservations($template);
+            $result = $this->generateReservations($template);
 
             if ($result['overlaps'] > 0) {
                 $message = __('toast.reservations_generated_with_conflicts', [
@@ -124,16 +124,16 @@ class ReservationTemplateService extends BaseService
      * @throws Throwable
      */
     #[ArrayShape(['generated' => "int", 'overlaps' => "int"])]
-    private static function generateReservations(ReservationTemplate $template): array
+    private function generateReservations(ReservationTemplate $template): array
     {
-        $dates = self::generateDates($template);
+        $dates = $this->generateDates($template);
         $dates_chunks = array_chunk($dates, 500);
 
         $totalOverlaps = 0;
         $totalGenerated = 0;
 
         foreach ($dates_chunks as $date_chunk) {
-            DB::transaction(static function () use (&$totalGenerated, &$totalOverlaps, $template, $date_chunk) {
+            DB::transaction(function () use (&$totalGenerated, &$totalOverlaps, $template, $date_chunk) {
                 $data = [];
                 $insertTimestamp = now();
                 foreach ($date_chunk as $date) {
@@ -187,7 +187,7 @@ class ReservationTemplateService extends BaseService
                     ->pluck('id')
                     ->toArray();
 
-                self::createReservationTypes($template, $reservation_ids);
+                $this->createReservationTypes($template, $reservation_ids);
 
                 $template->update(['generated_until_date' => $date_chunk[count($date_chunk) - 1]]);
             });
@@ -199,7 +199,7 @@ class ReservationTemplateService extends BaseService
         ];
     }
 
-    private static function createReservationTypes($template, $reservation_ids): void
+    private function createReservationTypes($template, $reservation_ids): void
     {
         $modelClass = $template->type->modelClass();
         $relation = $template->type->relation();
@@ -230,7 +230,7 @@ class ReservationTemplateService extends BaseService
     }
 
 
-    private static function generateDates(ReservationTemplate $template): array
+    private function generateDates(ReservationTemplate $template): array
     {
         // Convert string days to integers
         $allowedDays = array_map('intval', $template->days_of_week);
@@ -261,7 +261,7 @@ class ReservationTemplateService extends BaseService
         return $dates;
     }
 
-    public static function getReserverOptions(): array
+    public function getReserverOptions(): array
     {
         if (!auth()->check()) {
             return [];

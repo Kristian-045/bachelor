@@ -97,11 +97,11 @@ trait HasReservationForm
     protected function setReserverOptions(): void
     {
         if ($this->isTemplate()) {
-            $this->options['reservers'] = ReservationTemplateService::getReserverOptions();
+            $service = app(ReservationTemplateService::class);
         } else {
             $service = app(ReservationService::class);
-            $this->options['reservers'] = $service->getReserverOptions();
         }
+        $this->options['reservers'] = $service->getReserverOptions();
     }
 
     protected function setSportFieldOptions(): void

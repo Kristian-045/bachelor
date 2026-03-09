@@ -47,7 +47,8 @@ class GenerateTemplateReservations implements ShouldQueue
 
         foreach ($templates as $template) {
             try {
-                $result = ReservationTemplateService::generate($template);
+                $service  = app(ReservationTemplateService::class);
+                $result = $service->generate($template);
 
                 $totalGenerated += $result->data['generated'] ?? 0;
                 $totalOverlaps += $result->data['overlaps'] ?? 0;
