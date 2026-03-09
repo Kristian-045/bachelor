@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\ReservationTemplate;
+use App\Services\ReservationGeneratorService;
 use App\Services\ReservationTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -47,7 +48,7 @@ class GenerateTemplateReservations implements ShouldQueue
 
         foreach ($templates as $template) {
             try {
-                $service  = app(ReservationTemplateService::class);
+                $service  = app(ReservationGeneratorService::class);
                 $result = $service->generate($template);
 
                 $totalGenerated += $result->data['generated'] ?? 0;
