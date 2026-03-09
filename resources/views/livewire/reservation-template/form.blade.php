@@ -5,6 +5,7 @@ use App\Form\FormSection;
 use App\Form\Inputs\GroupSelect;
 use App\Form\Inputs\TextInput;
 use App\Http\Requests\ReservationTemplateRequest;
+use App\Livewire\Forms\ReservationTemplateForm;
 use App\Livewire\Traits\HasForm;
 use App\Livewire\Traits\HasReservationForm;
 use App\Models\ReservationTemplate;
@@ -15,53 +16,26 @@ use Mary\Traits\Toast;
 new class extends Component {
     use Toast, HasForm, HasReservationForm;
 
-    // Mark this as a template form
+    // Mark this as a template form for HasReservationForm
     protected bool $is_template = true;
 
     public bool $is_creating = true;
-    public ReservationTemplate $reservation_template;
+    public ?ReservationTemplate $reservation_template = null;
     public ?array $default_values = null;
     public ?string $referer = null;
+    public ReservationTemplateForm $reservation_data;
 
     public function mount(?ReservationTemplate $reservation_template = null, ?array $default_values = []): void
     {
         if ($reservation_template && $reservation_template->exists) {
-            $this->reservation_template = $reservation_template;
-            $this->reservation_data = $reservation_template->toArray();
             $this->is_creating = false;
         }
 
-        //todo fix
-//        if ($default_values) {
-//            $this->reservation_data = array_merge($this->reservation_data, $default_values);
-//        }
+        $this->initSharedOptions();
 
-//        $this->setData();
-    }
+        $this->referer = request()->headers->get('referer');
 
-    public function rules(): array
-    {
-        return (new ReservationTemplateRequest())->rules();
-    }
-
-    public function validationAttributes(): array
-    {
-        return (new ReservationTemplateRequest())->validationAttributes();
-    }
-
-    public function messages(): array
-    {
-        return (new ReservationTemplateRequest())->messages();
-    }
-
-    public function boot(): void
-    {
-        $afterCallbacks = (new ReservationTemplateRequest())->after();
-        $this->withValidator(function ($validator) use ($afterCallbacks) {
-            foreach ($afterCallbacks as $callback) {
-                $validator->after($callback);
-            }
-        });
+        $this->reservation_data->setDefaults($this->options, $reservation_template, $default_values);
     }
 
     public function fields(): array
@@ -101,66 +75,31 @@ new class extends Component {
         return array_merge($templateFields, $sharedFields);
     }
 
-    private function setData(): void
-    {
-        $this->initSharedOptions();
-
-        $this->referer = request()->headers->get('referer');
-
-        // Set default values for template-specific fields
-        if ($this->is_creating) {
-            $this->reservation_data['is_active'] ??= true;
-            $this->reservation_data['days_of_week'] ??= [];
-        } else {
-            $this->reservation_data['from_date'] = $this->reservation_template->from_date?->format('Y-m-d');
-            $this->reservation_data['until_date'] = $this->reservation_template->until_date?->format('Y-m-d');
-        }
-    }
-
     public function save()
     {
-        $this->validate();
-
-        // Add created_by for templates
-        if ($this->is_creating && auth()->check()) {
-            $this->reservation_data['created_by'] = auth()->id();
-        }
-
         $result = $this->is_creating
-            ? ReservationTemplateService::create($this->reservation_data)
-            : ReservationTemplateService::update($this->reservation_template, $this->reservation_data);
+            ? $this->reservation_data->store()
+            : $this->reservation_data->update($this->reservation_template);
 
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation-template');
+        $this->dispatch('reservation-template-refresh');
 
-        if ($result->data instanceof ReservationTemplate) {
-            $message_from_generation = ReservationTemplateService::generate($result->data);
-            $this->toast(...$message_from_generation->toToast());
-            $this->dispatch('calendar-refresh');
-            $this->dispatch('reservation-template-refresh');
+        if ($result->isSuccess() && !$this->is_creating) {
+             $this->redirect($this->referer, navigate: true);
         }
 
-        if (!$this->is_creating) {
-            return redirect($this->referer);
-        }
-
-        $this->reservation_data = [];
-        if ($this->default_values !== null) {
-            $this->reservation_data = array_merge($this->reservation_data, $this->default_values);
-        }
-
-        $this->setData();
+        $this->reservation_data->setDefaults($this->options, $this->reservation_template, $this->default_values);
     }
 }
 ?>
 
 <div class="box-padding">
-{{--    //todo fix--}}
-{{--    <form wire:submit="save">--}}
-{{--        <x-form.section :section="$this->createMainSection(--}}
-{{--            fields: $this->fields(),--}}
-{{--            heading: $is_creating ? __('Create reservation template') : __('Edit reservation template'),--}}
-{{--            button_text: $is_creating ? __('Create') : __('Edit')--}}
-{{--        )"/>--}}
-{{--    </form>--}}
+    <form wire:submit="save">
+        <x-form.section :section="$this->createMainSection(
+            fields: $this->fields(),
+            heading: $is_creating ? __('Create reservation template') : __('Edit reservation template'),
+            button_text: $is_creating ? __('Create') : __('Edit')
+        )"/>
+    </form>
 </div>

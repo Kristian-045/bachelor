@@ -80,7 +80,7 @@ new class extends Component {
             $this->resetValidation();
         }
         if ($result->isSuccess() && !$this->is_creating) {
-            return redirect($this->referer);
+             $this->redirect($this->referer, navigate: true);
         }
 
         $this->reservation_data->setDefaults($this->options, $this->reservation, $this->default_values);

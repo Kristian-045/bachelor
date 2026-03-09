@@ -20,17 +20,30 @@ use Throwable;
 
 class ReservationTemplateService extends BaseService
 {
-    public static function create(array $data): ActionResult
+
+//        //todo implement this in service from livewire
+//        if ($result->data instanceof ReservationTemplate) {
+//            $message_from_generation = ReservationTemplateService::generate($result->data);
+//            $this->toast(...$message_from_generation->toToast());
+//            $this->dispatch('calendar-refresh');
+//            $this->dispatch('reservation-template-refresh');
+//
+
+    //todo add created_by to service
+
+    public function store(array $data): ActionResult
     {
         if (Gate::denies('create', [ReservationTemplate::class, $data])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
+
+
         return self::tryTransactionalAction(
             static function () use ($data) {
                 $template = ReservationTemplate::create($data);
                 $type = ReservationType::from($data['type']);
-                $type->service()?->create($template, $data['type_data'] ?? []);
+                $type->service()?->store($template, $data['type_data'] ?? []);
                 return $template;
             },
             __('toast.reservation_template_created_successfully'),
@@ -38,7 +51,7 @@ class ReservationTemplateService extends BaseService
         );
     }
 
-    public static function update(ReservationTemplate $template, array $data): ActionResult
+    public function update(ReservationTemplate $template, array $data): ActionResult
     {
         if (Gate::denies('update', [ReservationTemplate::class, $data, $template])) {
             return ActionResult::error(__(self::$unauthorizedMessage));

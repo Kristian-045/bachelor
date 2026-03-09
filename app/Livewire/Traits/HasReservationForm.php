@@ -14,8 +14,6 @@ use App\Services\TimeService;
 
 trait HasReservationForm
 {
-//    todo fix this inside reservation template
-    //public array $reservation_data = [];
     public string $reserver = '';
     public array $options = [];
 
@@ -34,7 +32,6 @@ trait HasReservationForm
     {
         return [
             // Reserver selection (for logged-in users)
-            //todo fix in template removed reservatio data
             FormSection::make([
                 Select::make('reserver', __('For'))
                     ->options($this->options['reservers']),
