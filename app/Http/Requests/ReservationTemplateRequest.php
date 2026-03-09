@@ -2,70 +2,58 @@
 
 namespace App\Http\Requests;
 
-use App\Http\Requests\Traits\HasReservationValidation;
-use App\Http\Requests\Validators\ValidateMinMaxReservationDuration;
-use App\Http\Requests\Validators\ValidateOpeningHours;
+use App\Data\ReservationType;
 use App\Http\Requests\Validators\ValidateTemplateOpeningHours;
+use App\Models\Group;
+use App\Models\Guest;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ReservationTemplateRequest extends FormRequest
 {
-    use HasReservationValidation;
-
     public function rules(): array
     {
-        return array_merge(
-            $this->getSharedBaseRules(),
-            $this->getTypeSpecificRules(),
-            $this->getReserverRules(),
-            $this->getTemplateSpecificRules()
-        );
-    }
-
-    /**
-     * Get template-specific rules (not shared with reservations)
-     */
-    protected function getTemplateSpecificRules(): array
-    {
         return [
-            'reservation_data.title'=>['nullable','string','max:50'],
-            'reservation_data.from_date' => ['nullable', 'date', 'after_or_equal:' . date('d.m.Y')],
-            'reservation_data.until_date' => ['nullable', 'date', 'after_or_equal:reservation_data.from_date'],
-            'reservation_data.days_of_week' => ['required', 'array', 'min:1'],
-            'reservation_data.days_of_week.*' => ['integer', 'between:0,6'],
+            //template data
+            'title' => ['nullable', 'string', 'max:50'],
+            'from_date' => ['nullable', 'date', 'after_or_equal:' . date('d.m.Y')],
+            'until_date' => ['nullable', 'date', 'after_or_equal:from_date'],
+            'days_of_week' => ['required', 'array', 'min:1'],
+            'days_of_week.*' => ['integer', 'between:0,6'],
+            //base data
+            'reserver_id' => ['required_with:reserver_type', 'integer'],
+            'reserver_type' => ['required', 'string', Rule::in([
+                User::class,
+                Group::class,
+                Guest::class,
+            ])],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'sport_field_id' => ['required', 'integer', 'exists:sport_fields,id'],
+            'type' => ['required', Rule::enum(ReservationType::class)],
+            'type_data' => ['nullable', 'array'],
         ];
     }
 
     public function validationAttributes(): array
     {
-        return array_merge(
-            $this->getSharedValidationAttributes(),
-            $this->getTypeSpecificValidationAttributes(),
-            $this->getTemplateValidationAttributes()
-        );
-    }
-
-    /**
-     * Get template-specific validation attributes
-     */
-    protected function getTemplateValidationAttributes(): array
-    {
         return [
-            'reservation_data.title' => __('title'),
-            'reservation_data.from_date' => __('from date'),
-            'reservation_data.until_date' => __('until date'),
-            'reservation_data.days_of_week' => __('days of week'),
-            'reservation_data.is_active' => __('active'),
+            //template
+            'title' => __('title'),
+            'from_date' => __('from date'),
+            'until_date' => __('until date'),
+            'days_of_week' => __('days of week'),
+            'is_active' => __('active'),
+            //base
+            'sport_field_id' => __('sport field'),
+            'start_time' => __('start time'),
+            'end_time' => __('end time'),
+            'notes' => __('notes'),
+            'reserver_id' => __('reserver id'),
+            'reserver_type' => __('reserver type'),
+            'type' => __('reservation type'),
         ];
-    }
-
-    public function messages(): array
-    {
-        return array_merge(
-            $this->getTypeSpecificMessages(),
-            [
-            ]
-        );
     }
 
     public function after(): array

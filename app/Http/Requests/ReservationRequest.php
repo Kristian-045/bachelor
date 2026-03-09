@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Data\ReservationType;
 use App\Http\Requests\Rules\StartTimeAfterNow;
-use App\Http\Requests\Traits\HasReservationValidation;
 use App\Http\Requests\Validators\ValidateFutureReservationLimit;
 use App\Http\Requests\Validators\ValidateMinMaxReservationDuration;
 use App\Http\Requests\Validators\ValidateOpeningHours;
@@ -14,12 +13,9 @@ use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Enum;
 
 class ReservationRequest extends FormRequest
 {
-    use HasReservationValidation;
-
     private ?int $updatingId = null;
 
     public function setUpdatingId(?int $id): void
@@ -30,17 +26,17 @@ class ReservationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reserver_id' => ['integer'],
-            'reserver_type' => ['string', Rule::in([
+            'reserver_id' => ['required_with:reserver_type', 'integer'],
+            'reserver_type' => ['required', 'string', Rule::in([
                 User::class,
                 Group::class,
                 Guest::class,
             ])],
-            'date' => ['required', 'date', 'after_or_equal:' . date('d.m.Y')],
+            'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i', new StartTimeAfterNow()],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
             'sport_field_id' => ['required', 'integer', 'exists:sport_fields,id'],
-            'type' => [Rule::enum(ReservationType::class)],
+            'type' => ['required', Rule::enum(ReservationType::class)],
             'type_data' => ['nullable', 'array'],
         ];
     }

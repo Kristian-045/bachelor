@@ -73,14 +73,7 @@ trait HasReservationValidation
     protected function getSharedValidationAttributes(): array
     {
         return [
-            'reservation_data.sport_field_id' => __('sport field'),
-            'reservation_data.date' => __('date'),
-            'reservation_data.start_time' => __('start time'),
-            'reservation_data.end_time' => __('end time'),
-            'reservation_data.notes' => __('notes'),
-            'reservation_data.reserver_id' => __('reserver id'),
-            'reservation_data.reserver_type' => __('reserver type'),
-            'reservation_data.type' => __('reservation type'),
+
         ];
     }
 
