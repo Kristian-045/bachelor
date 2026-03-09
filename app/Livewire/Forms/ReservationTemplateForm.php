@@ -9,6 +9,7 @@ use App\Livewire\Traits\HasForm;
 use App\Models\ReservationTemplate;
 use App\Services\ReservationTemplateService;
 use Livewire\Form;
+use function Laravel\Prompts\number;
 
 class ReservationTemplateForm extends Form
 {
@@ -31,6 +32,12 @@ class ReservationTemplateForm extends Form
 
     public function setDefaults(array $options, ?ReservationTemplate $reservation, array $default_values): void
     {
+        //reset template values
+        $this->days_of_week = [];
+        $this->from_date = null;
+        $this->until_date = null;
+        $this->title = null;
+
         ReservationFormDefaults::apply($this, $options, $reservation, $default_values);
     }
 

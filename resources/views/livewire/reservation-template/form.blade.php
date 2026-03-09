@@ -89,14 +89,14 @@ new class extends Component {
             $this->toast(...$generation_result->toToast());
         }
 
-        $this->dispatch('close-create-reservation-template');
-        $this->dispatch('reservation-template-refresh');
-
         if ($result->isSuccess() && !$this->is_creating) {
             $this->redirect($this->referer, navigate: true);
+        } else {
+            $this->dispatch('close-create-reservation-template');
+            $this->dispatch('calendar-refresh');
+            $this->dispatch('reservation-template-refresh');
+            $this->reservation_data->setDefaults($this->options, $this->reservation_template, $this->default_values);
         }
-
-        $this->reservation_data->setDefaults($this->options, $this->reservation_template, $this->default_values);
     }
 }
 ?>

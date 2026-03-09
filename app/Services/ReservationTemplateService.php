@@ -51,6 +51,10 @@ class ReservationTemplateService extends BaseService
         if (Gate::denies('update', [ReservationTemplate::class, $data, $template])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
+
+        $request = new ReservationTemplateRequest();
+        $data = self::validateWithRequest($data, $request);
+        self::validateAfterWithRequest($data, $request);
         $data = Arr::only($data, ['title', 'until_date', 'from_date', 'days_of_week']);
 
         return self::tryTransactionalAction(
@@ -63,7 +67,7 @@ class ReservationTemplateService extends BaseService
         );
     }
 
-    public static function delete(ReservationTemplate $template): ActionResult
+    public function delete(ReservationTemplate $template): ActionResult
     {
         if (Gate::denies('delete', [ReservationTemplate::class, $template])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
@@ -76,7 +80,7 @@ class ReservationTemplateService extends BaseService
         );
     }
 
-    public static function deleteWithReservations(ReservationTemplate $template): ActionResult
+    public function deleteWithReservations(ReservationTemplate $template): ActionResult
     {
         if (Gate::denies('delete', [ReservationTemplate::class, $template])) {
             return ActionResult::error(__(self::$unauthorizedMessage));

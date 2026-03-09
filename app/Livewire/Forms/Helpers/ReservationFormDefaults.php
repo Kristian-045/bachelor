@@ -18,6 +18,8 @@ class ReservationFormDefaults
         // resets values
         $form->type = ReservationType::Normal->value;
         $form->type_data = [];
+        $form->start_time = null;
+        $form->end_time = null;
 
         //fill default values
         $form->fill($default_values);
@@ -25,9 +27,16 @@ class ReservationFormDefaults
         //fill with reservation data
         if ($reservation && $reservation->exists) {
             $reservation_arr = $reservation->toArray();
-            $reservation_arr['date'] = $reservation->start_time->format('Y-m-d');
-            $reservation_arr['start_time'] = $reservation->start_time->format('H:i');
-            $reservation_arr['end_time'] = $reservation->end_time->format('H:i');
+
+            if ($reservation instanceof Reservation) {
+                $reservation_arr['date'] = $reservation->start_time->format('Y-m-d');
+                $reservation_arr['start_time'] = $reservation->start_time->format('H:i');
+                $reservation_arr['end_time'] = $reservation->end_time->format('H:i');
+            } else {
+                //template
+                $reservation_arr['from_date'] = $reservation->from_date->format('Y-m-d');
+                $reservation_arr['until_date'] = $reservation->until_date->format('Y-m-d');
+            }
 
             $reservation_arr['type_data'] =
                 $reservation->expansion?->except(['id', 'reservation_id', 'reservation_template_id']) ?? [];

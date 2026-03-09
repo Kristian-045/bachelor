@@ -49,9 +49,10 @@ new class extends Component {
 
     public function delete(ReservationTemplate $template, bool $with_reservations = false): void
     {
+        $service = app(ReservationTemplateService::class);
         $result = $with_reservations
-            ? ReservationTemplateService::deleteWithReservations($template)
-            : ReservationTemplateService::delete($template);
+            ? $service->deleteWithReservations($template)
+            : $service->delete($template);
 
         $this->dispatch('calendar-refresh');
         $this->toast(...$result->toToast());
