@@ -16,7 +16,7 @@ class ReservationTemplateService extends BaseService
 
     public function store(array $data): ActionResult
     {
-        if (Gate::denies('create', [ReservationTemplate::class, $data])) {
+        if (Gate::denies('store', [ReservationTemplate::class, $data])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 

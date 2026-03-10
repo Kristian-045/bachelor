@@ -21,4 +21,7 @@ dataset('reservation invalid values', [
     'sport field does not exist' => [fn() => [
         'sport_field_id' => 99999,
     ]],
+    'invalid type' => [fn() => [
+        'type' => 'invalid type',
+    ]],
 ]);

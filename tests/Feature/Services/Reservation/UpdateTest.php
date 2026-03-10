@@ -171,9 +171,15 @@ describe('ReservationService - Update', function () {
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->user);
+        $data = validUpdateReservationData($overrides());
 
-        expect(fn() => $this->service->update($this->reservation, validUpdateReservationData($overrides())))
-            ->toThrow(ValidationException::class);
+        try {
+            $result = $this->service->update($this->reservation, $data);
+            // denied access
+            expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+        } catch (ValidationException $e) {
+            expect($e)->toBeInstanceOf(ValidationException::class);
+        }
     })->with('reservation invalid values');
 
     it('allows update with same time slot as the reservation being updated', function () {

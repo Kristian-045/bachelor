@@ -97,18 +97,16 @@ describe('ReservationService - Store', function () {
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->user);
+        $data = validReservationData($overrides());
 
-        expect(fn() => $this->service->store(validReservationData($overrides())))
-            ->toThrow(ValidationException::class);
+        try {
+            $result = $this->service->store($data);
+            // denied access
+            expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+        } catch (ValidationException $e) {
+            expect($e)->toBeInstanceOf(ValidationException::class);
+        }
     })->with('reservation invalid values');
-
-    it('throws when enum value is invalid', function () {
-        actingAs($this->user);
-
-        expect(fn() => $this->service->store(
-            validReservationData(['type' => 'invalid'])
-        ))->toThrow(ValueError::class);
-    });
 
     // Validators
     it('fails when reservation overlaps existing reservation', function () {

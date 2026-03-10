@@ -14,7 +14,7 @@ class ReservationTemplatePolicy
         return $user->canPerform('manage', 'reservation_template');
     }
 
-    public function showCreate(User $user, array $data): bool
+    public function create(User $user, array $data): bool
     {
         if (!$this->canManageTemplate($user, $data)) {
             return false;
@@ -28,7 +28,7 @@ class ReservationTemplatePolicy
         return $this->canManageTemplate($user, $data);
     }
 
-    public function create(User $user, array $data): bool
+    public function store(User $user, array $data): bool
     {
         if (!$this->canManageTemplate($user, $data)) {
             return false;
@@ -74,7 +74,10 @@ class ReservationTemplatePolicy
             return true; // no type = allow
         }
 
-        $typeEnum = ReservationType::from($templateData['type']);
+        $typeEnum = ReservationType::tryFrom($templateData['type']);
+        if (!$typeEnum) {
+            return false;
+        }
 
         if (!$policyClass = $typeEnum->policyClass()) {
             return true; // no policy = allow

@@ -80,8 +80,13 @@ class ReservationPolicy
             return false;
         }
 
+        $new_type  = ReservationType::tryFrom($updated_reservation['type']);
+        if (!$new_type){
+            return false;
+        }
         // for guests
-        if (ReservationType::from($updated_reservation['type']) === ReservationType::Normal &&
+        if ($new_type === ReservationType::Normal &&
+            $old_reservation->type === ReservationType::Normal &&
             Hash::check($token ?? request()->query('token'), $old_reservation->token)) {
             return true;
         }
@@ -134,7 +139,10 @@ class ReservationPolicy
         $reservationData = $reservation instanceof Reservation ? $reservation->toArray() : $reservation;
 
         if (!empty($reservationData['type'])) {
-            $typeEnum = ReservationType::from($reservationData['type']);
+            $typeEnum = ReservationType::tryFrom($reservationData['type']);
+            if (!$typeEnum){
+                return false;
+            }
             if ($policyClass = $typeEnum->policyClass()) {
                 $policy = app($policyClass);
 

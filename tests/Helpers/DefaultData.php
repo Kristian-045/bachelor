@@ -111,6 +111,21 @@ function setGenDays(int $days): void
     SettingService::forgetCache();
 }
 
+function validTemplateData(array $overrides = []): array
+{
+    return array_merge([
+        'sport_field_id' => test()->sportField->id,
+        'reserver_id' => test()->group->id,
+        'reserver_type' => Group::class,
+        'start_time' => '10:00',
+        'end_time' => '12:00',
+        'days_of_week' => [1, 3, 5],
+        'type' => ReservationType::Normal->value,
+        'from_date' => Carbon::tomorrow()->toDateString(),
+        'until_date' => Carbon::tomorrow()->addMonth()->toDateString(),
+    ], $overrides);
+}
+
 function makeTemplate(array $overrides = []): ReservationTemplate
 {
     return ReservationTemplate::factory()
