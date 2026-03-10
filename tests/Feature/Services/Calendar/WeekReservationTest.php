@@ -1,8 +1,10 @@
 <?php
 
 use App\Data\ReservationType;
+use App\Models\CapacityReservation;
 use App\Models\Reservation;
 use App\Models\SportField;
+use App\Models\User;
 use App\Services\CalendarService;
 use Carbon\Carbon;
 use Carbon\Constants\UnitValue;
@@ -17,7 +19,7 @@ afterEach(function () {
     Carbon::setTestNow();
 });
 
-describe('CalendarService - weekReservation', function (){
+describe('CalendarService - weekReservation', function () {
 
     it('returns 7 days starting from monday', function () {
         $service = new CalendarService(sport_fields: [$this->sportField->id]);
@@ -124,5 +126,39 @@ describe('CalendarService - weekReservation', function (){
 
         $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
         expect($totalReservations)->toBe(1);
+    });
+
+    it('loads attendee pivot for authenticated user', function () {
+
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $monday = Carbon::today()->startOfWeek(UnitValue::MONDAY);
+
+        $reservation = Reservation::factory()
+            ->forSportFields([$this->sportField->id])
+            ->capacity()
+            ->create([
+                'start_time' => $monday->copy()->setTime(10, 0),
+                'end_time' => $monday->copy()->setTime(11, 0),
+            ]);
+        $capacity_reservation = CapacityReservation::factory()
+            ->forReservation($reservation)
+            ->create();
+
+
+        // attach the authenticated user as attendee
+        $capacity_reservation->attendees()->attach($user->id);
+
+        $service = new CalendarService(
+            sport_fields: [$this->sportField->id],
+            selected_date: $monday,
+        );
+
+        $result = $service->getWeekReservations();
+
+        $dayKey = $monday->format('j.n');
+
+        expect($result[$dayKey]['reservations'])->toHaveCount(1);
     });
 });
