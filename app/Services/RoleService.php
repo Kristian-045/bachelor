@@ -14,7 +14,7 @@ class RoleService extends BaseService
     public function store(array $data, array $permissions_ids): ActionResult
     {
         if (Gate::denies('manage_roles', Group::findOrFail($data['group_id']))
-            //todo only for now 
+            //todo only for now
 //            ||
 //            $this->canManageGlobalRoles($permissions_ids)
         ) {

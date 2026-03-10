@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Forms\RoleForm;
 use App\Models\Group;
 use App\Models\Permission;
 use App\Models\Role;
@@ -13,13 +14,8 @@ new class extends Component {
 
     public Group $group;
     public ?Role $role;
-    public ?int $id = null;
-    public array $permissionModels;
-    public array $selectedGroups = [];
-    public string $name = '';
-    public bool $default = false;
-    public string $description = '';
-
+    public array $permissionModels = [];
+    public RoleForm $form_data;
 
     public function mount(Group $group, ?Role $role): void
     {
@@ -32,60 +28,14 @@ new class extends Component {
             ->map(fn($actions) => $actions->map(fn($permissions) => $permissions->sortByDesc('scope')->values()))
             ->toArray();
 
-
-        $this->id = $role?->id;
-        if ($role && $role->exists) {
-            $role->load('permissions');
-            $this->name = $role->name;
-            $this->default = $role->default;
-        }
-
-        $this->setPermissions();
-    }
-
-    public function setPermissions(): void
-    {
-        $rolePermissions = $this->role?->permissions->pluck('id')->flip() ?? collect();
-
-        foreach ($this->permissionModels as $model => $permissionsByAction) {
-            foreach ($permissionsByAction as $action => $permissions) {
-
-                $selected = 0;
-
-                foreach ($permissions as $index => $permission) {
-
-                    if ($rolePermissions->has($permission['id'])) {
-                        $selected = $permission['id'];
-                    }
-
-                    $this->permissionModels[$model][$action][$index]['scope'] =
-                        __('role.' . $permission['scope']);
-                }
-
-                $this->selectedGroups[$model][$action] = $selected;
-            }
-        }
+        $this->form_data->setDefaults($this->permissionModels, $role);
     }
 
     public function save(): void
     {
-        $data = [
-            'group_id' => $this->group->id,
-            'name' => $this->name,
-            'description' => $this->description,
-            'default' => $this->default,
-        ];
-
-        $permissionIds = collect($this->selectedGroups)
-            ->flatten()
-            ->filter()
-            ->map(fn($id) => (int)$id)
-            ->all();
-
-        $service = app(RoleService::class);
-        $result = $this->id
-            ? $service->update($this->role, $data, $permission_ids)
-            : $service->store($data, $permission_ids);
+        $result = $this->role?->id
+            ? $this->form_data->update($this->role)
+            : $this->form_data->store($data);
 
         $this->toast(...$result->toToast());
 
@@ -96,7 +46,8 @@ new class extends Component {
 
     public function delete(): void
     {
-        if ($this->id) {
+        if ($this->role && $this->role->exists) {
+
             $result = app(RoleService::class)->destroy($this->role);
 
             $this->toast(...$result->toToast());
@@ -111,13 +62,13 @@ new class extends Component {
     <div class="flex flex-col items-center">
         <div class="w-full max-w-[930px] mb-5 flex justify-between">
             <flux:heading size="xl">
-                @if($id)
-                    {{__('Edit role')}}: {{$name}}
+                @if($role?->id)
+                    {{__('Edit role')}}: {{$role->name}}
                 @else
                     {{__('Create role')}}
                 @endif
             </flux:heading>
-            @if($id)
+            @if($role?->id)
                 <flux:button icon:trailing="trash" icon:variant="outline" wire:click="delete()"
                              variant="danger" class="">
                     {{__('Delete')}}
@@ -128,7 +79,7 @@ new class extends Component {
             <x-card class="grid md:grid-cols-2 gap-6 w-full">
                 <div class="flex gap-6 items-start">
                     <flux:input
-                        wire:model="name"
+                        wire:model="form_data.name"
                         :label="__('Name')"
                         type="text"
                         required
@@ -137,11 +88,11 @@ new class extends Component {
                     <flux:field
                         class="shrink w-[80px]">
                         <flux:label>{{__('Default')}}</flux:label>
-                        <flux:switch wire:model="default" :disabled="$default"/>
+                        <flux:switch wire:model="form_data.default" :disabled="$role?->default"/>
                     </flux:field>
                 </div>
                 <flux:input
-                    wire:model="description"
+                    wire:model="form_data.description"
                     :label="__('Description')"
                     type="text"
                     :placeholder="__('Description')"
@@ -162,7 +113,7 @@ new class extends Component {
                                     <div
                                         class="flex flex-col lg:flex-row justify-between gap-y-2 gap-x-5 lg:items-center">
                                         <flux:text class="text-base-300">{{__('role.'.$action)}}</flux:text>
-                                        <flux:radio.group wire:model="selectedGroups.{{ $model }}.{{$action}}"
+                                        <flux:radio.group wire:model="form_data.selectedGroups.{{ $model }}.{{$action}}"
                                                           variant="segmented">
 
                                             <flux:radio :label="__('role.none')" :value="0"/>
@@ -180,7 +131,7 @@ new class extends Component {
 
                 <div class="md:col-span-2 flex justify-center">
                     <flux:button variant="primary" type="submit" class="max-w-[500px]  w-full ">
-                        @if($id)
+                        @if($role?->id)
                             {{ __('Edit') }}
                         @else
                             {{ __('Create') }}
