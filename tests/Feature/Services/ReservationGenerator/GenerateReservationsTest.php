@@ -74,4 +74,21 @@ describe('ReservationGenerator', function () {
         expect($result->isError())->toBeTrue();
     });
 
+    it('handles chunking when generating more than 500 reservations', function () {
+
+        setGenDays(600); // enough days to exceed 500 allowed dates
+
+        $template = makeTemplate([
+            'days_of_week' => [1, 2, 3, 4, 5, 6, 0], // every day
+            'until_date'=>null,
+        ]);
+
+        $result = $this->service->generate($template);
+
+        $count = Reservation::where('template_id', $template->id)->count();
+
+        expect($result->isSuccess())->toBeTrue()
+            ->and($count)->toBe(600);
+    });
+
 });

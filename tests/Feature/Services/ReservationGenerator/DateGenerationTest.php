@@ -83,4 +83,23 @@ describe('ReservationGenerator', function () {
         );
     });
 
+    it('does not generate reservation for today if start time already passed', function () {
+
+        Carbon::setTestNow(Carbon::parse('2026-01-05 12:00:00')); // Monday noon
+
+        $template = makeTemplate([
+            'start_time' => '10:00:00',
+            'days_of_week' => [1], // Monday only
+        ]);
+
+        $this->service->generate($template);
+
+        $dates = Reservation::where('template_id', $template->id)
+            ->pluck('start_time')
+            ->map->format('Y-m-d')
+            ->toArray();
+
+        expect($dates)->not->toContain('2026-01-05');
+    });
+
 });
