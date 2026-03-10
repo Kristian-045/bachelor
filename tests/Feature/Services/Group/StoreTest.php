@@ -80,4 +80,27 @@ describe('GroupService - store', function () {
 
         expect($after->count())->toBe($before->count() + 1);
     });
+
+    it('creates default roles for the group', function () {
+        actingAs($this->admin);
+
+        $group = $this->service->store(defaultGroupData())->data;
+
+        $roles = $group->roles()->get();
+
+        expect($roles)->toHaveCount(2)
+            ->and($roles->pluck('name'))->toContain('Administrátor', 'Člen');
+
+        assertDatabaseHas('roles', [
+            'group_id' => $group->id,
+            'name' => 'Administrátor',
+            'default' => false,
+        ]);
+
+        assertDatabaseHas('roles', [
+            'group_id' => $group->id,
+            'name' => 'Člen',
+            'default' => true,
+        ]);
+    });
 });

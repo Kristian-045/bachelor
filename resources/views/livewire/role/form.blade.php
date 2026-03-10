@@ -96,18 +96,22 @@ new class extends Component {
             ->map(fn($id) => (int)$id)
             ->all();
 
+        $service = app(RoleService::class);
         $result = $this->id
-            ? RoleService::update($this->role, $data, $permission_ids)
-            : RoleService::create($data, $permission_ids);
+            ? $service->update($this->role, $data, $permission_ids)
+            : $service->store($data, $permission_ids);
+
         $this->toast(...$result->toToast());
-        //todo redirect only if success and test what is wrong
-        $this->redirect(route('group.view', $result->data['group_id']), navigate: true);
+
+        if ($result->isSuccess()) {
+            $this->redirect(route('group.view', $result->data['group_id']), navigate: true);
+        }
     }
 
     public function delete(): void
     {
         if ($this->id) {
-            $result = RoleService::delete($this->role);
+            $result = app(RoleService::class)->destroy($this->role);
 
             $this->toast(...$result->toToast());
             $this->redirect(route('group.view', $this->group), navigate: true);
@@ -169,7 +173,8 @@ new class extends Component {
                             @foreach($permissionModel as $action=>$permissions)
                                 <div wire:key="action-{{ $action }}">
                                     <flux:separator class="mb-3"/>
-                                    <div class="flex flex-col lg:flex-row justify-between gap-y-2 gap-x-5 lg:items-center">
+                                    <div
+                                        class="flex flex-col lg:flex-row justify-between gap-y-2 gap-x-5 lg:items-center">
                                         <flux:text class="">{{__('role.'.$action)}}</flux:text>
                                         <x-mary-group
                                             wire:model="selectedGroups.{{ $model }}.{{$action}}"

@@ -66,6 +66,6 @@ class GroupSeeder extends Seeder
 
     public function createDefaultRoles($group): void
     {
-        RoleService::createDefaultRolesForGroup($group);
+        app(RoleService::class)->createDefaultRolesForGroup($group);
     }
 }

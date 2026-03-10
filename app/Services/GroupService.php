@@ -32,7 +32,7 @@ class GroupService extends BaseService
                 $data['image_url'] = ImageService::saveImage($data, null, 'group');
                 $data['created_by'] = auth()->id();
                 $group = Group::create($data);
-                RoleService::createDefaultRolesForGroup($group);
+                app(RoleService::class)->createDefaultRolesForGroup($group);
                 $this->forget('group.all');
                 return $group;
             },
