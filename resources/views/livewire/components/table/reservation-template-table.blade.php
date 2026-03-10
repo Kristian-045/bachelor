@@ -35,7 +35,7 @@ new class extends Component {
             'query' => (new ReservationTemplateQuery())
                 ->query($this->filter)
                 ->orderBy(...array_values($this->sortBy))
-                ->with(['reserver','sportField','creator'])
+                ->with(['reserver', 'sportField', 'creator'])
                 ->paginate(
                     perPage: 7,
                 )
@@ -51,8 +51,8 @@ new class extends Component {
     {
         $service = app(ReservationTemplateService::class);
         $result = $with_reservations
-            ? $service->deleteWithReservations($template)
-            : $service->delete($template);
+            ? $service->destroyWithReservations($template)
+            : $service->destroy($template);
 
         $this->dispatch('calendar-refresh');
         $this->toast(...$result->toToast());

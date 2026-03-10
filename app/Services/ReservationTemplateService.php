@@ -59,7 +59,7 @@ class ReservationTemplateService extends BaseService
         );
     }
 
-    public function delete(ReservationTemplate $template): ActionResult
+    public function destroy(ReservationTemplate $template): ActionResult
     {
         if (Gate::denies('delete', [ReservationTemplate::class, $template])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
@@ -72,7 +72,7 @@ class ReservationTemplateService extends BaseService
         );
     }
 
-    public function deleteWithReservations(ReservationTemplate $template): ActionResult
+    public function destroyWithReservations(ReservationTemplate $template): ActionResult
     {
         if (Gate::denies('delete', [ReservationTemplate::class, $template])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
