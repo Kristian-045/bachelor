@@ -20,21 +20,12 @@ new class extends Component {
     public bool $default = false;
     public string $description = '';
 
-    protected function rules(): array
-    {
-        return [
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:1000',
-            'default' => 'boolean',
-        ];
-    }
 
     public function mount(Group $group, ?Role $role): void
     {
         $user_global_permissions = auth()->user()->getGlobalPermissions();
 
-        $this->permissionModels = Permission::
-        whereIn('code', $user_global_permissions)
+        $this->permissionModels = Permission::whereIn('code', $user_global_permissions)
             ->orWhere('scope', 'group')
             ->get()
             ->groupBy(['model', 'action'])
@@ -54,35 +45,30 @@ new class extends Component {
 
     public function setPermissions(): void
     {
-        $role_permissions = [];
-        if ($this->id) {
-            $role_permissions = $this->role->permissions->pluck('id')->toArray();
-            $role_permissions = array_flip($role_permissions);
-        }
+        $rolePermissions = $this->role?->permissions->pluck('id')->flip() ?? collect();
 
         foreach ($this->permissionModels as $model => $permissionsByAction) {
             foreach ($permissionsByAction as $action => $permissions) {
 
-                $is_role_selected = false;
+                $selected = 0;
+
                 foreach ($permissions as $index => $permission) {
-                    if (isset($role_permissions[$permission['id']])) {
-                        $is_role_selected = true;
-                        $this->selectedGroups[$model][$action] = $permission['id'];
+
+                    if ($rolePermissions->has($permission['id'])) {
+                        $selected = $permission['id'];
                     }
-                    //translate permission scope
-                    $this->permissionModels[$model][$action][$index]['scope'] = __('role.' . $permission['scope']);
+
+                    $this->permissionModels[$model][$action][$index]['scope'] =
+                        __('role.' . $permission['scope']);
                 }
-                if (!$is_role_selected) {
-                    $this->selectedGroups[$model][$action] = 0;
-                }
+
+                $this->selectedGroups[$model][$action] = $selected;
             }
         }
     }
 
     public function save(): void
     {
-        $this->validate($this->rules());
-
         $data = [
             'group_id' => $this->group->id,
             'name' => $this->name,
@@ -90,9 +76,9 @@ new class extends Component {
             'default' => $this->default,
         ];
 
-        $permission_ids = collect($this->selectedGroups)
-            ->flatten(1)
-            ->reject(fn($id) => $id === 0 || $id === '0')
+        $permissionIds = collect($this->selectedGroups)
+            ->flatten()
+            ->filter()
             ->map(fn($id) => (int)$id)
             ->all();
 
@@ -175,21 +161,23 @@ new class extends Component {
                                     <flux:separator class="mb-3"/>
                                     <div
                                         class="flex flex-col lg:flex-row justify-between gap-y-2 gap-x-5 lg:items-center">
-                                        <flux:text class="">{{__('role.'.$action)}}</flux:text>
-                                        <x-mary-group
-                                            wire:model="selectedGroups.{{ $model }}.{{$action}}"
-                                            :options="[[
-                                                'scope'=>__('role.none'),
-                                                'id'=>0,
-                                                ],...$permissions]"
-                                            option-label="scope"
-                                        />
+                                        <flux:text class="text-base-300">{{__('role.'.$action)}}</flux:text>
+                                        <flux:radio.group wire:model="selectedGroups.{{ $model }}.{{$action}}"
+                                                          variant="segmented">
+
+                                            <flux:radio :label="__('role.none')" :value="0"/>
+                                            @foreach($permissions as $permission)
+                                                <flux:radio :label="$permission['scope']" :value="$permission['id']"/>
+                                            @endforeach
+
+                                        </flux:radio.group>
                                     </div>
                                 </div>
                             @endforeach
                         </x-card>
                     </div>
                 @endforeach
+
                 <div class="md:col-span-2 flex justify-center">
                     <flux:button variant="primary" type="submit" class="max-w-[500px]  w-full ">
                         @if($id)
