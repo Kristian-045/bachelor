@@ -19,13 +19,7 @@ class ReservationTemplatePolicy
         if (!$this->canManageTemplate($user, $data)) {
             return false;
         }
-
-        return $this->checkTypePolicy('create', $user, $data);
-    }
-
-    public function showManage(User $user, array $data): bool
-    {
-        return $this->canManageTemplate($user, $data);
+        return true;
     }
 
     public function store(User $user, array $data): bool
@@ -34,27 +28,35 @@ class ReservationTemplatePolicy
             return false;
         }
 
-        return $this->checkTypePolicy('create', $user, $data);
+        return $this->checkTypePolicy('store', $user, $data);
     }
 
     public function edit(User $user, ReservationTemplate $template): bool
     {
-        return $user->canPerform('manage', 'reservation_template');
+        return $this->canManageExistingTemplate($user, $template);
     }
 
-    //only updating dates in template
     public function update(User $user, array $data, ReservationTemplate $template): bool
     {
-        return $user->canPerform('manage', 'reservation_template');
+        if (!$this->canManageExistingTemplate($user, $template, $data)) {
+            return false;
+        }
+
+        return $this->checkTypePolicy('update', $user, $template);
     }
 
     public function delete(User $user, ReservationTemplate $template): bool
     {
-        if (!$user->canPerform('manage', 'reservation_template')) {
+        if (!$this->canManageExistingTemplate($user, $template)) {
             return false;
         }
 
         return $this->checkTypePolicy('delete', $user, $template);
+    }
+
+    public function manage(User $user, array $data): bool
+    {
+        return $this->canManageTemplate($user, $data);
     }
 
     /**
@@ -92,17 +94,47 @@ class ReservationTemplatePolicy
         return $policy->{$action}($user, $template);
     }
 
+    // Global permission OR group permission for the specific group.
     private function canManageTemplate(User $user, array $data): bool
     {
-        $group = null;
+        // global permission
+        if ($user->canPerform('manage', 'reservation_template')) {
+            return true;
+        }
 
+        // group-specific permission
         if (
             isset($data['reserver_type'], $data['reserver_id']) &&
             $data['reserver_type'] === Group::class
         ) {
             $group = Group::find($data['reserver_id']);
+            return $user->canPerform('manage', 'reservation_template', $group);
         }
 
-        return $user->canPerform('manage', 'reservation_template', $group);
+        return false;
+    }
+
+    // Check permission for an already existing template.
+    private function canManageExistingTemplate(
+        User                $user,
+        ReservationTemplate $template,
+        ?array              $data = null
+    ): bool
+    {
+
+        // First check permission for the current template
+        if (!$this->canManageTemplate($user, [
+            'reserver_type' => $template->reserver_type,
+            'reserver_id' => $template->reserver_id,
+        ])) {
+            return false;
+        }
+
+        // If update data changes reserver, validate that too
+        if ($data && isset($data['reserver_type'], $data['reserver_id'])) {
+            return $this->canManageTemplate($user, $data);
+        }
+
+        return true;
     }
 }
