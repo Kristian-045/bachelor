@@ -140,3 +140,14 @@ function makeTemplate(array $overrides = []): ReservationTemplate
             'end_time' => '12:00:00',
         ], $overrides));
 }
+
+function validRoleData(array $overrides = []): array
+{
+    return array_merge([
+        'group_id' => test()->group->id,
+        'name' => 'Test Role',
+        'description' => 'A test role',
+        'default' => false,
+        'permission_ids' => [],
+    ], $overrides);
+}

@@ -14,19 +14,24 @@ class RoleService extends BaseService
 
     public function store(array $data): ActionResult
     {
-        $data = self::validateWithRequest($data, new RoleRequest());
+        $request = new RoleRequest();
+        $data = self::validateWithRequest($data, $request);
         $permission_ids = $data['permission_ids'];
-        unset($data['permission_ids']);
 
         $group = Group::findOrFail($data['group_id']);
         if (Gate::denies('manage_roles', [$group, $permission_ids])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
+        self::validateAfterWithRequest($data, $request);
+        unset($data['permission_ids']);
+
         return self::tryTransactionalAction(
             static function () use ($data, $permission_ids) {
                 if ($data['default']) {
-                    Role::where('default', true)->update(['default' => false]);
+                    Role::where('group_id', $data['group_id'])
+                        ->where('default', true)
+                        ->update(['default' => false]);
                 }
                 $role = Role::create($data);
                 $role->permissions()->sync($permission_ids);
@@ -39,18 +44,24 @@ class RoleService extends BaseService
 
     public function update(Role $role, array $data): ActionResult
     {
-        $data = self::validateWithRequest($data, new RoleRequest());
+        $request = new RoleRequest();
+        $data = self::validateWithRequest($data, $request);
         $permission_ids = $data['permission_ids'];
-        unset($data['permission_ids']);
 
         if (Gate::denies('manage_roles', [$role->group, $permission_ids])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
+        self::validateAfterWithRequest($data, $request);
+        unset($data['permission_ids']);
+
         return self::tryTransactionalAction(
             static function () use ($role, $data, $permission_ids) {
                 if ($data['default']) {
-                    Role::where('default', true)->update(['default' => false]);
+                    Role::where('group_id', $role->group_id)
+                        ->where('id', '!=', $role->id)
+                        ->where('default', true)
+                        ->update(['default' => false]);
                 }
                 if (!$data['default'] && $role['default']) {
                     $data['default'] = true; // default cannot be unset

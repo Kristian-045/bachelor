@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Validators\ValidatePermissionScope;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RoleRequest extends FormRequest
@@ -14,6 +15,7 @@ class RoleRequest extends FormRequest
             'description' => 'nullable|string|max:1000',
             'default' => 'boolean',
             'permission_ids' => 'array',
+            'permission_ids.*' => 'exists:permissions,id',
         ];
     }
 
@@ -28,7 +30,8 @@ class RoleRequest extends FormRequest
 
     public function after(): array
     {
-        return [
+         return [
+            new ValidatePermissionScope(),
         ];
     }
 }
