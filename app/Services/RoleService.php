@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Http\Requests\RoleRequest;
 use App\Models\Group;
 use App\Models\Permission;
 use App\Models\Role;
@@ -11,23 +12,24 @@ use Gate;
 class RoleService extends BaseService
 {
 
-    public function store(array $data, array $permissions_ids): ActionResult
+    public function store(array $data): ActionResult
     {
-        if (Gate::denies('manage_roles', Group::findOrFail($data['group_id']))
-            //todo only for now
-//            ||
-//            $this->canManageGlobalRoles($permissions_ids)
-        ) {
+        $data = self::validateWithRequest($data, new RoleRequest());
+        $permission_ids = $data['permission_ids'];
+        unset($data['permission_ids']);
+
+        $group = Group::findOrFail($data['group_id']);
+        if (Gate::denies('manage_roles', [$group, $permission_ids])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryTransactionalAction(
-            static function () use ($data, $permissions_ids) {
+            static function () use ($data, $permission_ids) {
                 if ($data['default']) {
                     Role::where('default', true)->update(['default' => false]);
                 }
                 $role = Role::create($data);
-                $role->permissions()->sync($permissions_ids);
+                $role->permissions()->sync($permission_ids);
                 return $role;
             },
             __('toast.role_created_successfully'),
@@ -35,16 +37,18 @@ class RoleService extends BaseService
         );
     }
 
-    public function update(Role $role, array $data, array $permissions_ids): ActionResult
+    public function update(Role $role, array $data): ActionResult
     {
-        if (Gate::denies('manage_roles', $role->group)
-//            || $this->canManageGlobalRoles($permissions_ids)
-) {
+        $data = self::validateWithRequest($data, new RoleRequest());
+        $permission_ids = $data['permission_ids'];
+        unset($data['permission_ids']);
+
+        if (Gate::denies('manage_roles', [$role->group, $permission_ids])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
         return self::tryTransactionalAction(
-            static function () use ($role, $data, $permissions_ids) {
+            static function () use ($role, $data, $permission_ids) {
                 if ($data['default']) {
                     Role::where('default', true)->update(['default' => false]);
                 }
@@ -52,7 +56,7 @@ class RoleService extends BaseService
                     $data['default'] = true; // default cannot be unset
                 }
                 $role->update($data);
-                $role->permissions()->sync($permissions_ids);
+                $role->permissions()->sync($permission_ids);
                 return $role;
             },
             __('toast.role_updated_successfully'),
@@ -75,18 +79,6 @@ class RoleService extends BaseService
             __('toast.role_deleted_successfully'),
             __('toast.failed_to_delete_role')
         );
-    }
-
-      //todo test / maybe rewrite so it is also in policy
-    public function canManageGlobalRoles(array $permissions_id): bool
-    {
-        $is_attaching_global = Permission::whereIn('id', $permissions_id)
-            ->where('scope', 'global')
-            ->exists();
-        if ($is_attaching_global) {
-            return auth()->user()->canPerform('manage_global', 'permission');
-        }
-        return true;
     }
 
     public function createDefaultRolesForGroup(Group $group): void

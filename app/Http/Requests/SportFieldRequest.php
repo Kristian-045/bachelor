@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use function Livewire\Volt\placeholder;
 class SportFieldRequest extends FormRequest
 {
     public function rules(): array

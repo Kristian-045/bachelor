@@ -272,5 +272,7 @@
     "Joined at": "Připojen",
     "Change password": "Změnit heslo",
     "My profile": "Můj profil",
-    "System settings": "Nastavení systému"
+    "System settings": "Nastavení systému",
+    "Delete role": "Smazat roli",
+    "Do you really want to delete this role?": "Opravdu chcete smazat tuto roli?"
 }

@@ -5,6 +5,7 @@ use App\Models\Group;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Services\RoleService;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
 use function Livewire\Volt\{layout, state};
@@ -16,9 +17,13 @@ new class extends Component {
     public ?Role $role;
     public array $permissionModels = [];
     public RoleForm $form_data;
+    public bool $is_creating = true;
 
     public function mount(Group $group, ?Role $role): void
     {
+        if ($role && $role->exists) {
+            $this->is_creating = false;
+        }
         $user_global_permissions = auth()->user()->getGlobalPermissions();
 
         $this->permissionModels = Permission::whereIn('code', $user_global_permissions)
@@ -28,14 +33,14 @@ new class extends Component {
             ->map(fn($actions) => $actions->map(fn($permissions) => $permissions->sortByDesc('scope')->values()))
             ->toArray();
 
-        $this->form_data->setDefaults($this->permissionModels, $role);
+        $this->form_data->setDefaults($group, $this->permissionModels, $role);
     }
 
     public function save(): void
     {
-        $result = $this->role?->id
-            ? $this->form_data->update($this->role)
-            : $this->form_data->store($data);
+        $result = $this->is_creating
+            ? $this->form_data->store()
+            : $this->form_data->update($this->role);
 
         $this->toast(...$result->toToast());
 
@@ -44,6 +49,7 @@ new class extends Component {
         }
     }
 
+    #[On('delete-role')]
     public function delete(): void
     {
         if ($this->role && $this->role->exists) {
@@ -62,17 +68,20 @@ new class extends Component {
     <div class="flex flex-col items-center">
         <div class="w-full max-w-[930px] mb-5 flex justify-between">
             <flux:heading size="xl">
-                @if($role?->id)
-                    {{__('Edit role')}}: {{$role->name}}
-                @else
+                @if($is_creating)
                     {{__('Create role')}}
+                @else
+                    {{__('Edit role')}}: {{$role->name}}
                 @endif
             </flux:heading>
-            @if($role?->id)
-                <flux:button icon:trailing="trash" icon:variant="outline" wire:click="delete()"
-                             variant="danger" class="">
-                    {{__('Delete')}}
-                </flux:button>
+            @if(!$is_creating)
+                <livewire:components.universal.confirm-action
+                    icon="o-trash"
+                    event="delete-role"
+                    :title="__('Delete role')"
+                    :text="__('Do you really want to delete this role?')"
+                    :button-label="__('Delete role')"
+                />
             @endif
         </div>
         <form wire:submit="save()" class="flex flex-col gap-y-6 w-full max-w-[930px]">
@@ -113,12 +122,13 @@ new class extends Component {
                                     <div
                                         class="flex flex-col lg:flex-row justify-between gap-y-2 gap-x-5 lg:items-center">
                                         <flux:text class="text-base-300">{{__('role.'.$action)}}</flux:text>
-                                        <flux:radio.group wire:model="form_data.selectedGroups.{{ $model }}.{{$action}}"
+                                        <flux:radio.group wire:model="form_data.permissions.{{ $model }}.{{$action}}"
                                                           variant="segmented">
 
                                             <flux:radio :label="__('role.none')" :value="0"/>
                                             @foreach($permissions as $permission)
-                                                <flux:radio :label="$permission['scope']" :value="$permission['id']"/>
+                                                <flux:radio :label="__('role.'.$permission['scope'])"
+                                                            :value="$permission['id']"/>
                                             @endforeach
 
                                         </flux:radio.group>
@@ -131,10 +141,10 @@ new class extends Component {
 
                 <div class="md:col-span-2 flex justify-center">
                     <flux:button variant="primary" type="submit" class="max-w-[500px]  w-full ">
-                        @if($role?->id)
-                            {{ __('Edit') }}
-                        @else
+                        @if($is_creating)
                             {{ __('Create') }}
+                        @else
+                            {{ __('Edit') }}
                         @endif
                     </flux:button>
                 </div>

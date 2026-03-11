@@ -29,6 +29,7 @@ return [
     'manage_role' => 'Spravovat roli',
     'view_hidden'=>'Vidieť skryté',
     'unlimited_future'=>'Vytvářet bez omezení do budoucna',
+    'manage_global'=>'Spravovat globální',
 
     // Scopes
     'none' => 'Žádný',

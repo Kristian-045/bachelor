@@ -2,21 +2,27 @@
 
 namespace App\Http\Requests;
 
-class RoleRequest
+use Illuminate\Foundation\Http\FormRequest;
+
+class RoleRequest extends FormRequest
 {
     public function rules(): array
     {
         return [
+            'group_id' => 'required|exists:groups,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
             'default' => 'boolean',
+            'permission_ids' => 'array',
         ];
     }
 
     public function validationAttributes(): array
     {
         return [
-            'reason' => __('reason'),
+            'name'=>__('name'),
+            'description'=>__('description'),
+            'default'=>__('default'),
         ];
     }
 

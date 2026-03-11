@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Group;
+use App\Models\Permission;
 use App\Models\User;
 
 class GroupPolicy
@@ -60,8 +61,16 @@ class GroupPolicy
     }
 
 
-    public function manage_roles(User $user, Group $group): bool
+    public function manage_roles(User $user, Group $group, array $permission_ids = []): bool
     {
+        // can manage global permissions
+        $is_attaching_global = Permission::whereIn('id', $permission_ids)
+            ->where('scope', 'global')
+            ->exists();
+        if ($is_attaching_global) {
+            return auth()->user()->canPerform('manage_global', 'permission');
+        }
+
         return $user->canPerform('manage', 'role', $group);
     }
 

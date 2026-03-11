@@ -52,7 +52,7 @@ class GroupSeeder extends Seeder
         $admin_role = $system_group->roles()->create([
             'name' => 'admin',
         ]);
-        $permissions = Permission::all();
+        $permissions = Permission::whereScope('global')->get();
         $admin_role->permissions()->attach($permissions->pluck('id'));
 
         $manager_role = $system_group->roles()->create([

@@ -11,7 +11,12 @@ class Role extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'name',
+        'default',
+        'description',
+        'group_id'
+    ];
 
     public function permissions(): BelongsToMany
     {
