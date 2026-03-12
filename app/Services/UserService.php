@@ -3,17 +3,22 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Http\Requests\UserRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 class UserService extends BaseService
 {
 
-    public static function update(User $user, array $data): ActionResult
+    public function update(User $user, array $data): ActionResult
     {
         if (Gate::denies('update', $user)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
+
+        $request = new UserRequest();
+        $request->setUpdatingId($user->id);
+        self::validateWithRequest($data, $request);
 
         return self::tryAction(
             static function () use ($user, $data) {
@@ -27,7 +32,7 @@ class UserService extends BaseService
         );
     }
 
-    public static function delete(User $user): ActionResult
+    public function delete(User $user): ActionResult
     {
         if (Gate::denies('delete', $user)) {
             return ActionResult::error(__(self::$unauthorizedMessage));

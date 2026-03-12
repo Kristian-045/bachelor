@@ -36,6 +36,9 @@ new class extends Component {
                 ->orderBy(...array_values($this->sortBy))
                 ->withAggregate('sportField', 'name')
                 ->withAggregate('sportField', 'id')
+                ->with([
+                    'reserver'
+                ])
                 ->paginate(
                     perPage: 7,
                     pageName: 'reservation-page'

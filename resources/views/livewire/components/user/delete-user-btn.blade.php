@@ -11,22 +11,17 @@ new class extends Component {
 
     public User $user;
 
-    public function mount(User $user): void
-    {
-    }
-
     #[On('deactivate-user-account')]
     public function delete(): void
     {
         $isSelf = $this->user->id === auth()->id();
 
-        $result = UserService::delete($this->user);
+        $result = app(UserService::class)->delete($this->user);
+        $this->toast(...$result->toToast());
 
         if ($isSelf && $result->isSuccess()){
             $this->redirect(route('home'), navigate: true);
         }
-
-        $this->toast(...$result->toToast());
     }
 }
 ?>
