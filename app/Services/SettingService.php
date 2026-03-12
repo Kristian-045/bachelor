@@ -65,7 +65,8 @@ class SettingService extends BaseService
         $type = $setting->value_type;
 
         $isValid = match ($type) {
-            SettingType::DATE => Carbon::hasFormat($value, 'Y-m-d'),
+            SettingType::DATE => $value instanceof DateTimeInterface ||
+                (is_string($value) && Carbon::hasFormat($value, 'Y-m-d')),
             SettingType::BOOL => is_bool($value) || in_array($value, [0, 1, '0', '1'], true),
             SettingType::INT => is_numeric($value),
             default => true, // string: always valid

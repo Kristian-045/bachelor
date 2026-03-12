@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 class Setting extends Model
 {
     use HasFactory;
-    
+
     protected $fillable = [
         'value',
         'value_type',
@@ -17,7 +17,7 @@ class Setting extends Model
         'key',
     ];
 
-    protected $casts=[
+    protected $casts = [
         'value_type' => SettingType::class,
     ];
 }
