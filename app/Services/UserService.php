@@ -32,7 +32,7 @@ class UserService extends BaseService
         );
     }
 
-    public function delete(User $user): ActionResult
+    public function destroy(User $user): ActionResult
     {
         if (Gate::denies('delete', $user)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
@@ -40,7 +40,9 @@ class UserService extends BaseService
 
         return self::tryTransactionalAction(
             static function () use ($user) {
-                auth()->logout();
+                if (auth()->user()?->is($user)) {
+                    auth()->logout();
+                }
 
                 $user->update(['email' => 'deactivate-' . $user->id . ' ' . $user->email]);
                 $user->reservations()->upcoming()->delete();
@@ -53,7 +55,7 @@ class UserService extends BaseService
         );
     }
 
-    public static function restore(User $user): ActionResult
+    public function restore(User $user): ActionResult
     {
         if (Gate::denies('restore', $user)) {
             if (!$user->trashed()) {

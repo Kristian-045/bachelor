@@ -16,10 +16,10 @@ new class extends Component {
     {
         $isSelf = $this->user->id === auth()->id();
 
-        $result = app(UserService::class)->delete($this->user);
+        $result = app(UserService::class)->destroy($this->user);
         $this->toast(...$result->toToast());
 
-        if ($isSelf && $result->isSuccess()){
+        if ($isSelf && $result->isSuccess()) {
             $this->redirect(route('home'), navigate: true);
         }
     }

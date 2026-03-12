@@ -160,3 +160,13 @@ function validRoleData(array $overrides = []): array
         'permission_ids' => [],
     ], $overrides);
 }
+
+function validUserData(array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'John Doe',
+        'email' => 'john@example.com',
+        'phone' => '+421 123 456 789',
+    ], $overrides);
+}
+
