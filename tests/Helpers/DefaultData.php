@@ -71,6 +71,15 @@ function validCapacityReservationData(array $overrides = []): array
     ], $overrides));
 }
 
+function validUnavailabilityData(array $overrides = []): array
+{
+    return validReservationData(array_merge([
+        'type' => ReservationType::Unavailability->value,
+        'reserver_id' => test()->group->id,
+        'reserver_type' => Group::class,
+        'type_data' => ['reason' => 'Maintenance'],
+    ], $overrides));
+}
 
 // validators
 function reservationData(SportField $sportField, Carbon $start, Carbon $end): array
