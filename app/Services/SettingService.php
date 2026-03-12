@@ -34,7 +34,7 @@ class SettingService extends BaseService
 
         $setting = $all[$key];
         $value = $setting->value;
-        $type = SettingType::tryFrom($setting->value_type);
+        $type = $setting->value_type;
 
         return match ($type) {
             SettingType::DATE => Carbon::parse($value),
