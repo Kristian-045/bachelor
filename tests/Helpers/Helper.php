@@ -15,7 +15,7 @@ function setDayLimit(int $days): void
             'value_type' => SettingType::INT,
         ]
     );
-    SettingService::forgetCache();
+    app(SettingService::class)->forgetCache();
 }
 
 function groupPermissions(): array

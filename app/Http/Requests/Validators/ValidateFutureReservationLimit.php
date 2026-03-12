@@ -18,7 +18,7 @@ class ValidateFutureReservationLimit
             return;
         }
 
-        $limit_count = SettingService::get('reservation_user_days');
+        $limit_count = app(SettingService::class)->get('reservation_user_days');
         $max_date = now()->addDays($limit_count)->startOfDay();
 
 

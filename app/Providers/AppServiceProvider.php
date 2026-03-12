@@ -10,6 +10,8 @@ use App\Services\GuestService;
 use App\Services\ReservationGeneratorService;
 use App\Services\ReservationService;
 use App\Services\ReservationTemplateService;
+use App\Services\RoleService;
+use App\Services\SettingService;
 use App\Services\SportFieldService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
@@ -41,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
         ReservationService::class => ReservationService::class,
         ReservationGeneratorService::class => ReservationGeneratorService::class,
         ReservationTemplateService::class => ReservationTemplateService::class,
+        RoleService::class => RoleService::class,
+        SettingService::class => SettingService::class,
         SportFieldService::class => SportFieldService::class,
 
     ];

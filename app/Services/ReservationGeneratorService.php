@@ -168,7 +168,7 @@ class ReservationGeneratorService
             $startDate = $startDate->max($template->from_date);
         }
 
-        $max_generate_date = Carbon::now()->addDays(SettingService::get('reservation_gen_days'));
+        $max_generate_date = Carbon::now()->addDays(app(SettingService::class)->get('reservation_gen_days'));
 
         $endDate = $template->until_date
             ? Carbon::parse($template->until_date)->min($max_generate_date)

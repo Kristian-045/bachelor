@@ -23,7 +23,7 @@ beforeEach(function () {
 
 afterEach(function () {
     Carbon::setTestNow();
-    SettingService::forgetCache();
+    app(SettingService::class)->forgetCache();
 });
 
 describe('ValidateFutureReservationLimit', function () {

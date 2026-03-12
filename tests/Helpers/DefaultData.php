@@ -108,7 +108,7 @@ function setGenDays(int $days): void
         'value' => $days,
         'value_type' => SettingType::INT
     ]);
-    SettingService::forgetCache();
+    app(SettingService::class)->forgetCache();
 }
 
 function validTemplateData(array $overrides = []): array

@@ -18,7 +18,7 @@ beforeEach(function () {
 
 afterEach(function () {
     Carbon::setTestNow();
-    SettingService::forgetCache();
+    app(SettingService::class)->forgetCache();
 });
 
 
@@ -79,7 +79,7 @@ describe('ReservationGenerator', function () {
             ->format('Y-m-d');
 
         expect($lastReservationDate)->toBe(
-            Carbon::now()->addDays(SettingService::get('reservation_gen_days'))->format('Y-m-d')
+            Carbon::now()->addDays(app(SettingService::class)->get('reservation_gen_days'))->format('Y-m-d')
         );
     });
 

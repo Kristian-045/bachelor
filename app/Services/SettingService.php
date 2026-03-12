@@ -9,27 +9,32 @@ use Cache;
 use Carbon\Carbon;
 use DateTimeInterface;
 use Gate;
+use Illuminate\Support\Collection;
 
 class SettingService extends BaseService
 {
     private const CACHE_KEY = 'settings.all';
 
-    public static function all(): array
+    public function all(): Collection
     {
-        return Cache::rememberForever(self::CACHE_KEY,
-            static function () {
-                return Setting::query()
-                    ->pluck('value', 'key')
-                    ->toArray();
-            });
+        return Cache::rememberForever(self::CACHE_KEY, function () {
+            return Setting::query()
+                ->get(['key', 'value', 'value_type'])
+                ->keyBy('key');
+        });
     }
 
-    public static function get(string $key, mixed $default = null): mixed
+    public function get(string $key, mixed $default = null): mixed
     {
-        $all = self::all();
-        $value = $all[$key] ?? $default;
+        $all = $this->all();
 
-        $type = Setting::where('key', $key)->value('value_type');
+        if (!isset($all[$key])) {
+            return $default;
+        }
+
+        $setting = $all[$key];
+        $value = $setting->value;
+        $type = SettingType::tryFrom($setting->value_type);
 
         return match ($type) {
             SettingType::DATE => Carbon::parse($value),
@@ -39,12 +44,12 @@ class SettingService extends BaseService
         };
     }
 
-    public static function forgetCache(): void
+    public function forgetCache(): void
     {
         Cache::forget(self::CACHE_KEY);
     }
 
-    public static function update(string $key, mixed $value): ActionResult
+    public function update(string $key, mixed $value): ActionResult
     {
         if (Gate::denies('update', [Setting::class, $key])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
@@ -53,14 +58,14 @@ class SettingService extends BaseService
         $setting = Setting::where('key', $key)->first();
 
         if (!$setting) {
-            return ActionResult::error('toast.setting_not_found');
+            return ActionResult::error(__('toast.setting_not_found'));
         }
 
         // Validate value based on type
         $type = $setting->value_type;
 
         $isValid = match ($type) {
-            SettingType::DATE => strtotime($value) !== false,
+            SettingType::DATE => Carbon::hasFormat($value, 'Y-m-d'),
             SettingType::BOOL => is_bool($value) || in_array($value, [0, 1, '0', '1'], true),
             SettingType::INT => is_numeric($value),
             default => true, // string: always valid
@@ -78,7 +83,7 @@ class SettingService extends BaseService
         }
 
         return self::tryAction(
-            static function () use ($value, $type, $setting) {
+            function () use ($value, $type, $setting) {
 
 
                 // Convert value to string if needed
@@ -91,7 +96,7 @@ class SettingService extends BaseService
                 $setting->update(['value' => $valueToStore]);
 
                 // Refresh cache
-                self::forgetCache();
+                $this->forgetCache();
 
                 return $setting;
             },
