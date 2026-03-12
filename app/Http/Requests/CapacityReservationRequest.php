@@ -25,9 +25,4 @@ class CapacityReservationRequest extends FormRequest
         ];
     }
 
-    public function after(): array
-    {
-        return [
-        ];
-    }
 }
