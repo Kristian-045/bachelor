@@ -57,8 +57,10 @@ class ReservationPolicy
         }
 
         // for guests
+        $resolvedToken = $token ?? request()->query('token');
         if ($reservation->type === ReservationType::Normal &&
-            Hash::check($token ?? request()->query('token'), $reservation->token)) {
+            $resolvedToken !== null &&
+            Hash::check($resolvedToken, $reservation->token)) {
             return true;
         }
 
@@ -80,14 +82,16 @@ class ReservationPolicy
             return false;
         }
 
-        $new_type  = ReservationType::tryFrom($updated_reservation['type']);
-        if (!$new_type){
+        $new_type = ReservationType::tryFrom($updated_reservation['type']);
+        if (!$new_type) {
             return false;
         }
         // for guests
+        $resolvedToken = $token ?? request()->query('token');
         if ($new_type === ReservationType::Normal &&
             $old_reservation->type === ReservationType::Normal &&
-            Hash::check($token ?? request()->query('token'), $old_reservation->token)) {
+            $resolvedToken !== null &&
+            Hash::check($resolvedToken, $old_reservation->token)) {
             return true;
         }
 
@@ -109,9 +113,11 @@ class ReservationPolicy
             return false;
         }
 
-        //for guests
+        // for guests
+        $resolvedToken = $token ?? request()->query('token');
         if ($reservation->type === ReservationType::Normal &&
-            Hash::check($token ?? request()->query('token'), $reservation->token)) {
+            $resolvedToken !== null &&
+            Hash::check($resolvedToken, $reservation->token)) {
             return true;
         }
 
@@ -140,7 +146,7 @@ class ReservationPolicy
 
         if (!empty($reservationData['type'])) {
             $typeEnum = ReservationType::tryFrom($reservationData['type']);
-            if (!$typeEnum){
+            if (!$typeEnum) {
                 return false;
             }
             if ($policyClass = $typeEnum->policyClass()) {
