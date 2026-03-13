@@ -22,22 +22,24 @@
             </div>
         @endif
 
-        <div @class([
-        $section->getLayoutStyle(),
-        'grid md:grid-cols-2 items-start gap-6' => $section->getType() === FormSectionEnum::Main || $section->getLayout() === \App\Data\FormSectionLayoutEnum::Grid ,
-        'flex gap-6 items-start' => $section->getLayout() === \App\Data\FormSectionLayoutEnum::Flex,
-    ])>
-            @foreach($section->getFields() as $field)
-                <x-form.inputs.field :field="$field"/>
-            @endforeach
+        <fieldset wire:loading.attr="disabled" class="contents">
+            <div @class([
+                $section->getLayoutStyle(),
+                'grid md:grid-cols-2 items-start gap-6' => $section->getType() === FormSectionEnum::Main || $section->getLayout() === \App\Data\FormSectionLayoutEnum::Grid ,
+                'flex gap-6 items-start' => $section->getLayout() === \App\Data\FormSectionLayoutEnum::Flex,
+            ])>
+                @foreach($section->getFields() as $field)
+                    <x-form.inputs.field :field="$field"/>
+                @endforeach
 
-            @if($section->getType() === FormSectionEnum::Main && $section->getButtonText())
-                <div class="flex items-end h-full">
-                    <flux:button variant="primary" type="submit" class="w-full">
-                        {{ $section->getButtonText() }}
-                    </flux:button>
-                </div>
-            @endif
-        </div>
+                @if($section->getType() === FormSectionEnum::Main && $section->getButtonText())
+                    <div class="flex items-end h-full">
+                        <flux:button variant="primary" type="submit" class="w-full">
+                            {{ $section->getButtonText() }}
+                        </flux:button>
+                    </div>
+                @endif
+            </div>
+        </fieldset>
     </div>
 @endif
