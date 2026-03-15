@@ -15,6 +15,15 @@ fi
 # Remove storage-init directory
 rm -rf /var/www/storage-init
 
+# Generate APP_KEY if missing
+# -----------------------------------------------------------
+# Only generate if empty to avoid breaking encrypted data.
+# -----------------------------------------------------------
+if ! grep -q "^APP_KEY=base64:" .env; then
+  echo "APP_KEY missing, generating..."
+  php artisan key:generate --force
+fi
+
 # Run Laravel migrations
 # -----------------------------------------------------------
 # Ensure the database schema is up to date.
@@ -27,6 +36,8 @@ php artisan migrate --force
 # -----------------------------------------------------------
 php artisan config:cache
 php artisan route:cache
+php artisan view:cache
+php artisan event:cache
 
 # Run the default command
 exec "$@"
