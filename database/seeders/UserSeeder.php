@@ -47,6 +47,10 @@ class UserSeeder extends Seeder
             ->hasAttached(Group::find(1), ['role_id' => 1])
             ->create(self::$admin_user);
 
+        if (config('app.env') === 'production') {
+            return;
+        }
+
         User::factory()
             ->withoutTwoFactor()
             ->has(Reservation::factory()->count(4))

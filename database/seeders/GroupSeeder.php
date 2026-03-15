@@ -18,10 +18,10 @@ class GroupSeeder extends Seeder
     ];
 
     public static array $group_sport_fields = [
-        'Volleyball club'  => ['Volleyball Court'],
-        'Football club'    => ['Soccer Field'],
-        'Tennis club'      => ['Tennis Court 1', 'Tennis Court 2'],
-        'Basketball club'  => ['Main Gym', 'Secondary Gym'],
+        'Volleyball club' => ['Volleyball Court'],
+        'Football club' => ['Soccer Field'],
+        'Tennis club' => ['Tennis Court 1', 'Tennis Court 2'],
+        'Basketball club' => ['Main Gym', 'Secondary Gym'],
     ];
 
     /**
@@ -29,22 +29,23 @@ class GroupSeeder extends Seeder
      */
     public function run(): void
     {
-        // prevent running observer
-        Model::withoutEvents(function () {
-            $system_group = Group::factory()->create(self::$system_group_data);
-            $this->createSystemRoles($system_group);
+        $system_group = Group::factory()->create(self::$system_group_data);
+        $this->createSystemRoles($system_group);
 
-            foreach (self::$group_sport_fields as $group_name => $sport_fields) {
-                $sport_field_ids = SportField::wherein('name', $sport_fields)
-                    ->pluck('id')
-                    ->toArray();
+        if (config('app.env') === 'production') {
+            return;
+        }
 
-                $group = Group::factory()
-                    ->has(Reservation::factory()->count(70)->forSportFields($sport_field_ids))
-                    ->create(['name' => $group_name]);
-                $this->createDefaultRoles($group);
-            }
-        });
+        foreach (self::$group_sport_fields as $group_name => $sport_fields) {
+            $sport_field_ids = SportField::wherein('name', $sport_fields)
+                ->pluck('id')
+                ->toArray();
+
+            $group = Group::factory()
+                ->has(Reservation::factory()->count(70)->forSportFields($sport_field_ids))
+                ->create(['name' => $group_name]);
+            $this->createDefaultRoles($group);
+        }
     }
 
     public function createSystemRoles($system_group): void

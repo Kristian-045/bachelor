@@ -12,6 +12,9 @@ class SportFieldSeeder extends Seeder
      */
     public function run(): void
     {
+        if (config('app.env') === 'production') {
+            return;
+        }
         SportField::factory()->count(8)->create();
     }
 }

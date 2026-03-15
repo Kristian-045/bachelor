@@ -13,6 +13,10 @@ class GuestSeeder extends Seeder
      */
     public function run(): void
     {
+        if (config('app.env') === 'production') {
+            return;
+        }
+
         Guest::factory()
             ->has(Reservation::factory()->count(2))
             ->count(10)->create();
