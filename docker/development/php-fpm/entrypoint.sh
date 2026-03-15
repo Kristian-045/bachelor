@@ -9,10 +9,10 @@ GROUP_ID=${GID:-1000}
 echo "Fixing file permissions with UID=${USER_ID} and GID=${GROUP_ID}..."
 chown -R ${USER_ID}:${GROUP_ID} /var/www || echo "Some files could not be changed"
 
-# Generate APP_KEY if missing
-if ! grep -q '^APP_KEY=' /var/www/.env || [ -z "$(grep '^APP_KEY=' /var/www/.env | cut -d '=' -f2)" ]; then
-    echo "Generating Laravel APP_KEY..."
-    php /var/www/artisan key:generate --ansi
+# Generate APP_KEY if missing or empty
+if [ -z "$(grep -E '^APP_KEY=.+' .env 2>/dev/null)" ]; then
+    echo "APP_KEY is missing — generating..."
+    php artisan key:generate --force
 fi
 
 # Clear configurations to avoid caching issues in development
