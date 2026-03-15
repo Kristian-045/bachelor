@@ -9,6 +9,12 @@ GROUP_ID=${GID:-1000}
 echo "Fixing file permissions with UID=${USER_ID} and GID=${GROUP_ID}..."
 chown -R ${USER_ID}:${GROUP_ID} /var/www || echo "Some files could not be changed"
 
+# Install composer dependencies if vendor/ is missing
+if [ ! -f /var/www/vendor/autoload.php ]; then
+    echo "vendor/ not found, running composer install..."
+    composer install --no-interaction --prefer-dist
+fi
+
 # Generate APP_KEY if missing or empty
 if [ -z "$(grep -E '^APP_KEY=.+' .env 2>/dev/null)" ]; then
     echo "APP_KEY is missing — generating..."
