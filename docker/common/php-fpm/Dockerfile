@@ -130,6 +130,9 @@ ARG XDEBUG_LOG_LEVEL=0
 
 USER root
 
+# Add composer from builder stage
+COPY --from=builder /usr/local/bin/composer /usr/local/bin/composer
+
 # Configure Xdebug if enabled
 RUN if [ "${XDEBUG_ENABLED}" = "true" ]; then \
     pecl install xdebug && \
