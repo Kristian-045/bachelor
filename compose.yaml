@@ -1,0 +1,39 @@
+services:
+
+  app:
+    build:
+      context: .
+      args:
+        APP_ENV: ${APP_ENV:-production}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    env_file: .env
+    environment:
+      PHP_MEMORY_LIMIT: 512M
+    depends_on:
+      - mysql
+      - redis
+    volumes:
+      - storage:/var/www/html/storage/app/public
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  storage:
+
