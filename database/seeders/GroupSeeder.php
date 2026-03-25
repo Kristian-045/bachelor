@@ -7,7 +7,6 @@ use App\Models\Permission;
 use App\Models\Reservation;
 use App\Models\SportField;
 use App\Services\RoleService;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 
 class GroupSeeder extends Seeder
