@@ -70,6 +70,7 @@ class SportFieldService extends BaseService
         return self::tryAction(
             function () use ($sportField) {
                 $sportField->delete();
+                ImageService::deleteImage($sportField);
                 $this->forget('sport_field.all');
             },
             __('toast.sport_field_deleted_successfully'),
