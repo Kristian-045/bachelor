@@ -140,7 +140,7 @@ class ReservationService extends BaseService
                 return $reservation;
             },
             __('toast.reservation_updated_successfully'),
-            __('toast.failed_to_updated_reservation')
+            __('toast.failed_to_update_reservation')
         );
     }
 

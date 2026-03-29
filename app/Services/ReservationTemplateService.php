@@ -55,7 +55,7 @@ class ReservationTemplateService extends BaseService
                 return $template;
             },
             __('toast.reservation_template_updated_successfully'),
-            __('toast.failed_to_updated_reservation_template')
+            __('toast.failed_to_update_reservation_template')
         );
     }
 
