@@ -29,49 +29,76 @@ class UserSeeder extends Seeder
         'email' => null,
     ];
 
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        self::$personal['email'] = config('project.personal_mail');
-        User::factory()
-            ->withoutTwoFactor()
-            ->has(Reservation::factory()->count(4))
-            ->hasAttached(Group::find(1), ['role_id' => 1])
-            ->create(self::$personal);
+        $groups = Group::with('roles')->get();
+        $group1 = $groups->firstWhere('id', 1);
+        $group3 = $groups->firstWhere('id', 3);
 
-        User::factory()
-            ->withoutTwoFactor()
-            ->has(Reservation::factory()->count(4))
-            ->hasAttached(Group::find(1), ['role_id' => 1])
-            ->create(self::$admin_user);
+        self::$personal['email'] = config('project.personal_mail');
+        $this->createUserWithReservations(self::$personal, $group1, 1, 4);
+        $this->createUserWithReservations(self::$admin_user, $group1, 1, 4);
 
         if (config('app.env') === 'production') {
             return;
         }
 
-        User::factory()
-            ->withoutTwoFactor()
-            ->has(Reservation::factory()->count(4))
-            ->hasAttached(Group::find(1), ['role_id' => 2])
-            ->create(self::$manager);
+        $this->createUserWithReservations(self::$manager, $group1, 2, 4);
+        $this->createUserWithReservations(self::$user, $group3, $group3->roles->first()?->id ?? 1, 4);
 
-        User::factory()
-            ->withoutTwoFactor()
-            ->has(Reservation::factory()->count(4))
-            ->hasAttached(Group::find(3), ['role_id' => Group::find(3)->roles->first()->id])
-            ->create(self::$user);
+        $users = User::factory()->withoutTwoFactor()->count(10)->create();
 
-        User::factory()
+        $allReservations = [];
+        $groupUserPivot = [];
+        $now = now()->format('Y-m-d H:i:s');
+
+        foreach ($users as $user) {
+            // Generate 1 reservation per user
+            $reservation = Reservation::factory()->make([
+                'reserver_id' => $user->id,
+                'reserver_type' => User::class,
+            ]);
+
+            $allReservations[] = array_merge($reservation->getAttributes(), [
+                'start_time' => $reservation->start_time->format('Y-m-d H:i:s'),
+                'end_time' => $reservation->end_time->format('Y-m-d H:i:s'),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            // Pick a random group and role
+            $group = $groups->random();
+            $groupUserPivot[] = [
+                'user_id' => $user->id,
+                'group_id' => $group->id,
+                'role_id' => $group->roles->random()->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        Reservation::insert($allReservations);
+        \DB::table('group_user')->insert($groupUserPivot);
+    }
+
+    private function createUserWithReservations(array $userData, ?Group $group, int $roleId, int $resCount): void
+    {
+        $user = User::factory()
             ->withoutTwoFactor()
-            ->has(Reservation::factory()->count(1))
-            ->count(10)
-            ->create()
-            ->each(function ($user) {
-                $group = Group::inRandomOrder()->with('roles')->first();
-                $roleId = $group->roles->random()->id;
-                $user->groups()->attach($group->id, ['role_id' => $roleId]);
-            });
+            ->when($group, fn($f) => $f->hasAttached($group, ['role_id' => $roleId]))
+            ->create($userData);
+
+        $now = now()->format('Y-m-d H:i:s');
+        $reservations = Reservation::factory()->count($resCount)->make([
+            'reserver_id' => $user->id,
+            'reserver_type' => User::class,
+        ])->map(fn($r) => array_merge($r->getAttributes(), [
+            'start_time' => $r->start_time->format('Y-m-d H:i:s'),
+            'end_time' => $r->end_time->format('Y-m-d H:i:s'),
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]))->toArray();
+
+        Reservation::insert($reservations);
     }
 }

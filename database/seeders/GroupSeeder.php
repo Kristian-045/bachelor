@@ -32,34 +32,25 @@ class GroupSeeder extends Seeder
             return;
         }
 
+        $now = now()->format('Y-m-d H:i:s');
+
         foreach (self::$group_sport_fields as $group_name => $sport_fields) {
-            $sport_field_ids = SportField::wherein('name', $sport_fields)
-                ->pluck('id')
-                ->toArray();
+            $sport_field_ids = SportField::whereIn('name', $sport_fields)->pluck('id')->toArray();
 
             $group = Group::factory()->create(['name' => $group_name]);
+            $this->createDefaultRoles($group);
 
-            $reservations = Reservation::factory()
-                ->count(70)
-                ->forSportFields($sport_field_ids)
-                ->make([
-                    'reserver_id' => $group->id,
-                    'reserver_type' => Group::class,
-                ])
-                ->map(function ($r) {
-                    $data = $r->getAttributes();
-                    // Explicitly format dates to avoid ISO 8601 serialization in bulk insert
-                    $data['start_time'] = $r->start_time->format('Y-m-d H:i:s');
-                    $data['end_time'] = $r->end_time->format('Y-m-d H:i:s');
-                    $data['created_at'] = now()->format('Y-m-d H:i:s');
-                    $data['updated_at'] = now()->format('Y-m-d H:i:s');
-                    return $data;
-                })
-                ->toArray();
+            $reservations = Reservation::factory()->count(70)->forSportFields($sport_field_ids)->make([
+                'reserver_id' => $group->id,
+                'reserver_type' => Group::class,
+            ])->map(fn($r) => array_merge($r->getAttributes(), [
+                'start_time' => $r->start_time->format('Y-m-d H:i:s'),
+                'end_time' => $r->end_time->format('Y-m-d H:i:s'),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]))->toArray();
 
             Reservation::insert($reservations);
-
-            $this->createDefaultRoles($group);
         }
     }
 
