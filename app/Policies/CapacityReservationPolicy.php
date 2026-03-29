@@ -70,12 +70,23 @@ class CapacityReservationPolicy
         }
 
         // Extract reserver_type and reserver_id depending on input
-        $reserverType = is_array($reservation) ? ($reservation['reserver_type'] ?? null) : $reservation->reserver_type;
-        $reserverId = is_array($reservation) ? ($reservation['reserver_id'] ?? null) : $reservation->reserver_id;
+        $reserverType = null;
+        $reserverId = null;
+
+        if (is_array($reservation)) {
+            $reserverType = $reservation['reserver_type'] ?? null;
+            $reserverId = $reservation['reserver_id'] ?? null;
+        } elseif ($reservation instanceof BaseReservation) {
+            $reserverType = $reservation->reserver_type;
+            $reserverId = $reservation->reserver_id;
+        } elseif ($reservation instanceof CapacityReservation) {
+            $parent = $reservation->reservation ?? $reservation->reservationTemplate;
+            $reserverType = $parent?->reserver_type;
+            $reserverId = $parent?->reserver_id;
+        }
 
         if ($reserverType === Group::class && $reserverId) {
-            // Only load Group if needed
-            $group = $reservation instanceof BaseReservation ? $reservation->reserver : Group::find($reserverId);
+            $group = Group::find($reserverId);
 
             if ($group && $user->canPerform('manage', 'capacity_reservation', $group)) {
                 return true;

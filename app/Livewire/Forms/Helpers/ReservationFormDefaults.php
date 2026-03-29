@@ -56,6 +56,6 @@ class ReservationFormDefaults
             $form->end_time ??= $options['times'][2]['id'];
         }
 
-        $form->sport_field_id ??= $options['sport_field_id'][0] ?? null;
+        $form->sport_field_id ??= $options['sport_fields'][0]?->id ?? null;
     }
 }
