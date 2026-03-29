@@ -100,7 +100,7 @@ class ReservationGeneratorService
 
                 $totalGenerated += count($valid);
 
-                $validStartTimes = collect($valid)->pluck('start_time')->map(fn($t) => $t->toDateTimeString())->toArray();
+                $validStartTimes = array_column($valid, 'start_time');
                 $reservation_ids = Reservation::where('template_id', $template->id)
                     ->whereIn('start_time', $validStartTimes)
                     ->pluck('id')
