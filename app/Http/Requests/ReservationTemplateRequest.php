@@ -17,7 +17,7 @@ class ReservationTemplateRequest extends FormRequest
         return [
             //template data
             'title' => ['nullable', 'string', 'max:50'],
-            'from_date' => ['nullable', 'date', 'after_or_equal:' . date('d.m.Y')],
+            'from_date' => ['nullable', 'date', 'after_or_equal:today'],
             'until_date' => ['nullable', 'date', 'after_or_equal:from_date'],
             'days_of_week' => ['required', 'array', 'min:1'],
             'days_of_week.*' => ['integer', 'between:0,6'],
