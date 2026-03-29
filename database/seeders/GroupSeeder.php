@@ -23,9 +23,6 @@ class GroupSeeder extends Seeder
         'Basketball club' => ['Main Gym', 'Secondary Gym'],
     ];
 
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $system_group = Group::factory()->create(self::$system_group_data);
@@ -40,9 +37,28 @@ class GroupSeeder extends Seeder
                 ->pluck('id')
                 ->toArray();
 
-            $group = Group::factory()
-                ->has(Reservation::factory()->count(70)->forSportFields($sport_field_ids))
-                ->create(['name' => $group_name]);
+            $group = Group::factory()->create(['name' => $group_name]);
+
+            $reservations = Reservation::factory()
+                ->count(70)
+                ->forSportFields($sport_field_ids)
+                ->make([
+                    'reserver_id' => $group->id,
+                    'reserver_type' => Group::class,
+                ])
+                ->map(function ($r) {
+                    $data = $r->getAttributes();
+                    // Explicitly format dates to avoid ISO 8601 serialization in bulk insert
+                    $data['start_time'] = $r->start_time->format('Y-m-d H:i:s');
+                    $data['end_time'] = $r->end_time->format('Y-m-d H:i:s');
+                    $data['created_at'] = now()->format('Y-m-d H:i:s');
+                    $data['updated_at'] = now()->format('Y-m-d H:i:s');
+                    return $data;
+                })
+                ->toArray();
+
+            Reservation::insert($reservations);
+
             $this->createDefaultRoles($group);
         }
     }

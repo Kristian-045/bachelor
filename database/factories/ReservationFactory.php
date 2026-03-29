@@ -18,6 +18,7 @@ class ReservationFactory extends Factory
 {
     protected static array $lastEndTimes = [];
     protected static array $sportFieldIds = [];
+    protected static array $sportFieldsCache = [];
     protected static int $sportFieldId;
 
     /**
@@ -34,12 +35,21 @@ class ReservationFactory extends Factory
         $start = $this->getStartTime(self::$sportFieldId);
         $end = $start->copy()->addMinutes($this->faker->randomElement([60, 90, 120]));
 
+        // Ensure end_time doesn't exceed closing time
+        $sportField = self::$sportFieldsCache[self::$sportFieldId];
+        $close_hour = $sportField->opening_hours[$start->dayOfWeek]['close'];
+        $close_date_time = $start->copy()->setTimeFromTimeString($close_hour);
+
+        if ($end->gt($close_date_time)) {
+            $end = $close_date_time->copy();
+        }
+
         self::$lastEndTimes[self::$sportFieldId] = $end;
 
         return [
             'sport_field_id' => self::$sportFieldId,
             'reserver_type' => User::class,
-            'reserver_id' => User::factory(),
+            'reserver_id' => fn() => User::factory(),
             'type' => ReservationType::Normal,
             'status' => ReservationStatus::Confirmed,
             'start_time' => $start,
@@ -50,7 +60,10 @@ class ReservationFactory extends Factory
 
     private function getStartTime($sportFieldId): Carbon
     {
-        $sportField = SportField::findOrFail($sportFieldId);
+        if (!isset(self::$sportFieldsCache[$sportFieldId])) {
+            self::$sportFieldsCache[$sportFieldId] = SportField::findOrFail($sportFieldId);
+        }
+        $sportField = self::$sportFieldsCache[$sportFieldId];
 
         $start = self::$lastEndTimes[$sportFieldId] ??
             Carbon::now()->subDays(7)
@@ -59,12 +72,23 @@ class ReservationFactory extends Factory
         $start = $start->addMinutes(30 * $this->faker->numberBetween(0, 10));
 
         // get opening hours of facility
-        $close_hour = $sportField->opening_hours[$start->dayOfWeek]['close'];
+        $dayOfWeek = $start->dayOfWeek;
+        $open_hour = $sportField->opening_hours[$dayOfWeek]['open'];
+        $close_hour = $sportField->opening_hours[$dayOfWeek]['close'];
+
+        $open_date_time = $start->copy()->setTimeFromTimeString($open_hour);
         $close_date_time = $start->copy()->setTimeFromTimeString($close_hour);
 
+        // If it's before opening, set to opening
+        if ($start->lt($open_date_time)) {
+            $start->setTimeFromTimeString($open_hour);
+        }
+
+        // If it's close to closing (less than 90 mins left) or after closing, move to next day
         if ($start->diffInMinutes($close_date_time, false) < 90) {
-            $open_hour = $sportField->opening_hours[$start->addDay()->dayOfWeek]['open'];
-            $start = $start->setTimeFromTimeString($open_hour);
+            $nextDay = $start->copy()->addDay();
+            $next_open_hour = $sportField->opening_hours[$nextDay->dayOfWeek]['open'];
+            $start = $nextDay->setTimeFromTimeString($next_open_hour);
         }
 
         return $start;
