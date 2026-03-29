@@ -27,11 +27,11 @@ new class extends Component {
             $opening_hour = $calendar_end_time;
             $close_hour = $calendar_end_time;
         } else {
-            $opening_hour = Carbon::parse($sport_field->opening_hours[$this->day_index]['open'])
-                    ->secondsSinceMidnight() / 3600;
+            $open = Carbon::parse($sport_field->opening_hours[$this->day_index]['open']);
+            $opening_hour = $open->hour + ($open->minute / 60);
 
-            $close_hour = Carbon::parse($sport_field->opening_hours[$this->day_index]['close'])
-                    ->secondsSinceMidnight() / 3600;
+            $close = Carbon::parse($sport_field->opening_hours[$this->day_index]['close']);
+            $close_hour = $close->hour + ($close->minute / 60);
         }
 
         $this->start_time_pixels = max(0, $opening_hour - $calendar_start_time) * $hour_slot_height + $top_bar_offset;
