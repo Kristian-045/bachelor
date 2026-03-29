@@ -32,8 +32,11 @@ class GroupUserService extends BaseService
             ->toArray();
         return self::tryAction(
             static function () use ($group, $users) {
-                $group->users()->syncWithoutDetaching($users);
-                event(new GroupMembersAdded($group, $users));
+                $results = $group->users()->syncWithoutDetaching($users);
+                if (!empty($results['attached'])) {
+                    $attachedUsers = collect($users)->only($results['attached'])->toArray();
+                    event(new GroupMembersAdded($group, $attachedUsers));
+                }
             },
             __('toast.users_added_to_group'),
             __('toast.failed_to_attach_users')
