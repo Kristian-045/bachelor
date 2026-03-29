@@ -18,7 +18,7 @@ new class extends Component {
         if ($sport_field === null) return;
 
         $this->day_index = DayOfWeekEnum::fromShortLabel($day_name)->value;
-        $hour_slot_heigh = config('reservation.hour_slot_heigh');
+        $hour_slot_height = config('reservation.hour_slot_height');
         $top_bar_offset = config('reservation.calendar_top_bar_offset');
         $calendar_start_time = config('reservation.start_time_hour');
         $calendar_end_time = config('reservation.end_time_hour');
@@ -34,8 +34,8 @@ new class extends Component {
                     ->secondsSinceMidnight() / 3600;
         }
 
-        $this->start_time_pixels = max(0, $opening_hour - $calendar_start_time) * $hour_slot_heigh + $top_bar_offset;
-        $this->end_time_pixels = max(0, $calendar_end_time - $close_hour) * $hour_slot_heigh;
+        $this->start_time_pixels = max(0, $opening_hour - $calendar_start_time) * $hour_slot_height + $top_bar_offset;
+        $this->end_time_pixels = max(0, $calendar_end_time - $close_hour) * $hour_slot_height;
 
     }
 

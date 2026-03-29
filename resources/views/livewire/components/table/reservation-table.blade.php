@@ -70,7 +70,7 @@ new class extends Component {
 
         @scope('cell_sport_field_name',$reservation)
         <flux:link
-            :href="route('group.view',$reservation->sport_field_id)">{{$reservation->sport_field_name}}</flux:link>
+            :href="route('sport-field.view',$reservation->sport_field_id)">{{$reservation->sport_field_name}}</flux:link>
         @endscope
 
         @scope('actions', $reservation)
