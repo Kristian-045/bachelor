@@ -35,11 +35,17 @@ class UserSeeder extends Seeder
         $group1 = $groups->firstWhere('id', 1);
         $group3 = $groups->firstWhere('id', 3);
 
-        self::$personal['email'] = config('project.personal_mail');
-        $this->createUserWithReservations(self::$personal, $group1, 1, 4);
-        $this->createUserWithReservations(self::$admin_user, $group1, 1, 4);
+        $isProduction = config('app.env') === 'production';
+        $baseResCount = $isProduction ? 0 : 4;
 
-        if (config('app.env') === 'production') {
+        self::$personal['email'] = config('project.personal_mail');
+        if (self::$personal['email']) {
+            $this->createUserWithReservations(self::$personal, $group1, 1, $baseResCount);
+        }
+
+        $this->createUserWithReservations(self::$admin_user, $group1, 1, $baseResCount);
+
+        if ($isProduction) {
             return;
         }
 
@@ -87,6 +93,10 @@ class UserSeeder extends Seeder
             ->withoutTwoFactor()
             ->when($group, fn($f) => $f->hasAttached($group, ['role_id' => $roleId]))
             ->create($userData);
+
+        if ($resCount <= 0) {
+            return;
+        }
 
         $now = now()->format('Y-m-d H:i:s');
         $reservations = Reservation::factory()->count($resCount)->make([
