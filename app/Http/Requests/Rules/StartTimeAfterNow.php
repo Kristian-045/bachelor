@@ -26,7 +26,7 @@ class StartTimeAfterNow implements DataAwareRule, ValidationRule
             return;
         }
 
-        $date = Carbon::parse($this->date . $this->startTime);
+        $date = Carbon::parse($this->date . ' ' . $this->startTime);
 
         if ($date->isPast()) {
             $fail(__('validation.start_time_after_now'));
