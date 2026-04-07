@@ -39,27 +39,6 @@ class User extends Authenticatable
         ];
     }
 
-    public function can($abilities, $arguments = []): bool
-    {
-        if (!is_string($abilities)) {
-            return false;
-        }
-
-        $global_permissions = $this->getGlobalPermissions();
-        if ($global_permissions->contains($abilities)) {
-            return true;
-        }
-
-        if ($arguments instanceof Group) {
-            $group_permissions = $this->getGroupPermission($arguments);
-            if ($group_permissions?->contains($abilities)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     public function initials(): string
     {
         return Str::of($this->name)

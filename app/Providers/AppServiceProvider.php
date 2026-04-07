@@ -13,8 +13,11 @@ use App\Services\ReservationTemplateService;
 use App\Services\RoleService;
 use App\Services\SettingService;
 use App\Services\SportFieldService;
+use App\Models\Group;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Blaze\Blaze;
@@ -46,7 +49,6 @@ class AppServiceProvider extends ServiceProvider
         RoleService::class => RoleService::class,
         SettingService::class => SettingService::class,
         SportFieldService::class => SportFieldService::class,
-
     ];
 
     /**
@@ -54,6 +56,24 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::before(function (User $user, string $ability, $arguments) {
+            // Priority 1: Check Global database permissions
+            if ($user->getGlobalPermissions()->contains($ability)) {
+                return true;
+            }
+
+            // Priority 2: Check Group-specific database permissions
+            $group = $arguments[0] ?? null;
+            if ($group instanceof Group) {
+                if ($user->getGroupPermission($group)?->contains($ability)) {
+                    return true;
+                }
+            }
+
+            // Priority 3: Fallback (return null to check Policies)
+            return null;
+        });
+
         Blaze::optimize()
             //components
             ->in(resource_path('views/components/calendar'))
