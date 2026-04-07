@@ -21,8 +21,14 @@ class ReservationTemplateRequest extends FormRequest
             'until_date' => ['nullable', 'date', 'after_or_equal:from_date'],
             'days_of_week' => ['required', 'array', 'min:1'],
             'days_of_week.*' => ['integer', 'between:0,6'],
-            //base data
-            'reserver_id' => ['required_with:reserver_type', 'integer'],
+            'reserver_id' => [
+                'required_with:reserver_type',
+                'integer',
+                Rule::when(
+                    in_array($this->reserver_type, [User::class, Group::class, Guest::class]),
+                    Rule::exists($this->reserver_type, 'id')
+                ),
+            ],
             'reserver_type' => ['required', 'string', Rule::in([
                 User::class,
                 Group::class,

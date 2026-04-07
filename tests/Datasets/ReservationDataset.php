@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Carbon\Carbon;
 
 dataset('reservation required fields', [
@@ -23,5 +24,9 @@ dataset('reservation invalid values', [
     ]],
     'invalid type' => [fn() => [
         'type' => 'invalid type',
+    ]],
+    'reserver does not exist' => [fn() => [
+        'reserver_id' => 999999,
+        'reserver_type' => User::class,
     ]],
 ]);

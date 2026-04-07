@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Carbon\Carbon;
 
 dataset('reservation template required fields', [
@@ -28,6 +29,10 @@ dataset('reservation template invalid values', [
     ]],
     'days_of_week out of range' => [fn() => [
         'days_of_week' => [7],
+    ]],
+    'reserver does not exist' => [fn() => [
+        'reserver_id' => 999999,
+        'reserver_type' => User::class,
     ]],
     'sport field does not exist' => [fn() => [
         'sport_field_id' => 99999,

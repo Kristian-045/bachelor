@@ -26,7 +26,14 @@ class ReservationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reserver_id' => ['required_with:reserver_type', 'integer'],
+            'reserver_id' => [
+                'required_with:reserver_type',
+                'integer',
+                Rule::when(
+                    in_array($this->reserver_type, [User::class, Group::class, Guest::class]),
+                    Rule::exists($this->reserver_type, 'id')
+                ),
+            ],
             'reserver_type' => ['required', 'string', Rule::in([
                 User::class,
                 Group::class,
