@@ -34,8 +34,8 @@ class ReservationFormDefaults
                 $reservation_arr['end_time'] = $reservation->end_time->format('H:i');
             } else {
                 //template
-                $reservation_arr['from_date'] = $reservation->from_date->format('Y-m-d');
-                $reservation_arr['until_date'] = $reservation->until_date->format('Y-m-d');
+                $reservation_arr['from_date'] = $reservation->from_date?->format('Y-m-d');
+                $reservation_arr['until_date'] = $reservation->until_date?->format('Y-m-d');
             }
 
             $reservation_arr['type_data'] =
