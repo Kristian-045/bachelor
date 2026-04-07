@@ -37,6 +37,8 @@ new class extends Component {
         $this->referer = request()->headers->get('referer');
 
         $this->reservation_data->setDefaults($this->options, $reservation_template, $default_values);
+        
+        $this->initReserver($this->reservation_data);
     }
 
     public function fields(): array

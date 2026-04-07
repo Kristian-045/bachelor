@@ -37,6 +37,8 @@ new class extends Component {
         $this->initSharedOptions();
 
         $this->reservation_data->setDefaults($this->options, $reservation, $default_values);
+
+        $this->initReserver($this->reservation_data);
     }
 
     public function fields(): array

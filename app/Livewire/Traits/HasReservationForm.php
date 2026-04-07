@@ -86,7 +86,12 @@ trait HasReservationForm
         $this->setTimeOptions();
         $this->setReserverOptions();
         $this->setSportFieldOptions();
-        $this->setReservationType();
+        $this->setReservationTypes();
+    }
+
+    protected function initReserver($form): void
+    {
+        $this->reserver = $form->reserver_id.':'.$form->reserver_type;
     }
 
     protected function setTimeOptions(): void
@@ -110,7 +115,7 @@ trait HasReservationForm
         $this->options['sport_fields'] = $fields;
     }
 
-    protected function setReservationType(): void
+    protected function setReservationTypes(): void
     {
         $service = app(ReservationService::class);
         $this->options['types'] = $service->allowedTypesForSelect();
