@@ -80,6 +80,7 @@ class CapacityReservationPolicy
             $reserverType = $reservation->reserver_type;
             $reserverId = $reservation->reserver_id;
         } elseif ($reservation instanceof CapacityReservation) {
+            $reservation->loadMissing(['reservation','reservationTemplate']);
             $parent = $reservation->reservation ?? $reservation->reservationTemplate;
             $reserverType = $parent?->reserver_type;
             $reserverId = $parent?->reserver_id;
