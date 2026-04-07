@@ -20,7 +20,7 @@ class ReservationTemplateRequest extends FormRequest
             'from_date' => ['nullable', 'date', 'after_or_equal:today'],
             'until_date' => ['nullable', 'date', 'after_or_equal:from_date'],
             'days_of_week' => ['required', 'array', 'min:1'],
-            'days_of_week.*' => ['integer', 'between:0,6'],
+            'days_of_week.*' => ['integer', 'between:0,6', 'distinct'],
             'reserver_id' => [
                 'required_with:reserver_type',
                 'integer',
