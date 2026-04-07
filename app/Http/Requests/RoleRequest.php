@@ -15,7 +15,7 @@ class RoleRequest extends FormRequest
             'description' => 'nullable|string|max:1000',
             'default' => 'boolean',
             'permission_ids' => 'array',
-            'permission_ids.*' => 'exists:permissions,id',
+            'permission_ids.*' => 'exists:permissions,id|distinct',
         ];
     }
 
