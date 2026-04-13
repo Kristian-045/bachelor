@@ -18,6 +18,7 @@
             type="file"
             :label="$field->getLabel()"
             :required="$field->isRequired()"
+            :readonly="$field->isReadonly()"
             :class="$field->getStyle()"
         />
     @elseif($field->component() === 'flux:switch')
@@ -25,13 +26,19 @@
             @if($field->isWithLabel())
                 <flux:label class="pb-2">{{$field->getLabel()}}</flux:label>
             @endif
-            <flux:switch wire:model="{{$field->getName()}}"/>
+            <flux:switch
+                wire:model="{{$field->getName()}}"
+                :required="$field->isRequired()"
+                :readonly="$field->isReadonly()"
+            />
         </flux:field>
     @elseif($field->component() === 'flux:textarea')
         <flux:textarea
             wire:model="{{ $field->getName() }}"
             :label="$field->getLabel()"
             :placeholder="$field->getPlaceholder()"
+            :required="$field->isRequired()"
+            :readonly="$field->isReadonly()"
             :class="$field->getStyle()"
         />
     @elseif($field->component() === 'mary-select')
@@ -54,6 +61,8 @@
                     :option-value="$field->getOptionValue()"
                     :option-label="$field->getOptionLabel()"
                     :icon="$field->getIcon()"
+                    :required="$field->isRequired()"
+                    :readonly="$field->isReadonly()"
                 />
             </div>
             @foreach($field->getAllConditionalFields() as $expectedValue => $childFields)

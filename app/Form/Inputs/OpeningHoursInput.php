@@ -7,7 +7,7 @@ use App\Services\TimeService;
 
 class OpeningHoursInput extends BaseInput
 {
-    private ?int $day_index;
+    private ?int $day_index = null;
 
     public function dayIndex(int $day_index): static
     {
@@ -15,7 +15,7 @@ class OpeningHoursInput extends BaseInput
         return $this;
     }
 
-    public function getDayIndex(): int
+    public function getDayIndex(): ?int
     {
         return $this->day_index;
     }
@@ -29,14 +29,14 @@ class OpeningHoursInput extends BaseInput
     public function getStartTimeInput(){
         return Select::make($this->name.'.open')
             ->options(TimeService::getTimeOptions())
-            ->option_label('id')
+            ->optionLabel('id')
             ->withoutLabel();
     }
 
     public function getEndTimeInput(){
         return Select::make($this->name.'.close')
             ->options(TimeService::getTimeOptions())
-            ->option_label('id')
+            ->optionLabel('id')
             ->withoutLabel();
     }
 

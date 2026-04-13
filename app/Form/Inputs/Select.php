@@ -3,14 +3,13 @@
 namespace App\Form\Inputs;
 
 use Illuminate\Support\Collection;
-use function PHPUnit\Framework\isInstanceOf;
 
 class Select extends BaseInput
 {
     private string $icon = '';
     private array|Collection $options = [];
-    private ?string $option_value = null;
-    private ?string $option_label = null;
+    private ?string $optionValue = null;
+    private ?string $optionLabel = null;
 
     private array $conditional_fields = [];
 
@@ -41,26 +40,26 @@ class Select extends BaseInput
         return $this->options;
     }
 
-    public function option_value($option_value = null): self
+    public function optionValue($optionValue = null): self
     {
-        $this->option_value = $option_value;
+        $this->optionValue = $optionValue;
         return $this;
     }
 
     public function getOptionValue(): ?string
     {
-        return $this->option_value ?? 'id';
+        return $this->optionValue ?? 'id';
     }
 
-    public function option_label($option_label = null): self
+    public function optionLabel($optionLabel = null): self
     {
-        $this->option_label = $option_label;
+        $this->optionLabel = $optionLabel;
         return $this;
     }
 
     public function getOptionLabel(): ?string
     {
-        return $this->option_label ?? 'name';
+        return $this->optionLabel ?? 'name';
     }
 
     public function conditionalFields(string $value, array $fields): self

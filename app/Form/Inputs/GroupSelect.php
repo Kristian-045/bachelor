@@ -2,13 +2,15 @@
 
 namespace App\Form\Inputs;
 
+use Illuminate\Support\Collection;
+
 class GroupSelect extends BaseInput
 {
-    protected array $options = [];
+    protected array|Collection $options = [];
     protected string $optionValue = 'value';
     protected string $optionLabel = 'label';
 
-    public function options(array $options): self
+    public function options(array|Collection $options): self
     {
         $this->options = $options;
         return $this;
@@ -26,7 +28,7 @@ class GroupSelect extends BaseInput
         return $this;
     }
 
-    public function getOptions(): array
+    public function getOptions(): array|Collection
     {
         return $this->options;
     }

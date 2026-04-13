@@ -48,10 +48,10 @@ trait HasReservationForm
             FormSection::make([
                 Select::make('reservation_data.start_time', __('Start time'))
                     ->options($this->options['times'])
-                    ->option_label('id'),
+                    ->optionLabel('id'),
                 Select::make('reservation_data.end_time', __('End time'))
                     ->options($this->options['times'])
-                    ->option_label('id'),
+                    ->optionLabel('id'),
             ])->layout(FormSectionLayoutEnum::Flex),
 
             // Sport field selection
@@ -61,8 +61,8 @@ trait HasReservationForm
             // Reservation type with conditional fields
             Select::make('reservation_data.type', __('Reservation type'))
                 ->options($this->options['types'])
-                ->option_label('label')
-                ->option_value('value')
+                ->optionLabel('label')
+                ->optionValue('value')
                 ->conditionalFields(ReservationType::Unavailability->name, [
                     TextInput::make('reservation_data.type_data.reason', __('Reason')),
                 ])

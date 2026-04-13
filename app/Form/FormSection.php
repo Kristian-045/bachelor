@@ -8,10 +8,10 @@ use App\Data\FormSectionLayoutEnum;
 class FormSection
 {
     protected ?string $heading = null;
-    protected ?string $style;
+    protected ?string $style = null;
     protected mixed $visible = true;
     protected ?string $button_text = null;
-    protected ?string $layout_style;
+    protected ?string $layout_style = null;
     protected array $fields = [];
     protected FormSectionEnum $type;
     protected FormSectionLayoutEnum $layout = FormSectionLayoutEnum::Grid;
