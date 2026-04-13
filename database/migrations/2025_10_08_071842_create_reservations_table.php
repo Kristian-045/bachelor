@@ -16,10 +16,10 @@ return new class extends Migration {
                 ->constrained('reservation_templates')->nullOnDelete();
             $table->foreignId('sport_field_id')->constrained()->cascadeOnDelete();
             $table->morphs('reserver');
-            $table->string('type');
-            $table->dateTime('start_time');
-            $table->dateTime('end_time');
-            $table->string('status');
+            $table->string('type')->index();
+            $table->dateTime('start_time')->index();
+            $table->dateTime('end_time')->index();
+            $table->string('status')->index();
             $table->decimal('total_cost', 8, 2)->default(0);
             $table->string('token', 100)->unique()->nullable();
             $table->timestamps();

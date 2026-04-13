@@ -16,9 +16,11 @@ return new class extends Migration
             $table->foreignId('group_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
-            $table->boolean('default')->default(false);
+            $table->boolean('default')->default(false)->index();
 
             $table->timestamps();
+
+            $table->unique(['group_id', 'name']);
         });
     }
 

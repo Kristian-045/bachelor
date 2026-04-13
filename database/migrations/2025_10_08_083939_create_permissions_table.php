@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('scope');
             $table->text('description')->nullable();
             $table->timestamps();
+
+            $table->index(['action', 'model', 'scope']);
         });
     }
 
