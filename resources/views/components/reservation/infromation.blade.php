@@ -5,8 +5,8 @@
 </div>
 
 <div>
-    <flux:heading size="sm" class="opacity-75">{{ __('Reservation type') }}</flux:heading>
-    <p class="text-base font-medium">{{ __('reservation_'.$reservation->type->value) }}</p>
+    <flux:heading size="sm" class="opacity-75">{{ __('Sport field') }}</flux:heading>
+    <p class="text-base font-medium">{{ $reservation->sportField->name}}</p>
 </div>
 
 <div>
@@ -19,6 +19,11 @@
     <p class="text-base font-medium">
         {{ $reservation->startTimeOnly }} - {{ $reservation->endTimeOnly }}
     </p>
+</div>
+
+<div>
+    <flux:heading size="sm" class="opacity-75">{{ __('Reservation type') }}</flux:heading>
+    <p class="text-base font-medium">{{ __('reservation_'.$reservation->type->value) }}</p>
 </div>
 
 {{-- Expansion attributes (Capacity/Unavailability) --}}
