@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Reservation extends BaseReservation
@@ -20,6 +21,7 @@ class Reservation extends BaseReservation
             'end_time' => 'datetime',
             'status' => ReservationStatus::class,
             'token' => 'hashed',
+            'total_cost' => 'decimal:2',
         ]);
     }
 
@@ -37,6 +39,11 @@ class Reservation extends BaseReservation
             'id',                         // local key on reservations
             'id'                    // local key on capacity_reservations
         );
+    }
+
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(ReservationTemplate::class, 'template_id');
     }
 
     protected function date(): Attribute

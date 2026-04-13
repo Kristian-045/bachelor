@@ -49,6 +49,11 @@ class Group extends Model
         return $this->hasMany(GroupUser::class);
     }
 
+    public function creator(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     #[Scope]
     protected function visibleToUser(Builder $query): void
     {
