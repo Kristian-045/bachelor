@@ -4,14 +4,30 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Validators\ValidatePermissionScope;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class RoleRequest extends FormRequest
 {
+    protected ?int $roleId = null;
+
+    public function setRoleId(?int $id): self
+    {
+        $this->roleId = $id;
+        return $this;
+    }
+
     public function rules(): array
     {
         return [
             'group_id' => 'required|exists:groups,id',
-            'name' => 'required|string|max:255',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('roles', 'name')
+                    ->where('group_id', $this->group_id)
+                    ->ignore($this->roleId ?? $this->route('role'))
+            ],
             'description' => 'nullable|string|max:1000',
             'default' => 'boolean',
             'permission_ids' => 'array',

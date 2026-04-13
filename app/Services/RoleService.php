@@ -44,7 +44,7 @@ class RoleService extends BaseService
 
     public function update(Role $role, array $data): ActionResult
     {
-        $request = new RoleRequest();
+        $request = (new RoleRequest())->setRoleId($role->id);
         $data = self::validateWithRequest($data, $request);
         $permission_ids = $data['permission_ids'];
 
@@ -110,13 +110,14 @@ class RoleService extends BaseService
         ];
 
         foreach ($default_roles as $role_data) {
-            $role = $group->roles()->create([
+            $role = $group->roles()->firstOrCreate([
                 'name' => $role_data['name'],
+            ], [
                 'default' => $role_data['default'],
             ]);
-            $role->permissions()->attach($role_data['permissions']);
+            $role->permissions()->sync($role_data['permissions']);
             if ($role_data['attach_user'] && auth()->user()) {
-                $role->users()->attach(auth()->user()->id, ['group_id' => $group->id]);
+                $role->users()->syncWithoutDetaching([auth()->user()->id => ['group_id' => $group->id]]);
             }
         }
     }
