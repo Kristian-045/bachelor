@@ -4,7 +4,7 @@
 # {{ __("mail.group_reservation_{$action}") }}
 
 {!! __("mail.group_reservation_{$action}_message", [
-'group' => '<strong>' . e($reservation->reserver->name) . '</strong>'
+'group' => '<strong>' . e($reservation->reserver_name) . '</strong>'
 ]) !!}
 
 <x-mail::panel>

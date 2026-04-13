@@ -2,12 +2,8 @@
 
 namespace App\Listeners\GroupMember;
 
-use App\Events\GroupMember\GroupMembersAdded;
 use App\Events\GroupMember\GroupMemberUpdated;
-use App\Mail\GroupMember\GroupMemberAddedMail;
 use App\Mail\GroupMember\GroupMemberUpdatedMail;
-use App\Models\Role;
-use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Mail;
 

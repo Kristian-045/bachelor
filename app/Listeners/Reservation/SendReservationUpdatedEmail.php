@@ -8,7 +8,7 @@ use App\Models\Group;
 use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Mail;
+use Illuminate\Support\Facades\Mail;
 
 class SendReservationUpdatedEmail implements ShouldQueue
 {

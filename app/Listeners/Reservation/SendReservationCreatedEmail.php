@@ -8,7 +8,7 @@ use App\Models\Group;
 use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Mail;
+use Illuminate\Support\Facades\Mail;
 
 class SendReservationCreatedEmail implements ShouldQueue
 {
@@ -35,8 +35,8 @@ class SendReservationCreatedEmail implements ShouldQueue
         }
         if ($reserver instanceof Group) {
             foreach ($reserver->users as $user) {
-               Mail::to($user->email)->send(new ReservationCreatedMail($reservation, $plain_token));
-           }
+                Mail::to($user->email)->send(new ReservationCreatedMail($reservation, $plain_token));
+            }
         }
     }
 }

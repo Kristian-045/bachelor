@@ -2,7 +2,7 @@
 <x-mail::message>
 # {{ __("mail.reservation_{$action}") }}
 
-{{ __('mail.hello', ['name' => $reservation->reserver->name]) }}
+{{ __('mail.hello', ['name' => $reservation->reserver_name]) }}
 
 {{ __("mail.reservation_{$action}_message") }}
 

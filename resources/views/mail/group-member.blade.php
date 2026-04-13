@@ -2,7 +2,7 @@
 <x-mail::message>
 # {{ __("mail.group_member_{$action}") }}
 
-{{ __('mail.hello', ['name' => $user->name]) }}
+{{ __('mail.hello', ['name' => $user?->name ?? __('mail.no_name')]) }}
 
 {{ __("mail.group_member_{$action}_message") }}
 

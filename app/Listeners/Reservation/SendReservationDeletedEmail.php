@@ -9,7 +9,7 @@ use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Mail;
+use Illuminate\Support\Facades\Mail;
 
 class SendReservationDeletedEmail implements ShouldQueue
 {
@@ -26,8 +26,15 @@ class SendReservationDeletedEmail implements ShouldQueue
      */
     public function handle(ReservationDeleted $event): void
     {
-        $reservation = Reservation::make($event->reservation);
-        $reserver = $reservation->reserver;
+        $reservation = new Reservation();
+        $reservation->setRawAttributes($event->reservation);
+        
+        $reserverClass = $reservation->reserver_type;
+        $query = $reserverClass::query();
+        if (method_exists($reserverClass, 'withTrashed')) {
+            $query->withTrashed();
+        }
+        $reserver = $query->find($reservation->reserver_id);
 
         if ($reserver instanceof Guest or $reserver instanceof User) {
             Mail::to($reserver->email)->send(new ReservationDeletedMail($reservation));
