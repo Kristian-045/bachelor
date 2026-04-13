@@ -15,10 +15,8 @@ class ForceHttpsMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (app()->environment(['production'])) {
-            if ($request->header('X-Forwarded-Proto') !== 'https') {
-                return redirect()->secure($request->getRequestUri());
-            }
+        if (app()->environment('production') && ! $request->isSecure()) {
+            return redirect()->secure($request->getRequestUri());
         }
 
         return $next($request);
