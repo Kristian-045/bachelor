@@ -88,7 +88,7 @@ class User extends Authenticatable
         return $this->hasMany(Group::class, 'created_by');
     }
 
-    public function createdReservationTemplate(): HasMany
+    public function createdReservationTemplates(): HasMany
     {
         return $this->hasMany(ReservationTemplate::class, 'created_by');
     }

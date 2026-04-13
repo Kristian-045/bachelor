@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Reservation extends BaseReservation
 {
@@ -26,7 +27,7 @@ class Reservation extends BaseReservation
         'token',
     ];
 
-    public function attendees()
+    public function attendees(): HasManyThrough
     {
         return $this->hasManyThrough(
             ReservationAttendee::class,
