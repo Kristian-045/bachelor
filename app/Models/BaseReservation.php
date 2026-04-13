@@ -68,6 +68,10 @@ abstract class BaseReservation extends Model
             get: function () {
                 $model = $this->reserver;
 
+                if (!$model) {
+                    return '#';
+                }
+
                 if (method_exists($model, 'trashed') && $model->trashed()) {
                     return '';
                 }
