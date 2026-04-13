@@ -80,21 +80,23 @@ new class extends Component {
         @endscope
 
         @scope('actions', $template)
-        <flux:dropdown>
-            <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
-            <flux:menu>
-                @can('edit',$template)
-                    <flux:menu.item :href="route('reservation-template.edit',$template->id)"
-                                    icon="pencil-square">{{__('Edit')}}</flux:menu.item>
-                @endcan
-                @can('delete',$template)
-                    <flux:menu.item href="#" wire:click="delete({{$template->id}})"
-                                    icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
-                    <flux:menu.item href="#" wire:click="delete({{$template->id}}, true)"
-                                    icon="trash" variant="danger">{{__('Delete with reservations')}}</flux:menu.item>
-                @endcan
-            </flux:menu>
-        </flux:dropdown>
+        @canany(['edit', 'delete'], $template)
+            <flux:dropdown>
+                <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+                <flux:menu>
+                    @can('edit', $template)
+                        <flux:menu.item :href="route('reservation-template.edit', $template->id)"
+                                        icon="pencil-square">{{ __('Edit') }}</flux:menu.item>
+                    @endcan
+                    @can('delete', $template)
+                        <flux:menu.item href="#" wire:click="delete({{ $template->id }})"
+                                        icon="trash" variant="danger">{{ __('Delete') }}</flux:menu.item>
+                        <flux:menu.item href="#" wire:click="delete({{ $template->id }}, true)"
+                                        icon="trash" variant="danger">{{ __('Delete with reservations') }}</flux:menu.item>
+                    @endcan
+                </flux:menu>
+            </flux:dropdown>
+        @endcanany
         @endscope
 
         @scope('cell_reserver_name', $template)

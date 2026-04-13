@@ -155,14 +155,14 @@ class PermissionSeeder extends Seeder
 
     public static array $capacity_reservation_permissions = [
         [
-            'name' => 'Spravovať kapacitné obmedzenia',
+            'name' => 'Spravovať kapacitné rezervace',
             'code' => 'manage_capacity_reservation_group',
             'action' => 'manage',
             'model' => 'capacity_reservation',
             'scope' => 'group',
         ],
         [
-            'name' => 'Spravovať kapacitné obmedzenia globálne',
+            'name' => 'Spravovať kapacitné rezervace globálne',
             'code' => 'manage_capacity_reservation_global',
             'action' => 'manage',
             'model' => 'capacity_reservation',

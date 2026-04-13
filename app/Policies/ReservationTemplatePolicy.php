@@ -33,7 +33,11 @@ class ReservationTemplatePolicy
 
     public function edit(User $user, ReservationTemplate $template): bool
     {
-        return $this->canManageExistingTemplate($user, $template);
+        if (!$this->canManageExistingTemplate($user, $template)) {
+            return false;
+        }
+
+        return $this->checkTypePolicy('edit', $user, $template);
     }
 
     public function update(User $user, array $data, ReservationTemplate $template): bool
@@ -42,7 +46,7 @@ class ReservationTemplatePolicy
             return false;
         }
 
-        return $this->checkTypePolicy('update', $user, $template);
+        return $this->checkTypePolicy('update', $user, $data, $template);
     }
 
     public function delete(User $user, ReservationTemplate $template): bool
@@ -65,7 +69,8 @@ class ReservationTemplatePolicy
     private function checkTypePolicy(
         string                    $action,
         User                      $user,
-        ReservationTemplate|array $template
+        ReservationTemplate|array $template,
+        ?ReservationTemplate      $oldTemplate = null
     ): bool
     {
         $templateData = $template instanceof ReservationTemplate
@@ -91,7 +96,7 @@ class ReservationTemplatePolicy
             return true; // policy exists but doesn't restrict this action
         }
 
-        return $policy->{$action}($user, $template);
+        return $policy->{$action}($user, $template, $oldTemplate);
     }
 
     // Global permission OR group permission for the specific group.
