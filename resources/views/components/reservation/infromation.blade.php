@@ -27,11 +27,11 @@
 </div>
 
 {{-- Expansion attributes (Capacity/Unavailability) --}}
-@if($reservation->expansion?->attributes)
+@if($reservation->expansion?->extensionAttributes)
     <flux:separator class="my-4"/>
     <flux:heading size="sm" class="opacity-75">{{ __('Additional details') }}</flux:heading>
     <div class="mt-2 space-y-2">
-        @foreach($reservation->expansion->attributes as $key => $value)
+        @foreach($reservation->expansion->extensionAttributes as $key => $value)
             <div>
                 <flux:heading size="sm"
                               class="opacity-75">{{ __(ucfirst(str_replace('_', ' ', $key))) }}</flux:heading>
