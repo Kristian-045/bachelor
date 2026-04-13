@@ -1,8 +1,10 @@
 <flux:menu class="min-w-[170px] max-w-[270px]">
     <flux:menu.group>
-        <flux:menu.item class="gap-3 pointer-events-none">
+        <flux:menu.item class="gap-3 pointer-events-none justify-center">
             {{ $reservation->capacity->title}}
         </flux:menu.item>
+    </flux:menu.group>
+    <flux:menu.group>
         <flux:menu.item :href="$reservation->reserver_link"
             @class(['pointer-events-none'=> method_exists($reservation->reserver, 'trashed') && $reservation->reserver->trashed()])>
             <div class="flex items-center gap-3 ">
@@ -42,7 +44,9 @@
         </flux:menu.item>
     </flux:menu.group>
 
-    <livewire:components.calendar.attend :reservation="$reservation"/>
+    @auth
+        <livewire:components.calendar.attend :reservation="$reservation"/>
+    @endauth
 
     @canany(['edit', 'delete'], $reservation)
         <flux:menu.group>

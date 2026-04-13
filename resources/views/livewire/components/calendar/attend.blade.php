@@ -68,7 +68,9 @@ new class extends Component {
 
 };
 ?>
-<div>
+
+
+<span class="contents">
     @auth
         <flux:menu.group>
             @can('manage-attendees', [CapacityReservation::class, $reservation])
@@ -97,4 +99,4 @@ new class extends Component {
             @endif
         </flux:menu.group>
     @endauth
-</div>
+</span>
