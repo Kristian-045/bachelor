@@ -1,0 +1,88 @@
+<?php
+
+use App\Data\ActionResult;
+use App\Jobs\GenerateTemplateReservationsJob;
+use App\Models\ReservationTemplate;
+use App\Models\SportField;
+use App\Models\User;
+use App\Services\ReservationGeneratorService;
+use App\Services\SettingService;
+use Carbon\Carbon;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Log;
+
+beforeEach(function () {
+    $this->sportField = SportField::factory()->create();
+    $this->user = User::factory()->create();
+    Carbon::setTestNow(Carbon::parse('2026-04-13 00:00:00'));
+});
+
+afterEach(function () {
+    Carbon::setTestNow();
+    app(SettingService::class)->forgetCache();
+});
+
+describe('GenerateTemplateReservationsJob', function () {
+
+    it('processes only templates that need generation', function () {
+        $newTemplate = makeTemplate(['generated_until_date' => null]);
+        $partialTemplate = makeTemplate([
+            'until_date' => now()->addMonth(),
+            'generated_until_date' => now()->addWeek()
+        ]);
+        $fullTemplate = makeTemplate([
+            'until_date' => now()->addWeek(),
+            'generated_until_date' => now()->addWeek()
+        ]);
+
+        $mock = $this->mock(ReservationGeneratorService::class);
+
+        $mock->shouldReceive('generate')
+            ->twice()
+            ->andReturn(ActionResult::success('ok', ['generated' => 1, 'overlaps' => 0]));
+
+        (new GenerateTemplateReservationsJob())->handle();
+    });
+
+    it('continues processing if one template fails and logs the error', function () {
+        $template1 = makeTemplate();
+        $template2 = makeTemplate();
+
+        Log::shouldReceive('info')->atLeast()->once();
+        Log::shouldReceive('error')
+            ->once()
+            ->withArgs(fn($message, $context) =>
+                str_contains($message, "Failed to generate reservations for template {$template1->id}")
+            );
+
+        $this->mock(ReservationGeneratorService::class, function ($mock) use ($template1, $template2) {
+            $mock->shouldReceive('generate')
+                ->withArgs(fn($t) => $t->id === $template1->id)
+                ->andThrow(new \Exception('Service Failure'));
+
+            $mock->shouldReceive('generate')
+                ->withArgs(fn($t) => $t->id === $template2->id)
+                ->andReturn(ActionResult::success('ok', ['generated' => 1, 'overlaps' => 0]));
+        });
+
+        (new GenerateTemplateReservationsJob())->handle();
+
+        // Verification is done by the mock expectations and the fact that it doesn't crash
+        expect(true)->toBeTrue();
+    });
+
+    it('is scheduled to run daily at midnight', function () {
+        $schedule = app(Schedule::class);
+
+        $events = collect($schedule->events());
+
+        $scheduledJob = $events->first(function ($event) {
+            return str_contains($event->description ?? '', GenerateTemplateReservationsJob::class)
+                || str_contains($event->command ?? '', 'GenerateTemplateReservationsJob')
+                || (isset($event->callback) && is_array($event->callback) && str_contains(serialize($event->callback), GenerateTemplateReservationsJob::class));
+        });
+
+        expect($scheduledJob)->not->toBeNull()
+            ->and($scheduledJob->expression)->toBe('0 0 * * *');
+    });
+});

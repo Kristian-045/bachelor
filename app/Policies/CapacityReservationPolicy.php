@@ -87,7 +87,7 @@ class CapacityReservationPolicy
         }
 
         if ($reserverType === Group::class && $reserverId) {
-            $group = Group::find($reserverId);
+            $group = Group::findOrFail($reserverId);
 
             if ($group && $user->canPerform('manage', 'capacity_reservation', $group)) {
                 return true;
