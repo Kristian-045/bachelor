@@ -34,7 +34,7 @@ new class extends Component {
                 ->query($this->filter)
                 ->withAggregate('user', 'name')
                 ->orderBy(...array_values($this->sortBy))
-                ->with('capacityReservation')
+                ->with(['capacityReservation.reservation', 'capacityReservation.reservationTemplate'])
                 ->paginate(
                     perPage: 7,
                     pageName: 'attendees-page'
@@ -78,7 +78,7 @@ new class extends Component {
         @endscope
 
         @scope('actions', $attendee)
-        @can('manageAttendees', $attendee->capacityReservation)
+        @can('removeAttend', [CapacityReservation::class, $attendee, $attendee->parentReservation])
             <livewire:components.universal.confirm-action
                 :key="'attendance-delete-'.$attendee->id"
                 event="remove-attendee"

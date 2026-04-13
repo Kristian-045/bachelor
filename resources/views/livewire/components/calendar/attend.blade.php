@@ -59,6 +59,11 @@ new class extends Component {
         }
         $this->toast(...$result->toToast());
         $this->dispatch("reservation-slot-refresh-{$this->reservation->id}");
+
+        //refresh whole calendar so it can be removed if needed
+        if (request()->headers->get('referer') === route('reservation.my-reservation')) {
+            $this->dispatch("calendar-refresh");
+        }
     }
 
 };
@@ -66,9 +71,9 @@ new class extends Component {
 <div>
     @auth
         <flux:menu.group>
-            @can('manage-attendees',$capacityReservation)
+            @can('manage-attendees', [CapacityReservation::class, $reservation])
                 <flux:menu.item class="gap-3"
-                                :href="route('reservation.view',$capacityReservation->reservation_id)">
+                                :href="route('reservation.view', $reservation->id)">
                     <flux:icon.user-group class="w-5 h-5"/>
                     {{ __('Manage attendees') }}
                 </flux:menu.item>

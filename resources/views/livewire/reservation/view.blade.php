@@ -1,6 +1,7 @@
 <?php
 
 use App\Data\ReservationType;
+use App\Models\CapacityReservation;
 use App\Models\Reservation;
 use App\Services\ReservationService;
 use Mary\Traits\Toast;
@@ -46,8 +47,8 @@ class extends Component {
         <div class="grid box-padding gap-5 2xl:grid-cols-2 pt-2">
             @if($reservation->type === ReservationType::Capacity)
 
-                @can('manageAttendees',$reservation->capacity)
-                    <x-card>
+                @can('manage-attendees', [CapacityReservation::class, $reservation])
+                    <x-card :scrollable="false">
                         <flux:heading class="text-[20px] px-4">{{__('Attendees')}}</flux:heading>
                         <flux:separator class="my-2"/>
                         <div class="px-4 py-2">

@@ -33,8 +33,9 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
     public function attend(CapacityReservation $reservation, ?User $user = null): ActionResult
     {
         $user = $user ?? auth()->user();
+        $base = $reservation->reservation ?? $reservation->reservationTemplate;
 
-        if (Gate::denies('attend', [CapacityReservation::class, $reservation, $user])) {
+        if (Gate::denies('attend', [CapacityReservation::class, $base, $user])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
@@ -62,8 +63,9 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
     public function cancelAttendance(ReservationAttendee $attendee): ActionResult
     {
         $login_user = auth()->user();
+        $base = $attendee->capacityReservation->reservation ?? $attendee->capacityReservation->reservationTemplate;
 
-        if (Gate::denies('removeAttend', [$attendee->capacityReservation, $attendee->user])) {
+        if (Gate::denies('removeAttend', [CapacityReservation::class, $attendee, $base])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
