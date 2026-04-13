@@ -8,17 +8,11 @@ use App\Models\User;
 
 class GroupPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(?User $user, Group $group): bool
     {
         if ($group->is_public) {
@@ -31,25 +25,16 @@ class GroupPolicy
         return $user->canPerform('view_hidden', 'group', $group);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
         return $user->canPerform('create', 'group');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Group $group): bool
     {
         return $user->canPerform('update', 'group', $group);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Group $group): bool
     {
         return $user->canPerform('delete', 'group', $group);
@@ -68,7 +53,7 @@ class GroupPolicy
             ->where('scope', 'global')
             ->exists();
         if ($is_attaching_global) {
-            return auth()->user()->canPerform('manage_global', 'permission');
+            return $user->canPerform('manage_global', 'permission');
         }
 
         return $user->canPerform('manage', 'role', $group);
