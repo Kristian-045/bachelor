@@ -157,7 +157,7 @@ new class extends Component {
                         </div>
                     </flux:menu.item>
 
-                    @foreach(($template->expansion?->attributes??[]) as $key => $value)
+                    @foreach(($template->expansion?->extensionAttributes ?? []) as $key => $value)
                         <flux:menu.item class="gap-3 pointer-events-none">
                             <flux:icon.information-circle class="w-5 h-5"/>
                             <div class="flex flex-col">

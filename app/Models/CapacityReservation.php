@@ -44,7 +44,7 @@ class CapacityReservation extends Model
         ->withTimestamps();
     }
 
-    protected function attributes(): Attribute
+    protected function extensionAttributes(): Attribute
     {
         return Attribute::make(
             get: fn() => $this->only(['max_people', 'cost'])

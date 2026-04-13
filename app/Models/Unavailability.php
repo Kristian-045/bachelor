@@ -23,10 +23,12 @@ class Unavailability extends Model
         return $this->belongsTo(Reservation::class);
     }
 
-    public function reservationTemplate(): BelongsTo{
+    public function reservationTemplate(): BelongsTo
+    {
         return $this->belongsTo(ReservationTemplate::class);
     }
-     protected function attributes(): Attribute
+
+    protected function extensionAttributes(): Attribute
     {
         return Attribute::make(
             get: fn() => $this->only(['reason'])
