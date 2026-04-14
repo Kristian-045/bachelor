@@ -37,7 +37,7 @@
                 :label="__('Clear')"
                 @click="selected = []"
             />
-            <div ::class="selectedCount === 0 ? 'hidden' : ''">
+            <div>
                 <livewire:components.universal.confirm-action
                     :wire:key="'bulk-action-'.$event"
                     :event="$event"
@@ -45,7 +45,7 @@
                     :text="$confirmText"
                     button-class="btn-error btn-sm"
                     icon="o-trash"
-                    ::button-label="'{{ __('Delete') }}' + ' (' + selectedCount + ')'"
+                    :button-label="__('Delete')"
                 />
             </div>
         </div>

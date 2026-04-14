@@ -49,15 +49,23 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
             <flux:navbar.item href="{{$link['route']}}" wire:navigate>{{$link['name']}}</flux:navbar.item>
         @endforeach
 
-        @if(auth()->user())
-            @can('manageAny', \App\Models\Reservation::class)
-                <flux:dropdown>
-                    <flux:navbar.item icon-trailing="chevron-down">{{ __('Manage') }}</flux:navbar.item>
-                    <flux:menu>
+        @php
+            $canManageReservations = auth()->user()?->can('manageAny', \App\Models\Reservation::class);
+            $canManageUsers = auth()->user()?->can('manageAny', \App\Models\User::class);
+        @endphp
+
+        @if($canManageReservations || $canManageUsers)
+            <flux:dropdown>
+                <flux:navbar.item icon-trailing="chevron-down">{{ __('Manage') }}</flux:navbar.item>
+                <flux:menu>
+                    @if($canManageReservations)
                         <flux:menu.item :href="route('reservation.view-all')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:menu.item>
-                    </flux:menu>
-                </flux:dropdown>
-            @endcan
+                    @endif
+                    @if($canManageUsers)
+                        <flux:menu.item :href="route('user.view-all')" icon="users" wire:navigate>{{ __('Users') }}</flux:menu.item>
+                    @endif
+                </flux:menu>
+            </flux:dropdown>
         @endif
     </div>
     {{--    user desktop--}}
@@ -143,11 +151,21 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
             <flux:navlist.item href="{{$link['route']}}" wire:navigate>{{$link['name']}}</flux:navlist.item>
         @endforeach
 
-        @can('manageAny', \App\Models\Reservation::class)
+        @php
+            $canManageReservations = auth()->user()?->can('manageAny', \App\Models\Reservation::class);
+            $canManageUsers = auth()->user()?->can('manageAny', \App\Models\User::class);
+        @endphp
+
+        @if($canManageReservations || $canManageUsers)
             <flux:navlist.group :heading="__('Manage')" expandable>
-                <flux:navlist.item :href="route('reservation.view-all')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
+                @if($canManageReservations)
+                    <flux:navlist.item :href="route('reservation.view-all')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
+                @endif
+                @if($canManageUsers)
+                    <flux:navlist.item :href="route('user.view-all')" icon="users" wire:navigate>{{ __('Users') }}</flux:navlist.item>
+                @endif
             </flux:navlist.group>
-        @endcan
+        @endif
 
         <flux:separator class="my-2"></flux:separator>
 

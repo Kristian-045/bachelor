@@ -64,6 +64,8 @@ Route::prefix('reservation-template')->name('reservation-template.')->group(func
 });
 
 Route::prefix('user')->name('user.')->group(function () {
+    Volt::route('/', 'user.view-all')->name('view-all')
+        ->can('manageAny', User::class);
     Volt::route('/{user}/show', 'user.view')->name('view')
         ->withTrashed()
         ->can('viewDetails,user');
