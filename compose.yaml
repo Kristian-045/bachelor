@@ -15,7 +15,7 @@ services:
       - mysql
       - redis
     volumes:
-      - storage:/var/www/html/storage/app/public
+      - storage:/var/www/html/storage
 
   mysql:
     image: mysql:8.0

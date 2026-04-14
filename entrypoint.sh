@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 
+echo "==> Setting permissions..."
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
 # Only cache in production
 if [ "$APP_ENV" = "production" ]; then
     echo "==> Caching config, routes and views..."
