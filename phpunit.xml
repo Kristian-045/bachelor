@@ -19,7 +19,6 @@
     </source>
     <php>
         <server name="APP_ENV" value="testing"/>
-        <server name="TEST_CONFIG_LOADING" value="true"/>
         <server name="APP_MAINTENANCE_DRIVER" value="file"/>
         <server name="CACHE_STORE" value="array"/>
         <server name="DB_CONNECTION" value="sqlite"/>
