@@ -1,0 +1,53 @@
+@props([
+    'event',
+    'label' => __('Selected items'),
+    'confirmTitle' => null,
+    'confirmText' => null,
+])
+
+@php
+    $wireModel = $attributes->wire('model');
+    $confirmTitle = $confirmTitle ?? $label;
+    $confirmText = $confirmText ?? __('Are you sure you want to delete selected items?');
+@endphp
+
+<div x-data="{
+    selected: @entangle($wireModel->value()),
+    get selectedCount() { return this.selected.length }
+}" x-cloak>
+    <div
+        x-show="selectedCount > 0"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 -translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 -translate-y-2"
+        class="mb-4 p-3 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 rounded-xl flex justify-between items-center shadow-sm"
+    >
+        <div class="flex items-center gap-3 px-2">
+            <x-mary-icon name="o-check-circle" class="w-5 h-5 text-base-content/70"/>
+            <span class="font-semibold text-base-content">{{ $label }}</span>
+        </div>
+
+        <div class="flex gap-2">
+            <x-mary-button
+                icon="o-x-mark"
+                class="btn-ghost btn-sm"
+                :label="__('Clear')"
+                @click="selected = []"
+            />
+            <div ::class="selectedCount === 0 ? 'hidden' : ''">
+                <livewire:components.universal.confirm-action
+                    :wire:key="'bulk-action-'.$event"
+                    :event="$event"
+                    :title="$confirmTitle"
+                    :text="$confirmText"
+                    button-class="btn-error btn-sm"
+                    icon="o-trash"
+                    ::button-label="'{{ __('Delete') }}' + ' (' + selectedCount + ')'"
+                />
+            </div>
+        </div>
+    </div>
+</div>

@@ -3,6 +3,7 @@
 use App\Models\Reservation;
 use App\Queries\ReservationQuery;
 use App\Services\ReservationService;
+use App\Livewire\Traits\HasBulkDelete;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Volt\Component;
@@ -11,13 +12,12 @@ use Livewire\Attributes\On;
 use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination, Toast;
+    use WithPagination, Toast, HasBulkDelete;
 
     public array $filter = [];
     public array $headers = [];
     public array $sortBy = ['column' => 'created_at', 'direction' => 'desc'];
     public bool $useUrlParams = false;
-    public array $selected = [];
 
     public function mount(array $filter = [], bool $useUrlParams = false): void
     {
@@ -74,75 +74,30 @@ new class extends Component {
         $this->toast(...$result->toToast());
     }
 
+    protected function bulkDeleteService(): object
+    {
+        return app(ReservationService::class);
+    }
+
+    protected function bulkDeleteModel(): string
+    {
+        return Reservation::class;
+    }
+
     #[On('bulk-delete-reservations')]
     public function deleteSelected(): void
     {
-        $service = app(ReservationService::class);
-        $count = count($this->selected);
-
-        $successCount = 0;
-
-        foreach ($this->selected as $id) {
-            $reservation = Reservation::find($id);
-            if ($reservation) {
-                $result = $service->destroy($reservation);
-                if ($result->isSuccess()) {
-                    $successCount++;
-                }
-            }
-        }
-
-        $this->selected = [];
-
-        if ($successCount === $count) {
-            $this->success(__('Selected reservations deleted successfully'));
-        } elseif ($successCount > 0) {
-            $this->warning(__(':count of :total reservations deleted', ['count' => $successCount, 'total' => $count]));
-        } else {
-            $this->error(__('Failed to delete selected reservations'));
-        }
+        $this->bulkDelete();
     }
 }
 ?>
-<div x-data="{
-    selected: @entangle('selected'),
-    get selectedCount() { return this.selected.length }
-}">
-    <div 
-        x-show="selectedCount > 0" 
-        x-cloak
-        x-transition:enter="transition ease-out duration-300"        x-transition:enter-start="opacity-0 -translate-y-2"
-        x-transition:enter-end="opacity-100 translate-y-0"
-        x-transition:leave="transition ease-in duration-200"
-        x-transition:leave-start="opacity-100 translate-y-0"
-        x-transition:leave-end="opacity-0 -translate-y-2"
-        class="mb-4 p-3 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 rounded-xl flex justify-between items-center shadow-sm"
-    >
-        <div class="flex items-center gap-3 px-2">
-            <x-mary-icon name="o-check-circle" class="w-5 h-5 text-base-content/70"/>
-            <span class="font-semibold text-base-content">{{ __('Selected reservations') }}</span>
-        </div>
+<div>
+    <x-table.bulk-actions
+        wire:model="selected"
+        event="bulk-delete-reservations"
+        :label="__('Selected reservations')"
+    />
 
-        <div class="flex gap-2">
-            <x-mary-button
-                icon="o-x-mark"
-                class="btn-ghost btn-sm"
-                :label="__('Clear')"
-                @click="selected = []"
-            />
-            <div>
-                <livewire:components.universal.confirm-action
-                    wire:key="bulk-delete-reservations"
-                    event="bulk-delete-reservations"
-                    :title="__('Delete selected reservations')"
-                    :text="__('Are you sure you want to delete selected reservations?')"
-                    button-class="btn-error btn-sm"
-                    icon="o-trash"
-                    :button-label="__('Delete')"
-                />
-            </div>
-        </div>
-    </div>
     <div class="relative">
         <div wire:loading
              class="absolute inset-0 bg-white/50 dark:bg-base-100/50 z-10 backdrop-blur-sm flex items-center justify-center rounded-lg"></div>
