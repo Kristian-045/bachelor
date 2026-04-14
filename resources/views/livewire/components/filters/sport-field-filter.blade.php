@@ -24,42 +24,31 @@ new class extends Component {
             $this->value = array_map('intval', array_filter($items));
         }
     }
-
-    public function updatedValue($value): void
-    {
-        if ($value === '__rm__') {
-            return;
-        }
-
-        $this->dispatch($this->target, name: $this->filterKey, value: $this->value);
-
-        // Update URL
-        $jsonValue = json_encode($this->value);
-        $this->js("
-            const url = new URL(window.location.href);
-            let value = {$jsonValue};
-            if (!Array.isArray(value)) {
-                value = (value === null || value === undefined || value === '__rm__') ? [] : [value];
-            }
-            value = value.filter(v => v !== '__rm__');
-            if (value.length > 0) {
-                url.searchParams.set('{$this->filterKey}', value.join(','));
-            } else {
-                url.searchParams.delete('{$this->filterKey}');
-            }
-            window.history.pushState({}, '', url);
-        ");
-    }
 }; ?>
 
-<div>
+<div x-data="{
+    update(name, value) {
+        const url = new URL(window.location.href);
+        value = (value ?? []).filter(v => v !== '__rm__');
+
+        if (value.length > 0) {
+            url.searchParams.set(name, value.join(','));
+        } else {
+            url.searchParams.delete(name);
+        }
+        window.history.pushState({}, '', url);
+
+        $wire.dispatch('{{ $target }}', { name: '{{ $filterKey }}', value: value });
+    }
+}">
     <x-mary-choices-offline
         :label="$label"
-        wire:model.live="value"
+        wire:model="value"
         :options="$options"
         placeholder="{{ __('Search') }} ..."
         hint="{{ __('Select one or more sport fields') }}"
         searchable
         clearable
+        @change-selection="update('{{ $filterKey }}', $event.detail.value)"
     />
 </div>
