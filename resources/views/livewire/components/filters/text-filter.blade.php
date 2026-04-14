@@ -6,14 +6,16 @@ new class extends Component {
     public string $filterKey;
     public string $target;
     public string $label;
+    public string $placeholder = '';
     public ?string $value = null;
     public string $icon = 'o-magnifying-glass';
 
-    public function mount(string $filterKey, string $target = 'user-table', string $label = '', string $icon = ''): void
+    public function mount(string $filterKey, string $target = 'user-table', string $label = '', string $icon = '', string $placeholder = ''): void
     {
         $this->filterKey = $filterKey;
         $this->target = $target;
         $this->label = $label ?: __('Filter');
+        $this->placeholder = $placeholder ?: __('Search') . '...';
         if($icon) $this->icon = $icon;
 
         $this->value = request()->query($this->filterKey);
@@ -38,6 +40,7 @@ new class extends Component {
         x-init="$el.value = $wire.value"
         @input.debounce.300ms="update('{{ $filterKey }}', $event.target.value)"
         :label="$label"
+        :placeholder="$placeholder"
         :icon="$icon"
         clearable
         @clear="update('{{ $filterKey }}', '')"

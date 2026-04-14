@@ -19,12 +19,20 @@ class extends Component {
                 target="update-filter-user-table"
                 filter-key="name"
                 :label="__('Name')"
+                :placeholder="__('Search by name')"
             />
 
             <livewire:components.filters.text-filter
                 target="update-filter-user-table"
                 filter-key="email"
                 :label="__('Email')"
+                :placeholder="__('Search by email')"
+            />
+
+            <livewire:components.filters.boolean-filter
+                target="update-filter-user-table"
+                filter-key="trashed"
+                :label="__('Show deleted')"
             />
 
             <x-mary-button

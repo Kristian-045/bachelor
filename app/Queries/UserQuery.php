@@ -18,6 +18,7 @@ class UserQuery extends BaseQuery
             AllowedFilter::exact('id'),
             AllowedFilter::partial('name'),
             AllowedFilter::partial('email'),
+            AllowedFilter::trashed(),
         ];
     }
 

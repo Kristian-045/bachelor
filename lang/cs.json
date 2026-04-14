@@ -36,6 +36,8 @@
     "Users": "Uživatelé",
     "Selected users": "Vybraní uživatelé",
     "Search by name": "Hledat podle jména",
+    "Search by email": "Hledat podle e-mailu",
+    "Show deleted": "Zobrazit smazané",
     "Selected items deleted successfully": "Vybrané položky byly úspěšně smazány",
     ":count of :total items deleted": ":count z :total položek bylo smazáno",
     "Failed to delete selected items": "Nepodařilo se smazat vybrané položky",
