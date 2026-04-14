@@ -31,6 +31,7 @@ new class extends Component {
             ['key' => 'id', 'label' => '#', 'hidden' => true],
             ['key' => 'sport_field_name', 'label' => __('Sport field'), 'disableLink' => true],
             ['key' => 'reserver_name', 'label' => __('Reserver'), 'disableLink' => true],
+            ['key' => 'type', 'label' => __('Reservation type')],
             ['key' => 'date', 'label' => __('Date'), 'sortBy' => 'start_time'],
             ['key' => 'start_time_only', 'label' => __('Start time'), 'sortable' => false],
             ['key' => 'end_time_only', 'label' => __('End time'), 'sortable' => false],
@@ -75,7 +76,6 @@ new class extends Component {
 ?>
 <div class="relative">
     <div wire:loading class="absolute inset-0 bg-white/50 dark:bg-base-100/50 z-10 backdrop-blur-sm flex items-center justify-center rounded-lg"></div>
-    {{json_encode($filter['filter'])}}
 
     <x-mary-table
             :headers="$headers"
@@ -93,6 +93,10 @@ new class extends Component {
         @scope('cell_sport_field_name',$reservation)
         <flux:link
                 :href="route('sport-field.view',$reservation->sport_field_id)">{{$reservation->sport_field_name}}</flux:link>
+        @endscope
+
+        @scope('cell_type', $reservation)
+        {{ __("reservation_{$reservation->type->name}") }}
         @endscope
 
         @scope('actions', $reservation)

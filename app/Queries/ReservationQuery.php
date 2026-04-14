@@ -68,6 +68,15 @@ class ReservationQuery extends BaseQuery
                 }
                 $query->whereIn('sport_field_id', (array)$ids);
             }),
+            AllowedFilter::callback('type', function (Builder $query, $types) {
+                if (blank($types)) {
+                    return;
+                }
+                if (is_string($types)) {
+                    $types = explode(',', $types);
+                }
+                $query->whereIn('type', (array)$types);
+            }),
             AllowedFilter::callback('date', function (Builder $query, $date) {
                 if (blank($date)) {
                     return;
