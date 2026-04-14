@@ -40,6 +40,9 @@ class ReservationQuery extends BaseQuery
             AllowedFilter::callback('sport_fields', function (Builder $query, $ids) {
                 $query->whereIn('sport_field_id', (array)$ids);
             }),
+            AllowedFilter::callback('date', function (Builder $query, $date) {
+                $query->whereDate('start_time', $date);
+            }),
             AllowedFilter::operator('end_time', FilterOperator::DYNAMIC),
             AllowedFilter::operator('start_time', FilterOperator::DYNAMIC),
         ];

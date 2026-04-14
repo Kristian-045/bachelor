@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\On;
 use Mary\Traits\Toast;
 
 new class extends Component {
@@ -15,9 +16,17 @@ new class extends Component {
     public array $filter = [];
     public array $headers = [];
     public array $sortBy = ['column' => 'created_at', 'direction' => 'desc'];
+    public bool $useUrlParams = false;
 
-    public function mount($filter): void
+    public function mount(array $filter = [], bool $useUrlParams = false): void
     {
+        $this->filter = $filter;
+        $this->useUrlParams = $useUrlParams;
+
+        if ($this->useUrlParams) {
+            $this->filter['filter'] = request()->query();
+        }
+
         $this->headers = [
             ['key' => 'id', 'label' => '#', 'hidden' => true],
             ['key' => 'sport_field_name', 'label' => __('Sport field'), 'disableLink' => true],
@@ -46,6 +55,12 @@ new class extends Component {
         ];
     }
 
+    #[On('update-filter-reservation-table')]
+    public function updateFilter($name, $value): void
+    {
+        $this->filter['filter'][$name] = $value;
+    }
+
     public function delete(Reservation $reservation): void
     {
         $service = app(ReservationService::class);
@@ -56,13 +71,13 @@ new class extends Component {
 ?>
 <div>
     <x-mary-table
-        :headers="$headers"
-        :sort-by="$sortBy"
-        :rows="$query"
-        :link="route('reservation.view', ['reservation' => '[id]'])"
-        show-empty-text
-        :empty-text="__('No records found').'.'"
-        with-pagination>
+            :headers="$headers"
+            :sort-by="$sortBy"
+            :rows="$query"
+            :link="route('reservation.view', ['reservation' => '[id]'])"
+            show-empty-text
+            :empty-text="__('No records found').'.'"
+            with-pagination>
 
         @scope('cell_reserver_name', $reservation)
         <flux:link :href="$reservation->reserver_link">{{$reservation->reserver_name}}</flux:link>
@@ -70,7 +85,7 @@ new class extends Component {
 
         @scope('cell_sport_field_name',$reservation)
         <flux:link
-            :href="route('sport-field.view',$reservation->sport_field_id)">{{$reservation->sport_field_name}}</flux:link>
+                :href="route('sport-field.view',$reservation->sport_field_id)">{{$reservation->sport_field_name}}</flux:link>
         @endscope
 
         @scope('actions', $reservation)

@@ -147,7 +147,7 @@ new class extends Component {
             <p>
                 {{ trans_choice('toast.sport_field_update_opening_hours_conflict', count($warning_ids), ['count' => count($warning_ids)]) }}
                 @if(!$is_creating && $this->sport_field->exists && !empty($warning_ids))
-                    <a href="{{ route('reservation.view-all', ['filter' => ['id' => implode(',', $warning_ids)]]) }}"
+                    <a href="{{ route('reservation.view-all', ['id' => implode(',', $warning_ids)]) }}"
                        class="link" target="_blank">{{ __('View conflicts') }}</a>
                 @endif
             </p>

@@ -7,24 +7,36 @@ new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
 
-    public function with(): array
-    {
-        return [
-            'filters' => request()->all()
-        ];
-    }
-}; ?>
+}
+ ?>
 
 <div>
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('Reservation management') }}</flux:heading>
-        <flux:text class="mb-6">{{ __('Manage and review reservations across sport fields.') }}</flux:text>
+
+        <div class="space-y-4">
+            <livewire:components.filters.date-filter
+                target="update-filter-reservation-table"
+                filter-key="date"
+                :label="__('Date')"
+            />
+
+            <x-mary-button
+                :label="__('Clear filters')"
+                class="btn-ghost w-full btn-sm"
+                :link="route('reservation.view-all')"
+                icon="o-x-mark"
+            />
+        </div>
+
     </x-slot:sidebar>
 
     <x-slot:content>
         <div class="box-padding pt-2">
             <x-card>
-                <livewire:components.table.reservation-table :filter="$filters"/>
+                <livewire:components.table.reservation-table
+                    :useUrlParams="true"
+                />
             </x-card>
         </div>
     </x-slot:content>
