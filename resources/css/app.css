@@ -174,3 +174,7 @@ td {
     --color-base-content: #f9fafb;
 
 }
+
+[x-cloak] {
+    display: none !important;
+}
