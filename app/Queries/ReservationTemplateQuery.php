@@ -31,6 +31,9 @@ class ReservationTemplateQuery extends BaseQuery
 
             // Sport field filter
             AllowedFilter::callback('sport_fields', static function (Builder $query, $ids) {
+                if (is_string($ids)) {
+                    $ids = explode(',', $ids);
+                }
                 $query->whereIn('sport_field_id', (array) $ids);
             }),
 

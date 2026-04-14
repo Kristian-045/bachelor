@@ -38,6 +38,9 @@ class ReservationQuery extends BaseQuery
                 });
             }),
             AllowedFilter::callback('sport_fields', function (Builder $query, $ids) {
+                if (is_string($ids)) {
+                    $ids = explode(',', $ids);
+                }
                 $query->whereIn('sport_field_id', (array)$ids);
             }),
             AllowedFilter::callback('date', function (Builder $query, $date) {

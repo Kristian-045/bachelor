@@ -21,6 +21,12 @@ class extends Component {
                 :label="__('Date')"
             />
 
+            <livewire:components.filters.sport-field-filter
+                target="update-filter-reservation-table"
+                filter-key="sport_fields"
+                :label="__('Sport field')"
+            />
+
             <x-mary-button
                 :label="__('Clear filters')"
                 class="btn-ghost w-full btn-sm"

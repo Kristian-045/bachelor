@@ -69,7 +69,9 @@ new class extends Component {
     }
 }
 ?>
-<div>
+<div class="relative">
+    <div wire:loading class="absolute inset-0 bg-white/50 dark:bg-base-100/50 z-10 backdrop-blur-sm flex items-center justify-center rounded-lg"></div>
+
     <x-mary-table
             :headers="$headers"
             :sort-by="$sortBy"
