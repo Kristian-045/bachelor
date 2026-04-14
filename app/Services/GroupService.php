@@ -30,6 +30,7 @@ class GroupService extends BaseService
         return self::tryTransactionalAction(
             function () use ($data) {
                 $data['image_url'] = ImageService::saveImage($data, null, 'group');
+                unset($data['image']);
                 $data['created_by'] = auth()->id();
                 $group = Group::create($data);
                 app(RoleService::class)->createDefaultRolesForGroup($group);
@@ -52,6 +53,7 @@ class GroupService extends BaseService
         return self::tryAction(
             function () use ($group, $data) {
                 $data['image_url'] = ImageService::saveImage($data, $group, 'group');
+                unset($data['image']);
                 $group->update($data);
                 $this->forget('group.all');
                 return $group;

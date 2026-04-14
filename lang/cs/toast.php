@@ -55,6 +55,7 @@ return [
     'failed_to_create_sport_field' => 'Nepodařilo se vytvořit sportoviště',
     'sport_field_updated_successfully' => 'Sportoviště bylo úspěšně aktualizováno',
     'failed_to_update_sport_field' => 'Nepodařilo se aktualizovat sportoviště',
+    'sport_field_update_opening_hours_conflict' => '{1} Aktualizace otevírací doby ovlivní jednu budoucí rezervaci.|[2,4] Aktualizace otevírací doby ovlivní :count budoucí rezervace.|[5,*] Aktualizace otevírací doby ovlivní :count budoucích rezervací.',
     "sport_field_deleted_successfully" => "Sportoviště bylo úspěšně smazáno",
     "failed_to_delete_sport_field" => "Nepodařilo se smazat sportoviště",
 

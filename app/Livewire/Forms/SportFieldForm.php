@@ -44,9 +44,9 @@ class SportFieldForm extends Form
         return remapValidationErrors(fn() => $service->store($this->all()));
     }
 
-    public function update(SportField $sportField)
+    public function update(SportField $sportField, bool $force = false)
     {
         $service = app(SportFieldService::class);
-        return remapValidationErrors(fn() => $service->update($this->all(), $sportField));
+        return remapValidationErrors(fn() => $service->update($this->all(), $sportField, $force));
     }
 }

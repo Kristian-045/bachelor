@@ -18,6 +18,7 @@ class ReservationQuery extends BaseQuery
     function allowedFilters(): array
     {
         return [
+            AllowedFilter::exact('id'),
             AllowedFilter::callback('reservers', function (Builder $query, $pairs) {
                 $query->where(function ($q) use ($pairs) {
                     foreach ($pairs as $pair) {

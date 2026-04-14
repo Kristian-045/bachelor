@@ -51,7 +51,9 @@ class ReservationService extends BaseService
 
                 self::validateAfterWithRequest($data, $request);
 
-                $reservation = Reservation::create($data);
+                $reservationData = $data;
+                unset($reservationData['type_data']);
+                $reservation = Reservation::create($reservationData);
 
                 //create reservation expansion
                 $data['type']->service()?->store($reservation, $data['type_data'] ?? []);
@@ -122,7 +124,9 @@ class ReservationService extends BaseService
                 $type = $data['type'];
                 $oldType = $reservation->type;
 
-                $reservation->update($data);
+                $reservationData = $data;
+                unset($reservationData['type_data']);
+                $reservation->update($reservationData);
 
                 if ($oldType === $type) {
                     $type->service()?->update($reservation, $data['type_data'] ?? []);

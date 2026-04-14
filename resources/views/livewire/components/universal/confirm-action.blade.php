@@ -31,7 +31,7 @@ new class extends Component {
         wire:click="$set('open', true)"
     />
 
-    <x-mary-modal wire:model="open">
+    <x-mary-modal wire:model="open" icon="o-exclamation-triangle">
         <x-slot:title>
             {{ __($title) }}
         </x-slot:title>

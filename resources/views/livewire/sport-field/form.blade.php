@@ -26,6 +26,8 @@ new class extends Component {
 
     public SportFieldForm $form_data;
     public bool $is_creating = true;
+    public bool $confirm_update_modal = false;
+    public array $warning_ids = [];
 
     public function mount(?SportField $sport_field): void
     {
@@ -103,6 +105,24 @@ new class extends Component {
             ? $this->form_data->store()
             : $this->form_data->update($this->sport_field);
 
+        if (!$this->is_creating && $result->isWarning()) {
+            $this->warning_ids = $result->data ?? [];
+            $this->confirm_update_modal = true;
+            return;
+        }
+
+        $this->toast(...$result->toToast());
+
+        if ($result->isSuccess()) {
+            $this->redirect(route('sport-field.view', $result->data->id), navigate: true);
+        }
+    }
+
+    public function confirmSave(): void
+    {
+        $result = $this->form_data->update($this->sport_field, force: true);
+        $this->confirm_update_modal = false;
+
         $this->toast(...$result->toToast());
 
         if ($result->isSuccess()) {
@@ -121,4 +141,24 @@ new class extends Component {
             button_text: $is_creating?__('Create'):__('Edit')
         )"/>
     </form>
+
+    <x-mary-modal wire:model="confirm_update_modal" :title="__('Warning')" icon="o-exclamation-triangle">
+        <div class="space-y-4">
+            <p>
+                {{ trans_choice('toast.sport_field_update_opening_hours_conflict', count($warning_ids), ['count' => count($warning_ids)]) }}
+                @if(!$is_creating && $this->sport_field->exists && !empty($warning_ids))
+                    <a href="{{ route('reservation.view-all', ['filter' => ['id' => implode(',', $warning_ids)]]) }}"
+                       class="link" target="_blank">{{ __('View conflicts') }}</a>
+                @endif
+            </p>
+            <p>
+
+                {{ __('Are you sure you want to proceed? Conflicting reservations will be outside opening hours.') }}
+            </p>
+        </div>
+        <x-slot:actions>
+            <x-mary-button :label="__('Cancel')" @click="$wire.confirm_update_modal = false" />
+            <x-mary-button :label="__('Confirm')" class="btn-error btn-soft" wire:click="confirmSave" />
+        </x-slot:actions>
+    </x-mary-modal>
 </div>
