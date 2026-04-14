@@ -33,18 +33,15 @@ new class extends Component {
 
         $this->dispatch($this->target, name: $this->filterKey, value: $this->value);
 
-        // Update URL using the actual array state of the component
+        // Update URL
         $jsonValue = json_encode($this->value);
         $this->js("
             const url = new URL(window.location.href);
             let value = {$jsonValue};
-            
-            // Ensure value is an array and filter out any non-numeric/internal markers
             if (!Array.isArray(value)) {
                 value = (value === null || value === undefined || value === '__rm__') ? [] : [value];
             }
             value = value.filter(v => v !== '__rm__');
-
             if (value.length > 0) {
                 url.searchParams.set('{$this->filterKey}', value.join(','));
             } else {

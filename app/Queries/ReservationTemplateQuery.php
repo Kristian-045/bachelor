@@ -18,7 +18,26 @@ class ReservationTemplateQuery extends BaseQuery
     {
         return [
             // Morph reserver filter
-            AllowedFilter::callback('reservers', static function (Builder $query, $pairs) {
+            AllowedFilter::callback('reservers', static function (Builder $query, $value) {
+                $pairs = [];
+                $items = is_array($value) ? $value : explode(',', $value);
+
+                foreach ($items as $item) {
+                    if (is_array($item)) {
+                        $pairs[] = $item;
+                    } elseif (is_string($item) && str_contains($item, ':')) {
+                        [$type, $id] = explode(':', $item);
+                        if (!str_contains($type, '\\')) {
+                            $type = "App\\Models\\$type";
+                        }
+                        $pairs[] = ['reserver_id' => $id, 'reserver_type' => $type];
+                    }
+                }
+
+                if (empty($pairs)) {
+                    return;
+                }
+
                 $query->where(function ($q) use ($pairs) {
                     foreach ($pairs as $pair) {
                         $q->orWhere(function ($subQ) use ($pair) {

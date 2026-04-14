@@ -15,16 +15,24 @@ class extends Component {
         <flux:heading size="xl" class="mb-4">{{ __('Reservation management') }}</flux:heading>
 
         <div class="space-y-4">
+            <livewire:components.filters.reserver-filter
+                wire:key="filter-reservers"
+                target="update-filter-reservation-table"
+                filter-key="reservers"
+                :label="__('Reservers')"
+            />
+
+            <livewire:components.filters.sport-field-filter
+                wire:key="filter-sport-fields"
+                target="update-filter-reservation-table"
+                filter-key="sport_fields"
+                :label="__('Sport field')"
+            />
+
             <livewire:components.filters.date-filter
                 target="update-filter-reservation-table"
                 filter-key="date"
                 :label="__('Date')"
-            />
-
-            <livewire:components.filters.sport-field-filter
-                target="update-filter-reservation-table"
-                filter-key="sport_fields"
-                :label="__('Sport field')"
             />
 
             <x-mary-button

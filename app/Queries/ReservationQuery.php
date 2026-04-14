@@ -19,7 +19,27 @@ class ReservationQuery extends BaseQuery
     {
         return [
             AllowedFilter::exact('id'),
-            AllowedFilter::callback('reservers', function (Builder $query, $pairs) {
+            AllowedFilter::callback('reservers', function (Builder $query, $value) {
+                $pairs = [];
+                $items = is_array($value) ? $value : explode(',', $value);
+
+                foreach ($items as $item) {
+                    if (is_array($item)) {
+                        $pairs[] = $item;
+                    } elseif (is_string($item) && str_contains($item, ':')) {
+                        [$type, $id] = explode(':', $item);
+                        // Handle potential short names or full class names
+                        if (!str_contains($type, '\\')) {
+                            $type = "App\\Models\\$type";
+                        }
+                        $pairs[] = ['reserver_id' => $id, 'reserver_type' => $type];
+                    }
+                }
+
+                if (empty($pairs)) {
+                    return;
+                }
+
                 $query->where(function ($q) use ($pairs) {
                     foreach ($pairs as $pair) {
                         $q->orWhere(function ($sub_q) use ($pair) {
@@ -33,7 +53,6 @@ class ReservationQuery extends BaseQuery
                                 $sub_q->where('user_id', $pair['reserver_id']);
                             });
                         }
-
                     }
                 });
             }),
