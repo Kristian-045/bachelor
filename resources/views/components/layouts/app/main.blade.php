@@ -48,6 +48,17 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
         @foreach($links as $link)
             <flux:navbar.item href="{{$link['route']}}" wire:navigate>{{$link['name']}}</flux:navbar.item>
         @endforeach
+
+        @if(auth()->user())
+            @can('manageAny', \App\Models\Reservation::class)
+                <flux:dropdown>
+                    <flux:navbar.item icon-trailing="chevron-down">{{ __('Manage') }}</flux:navbar.item>
+                    <flux:menu>
+                        <flux:menu.item :href="route('reservation.view-all')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:menu.item>
+                    </flux:menu>
+                </flux:dropdown>
+            @endcan
+        @endif
     </div>
     {{--    user desktop--}}
     <div class="hidden sm:flex items-center">
@@ -132,7 +143,14 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
             <flux:navlist.item href="{{$link['route']}}" wire:navigate>{{$link['name']}}</flux:navlist.item>
         @endforeach
 
-        <flux:separator></flux:separator>
+        @can('manageAny', \App\Models\Reservation::class)
+            <flux:navlist.group :heading="__('Manage')" expandable>
+                <flux:navlist.item :href="route('reservation.view-all')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
+            </flux:navlist.group>
+        @endcan
+
+        <flux:separator class="my-2"></flux:separator>
+
         @if(auth()->user())
             <flux:navlist.item>
                 <div class="p-0 text-sm font-normal">

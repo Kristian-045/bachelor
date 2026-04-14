@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\Hash;
 
 class ReservationPolicy
 {
+    public function manageAny(?User $user): bool
+    {
+        return $user?->canPerform('manage', 'reservation') ?? false;
+    }
+
     public function create(?User $user, array $reservation = []): bool
     {
 
