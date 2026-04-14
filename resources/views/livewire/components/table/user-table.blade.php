@@ -12,12 +12,20 @@ use Mary\Traits\Toast;
 new class extends Component {
     use WithPagination, Toast, HasBulkDelete;
 
-    public string $search = '';
+    public array $filter = [];
     public array $headers = [];
     public array $sortBy = ['column' => 'name', 'direction' => 'asc'];
+    public bool $useUrlParams = false;
 
-    public function mount(): void
+    public function mount(array $filter = [], bool $useUrlParams = false): void
     {
+        $this->filter = $filter;
+        $this->useUrlParams = $useUrlParams;
+
+        if ($this->useUrlParams) {
+            $this->filter['filter'] = request()->query();
+        }
+
         $this->headers = [
             ['key' => 'id', 'label' => '#', 'class' => 'w-1'],
             ['key' => 'name', 'label' => __('Name')],
@@ -28,14 +36,9 @@ new class extends Component {
 
     public function with(): array
     {
-        $filter = [];
-        if ($this->search) {
-            $filter['filter']['name'] = $this->search;
-        }
-
         return [
             'users' => (new UserQuery())
-                ->query($filter)
+                ->query($this->filter)
                 ->orderBy(...array_values($this->sortBy))
                 ->paginate(
                     perPage: 10,
@@ -61,10 +64,13 @@ new class extends Component {
         return User::class;
     }
 
-    #[On('update-search-user-table')]
-    public function updateSearch(string $search): void
+    #[On('update-filter-user-table')]
+    public function updateFilter(string $name, mixed $value): void
     {
-        $this->search = $search;
+        $this->filter['filter'][$name] = $value;
+        if (blank($value)) {
+            unset($this->filter['filter'][$name]);
+        }
         $this->resetPage('user-page');
     }
 

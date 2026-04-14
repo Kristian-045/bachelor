@@ -6,18 +6,7 @@ use Livewire\Attributes\Layout;
 new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
-    public string $search = '';
 
-    public function updatedSearch(): void
-    {
-        $this->dispatch('update-search-user-table', search: $this->search);
-    }
-
-    public function clear(): void
-    {
-        $this->search = '';
-        $this->dispatch('update-search-user-table', search: '');
-    }
 }
  ?>
 
@@ -25,12 +14,34 @@ class extends Component {
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('User management') }}</flux:heading>
 
+        <div class="space-y-2">
+            <livewire:components.filters.text-filter
+                target="update-filter-user-table"
+                filter-key="name"
+                :label="__('Name')"
+            />
+
+            <livewire:components.filters.text-filter
+                target="update-filter-user-table"
+                filter-key="email"
+                :label="__('Email')"
+            />
+
+            <x-mary-button
+                :label="__('Clear filters')"
+                class="btn-ghost w-full btn-sm"
+                :link="route('user.view-all')"
+                icon="o-x-mark"
+            />
+        </div>
     </x-slot:sidebar>
 
     <x-slot:content>
         <div class="box-padding pt-2">
             <x-card>
-                <livewire:components.table.user-table />
+                <livewire:components.table.user-table
+                    :useUrlParams="true"
+                />
             </x-card>
         </div>
     </x-slot:content>
