@@ -33,7 +33,7 @@ abstract class BaseService
             throw $e;
 
         } catch (Throwable $e) {
-            if (app()->isLocal()) {
+            if (app()->isLocal() && !app()->runningUnitTests()) {
                 dd($e);
             }
             report($e);
@@ -58,7 +58,6 @@ abstract class BaseService
 
     protected static function validateWithRequest(array $data, FormRequest $request): array
     {
-        $request->merge($data);
         return Validator::make(
             $data,
             $request->rules(),
@@ -69,7 +68,6 @@ abstract class BaseService
 
     protected static function validateAfterWithRequest(array $data, FormRequest $request): void
     {
-        $request->merge($data);
         $validator = Validator::make(
             $data,
             [],

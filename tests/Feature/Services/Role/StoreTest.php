@@ -91,6 +91,24 @@ describe('RoleService - store', function () {
         'invalid permission' => [['permission_ids' => [999999]]],
     ]);
 
+    it('fails validation when role name is already taken in the same group', function () {
+        actingAs($this->admin);
+        Role::factory()->create(['group_id' => $this->group->id, 'name' => 'Existing Role']);
+
+        expect(fn() => $this->service->store(validRoleData(['name' => 'Existing Role'])))
+            ->toThrow(ValidationException::class);
+    });
+
+    it('allows same role name in different groups', function () {
+        actingAs($this->admin);
+        $otherGroup = Group::factory()->create();
+        Role::factory()->create(['group_id' => $otherGroup->id, 'name' => 'Existing Role']);
+
+        $result = $this->service->store(validRoleData(['name' => 'Existing Role']));
+
+        expect($result->isSuccess())->toBeTrue();
+    });
+
     it('fails when submitting conflicting permissions', function () {
         $superAdmin = $this->userWithPermissions('manage_global_permission_global');
         actingAs($superAdmin);

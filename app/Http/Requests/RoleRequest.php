@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 class RoleRequest extends FormRequest
 {
     protected ?int $roleId = null;
+    protected ?int $groupId = null;
 
     public function setRoleId(?int $id): self
     {
@@ -16,16 +17,26 @@ class RoleRequest extends FormRequest
         return $this;
     }
 
+    public function setGroupId(?int $id): self
+    {
+        $this->groupId = $id;
+        return $this;
+    }
+
     public function rules(): array
     {
         return [
-            'group_id' => 'required|exists:groups,id',
+            'group_id' => [
+                'required',
+                'exists:groups,id',
+                Rule::in([$this->groupId])
+            ],
             'name' => [
                 'required',
                 'string',
                 'max:255',
                 Rule::unique('roles', 'name')
-                    ->where('group_id', $this->group_id)
+                    ->where('group_id', $this->groupId ?? $this->group_id)
                     ->ignore($this->roleId ?? $this->route('role'))
             ],
             'description' => 'nullable|string|max:1000',

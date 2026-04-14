@@ -14,7 +14,7 @@ class RoleService extends BaseService
 
     public function store(array $data): ActionResult
     {
-        $request = new RoleRequest();
+        $request = (new RoleRequest())->setGroupId($data['group_id'] ?? null);
         $data = self::validateWithRequest($data, $request);
         $permission_ids = $data['permission_ids'];
 
@@ -44,7 +44,9 @@ class RoleService extends BaseService
 
     public function update(Role $role, array $data): ActionResult
     {
-        $request = (new RoleRequest())->setRoleId($role->id);
+        $request = (new RoleRequest())
+            ->setRoleId($role->id)
+            ->setGroupId($role->group_id);
         $data = self::validateWithRequest($data, $request);
         $permission_ids = $data['permission_ids'];
 

@@ -193,6 +193,13 @@ class ReservationService extends BaseService
         $data['status'] ??= ReservationStatus::Confirmed;
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
         $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
+
+        $data['total_cost'] = Reservation::calculateCost(
+            (int)$data['sport_field_id'],
+            $data['start_time'],
+            $data['end_time']
+        );
+
         $data['type'] = ReservationType::from($data['type']);
         unset($data['date'], $data['token']);
 

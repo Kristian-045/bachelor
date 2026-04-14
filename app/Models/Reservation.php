@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Data\ReservationStatus;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -89,5 +90,16 @@ class Reservation extends BaseReservation
     protected function upcoming(Builder $query): void
     {
         $query->where('start_time', '>', now());
+    }
+
+    public static function calculateCost(int $sportFieldId, Carbon $start, Carbon $end): float
+    {
+        $sportField = SportField::find($sportFieldId);
+        if (!$sportField || !$sportField->hourly_rate) {
+            return 0;
+        }
+
+        $durationInMinutes = $start->diffInMinutes($end);
+        return round(($durationInMinutes / 60) * $sportField->hourly_rate, 2);
     }
 }

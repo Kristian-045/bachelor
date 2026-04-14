@@ -74,6 +74,30 @@ describe('RoleService - update', function () {
         'invalid permission id' => [['permission_ids' => [999999]]],
     ]);
 
+    it('fails validation when role name is taken in same group during update', function () {
+        actingAs($this->admin);
+        Role::factory()->create(['group_id' => $this->group->id, 'name' => 'Other Role']);
+
+        expect(fn() => $this->service->update($this->role, validRoleData(['name' => 'Other Role'])))
+            ->toThrow(ValidationException::class);
+    });
+
+    it('allows update when name remains the same', function () {
+        actingAs($this->admin);
+
+        $result = $this->service->update($this->role, validRoleData(['name' => $this->role->name]));
+
+        expect($result->isSuccess())->toBeTrue();
+    });
+
+    it('prevents changing group_id during update', function () {
+        actingAs($this->admin);
+        $otherGroup = Group::factory()->create();
+
+        expect(fn() => $this->service->update($this->role, validRoleData(['group_id' => $otherGroup->id])))
+            ->toThrow(ValidationException::class);
+    });
+
     it('fails when submitting conflicting permissions', function () {
         $superAdmin = $this->userWithPermissions('manage_global_permission_global');
         actingAs($superAdmin);

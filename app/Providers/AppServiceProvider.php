@@ -86,6 +86,6 @@ class AppServiceProvider extends ServiceProvider
         URL::forceHttps($this->app->isProduction());
         App::setLocale('cs');
 
-        Model::preventLazyLoading(!$this->app->isProduction());
+        Model::shouldBeStrict($this->app->isLocal());
     }
 }

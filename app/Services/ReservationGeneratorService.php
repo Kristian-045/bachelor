@@ -51,8 +51,15 @@ class ReservationGeneratorService
         $totalOverlaps = 0;
         $totalGenerated = 0;
 
+        // Precalculate cost once as it is the same for all generated reservations
+        $cost = Reservation::calculateCost(
+            $template->sport_field_id,
+            $template->start_time,
+            $template->end_time
+        );
+
         foreach ($dates_chunks as $date_chunk) {
-            DB::transaction(function () use (&$totalGenerated, &$totalOverlaps, $template, $date_chunk) {
+            DB::transaction(function () use (&$totalGenerated, &$totalOverlaps, $template, $date_chunk, $cost) {
                 $data = [];
                 $insertTimestamp = now();
                 foreach ($date_chunk as $date) {
@@ -65,6 +72,7 @@ class ReservationGeneratorService
                         'start_time' => Carbon::parse("$date {$template->start_time->format('H:i:s')}"),
                         'end_time' => Carbon::parse("$date {$template->end_time->format('H:i:s')}"),
                         'status' => ReservationStatus::Confirmed,
+                        'total_cost' => $cost,
                         'created_at' => $insertTimestamp,
                         'updated_at' => $insertTimestamp,
                     ];
