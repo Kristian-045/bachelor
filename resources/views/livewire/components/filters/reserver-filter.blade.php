@@ -18,27 +18,22 @@ new class extends Component {
         $this->filterKey = $filterKey;
         $this->target = $target;
         $this->label = $label ?: __('Filter by reserver');
-
         $urlValue = request()->query($this->filterKey);
         if ($urlValue) {
             $this->value = is_array($urlValue) ? $urlValue : explode(',', $urlValue);
         }
-
         $this->search();
     }
 
-    public function search(string $value = '')
+    public function search(string $value = ''): void
     {
         $selectedIds = collect($this->value);
-
         $types = [
             'User' => User::class,
             'Group' => Group::class,
             'Guest' => Guest::class
         ];
-
         $results = collect();
-
         foreach ($types as $short => $class) {
             $typeSelectedIds = $selectedIds
                 ->filter(fn($id) => is_string($id) && str_starts_with($id, "$short:"))
@@ -48,13 +43,13 @@ new class extends Component {
             $query = $class::query()->where('name', 'like', "%$value%")->take(5);
 
             if (!empty($typeSelectedIds)) {
-                 $selectedItems = $class::whereIn('id', $typeSelectedIds)->get();
-                 $results = $results->merge($selectedItems->map(fn($i) => [
-                     'id' => "$short:{$i->id}",
-                     'name' => $i->name,
-                     'type' => __($short),
-                     'icon' => $this->getIcon($short)
-                 ]));
+                $selectedItems = $class::whereIn('id', $typeSelectedIds)->get();
+                $results = $results->merge($selectedItems->map(fn($i) => [
+                    'id' => "$short:{$i->id}",
+                    'name' => $i->name,
+                    'type' => __($short),
+                    'icon' => $this->getIcon($short)
+                ]));
             }
 
             $results = $results->merge($query->get()->map(fn($i) => [
@@ -77,35 +72,23 @@ new class extends Component {
             default => 'o-user'
         };
     }
-
-    public function updatedValue($value): void
-    {
-        if ($value === '__rm__') {
-            return;
-        }
-
-        $this->dispatch($this->target, name: $this->filterKey, value: $this->value);
-
-        // Update URL
-        $jsonValue = json_encode($this->value);
-        $this->js("
-            const url = new URL(window.location.href);
-            let value = {$jsonValue};
-            if (!Array.isArray(value)) {
-                value = (value === null || value === undefined || value === '__rm__') ? [] : [value];
-            }
-            value = value.filter(v => v !== '__rm__');
-            if (value.length > 0) {
-                url.searchParams.set('{$this->filterKey}', value.join(','));
-            } else {
-                url.searchParams.delete('{$this->filterKey}');
-            }
-            window.history.pushState({}, '', url);
-        ");
-    }
 }; ?>
 
-<div>
+<div x-data="{
+    update(name, value) {
+        value = (value ?? []).filter(v => v !== '__rm__');
+
+        const url = new URL(window.location.href);
+        if (value.length > 0) {
+            url.searchParams.set(name, value.join(','));
+        } else {
+            url.searchParams.delete(name);
+        }
+        window.history.pushState({}, '', url);
+
+        $wire.dispatch('{{ $target }}', { name: '{{ $filterKey }}', value: value });
+    }
+}">
     <x-mary-choices
         :label="$label"
         wire:model.live="value"
@@ -114,20 +97,21 @@ new class extends Component {
         debounce="300ms"
         searchable
         clearable
+        @change-selection="update('{{ $filterKey }}', $event.detail.value)"
     >
         @scope('item', $item)
-            <x-mary-list-item :item="$item" sub-value="type">
-                <x-slot:avatar>
-                    <x-mary-icon :name="$item['icon']" class="bg-base-200 p-2 w-9 h-9 rounded-full" />
-                </x-slot:avatar>
-            </x-mary-list-item>
+        <x-mary-list-item :item="$item" sub-value="type">
+            <x-slot:avatar>
+                <x-mary-icon :name="$item['icon']" class="bg-base-200 p-2 w-9 h-9 rounded-full" />
+            </x-slot:avatar>
+        </x-mary-list-item>
         @endscope
-
         @scope('selection', $item)
-            <span>
+        <span>
                 <x-mary-icon :name="$item['icon']" class="w-4 h-4" />
                 {{ $item['name'] }}
             </span>
         @endscope
     </x-mary-choices>
 </div>
+

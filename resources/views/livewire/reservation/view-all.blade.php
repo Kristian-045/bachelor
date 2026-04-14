@@ -14,7 +14,7 @@ class extends Component {
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('Reservation management') }}</flux:heading>
 
-        <div class="space-y-4">
+        <div class="space-y-2">
             <livewire:components.filters.reserver-filter
                 wire:key="filter-reservers"
                 target="update-filter-reservation-table"

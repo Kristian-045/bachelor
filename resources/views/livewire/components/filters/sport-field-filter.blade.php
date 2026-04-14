@@ -46,7 +46,6 @@ new class extends Component {
         wire:model="value"
         :options="$options"
         placeholder="{{ __('Search') }} ..."
-        hint="{{ __('Select one or more sport fields') }}"
         searchable
         clearable
         @change-selection="update('{{ $filterKey }}', $event.detail.value)"

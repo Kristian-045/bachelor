@@ -20,6 +20,9 @@ class ReservationQuery extends BaseQuery
         return [
             AllowedFilter::exact('id'),
             AllowedFilter::callback('reservers', function (Builder $query, $value) {
+                if (blank($value)) {
+                    return;
+                }
                 $pairs = [];
                 $items = is_array($value) ? $value : explode(',', $value);
 
@@ -57,12 +60,18 @@ class ReservationQuery extends BaseQuery
                 });
             }),
             AllowedFilter::callback('sport_fields', function (Builder $query, $ids) {
+                if (blank($ids)) {
+                    return;
+                }
                 if (is_string($ids)) {
                     $ids = explode(',', $ids);
                 }
                 $query->whereIn('sport_field_id', (array)$ids);
             }),
             AllowedFilter::callback('date', function (Builder $query, $date) {
+                if (blank($date)) {
+                    return;
+                }
                 $query->whereDate('start_time', $date);
             }),
             AllowedFilter::operator('end_time', FilterOperator::DYNAMIC),
