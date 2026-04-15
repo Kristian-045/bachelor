@@ -180,20 +180,20 @@ new class extends Component {
             <flux:dropdown>
                 <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
                 <flux:menu>
-                    <flux:menu.item :href="route('group.view', $group->id)" icon="eye">{{__('View')}}</flux:menu.item>
+                    <flux:menu.item :href="route('group.view', $group->id)" icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
                     @if($group->trashed())
                         @can('restore', $group)
                             <flux:menu.item href="#" wire:click="restore({{$group->id}})"
-                                            icon="arrow-path">{{__('Restore')}}</flux:menu.item>
+                                            icon="arrow-path" icon:variant="outline">{{__('Restore')}}</flux:menu.item>
                         @endcan
                     @else
                         @can('update', $group)
                             <flux:menu.item :href="route('group.edit', $group->id)"
-                                            icon="pencil-square">{{__('Edit')}}</flux:menu.item>
+                                            icon="pencil-square" icon:variant="outline">{{__('Edit')}}</flux:menu.item>
                         @endcan
                         @can('delete', $group)
                             <flux:menu.item href="#" wire:click="delete({{$group->id}})"
-                                            icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+                                            icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
                         @endcan
                     @endif
                 </flux:menu>

@@ -62,19 +62,19 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                 <flux:navbar.item icon-trailing="chevron-down">{{ __('Manage') }}</flux:navbar.item>
                 <flux:menu>
                     @if($canManageReservations)
-                        <flux:menu.item :href="route('reservation.manage')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:menu.item>
+                        <flux:menu.item :href="route('reservation.manage')" icon="calendar-days" icon:variant="outline" wire:navigate>{{ __('Reservations') }}</flux:menu.item>
                     @endif
                     @if($canManageUsers)
-                        <flux:menu.item :href="route('user.manage')" icon="users" wire:navigate>{{ __('Users') }}</flux:menu.item>
+                        <flux:menu.item :href="route('user.manage')" icon="users" icon:variant="outline" wire:navigate>{{ __('Users') }}</flux:menu.item>
                     @endif
                     @if($canManageGroups)
-                        <flux:menu.item :href="route('group.manage')" icon="user-group" wire:navigate>{{ __('Groups') }}</flux:menu.item>
+                        <flux:menu.item :href="route('group.manage')" icon="user-group" icon:variant="outline" wire:navigate>{{ __('Groups') }}</flux:menu.item>
                     @endif
                     @if($canManageGuests)
-                        <flux:menu.item :href="route('guest.manage')" icon="user-plus" wire:navigate>{{ __('Guests') }}</flux:menu.item>
+                        <flux:menu.item :href="route('guest.manage')" icon="user-plus" icon:variant="outline" wire:navigate>{{ __('Guests') }}</flux:menu.item>
                     @endif
                     @if($canManageSportFields)
-                        <flux:menu.item :href="route('sport-field.manage')" icon="map-pin" wire:navigate>{{ __('Sport fields') }}</flux:menu.item>
+                        <flux:menu.item :href="route('sport-field.manage')" icon="map-pin" icon:variant="outline" wire:navigate>{{ __('Sport fields') }}</flux:menu.item>
                     @endif
                 </flux:menu>
             </flux:dropdown>
@@ -133,6 +133,7 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                     <form method="POST" action="{{ route('logout') }}" class="w-full">
                         @csrf
                         <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle"
+                                        icon:variant="outline"
                                         class="w-full cursor-pointer"
                                         data-test="logout-button">
                             {{ __('Log Out') }}
@@ -174,19 +175,19 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
         @if($canManageReservations || $canManageUsers || $canManageGroups || $canManageGuests || $canManageSportFields)
             <flux:navlist.group :heading="__('Manage')" expandable>
                 @if($canManageReservations)
-                    <flux:navlist.item :href="route('reservation.manage')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
+                    <flux:navlist.item :href="route('reservation.manage')" icon="calendar-days" icon:variant="outline" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
                 @endif
                 @if($canManageUsers)
-                    <flux:navlist.item :href="route('user.manage')" icon="users" wire:navigate>{{ __('Users') }}</flux:navlist.item>
+                    <flux:navlist.item :href="route('user.manage')" icon="users" icon:variant="outline" wire:navigate>{{ __('Users') }}</flux:navlist.item>
                 @endif
                 @if($canManageGroups)
-                    <flux:navlist.item :href="route('group.manage')" icon="user-group" wire:navigate>{{ __('Groups') }}</flux:navlist.item>
+                    <flux:navlist.item :href="route('group.manage')" icon="user-group" icon:variant="outline" wire:navigate>{{ __('Groups') }}</flux:navlist.item>
                 @endif
                 @if($canManageGuests)
-                    <flux:navlist.item :href="route('guest.manage')" icon="user-plus" wire:navigate>{{ __('Guests') }}</flux:navlist.item>
+                    <flux:navlist.item :href="route('guest.manage')" icon="user-plus" icon:variant="outline" wire:navigate>{{ __('Guests') }}</flux:navlist.item>
                 @endif
                 @if($canManageSportFields)
-                    <flux:navlist.item :href="route('sport-field.manage')" icon="map-pin" wire:navigate>{{ __('Sport fields') }}</flux:navlist.item>
+                    <flux:navlist.item :href="route('sport-field.manage')" icon="map-pin" icon:variant="outline" wire:navigate>{{ __('Sport fields') }}</flux:navlist.item>
                 @endif
             </flux:navlist.group>
         @endif
@@ -212,13 +213,14 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                 </div>
             </flux:navlist.item>
 
-            <flux:navlist.item :href="route('user.view', auth()->id())" icon="cog-6-tooth" wire:navigate>
+            <flux:navlist.item :href="route('user.view', auth()->id())" icon="cog-6-tooth" icon:variant="outline" wire:navigate>
                 {{ __('My profile') }}
             </flux:navlist.item>
 
             <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf
                 <flux:navlist.item as="button" type="submit" icon="arrow-right-start-on-rectangle"
+                                   icon:variant="outline"
                                    class="w-full cursor-pointer" data-test="logout-button">
                     {{ __('Log Out') }}
                 </flux:navlist.item>

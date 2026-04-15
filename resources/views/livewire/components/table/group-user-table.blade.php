@@ -83,10 +83,10 @@ new class extends Component {
             <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
             <flux:menu>
                 <flux:menu.item :href="route('group.view',$group_user->group)"
-                                icon="eye">{{__('View')}}</flux:menu.item>
+                                icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
                 @can('manage_users',$group_user->group)
                     <flux:menu.item href="#" wire:click="delete({{$group_user->id}})"
-                                    icon="trash" variant="danger">{{__('Remove member')}}</flux:menu.item>
+                                    icon="trash" icon:variant="outline" variant="danger">{{__('Remove member')}}</flux:menu.item>
                 @endcan
             </flux:menu>
         </flux:dropdown>

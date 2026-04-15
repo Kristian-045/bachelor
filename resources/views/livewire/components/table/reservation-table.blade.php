@@ -158,14 +158,14 @@ new class extends Component {
                 <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
                 <flux:menu>
                     <flux:menu.item :href="route('reservation.view',$reservation->id)"
-                                    icon="eye">{{__('View')}}</flux:menu.item>
+                                    icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
                     @can('edit',$reservation)
                         <flux:menu.item :href="route('reservation.edit',$reservation->id)"
-                                        icon="pencil-square">{{__('Edit')}}</flux:menu.item>
+                                        icon="pencil-square" icon:variant="outline">{{__('Edit')}}</flux:menu.item>
                     @endcan
                     @can('delete',$reservation)
                         <flux:menu.item href="#" wire:click="delete({{$reservation->id}})"
-                                        icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+                                        icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
                     @endcan
                 </flux:menu>
             </flux:dropdown>
