@@ -34,7 +34,7 @@ new class extends Component {
         $this->headers = [
             ['key' => 'name', 'label' => __('Name')],
             ['key' => 'email', 'label' => __('Email Address')],
-            ['key' => 'phone', 'label' => __('Phone number')],
+            ['key' => 'phone', 'label' => __('Phone number'), 'sortable' => false],
             [
                 'key' => 'status',
                 'label' => __('Status'),

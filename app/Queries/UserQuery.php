@@ -37,7 +37,7 @@ class UserQuery extends BaseQuery
 
     function allowedSorts(): array
     {
-        return ['id', 'name', 'email', 'phone', 'created_at'];
+        return ['id', 'name', 'email', 'created_at'];
     }
 
     function allowedIncludes(): array
