@@ -16,7 +16,7 @@ new class extends Component {
 
     public array $filter = [];
     public array $headers = [];
-    public array $sortBy = ['column' => 'created_at', 'direction' => 'desc'];
+    public array $sortBy = ['column' => 'start_time', 'direction' => 'desc'];
     public bool $useUrlParams = false;
 
     public function mount(array $filter = [], bool $useUrlParams = false): void
@@ -32,21 +32,20 @@ new class extends Component {
             ['key' => 'id', 'label' => '#', 'hidden' => true],
             ['key' => 'sport_field_name', 'label' => __('Sport field'), 'disableLink' => true],
             ['key' => 'reserver_name', 'label' => __('Reserver'), 'disableLink' => true],
-            ['key' => 'type', 'label' => __('Reservation type')],
+            ['key' => 'type', 'label' => __('Type')],
             ['key' => 'date', 'label' => __('Date'), 'sortBy' => 'start_time'],
-            ['key' => 'start_time_only', 'label' => __('Start time'), 'sortable' => false],
-            ['key' => 'end_time_only', 'label' => __('End time'), 'sortable' => false],
+            ['key' => 'time', 'label' => __('Time'), 'sortable' => false],
         ];
     }
 
     public function with(): array
     {
+        $params = $this->filter;
+        $params['sort'] = ($this->sortBy['direction'] === 'desc' ? '-' : '') . $this->sortBy['column'];
+
         return [
             'query' => (new ReservationQuery())
-                ->query($this->filter)
-                ->orderBy(...array_values($this->sortBy))
-                ->withAggregate('sportField', 'name')
-                ->withAggregate('sportField', 'id')
+                ->query($params)
                 ->with([
                     'reserver'
                 ])
@@ -124,6 +123,12 @@ new class extends Component {
 
             @scope('cell_type', $reservation)
             {{ __("reservation_{$reservation->type->name}") }}
+            @endscope
+
+            @scope('cell_time', $reservation)
+            <span class="whitespace-nowrap">
+                {{ $reservation->start_time->format('H:i') }} - {{ $reservation->end_time->format('H:i') }}
+            </span>
             @endscope
 
             @scope('actions', $reservation)

@@ -77,20 +77,61 @@ class ReservationQuery extends BaseQuery
                 }
                 $query->whereIn('type', (array)$types);
             }),
-            AllowedFilter::callback('date', function (Builder $query, $date) {
-                if (blank($date)) {
-                    return;
-                }
-                $query->whereDate('start_time', $date);
+            AllowedFilter::callback('date_from', function (Builder $query, $date) {
+                if (blank($date)) return;
+                $query->whereDate('start_time', '>=', $date);
+            }),
+            AllowedFilter::callback('date_to', function (Builder $query, $date) {
+                if (blank($date)) return;
+                $query->whereDate('start_time', '<=', $date);
             }),
             AllowedFilter::operator('end_time', FilterOperator::DYNAMIC),
             AllowedFilter::operator('start_time', FilterOperator::DYNAMIC),
         ];
     }
 
+    public function query(array $parameters = []): \Spatie\QueryBuilder\QueryBuilder
+    {
+        $request = new \Illuminate\Http\Request($parameters);
+        return \Spatie\QueryBuilder\QueryBuilder::for($this->model(), $request)
+            ->withAggregate('sportField', 'name')
+            ->withAggregate('sportField', 'id')
+            ->allowedFilters($this->allowedFilters())
+            ->allowedSorts($this->allowedSorts())
+            ->allowedIncludes($this->allowedIncludes());
+    }
+
     function allowedSorts(): array
     {
-        return ['start_time', 'end_time'];
+        return [
+            'start_time',
+            'end_time',
+            \Spatie\QueryBuilder\AllowedSort::callback('sport_field_name', function (Builder $query, bool $descending) {
+                $direction = $descending ? 'DESC' : 'ASC';
+                $query->orderByRaw("LOWER(sport_field_name) $direction");
+            }),
+            \Spatie\QueryBuilder\AllowedSort::callback('reserver_name', function (Builder $query, bool $descending) {
+                $direction = $descending ? 'DESC' : 'ASC';
+
+                $query->orderByRaw("
+                    LOWER(COALESCE(
+                        (SELECT name FROM users
+                         WHERE users.id = reservations.reserver_id
+                         AND reservations.reserver_type = ?),
+                        (SELECT name FROM groups
+                         WHERE groups.id = reservations.reserver_id
+                         AND reservations.reserver_type = ?),
+                        (SELECT name FROM guests
+                         WHERE guests.id = reservations.reserver_id
+                         AND reservations.reserver_type = ?)
+                    )) $direction
+                ", [
+                    \App\Models\User::class,
+                    \App\Models\Group::class,
+                    \App\Models\Guest::class,
+                ]);
+            }),
+        ];
     }
 
     function allowedIncludes(): array

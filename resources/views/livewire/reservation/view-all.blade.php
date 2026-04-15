@@ -15,9 +15,10 @@ class extends Component {
         <flux:heading size="xl" class="mb-4">{{ __('Reservation management') }}</flux:heading>
 
         <div class="space-y-2">
-            <livewire:components.filters.date-filter
+            <livewire:components.filters.date-range-filter
                 target="update-filter-reservation-table"
-                filter-key="date"
+                filter-key-from="date_from"
+                filter-key-to="date_to"
                 :label="__('Date')"
             />
 
