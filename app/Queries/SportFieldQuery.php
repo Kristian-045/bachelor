@@ -23,6 +23,9 @@ class SportFieldQuery extends BaseQuery
     {
         return [
             'name',
+            'capacity',
+            'hourly_rate',
+            'created_at',
         ];
     }
 
