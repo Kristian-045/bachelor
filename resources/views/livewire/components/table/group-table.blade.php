@@ -60,6 +60,7 @@ new class extends Component {
         ];
     }
 
+    #[On('confirm-delete-group')]
     public function delete(Group $group): void
     {
         $service = app(GroupService::class);
@@ -192,8 +193,16 @@ new class extends Component {
                                             icon="pencil-square" icon:variant="outline">{{__('Edit')}}</flux:menu.item>
                         @endcan
                         @can('delete', $group)
-                            <flux:menu.item href="#" wire:click="delete({{$group->id}})"
-                                            icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
+                            <livewire:components.universal.confirm-action
+                                wire:key="delete-group-{{ $group->id }}"
+                                event="confirm-delete-group"
+                                :payload="[$group->id]"
+                                icon="o-trash"
+                                :title="__('Delete group')"
+                                :text="__('Are you sure you want to delete this group?')"
+                                :buttonLabel="__('Delete')"
+                                buttonClass="justify-start px-2 py-1.5 gap-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                            />
                         @endcan
                     @endif
                 </flux:menu>

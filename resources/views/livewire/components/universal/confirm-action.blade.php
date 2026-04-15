@@ -31,27 +31,29 @@ new class extends Component {
         wire:click="$set('open', true)"
     />
 
-    <x-mary-modal wire:model="open" icon="o-exclamation-triangle">
-        <x-slot:title>
-            {{ __($title) }}
-        </x-slot:title>
+    <template x-teleport="body">
+        <x-mary-modal wire:model="open" icon="o-exclamation-triangle">
+            <x-slot:title>
+                {{ __($title) }}
+            </x-slot:title>
 
-        <flux:text>
-            {{ __($text) }}
-        </flux:text>
+            <flux:text>
+                {{ __($text) }}
+            </flux:text>
 
-        <x-slot:actions>
-            <x-mary-button
-                :label="__($cancelLabel)"
-                wire:click="$set('open', false)"
-            />
+            <x-slot:actions>
+                <x-mary-button
+                    :label="__($cancelLabel)"
+                    wire:click="$set('open', false)"
+                />
 
-            <x-mary-button
-                :label="__($confirmLabel)"
-                :class="$modalButtonClass"
-                wire:click="confirm"
-                wire:loading.attr="disabled"
-            />
-        </x-slot:actions>
-    </x-mary-modal>
+                <x-mary-button
+                    :label="__($confirmLabel)"
+                    :class="$modalButtonClass"
+                    wire:click="confirm"
+                    wire:loading.attr="disabled"
+                />
+            </x-slot:actions>
+        </x-mary-modal>
+    </template>
 </div>
