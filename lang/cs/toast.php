@@ -84,6 +84,8 @@ return [
     'failed_to_update_guest' => 'Nepodařilo se upravit hosta',
     'guest_deleted_successfully' => 'Host byl úspěšně odstraněn',
     'failed_to_delete_guest' => 'Nepodařilo se odstranit hosta',
+    'guest_restored_successfully' => 'Host byl úspěšně obnoven',
+    'failed_to_restore_guest' => 'Nepodařilo se obnovit hosta',
 
     //SettingService
     'setting_updated_successfully' => 'Nastavení bylo úspěšně aktualizováno',

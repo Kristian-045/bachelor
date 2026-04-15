@@ -17,6 +17,7 @@ class GuestQuery extends BaseQuery
         return [
             AllowedFilter::partial('name'),
             AllowedFilter::partial('email'),
+            AllowedFilter::trashed(),
             AllowedFilter::callback('phone', function ($query, $value) {
                 if (blank($value)) return;
                 $value = str_replace(' ', '', $value);

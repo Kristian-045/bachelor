@@ -14,7 +14,19 @@ class GuestService extends BaseService
         $data = self::validateWithRequest($data, new GuestRequest());
 
         return self::tryAction(
-            static fn() => Guest::create($data),
+            static function () use ($data) {
+                $guest = Guest::withTrashed()->firstOrCreate([
+                    'email' => $data['email'],
+                    'name' => $data['name'],
+                    'phone' => $data['phone'],
+                ]);
+
+                if ($guest->trashed()) {
+                    $guest->restore();
+                }
+
+                return $guest;
+            },
             __('toast.guest_created_successfully'),
             __('toast.failed_to_create_guest'),
         );
@@ -42,9 +54,27 @@ class GuestService extends BaseService
         }
 
         return self::tryAction(
-            static fn() => $guest->delete(),
+            static function () use ($guest) {
+                $guest->reservations()->upcoming()->delete();
+                $guest->delete();
+            },
             __('toast.guest_deleted_successfully'),
             __('toast.failed_to_delete_guest')
+        );
+    }
+
+    public function restore(Guest $guest): ActionResult
+    {
+        if (Gate::denies('restore', $guest)) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        return self::tryAction(
+            function () use ($guest) {
+                $guest->restore();
+            },
+            __('toast.guest_restored_successfully'),
+            __('toast.failed_to_restore_guest')
         );
     }
 

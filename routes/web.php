@@ -77,6 +77,7 @@ Route::prefix('guest')->name('guest.')->group(function () {
     Volt::route('manage', 'guest.manage')->name('manage')
         ->can('manageAny', Guest::class);
     Volt::route('{guest}/show', 'guest.view')->name('view')
+        ->withTrashed()
         ->can('viewDetails', 'guest');
 });
 

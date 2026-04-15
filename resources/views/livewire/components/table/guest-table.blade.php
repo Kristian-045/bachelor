@@ -26,11 +26,22 @@ new class extends Component {
             $this->filter['filter'] = request()->query();
         }
 
+        $this->updateHeaders();
+    }
+
+    public function updateHeaders(): void
+    {
         $this->headers = [
             ['key' => 'id', 'label' => '#', 'hidden' => true],
             ['key' => 'name', 'label' => __('Name')],
             ['key' => 'email', 'label' => __('Email')],
             ['key' => 'phone', 'label' => __('Phone number'), 'sortable' => false],
+            [
+                'key' => 'status',
+                'label' => __('Status'),
+                'sortable' => false,
+                'hidden' => data_get($this->filter, 'filter.trashed') !== 'with'
+            ],
             ['key' => 'created_at', 'label' => __('Created at')],
         ];
     }
@@ -54,6 +65,14 @@ new class extends Component {
         $this->toast(...$result->toToast());
     }
 
+    public function restore(int $id): void
+    {
+        $guest = Guest::withTrashed()->findOrFail($id);
+        $service = app(GuestService::class);
+        $result = $service->restore($guest);
+        $this->toast(...$result->toToast());
+    }
+
     protected function bulkActionService(): object
     {
         return app(GuestService::class);
@@ -71,7 +90,14 @@ new class extends Component {
         if (blank($value)) {
             unset($this->filter['filter'][$name]);
         }
+        $this->updateHeaders();
         $this->resetPage('guest-page');
+    }
+
+    #[On('bulk-restore-guests')]
+    public function handleBulkRestore(): void
+    {
+        $this->bulkRestore();
     }
 
     #[On('bulk-delete-guests')]
@@ -90,9 +116,12 @@ new class extends Component {
     <x-table.bulk-actions
         wire:model="selected"
         event="bulk-delete-guests"
+        restore-event="bulk-restore-guests"
         :label="__('Selected guests')"
         :confirm-title="__('Delete guests')"
         :confirm-text="__('Are you sure you want to delete selected guests?')"
+        :restore-title="__('Restore guests')"
+        :restore-text="__('Are you sure you want to restore selected guests?')"
     />
 
     <div class="relative">
@@ -115,18 +144,33 @@ new class extends Component {
             {{ $guest->created_at->format('d.m.Y') }}
             @endscope
 
+            @scope('cell_status', $guest)
+            @if($guest->trashed())
+                <x-mary-badge class="badge-error badge-outline" :value="__('Deactivated')"/>
+            @else
+                <x-mary-badge class="badge-success badge-outline" :value="__('Active')"/>
+            @endif
+            @endscope
+
             @scope('actions', $guest)
             <flux:dropdown>
                 <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
                 <flux:menu>
                     <flux:menu.item :href="route('guest.view', $guest->id)" icon="eye">{{__('View')}}</flux:menu.item>
-                    @can('update', $guest)
-                        <flux:menu.item href="#" icon="pencil-square">{{__('Edit')}}</flux:menu.item>
-                    @endcan
-                    @can('delete', $guest)
-                        <flux:menu.item href="#" wire:click="delete({{$guest->id}})"
-                                        icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
-                    @endcan
+                    @if($guest->trashed())
+                        @can('restore', $guest)
+                            <flux:menu.item href="#" wire:click="restore({{$guest->id}})"
+                                            icon="arrow-path">{{__('Restore')}}</flux:menu.item>
+                        @endcan
+                    @else
+                        @can('update', $guest)
+                            <flux:menu.item href="#" icon="pencil-square">{{__('Edit')}}</flux:menu.item>
+                        @endcan
+                        @can('delete', $guest)
+                            <flux:menu.item href="#" wire:click="delete({{$guest->id}})"
+                                            icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+                        @endcan
+                    @endif
                 </flux:menu>
             </flux:dropdown>
             @endscope

@@ -32,6 +32,11 @@ class extends Component {
         <flux:heading size="lg" class="pt-3">
             {{ __('Guest information') }}
         </flux:heading>
+        @if ($guest->trashed())
+            <div class="mt-1">
+                <x-mary-badge class="badge-error badge-soft" :value="__('This guest is deactivated')"/>
+            </div>
+        @endif
         <x-profile.information
             :name="$guest->name"
             :email="$guest->email"
@@ -44,6 +49,9 @@ class extends Component {
             @endcan
             @can('delete',$guest)
                 <livewire:components.guest.delete-guest :guest="$guest"/>
+            @endcan
+            @can('restore',$guest)
+                <livewire:components.guest.restore-guest :guest="$guest"/>
             @endcan
         </div>
     </x-slot:sidebar>

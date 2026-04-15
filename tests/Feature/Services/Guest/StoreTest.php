@@ -42,4 +42,57 @@ describe('GuestService - store', function () {
 
         expect($result->isSuccess())->toBeTrue();
     });
+
+    it('reuses existing guest when exact details match', function () {
+        $data = [
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'phone' => '123456789',
+        ];
+
+        $first = $this->service->store($data);
+        $second = $this->service->store($data);
+
+        expect($first->data->id)->toBe($second->data->id);
+        expect(Guest::count())->toBe(1);
+    });
+
+    it('creates new guest when details differ', function () {
+        $data1 = [
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'phone' => '111111111',
+        ];
+        $data2 = [
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'phone' => '222222222',
+        ];
+
+        $first = $this->service->store($data1);
+        $second = $this->service->store($data2);
+
+        expect($first->data->id)->not->toBe($second->data->id);
+        expect(Guest::count())->toBe(2);
+    });
+
+    it('restores soft-deleted guest when details match', function () {
+        $data = [
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'phone' => '123456789',
+        ];
+
+        $guest = Guest::create($data);
+        $guest->delete();
+
+        expect($guest->trashed())->toBeTrue();
+
+        $result = $this->service->store($data);
+
+        expect($result->isSuccess())->toBeTrue();
+        expect($result->data->id)->toBe($guest->id);
+        expect($result->data->trashed())->toBeFalse();
+        expect(Guest::count())->toBe(1);
+    });
 });

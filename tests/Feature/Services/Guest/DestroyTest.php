@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\Guest;
+use App\Models\Reservation;
 use App\Services\GuestService;
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertSoftDeleted;
 use function Pest\Laravel\assertDatabaseMissing;
+use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
     $this->service = app(GuestService::class);
@@ -28,6 +31,41 @@ describe('GuestService - destroy', function () {
         $result = $this->service->destroy($guest);
 
         expect($result->isSuccess())->toBeTrue();
-        assertDatabaseMissing('guests', ['id' => $guest->id]);
+        assertSoftDeleted('guests', ['id' => $guest->id]);
+    });
+
+    it('cancels future reservations when guest is deleted', function () {
+        actingAs($this->admin);
+        $guest = Guest::factory()->create();
+        
+        $futureReservation = Reservation::factory()->upcoming()->create([
+            'reserver_id' => $guest->id,
+            'reserver_type' => Guest::class,
+        ]);
+
+        $pastReservation = Reservation::factory()->past()->create([
+            'reserver_id' => $guest->id,
+            'reserver_type' => Guest::class,
+        ]);
+
+        $this->service->destroy($guest);
+
+        assertSoftDeleted('guests', ['id' => $guest->id]);
+        assertDatabaseMissing('reservations', ['id' => $futureReservation->id]);
+        assertDatabaseHas('reservations', ['id' => $pastReservation->id]);
+    });
+
+    it('restores guest with permission', function () {
+        actingAs($this->admin);
+        $guest = Guest::factory()->create();
+        $guest->delete();
+
+        $result = $this->service->restore($guest);
+
+        expect($result->isSuccess())->toBeTrue();
+        assertDatabaseHas('guests', [
+            'id' => $guest->id,
+            'deleted_at' => null
+        ]);
     });
 });

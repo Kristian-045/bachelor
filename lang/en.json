@@ -7,5 +7,18 @@
     "My reservations": "My reservations",
     "Sport fields": "Sport fields",
     "Login": "Login",
-    "Register": "Register"
+    "Register": "Register",
+    "Guest management": "Guest management",
+    "Selected guests": "Selected guests",
+    "Delete guests": "Delete guests",
+    "Are you sure you want to delete selected guests?": "Are you sure you want to delete selected guests?",
+    "Restore guests": "Restore guests",
+    "Are you sure you want to restore selected guests?": "Are you sure you want to restore selected guests?",
+    "Guests": "Guests",
+    "Show deactivated": "Show deactivated",
+    "Status": "Status",
+    "Active": "Active",
+    "Deactivated": "Deactivated",
+    "Restore guest": "Restore guest",
+    "This guest is deactivated": "This guest is deactivated"
 }

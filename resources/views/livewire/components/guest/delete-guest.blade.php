@@ -20,7 +20,7 @@ new class extends Component {
         $service = app(GuestService::class);
         $result = $service->destroy($this->guest);
         $this->toast(...$result->toToast());
-        $this->redirect(route('reservation.my-reservation'), navigate: true);
+        $this->redirect(route('guest.view', $this->guest), navigate: true);
     }
 }
 ?>

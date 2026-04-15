@@ -43,6 +43,12 @@ class extends Component {
                 :label="__('Created at')"
             />
 
+            <livewire:components.filters.boolean-filter
+                target="update-filter-guest-table"
+                filter-key="trashed"
+                :label="__('Show deactivated')"
+            />
+
             <x-mary-button
                 :label="__('Clear filters')"
                 class="btn-ghost w-full btn-sm"
