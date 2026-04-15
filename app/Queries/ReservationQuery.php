@@ -107,6 +107,7 @@ class ReservationQuery extends BaseQuery
             'start_time',
             'end_time',
             'type',
+            'total_cost',
             \Spatie\QueryBuilder\AllowedSort::callback('sport_field_name', function (Builder $query, bool $descending) {
                 $direction = $descending ? 'DESC' : 'ASC';
                 $query->orderByRaw("LOWER(sport_field_name) $direction");

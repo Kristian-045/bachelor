@@ -35,6 +35,7 @@ new class extends Component {
             ['key' => 'type', 'label' => __('Type')],
             ['key' => 'date', 'label' => __('Date'), 'sortBy' => 'start_time'],
             ['key' => 'time', 'label' => __('Time'), 'sortable' => false],
+            ['key' => 'total_cost', 'label' => __('Cost')],
         ];
     }
 
@@ -113,7 +114,25 @@ new class extends Component {
             with-pagination>
 
             @scope('cell_reserver_name', $reservation)
-            <flux:link :href="$reservation->reserver_link">{{$reservation->reserver_name}}</flux:link>
+            <div class="flex flex-col">
+                <div class="flex items-center gap-1">
+                    <x-mary-icon
+                        :name="match($reservation->reserver_type_name) {
+                            'User' => 'o-user',
+                            'Group' => 'o-user-group',
+                            'Guest' => 'o-user-plus',
+                            default => 'o-user'
+                        }"
+                        class="w-4 h-4 text-zinc-400"
+                    />
+                    <flux:link :href="$reservation->reserver_link">{{$reservation->reserver_name}}</flux:link>
+                </div>
+                @if(($reservation->reserver instanceof \App\Models\User || $reservation->reserver instanceof \App\Models\Guest) && $reservation->reserver->email)
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400 pl-5">{{ $reservation->reserver->email }}</span>
+                @elseif(($reservation->reserver instanceof \App\Models\User || $reservation->reserver instanceof \App\Models\Guest) && $reservation->reserver->phone)
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400 pl-5">{{ $reservation->reserver->phone }}</span>
+                @endif
+            </div>
             @endscope
 
             @scope('cell_sport_field_name',$reservation)
@@ -129,6 +148,10 @@ new class extends Component {
             <span class="whitespace-nowrap">
                 {{ $reservation->start_time->format('H:i') }} - {{ $reservation->end_time->format('H:i') }}
             </span>
+            @endscope
+
+            @scope('cell_total_cost', $reservation)
+            <span class="font-medium">{{ number_format($reservation->total_cost, 2, ',', ' ') }} €</span>
             @endscope
 
             @scope('actions', $reservation)
