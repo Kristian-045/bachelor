@@ -32,7 +32,6 @@ new class extends Component {
     public function updateHeaders(): void
     {
         $this->headers = [
-            ['key' => 'index', 'label' => '#', 'sortable' => false],
             ['key' => 'name', 'label' => __('Name')],
             ['key' => 'email', 'label' => __('Email Address')],
             ['key' => 'phone', 'label' => __('Phone number')],
