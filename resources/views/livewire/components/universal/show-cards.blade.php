@@ -72,7 +72,7 @@ new class extends Component {
             @endforelse
         </div>
         @if($pagination)
-            <div class="mt-6">
+            <div class="mt-6 mb-8">
                 {{ $this->items->links() }}
             </div>
         @endif
