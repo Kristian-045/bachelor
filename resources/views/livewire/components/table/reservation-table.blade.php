@@ -34,10 +34,10 @@ new class extends Component {
             ['key' => 'id', 'label' => '#', 'hidden' => true],
             ['key' => 'sport_field_name', 'label' => __('Sport field'), 'disableLink' => true],
             ['key' => 'reserver_name', 'label' => __('Reserver'), 'disableLink' => true],
-            ['key' => 'type', 'label' => __('Type')],
+            ['key' => 'type', 'label' => __('Type'), 'class' => 'hidden xl:table-cell'],
             ['key' => 'date', 'label' => __('Date'), 'sortBy' => 'start_time'],
             ['key' => 'time', 'label' => __('Time'), 'sortable' => false],
-            ['key' => 'total_cost', 'label' => __('Cost')],
+            ['key' => 'total_cost', 'label' => __('Cost'), 'class' => 'hidden xl:table-cell'],
         ];
     }
 
