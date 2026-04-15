@@ -53,9 +53,10 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
             $canManageReservations = auth()->user()?->can('manageAny', \App\Models\Reservation::class);
             $canManageUsers = auth()->user()?->can('manageAny', \App\Models\User::class);
             $canManageGroups = auth()->user()?->can('manageAny', \App\Models\Group::class);
+            $canManageGuests = auth()->user()?->can('manageAny', \App\Models\Guest::class);
         @endphp
 
-        @if($canManageReservations || $canManageUsers || $canManageGroups)
+        @if($canManageReservations || $canManageUsers || $canManageGroups || $canManageGuests)
             <flux:dropdown>
                 <flux:navbar.item icon-trailing="chevron-down">{{ __('Manage') }}</flux:navbar.item>
                 <flux:menu>
@@ -67,6 +68,9 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                     @endif
                     @if($canManageGroups)
                         <flux:menu.item :href="route('group.manage')" icon="user-group" wire:navigate>{{ __('Groups') }}</flux:menu.item>
+                    @endif
+                    @if($canManageGuests)
+                        <flux:menu.item :href="route('guest.manage')" icon="user-plus" wire:navigate>{{ __('Guests') }}</flux:menu.item>
                     @endif
                 </flux:menu>
             </flux:dropdown>
@@ -159,9 +163,10 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
             $canManageReservations = auth()->user()?->can('manageAny', \App\Models\Reservation::class);
             $canManageUsers = auth()->user()?->can('manageAny', \App\Models\User::class);
             $canManageGroups = auth()->user()?->can('manageAny', \App\Models\Group::class);
+            $canManageGuests = auth()->user()?->can('manageAny', \App\Models\Guest::class);
         @endphp
 
-        @if($canManageReservations || $canManageUsers || $canManageGroups)
+        @if($canManageReservations || $canManageUsers || $canManageGroups || $canManageGuests)
             <flux:navlist.group :heading="__('Manage')" expandable>
                 @if($canManageReservations)
                     <flux:navlist.item :href="route('reservation.manage')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
@@ -171,6 +176,9 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                 @endif
                 @if($canManageGroups)
                     <flux:navlist.item :href="route('group.manage')" icon="user-group" wire:navigate>{{ __('Groups') }}</flux:navlist.item>
+                @endif
+                @if($canManageGuests)
+                    <flux:navlist.item :href="route('guest.manage')" icon="user-plus" wire:navigate>{{ __('Guests') }}</flux:navlist.item>
                 @endif
             </flux:navlist.group>
         @endif

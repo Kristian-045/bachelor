@@ -10,28 +10,31 @@ return [
     'permission' => 'Oprávnění',
     'group' => 'Skupina',
     'group_user' => 'Členové skupiny',
-    'setting'=>'Systémové nastavení',
+    'setting' => 'Systémové nastavení',
 
     'reservation' => 'Rezervace',
     'recurring_reservation' => 'Opakující se rezervace',
-    'capacity_reservation'=>'Kapacitní rezervace',
-    'unavailability'=> 'Nedostupnost',
+    'capacity_reservation' => 'Kapacitní rezervace',
+    'unavailability' => 'Nedostupnost',
 
     // Actions
     'view' => 'Zobrazit',
     'view-all' => 'Zobrazit vše',
     'update' => 'Upravit',
     'delete' => 'Smazat',
+    'restore' => 'Obnovit',
     'create' => 'Vytvořit',
     'manage' => 'Spravovat',
     'manage_old' => 'Spravovat staré',
     'see' => 'Zobrazit',
     'manage_role' => 'Spravovat roli',
-    'view_hidden'=>'Vidieť skryté',
-    'unlimited_future'=>'Vytvářet bez omezení do budoucna',
-    'manage_global'=>'Spravovat globální',
+    'view_hidden' => 'Vidieť skryté',
+    'unlimited_future' => 'Vytvářet bez omezení do budoucna',
+    'manage_global' => 'Spravovat globální',
+    'access_management' => 'Prístup k správe',
 
     // Scopes
+
     'none' => 'Žádný',
     'global' => 'Globálně',
 

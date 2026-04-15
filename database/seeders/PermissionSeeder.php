@@ -221,6 +221,16 @@ class PermissionSeeder extends Seeder
         ]
     ];
 
+    public static array $guest_permissions = [
+        [
+            'name' => 'Manažovať hostí globálne',
+            'code' => 'manage_guest_global',
+            'action' => 'manage',
+            'model' => 'guest',
+            'scope' => 'global',
+        ],
+    ];
+
     public function run(): void
     {
         $all = array_merge(
@@ -232,6 +242,7 @@ class PermissionSeeder extends Seeder
             self::$unavailability_permissions,
             self::$reservation_template_permissions,
             self::$user_permissions,
+            self::$guest_permissions,
             self::$sport_field_permissions,
             self::$permissions_permissions,
             self::$setting_permissions,

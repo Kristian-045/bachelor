@@ -7,18 +7,23 @@ use App\Models\User;
 
 class GuestPolicy
 {
+    public function manageAny(User $user): bool
+    {
+        return $user->canPerform('manage', 'guest');
+    }
+
     public function viewDetails(User $user, Guest $guest): bool
     {
-        return $user->canPerform('manage', 'user');
+        return $user->canPerform('manage', 'guest');
     }
 
     public function update(User $user, Guest $guest): bool
     {
-        return $user->canPerform('manage', 'user');
+        return $user->canPerform('manage', 'guest');
     }
 
-    public function delete($user, Guest $guest): bool
+    public function delete(User $user, Guest $guest): bool
     {
-        return $user->canPerform('manage', 'user');
+        return $user->canPerform('manage', 'guest');
     }
 }

@@ -74,8 +74,10 @@ Route::prefix('user')->name('user.')->group(function () {
 });
 
 Route::prefix('guest')->name('guest.')->group(function () {
+    Volt::route('manage', 'guest.manage')->name('manage')
+        ->can('manageAny', Guest::class);
     Volt::route('{guest}/show', 'guest.view')->name('view')
-        ->can('viewDetails,guest');
+        ->can('viewDetails', 'guest');
 });
 
 Route::prefix('setting')->name('setting.')->group(function () {

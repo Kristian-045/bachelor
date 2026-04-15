@@ -113,7 +113,11 @@ new class extends Component {
 
             <div class="grid md:grid-cols-2 gap-6 w-full">
                 @foreach($permissionModels as $model => $permissionModel)
-                    <div @class(['w-full','row-span-2'=>count($permissionModel) > 2])>
+                    <div @class([
+                        'w-full',
+                        'row-span-3' => count($permissionModel) > 5,
+                        'row-span-2' => count($permissionModel) > 2 && count($permissionModel) <= 5
+                    ])>
                         <x-card class="flex flex-col gap-y-3 ">
                             <flux:heading size="lg" class="text-center">{{__('role.'.$model)}}</flux:heading>
                             @foreach($permissionModel as $action=>$permissions)

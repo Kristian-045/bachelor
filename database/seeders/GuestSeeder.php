@@ -19,6 +19,6 @@ class GuestSeeder extends Seeder
 
         Guest::factory()
             ->has(Reservation::factory()->count(2))
-            ->count(10)->create();
+            ->count(15)->create();
     }
 }
