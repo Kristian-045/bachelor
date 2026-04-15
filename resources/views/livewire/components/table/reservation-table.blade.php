@@ -5,7 +5,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use App\Queries\ReservationQuery;
 use App\Services\ReservationService;
-use App\Livewire\Traits\HasBulkDelete;
+use App\Livewire\Traits\HasBulkActions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Volt\Component;
@@ -14,7 +14,7 @@ use Livewire\Attributes\On;
 use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination, Toast, HasBulkDelete;
+    use WithPagination, Toast, HasBulkActions;
 
     public array $filter = [];
     public array $headers = [];
@@ -76,12 +76,12 @@ new class extends Component {
         $this->toast(...$result->toToast());
     }
 
-    protected function bulkDeleteService(): object
+    protected function bulkActionService(): object
     {
         return app(ReservationService::class);
     }
 
-    protected function bulkDeleteModel(): string
+    protected function bulkActionModel(): string
     {
         return Reservation::class;
     }

@@ -3,14 +3,14 @@
 use App\Models\User;
 use App\Queries\UserQuery;
 use App\Services\UserService;
-use App\Livewire\Traits\HasBulkDelete;
+use App\Livewire\Traits\HasBulkActions;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
 use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination, Toast, HasBulkDelete;
+    use WithPagination, Toast, HasBulkActions;
 
     public array $filter = [];
     public array $headers = [];
@@ -73,12 +73,12 @@ new class extends Component {
         $this->toast(...$result->toToast());
     }
 
-    protected function bulkDeleteService(): object
+    protected function bulkActionService(): object
     {
         return app(UserService::class);
     }
 
-    protected function bulkDeleteModel(): string
+    protected function bulkActionModel(): string
     {
         return User::class;
     }
@@ -94,58 +94,16 @@ new class extends Component {
         $this->resetPage('user-page');
     }
 
-    public function deleteSelected(): void
-    {
-        $users = User::whereIn('id', $this->selected)->get();
-        $activeUsers = $users->filter(fn($u) => !$u->trashed());
-
-        if ($activeUsers->isEmpty()) {
-            return;
-        }
-
-        $service = $this->bulkDeleteService();
-        $successCount = 0;
-        foreach ($activeUsers as $user) {
-            $result = $service->destroy($user);
-            if ($result->isSuccess()) {
-                $successCount++;
-            }
-        }
-
-        $this->success(__('Users deactivated successfully'));
-    }
-
-    public function restoreSelected(): void
-    {
-        $users = User::withTrashed()->whereIn('id', $this->selected)->get();
-        $trashedUsers = $users->filter(fn($u) => $u->trashed());
-
-        if ($trashedUsers->isEmpty()) {
-            return;
-        }
-
-        $service = app(UserService::class);
-        $successCount = 0;
-        foreach ($trashedUsers as $user) {
-            $result = $service->restore($user);
-            if ($result->isSuccess()) {
-                $successCount++;
-            }
-        }
-
-        $this->success(__('Users restored successfully'));
-    }
-
     #[On('bulk-restore-users')]
     public function handleBulkRestore(): void
     {
-        $this->restoreSelected();
+        $this->bulkRestore();
     }
 
     #[On('bulk-delete-users')]
     public function handleBulkDelete(): void
     {
-        $this->deleteSelected();
+        $this->bulkDelete();
     }
 
     public function clearSelection(): void
