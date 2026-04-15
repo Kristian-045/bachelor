@@ -96,4 +96,74 @@ describe('SportFieldService - update', function () {
         expect($this->service->getAll()->firstWhere('id', $sportField->id)->name)
             ->toBe('Updated Name');
     });
+
+    it('returns warning when updating opening hours conflicts with existing reservations', function () {
+        actingAs($this->admin);
+
+        $tomorrow = now()->addDay()->setTime(10, 0, 0);
+        $reservation = \App\Models\Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'start_time' => $tomorrow,
+            'end_time' => $tomorrow->copy()->addHour(),
+        ]);
+
+        $dayOfWeek = $tomorrow->dayOfWeek;
+        $newOpeningHours = $this->sportField->opening_hours;
+        $newOpeningHours[$dayOfWeek] = [
+            'open' => '12:00',
+            'close' => '15:00',
+            'closed' => false
+        ];
+
+        $data = defaultSportFieldData(['opening_hours' => $newOpeningHours]);
+        $result = $this->service->update($data, $this->sportField);
+
+        expect($result->isWarning())->toBeTrue()
+            ->and($result->data)->toContain($reservation->id);
+    });
+
+    it('returns warning when day is closed but has reservations', function () {
+        actingAs($this->admin);
+
+        $tomorrow = now()->addDay()->setTime(10, 0, 0);
+        $reservation = \App\Models\Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'start_time' => $tomorrow,
+            'end_time' => $tomorrow->copy()->addHour(),
+        ]);
+
+        $dayOfWeek = $tomorrow->dayOfWeek;
+        $newOpeningHours = $this->sportField->opening_hours;
+        $newOpeningHours[$dayOfWeek]['closed'] = true;
+
+        $data = defaultSportFieldData(['opening_hours' => $newOpeningHours]);
+        $result = $this->service->update($data, $this->sportField);
+
+        expect($result->isWarning())->toBeTrue()
+            ->and($result->data)->toContain($reservation->id);
+    });
+
+    it('forces update even with conflicts when force flag is true', function () {
+        actingAs($this->admin);
+
+        $tomorrow = now()->addDay()->setTime(10, 0, 0);
+        \App\Models\Reservation::factory()->create([
+            'sport_field_id' => $this->sportField->id,
+            'start_time' => $tomorrow,
+            'end_time' => $tomorrow->copy()->addHour(),
+        ]);
+
+        $dayOfWeek = $tomorrow->dayOfWeek;
+        $newOpeningHours = $this->sportField->opening_hours;
+        $newOpeningHours[$dayOfWeek]['closed'] = true;
+
+        $data = defaultSportFieldData(['opening_hours' => $newOpeningHours]);
+        $result = $this->service->update($data, $this->sportField, force: true);
+
+        expect($result->isSuccess())->toBeTrue();
+        assertDatabaseHas('sport_fields', [
+            'id' => $this->sportField->id,
+            'opening_hours' => json_encode($newOpeningHours)
+        ]);
+    });
 });

@@ -7,6 +7,7 @@ use App\Http\Requests\GroupRequest;
 use App\Http\Requests\SportFieldRequest;
 use App\Models\SportField;
 use App\Services\Traits\HasServiceCache;
+use App\Support\ReservationSqlHelper;
 use Cache;
 use DB;
 use Illuminate\Database\Eloquent\Collection;
@@ -94,42 +95,23 @@ class SportFieldService extends BaseService
     private function getConflictingReservationIds(SportField $sportField, array $newOpeningHours): array
     {
         $driver = DB::getDriverName();
-        if (!in_array($driver, ['mysql', 'pgsql', 'sqlite'])) {
-            return [];
-        }
-
         $query = $sportField->reservations()->where('end_time', '>', now());
 
         $query->where(function ($q) use ($newOpeningHours, $driver) {
             foreach ($newOpeningHours as $dayIndex => $settings) {
                 $q->orWhere(function ($subQ) use ($dayIndex, $settings, $driver) {
-                    $dowSql = match ($driver) {
-                        'mysql' => "DAYOFWEEK(start_time) - 1",
-                        'pgsql' => "EXTRACT(DOW FROM start_time)",
-                        'sqlite' => "strftime('%w', start_time)",
-                    };
-
+                    $dowSql = ReservationSqlHelper::getDayOfWeekExpression($driver);
                     $subQ->whereRaw("$dowSql = ?", [(string)$dayIndex]);
 
                     if ($settings['closed']) {
-                        // All reservations on this day are conflicts
                         return;
                     }
 
                     $openTime = $settings['open'];
                     $closeTime = $settings['close'];
 
-                    $startSql = match ($driver) {
-                        'mysql' => "DATE_FORMAT(start_time, '%H:%i')",
-                        'pgsql' => "to_char(start_time, 'HH24:MI')",
-                        'sqlite' => "strftime('%H:%M', start_time)",
-                    };
-
-                    $endSql = match ($driver) {
-                        'mysql' => "DATE_FORMAT(end_time, '%H:%i')",
-                        'pgsql' => "to_char(end_time, 'HH24:MI')",
-                        'sqlite' => "strftime('%H:%M', end_time)",
-                    };
+                    $startSql = ReservationSqlHelper::getTimeFormatExpression('start_time', $driver);
+                    $endSql = ReservationSqlHelper::getTimeFormatExpression('end_time', $driver);
 
                     $subQ->where(function ($timeQ) use ($openTime, $closeTime, $startSql, $endSql) {
                         $timeQ->whereRaw("$startSql < ?", [$openTime])
