@@ -32,7 +32,7 @@ class extends Component {
             <livewire:components.filters.boolean-filter
                 target="update-filter-user-table"
                 filter-key="trashed"
-                :label="__('Show deleted')"
+                :label="__('Show deactivated')"
             />
 
             <x-mary-button

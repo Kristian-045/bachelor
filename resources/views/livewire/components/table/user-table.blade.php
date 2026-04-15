@@ -27,9 +27,9 @@ new class extends Component {
         }
 
         $this->headers = [
-            ['key' => 'id', 'label' => '#', 'class' => 'w-1'],
             ['key' => 'name', 'label' => __('Name')],
             ['key' => 'email', 'label' => __('Email Address')],
+            ['key' => 'status', 'label' => __('Status'), 'sortable' => false],
             ['key' => 'created_at', 'label' => __('Joined at')],
         ];
     }
@@ -54,6 +54,14 @@ new class extends Component {
         $this->toast(...$result->toToast());
     }
 
+    public function restore(int $id): void
+    {
+        $user = User::withTrashed()->findOrFail($id);
+        $service = app(UserService::class);
+        $result = $service->restore($user);
+        $this->toast(...$result->toToast());
+    }
+
     protected function bulkDeleteService(): object
     {
         return app(UserService::class);
@@ -74,23 +82,78 @@ new class extends Component {
         $this->resetPage('user-page');
     }
 
-    #[On('bulk-delete-users')]
     public function deleteSelected(): void
     {
-        $this->bulkDelete();
+        $users = User::whereIn('id', $this->selected)->get();
+        $activeUsers = $users->filter(fn($u) => !$u->trashed());
+
+        if ($activeUsers->isEmpty()) {
+            return;
+        }
+
+        $service = $this->bulkDeleteService();
+        $successCount = 0;
+        foreach ($activeUsers as $user) {
+            $result = $service->destroy($user);
+            if ($result->isSuccess()) {
+                $successCount++;
+            }
+        }
+
+        $this->selected = array_diff($this->selected, $activeUsers->pluck('id')->toArray());
+        $this->success(__('Users deactivated successfully'));
+    }
+
+    public function restoreSelected(): void
+    {
+        $users = User::withTrashed()->whereIn('id', $this->selected)->get();
+        $trashedUsers = $users->filter(fn($u) => $u->trashed());
+
+        if ($trashedUsers->isEmpty()) {
+            return;
+        }
+
+        $service = app(UserService::class);
+        $successCount = 0;
+        foreach ($trashedUsers as $user) {
+            $result = $service->restore($user);
+            if ($result->isSuccess()) {
+                $successCount++;
+            }
+        }
+
+        $this->selected = array_diff($this->selected, $trashedUsers->pluck('id')->toArray());
+        $this->success(__('Users restored successfully'));
+    }
+
+    #[On('bulk-restore-users')]
+    public function handleBulkRestore(): void
+    {
+        $this->restoreSelected();
+    }
+
+    #[On('bulk-delete-users')]
+    public function handleBulkDelete(): void
+    {
+        $this->deleteSelected();
     }
 
     public function clearSelection(): void
     {
         $this->selected = [];
     }
-}
-?>
+}; ?>
+
 <div>
     <x-table.bulk-actions
         wire:model="selected"
         event="bulk-delete-users"
+        restore-event="bulk-restore-users"
         :label="__('Selected users')"
+        :confirm-title="__('Deactivate users')"
+        :confirm-text="__('Are you sure you want to deactivate selected users?')"
+        :restore-title="__('Restore users')"
+        :restore-text="__('Are you sure you want to restore selected users?')"
     />
 
     <div class="relative">
@@ -112,15 +175,30 @@ new class extends Component {
             {{ $user->created_at->format('d.m.Y') }}
             @endscope
 
+            @scope('cell_status', $user)
+            @if($user->trashed())
+                <x-mary-badge class="badge-error badge-outline" :value="__('Deactivated')"/>
+            @else
+                <x-mary-badge class="badge-success badge-outline" :value="__('Active')"/>
+            @endif
+            @endscope
+
             @scope('actions', $user)
             <flux:dropdown>
                 <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
                 <flux:menu>
                     <flux:menu.item :href="route('user.view', $user->id)" icon="eye">{{__('View')}}</flux:menu.item>
-                    @can('delete', $user)
-                        <flux:menu.item href="#" wire:click="delete({{$user->id}})"
-                                        icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
-                    @endcan
+                    @if($user->trashed())
+                        @can('restore', $user)
+                            <flux:menu.item href="#" wire:click="restore({{$user->id}})"
+                                            icon="arrow-path">{{__('Restore')}}</flux:menu.item>
+                        @endcan
+                    @else
+                        @can('delete', $user)
+                            <flux:menu.item href="#" wire:click="delete({{$user->id}})"
+                                            icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+                        @endcan
+                    @endif
                 </flux:menu>
             </flux:dropdown>
             @endscope

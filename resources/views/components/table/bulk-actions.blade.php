@@ -1,14 +1,19 @@
 @props([
     'event',
+    'restoreEvent' => null,
     'label' => __('Selected items'),
     'confirmTitle' => null,
     'confirmText' => null,
+    'restoreTitle' => null,
+    'restoreText' => null,
 ])
 
 @php
     $wireModel = $attributes->wire('model');
     $confirmTitle = $confirmTitle ?? $label;
     $confirmText = $confirmText ?? __('Are you sure you want to delete selected items?');
+    $restoreTitle = $restoreTitle ?? __('Restore items');
+    $restoreText = $restoreText ?? __('Are you sure you want to restore selected items?');
 @endphp
 
 <div x-data="{
@@ -37,6 +42,16 @@
                 :label="__('Clear')"
                 @click="selected = []"
             />
+            @if($restoreEvent)
+                <div>
+                    <x-mary-button
+                        icon="o-arrow-path"
+                        class="btn-success btn-sm text-white"
+                        :label="__('Restore')"
+                        wire:click="$dispatch('{{ $restoreEvent }}')"
+                    />
+                </div>
+            @endif
             <div>
                 <livewire:components.universal.confirm-action
                     :wire:key="'bulk-action-'.$event"
