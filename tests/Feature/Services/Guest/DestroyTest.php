@@ -68,4 +68,18 @@ describe('GuestService - destroy', function () {
             'deleted_at' => null
         ]);
     });
+
+    it('prevents user without permission from restoring guest', function () {
+        $guest = Guest::factory()->create();
+        $guest->delete();
+
+        $this->assertUserDenied(fn() => $this->service->restore($guest));
+    });
+
+    it('allows manager to view guest details', function () {
+        actingAs($this->admin);
+        $guest = Guest::factory()->create();
+
+        expect(Gate::allows('viewDetails', $guest))->toBeTrue();
+    });
 });
