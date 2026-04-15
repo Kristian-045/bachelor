@@ -7,7 +7,7 @@ use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {
     $this->service = app(GuestService::class);
-    $this->admin = $this->userWithPermissions('manage_user_global');
+    $this->admin = $this->userWithPermissions('manage_guest_global');
 });
 
 describe('GuestService - destroy', function () {

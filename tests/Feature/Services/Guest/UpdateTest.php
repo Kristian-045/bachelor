@@ -8,7 +8,7 @@ use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
     $this->service = app(GuestService::class);
-    $this->admin = $this->userWithPermissions('manage_user_global');
+    $this->admin = $this->userWithPermissions('manage_guest_global');
 });
 
 describe('GuestService - store', function () {
