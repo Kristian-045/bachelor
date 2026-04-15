@@ -49,8 +49,7 @@ new class extends Component {
     {
         return [
             'users' => (new UserQuery())
-                ->query($this->filter)
-                ->orderBy(...array_values($this->sortBy))
+                ->query($this->getQueryParams())
                 ->paginate(
                     perPage: 10,
                     pageName: 'user-page'

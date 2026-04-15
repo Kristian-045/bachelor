@@ -43,12 +43,9 @@ new class extends Component {
 
     public function with(): array
     {
-        $params = $this->filter;
-        $params['sort'] = ($this->sortBy['direction'] === 'desc' ? '-' : '') . $this->sortBy['column'];
-
         return [
             'query' => (new ReservationQuery())
-                ->query($params)
+                ->query($this->getQueryParams())
                 ->with(['reserver', 'sportField'])
                 ->paginate(
                     perPage: 7,

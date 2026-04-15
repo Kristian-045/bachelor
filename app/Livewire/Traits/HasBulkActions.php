@@ -22,6 +22,28 @@ trait HasBulkActions
     abstract protected function bulkActionModel(): string;
 
     /**
+     * Helper to get the Spatie-compatible sort string.
+     */
+    protected function getSortString(): string
+    {
+        if (!isset($this->sortBy['column']) || !isset($this->sortBy['direction'])) {
+            return '';
+        }
+
+        return ($this->sortBy['direction'] === 'desc' ? '-' : '') . $this->sortBy['column'];
+    }
+
+    /**
+     * Helper to prepare query parameters with sorting.
+     */
+    protected function getQueryParams(): array
+    {
+        $params = $this->filter;
+        $params['sort'] = $this->getSortString();
+        return $params;
+    }
+
+    /**
      * Handle bulk deletion.
      */
     public function bulkDelete(): void
