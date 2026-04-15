@@ -26,10 +26,22 @@ new class extends Component {
             $this->filter['filter'] = request()->query();
         }
 
+        $this->updateHeaders();
+    }
+
+    public function updateHeaders(): void
+    {
         $this->headers = [
+            ['key' => 'index', 'label' => '#', 'sortable' => false],
             ['key' => 'name', 'label' => __('Name')],
             ['key' => 'email', 'label' => __('Email Address')],
-            ['key' => 'status', 'label' => __('Status'), 'sortable' => false],
+            ['key' => 'phone', 'label' => __('Phone number')],
+            [
+                'key' => 'status',
+                'label' => __('Status'),
+                'sortable' => false,
+                'hidden' => data_get($this->filter, 'filter.trashed') !== 'with'
+            ],
             ['key' => 'created_at', 'label' => __('Joined at')],
         ];
     }
@@ -79,6 +91,7 @@ new class extends Component {
         if (blank($value)) {
             unset($this->filter['filter'][$name]);
         }
+        $this->updateHeaders();
         $this->resetPage('user-page');
     }
 
@@ -100,7 +113,6 @@ new class extends Component {
             }
         }
 
-        $this->selected = array_diff($this->selected, $activeUsers->pluck('id')->toArray());
         $this->success(__('Users deactivated successfully'));
     }
 
@@ -122,7 +134,6 @@ new class extends Component {
             }
         }
 
-        $this->selected = array_diff($this->selected, $trashedUsers->pluck('id')->toArray());
         $this->success(__('Users restored successfully'));
     }
 
@@ -161,6 +172,7 @@ new class extends Component {
              class="absolute inset-0 bg-white/50 dark:bg-base-100/50 z-10 backdrop-blur-sm flex items-center justify-center rounded-lg"></div>
 
         <x-mary-table
+            wire:key="user-table-{{ md5(serialize($this->filter)) }}"
             :headers="$headers"
             :sort-by="$sortBy"
             :rows="$users"

@@ -29,6 +29,13 @@ class extends Component {
                 :placeholder="__('Search by email')"
             />
 
+            <livewire:components.filters.text-filter
+                target="update-filter-user-table"
+                filter-key="phone"
+                :label="__('Phone number')"
+                :placeholder="__('Search by phone number')"
+            />
+
             <livewire:components.filters.date-range-filter
                 target="update-filter-user-table"
                 filter-key-from="created_at_from"

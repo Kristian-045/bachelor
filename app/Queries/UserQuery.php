@@ -18,6 +18,11 @@ class UserQuery extends BaseQuery
             AllowedFilter::exact('id'),
             AllowedFilter::partial('name'),
             AllowedFilter::partial('email'),
+            AllowedFilter::callback('phone', function ($query, $value) {
+                if (blank($value)) return;
+                $value = str_replace(' ', '', $value);
+                $query->whereRaw("REPLACE(phone, ' ', '') LIKE ?", ["%{$value}%"]);
+            }),
             AllowedFilter::trashed(),
             AllowedFilter::callback('created_at_from', function ($query, $value) {
                 if (blank($value)) return;
@@ -32,7 +37,7 @@ class UserQuery extends BaseQuery
 
     function allowedSorts(): array
     {
-        return ['id', 'name', 'email', 'created_at'];
+        return ['id', 'name', 'email', 'phone', 'created_at'];
     }
 
     function allowedIncludes(): array
