@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Guest;
 use App\Models\Reservation;
+use App\Models\User;
 use App\Queries\ReservationQuery;
 use App\Services\ReservationService;
 use App\Livewire\Traits\HasBulkDelete;
@@ -127,10 +129,12 @@ new class extends Component {
                     />
                     <flux:link :href="$reservation->reserver_link">{{$reservation->reserver_name}}</flux:link>
                 </div>
-                @if(($reservation->reserver instanceof \App\Models\User || $reservation->reserver instanceof \App\Models\Guest) && $reservation->reserver->email)
-                    <span class="text-xs text-zinc-500 dark:text-zinc-400 pl-5">{{ $reservation->reserver->email }}</span>
-                @elseif(($reservation->reserver instanceof \App\Models\User || $reservation->reserver instanceof \App\Models\Guest) && $reservation->reserver->phone)
-                    <span class="text-xs text-zinc-500 dark:text-zinc-400 pl-5">{{ $reservation->reserver->phone }}</span>
+                @if(($reservation->reserver instanceof User || $reservation->reserver instanceof Guest) && $reservation->reserver->email)
+                    <span
+                        class="text-xs text-zinc-500 dark:text-zinc-400 pl-5">{{ $reservation->reserver->email }}</span>
+                @elseif(($reservation->reserver instanceof User || $reservation->reserver instanceof Guest) && $reservation->reserver->phone)
+                    <span
+                        class="text-xs text-zinc-500 dark:text-zinc-400 pl-5">{{ $reservation->reserver->phone }}</span>
                 @endif
             </div>
             @endscope

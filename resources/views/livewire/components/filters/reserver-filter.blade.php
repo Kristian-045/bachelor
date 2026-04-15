@@ -40,13 +40,20 @@ new class extends Component {
                 ->map(fn($id) => explode(':', $id)[1])
                 ->toArray();
 
-            $query = $class::query()->where('name', 'like', "%$value%")->take(5);
+            $query = $class::query()->where('name', 'like', "%$value%");
+
+            if ($short === 'User' || $short === 'Guest') {
+                $query->orWhere('email', 'like', "%$value%");
+            }
+
+            $query->take(5);
 
             if (!empty($typeSelectedIds)) {
-                $selectedItems = $class::whereIn('id', $typeSelectedIds)->get();
+                $selectedItems = $class::withTrashed()->whereIn('id', $typeSelectedIds)->get();
                 $results = $results->merge($selectedItems->map(fn($i) => [
                     'id' => "$short:{$i->id}",
                     'name' => $i->name,
+                    'email' => $short !== 'Group' ? $i->email : null,
                     'type' => __($short),
                     'icon' => $this->getIcon($short)
                 ]));
@@ -55,6 +62,7 @@ new class extends Component {
             $results = $results->merge($query->get()->map(fn($i) => [
                 'id' => "$short:{$i->id}",
                 'name' => $i->name,
+                'email' => $short !== 'Group' ? $i->email : null,
                 'type' => __($short),
                 'icon' => $this->getIcon($short)
             ]));
@@ -65,7 +73,7 @@ new class extends Component {
 
     private function getIcon(string $type): string
     {
-        return match($type) {
+        return match ($type) {
             'User' => 'o-user',
             'Group' => 'o-user-group',
             'Guest' => 'o-user-plus',
@@ -102,13 +110,21 @@ new class extends Component {
         @scope('item', $item)
         <x-mary-list-item :item="$item" sub-value="type">
             <x-slot:avatar>
-                <x-mary-icon :name="$item['icon']" class="bg-base-200 p-2 w-9 h-9 rounded-full" />
+                <x-mary-icon :name="$item['icon']" class="bg-base-200 p-2 w-9 h-9 rounded-full"/>
             </x-slot:avatar>
+            <x-slot:sub-value>
+                <div class="flex flex-col">
+                    @if($item['email'])
+                        <span class="text-xs text-zinc-400">{{ $item['email'] }}</span>
+                    @endif
+                    <span class="text-xs text-zinc-500">{{ $item['type'] }}</span>
+                </div>
+            </x-slot:sub-value>
         </x-mary-list-item>
         @endscope
         @scope('selection', $item)
         <span>
-                <x-mary-icon :name="$item['icon']" class="w-4 h-4" />
+                <x-mary-icon :name="$item['icon']" class="w-4 h-4"/>
                 {{ $item['name'] }}
             </span>
         @endscope
