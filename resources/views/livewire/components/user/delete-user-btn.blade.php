@@ -19,8 +19,12 @@ new class extends Component {
         $result = app(UserService::class)->destroy($this->user);
         $this->toast(...$result->toToast());
 
-        if ($isSelf && $result->isSuccess()) {
-            $this->redirect(route('home'), navigate: true);
+        if ($result->isSuccess()) {
+            if ($isSelf) {
+                $this->redirect(route('home'), navigate: true);
+            } else {
+                $this->redirect(route('user.view', $this->user->id), navigate: true);
+            }
         }
     }
 }

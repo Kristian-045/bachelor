@@ -25,7 +25,7 @@ new class extends Component {
 
 <div>
     <x-mary-button :label="__('Restore account')"
-                   class="w-full"
+                   class="btn-success btn-soft w-full"
                    wire:click="restore()"
     />
 </div>
