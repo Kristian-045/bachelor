@@ -11,6 +11,7 @@ return [
     'group' => 'Skupina',
     'group_user' => 'Členové skupiny',
     'setting' => 'Systémové nastavení',
+    'guest' => 'Host',
 
     'reservation' => 'Rezervace',
     'recurring_reservation' => 'Opakující se rezervace',
