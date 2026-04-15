@@ -48,7 +48,7 @@ Route::prefix('sport-field')->name('sport-field.')->group(function () {
 });
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
-    Volt::route('/', 'reservation.view-all')->name('view-all')
+    Volt::route('manage', 'reservation.manage')->name('manage')
         ->can('manageAny', Reservation::class);
     Volt::route('{reservation}/show', 'reservation.view')->name('view');
     Volt::route('create', 'reservation.form')->name('create');
@@ -64,7 +64,7 @@ Route::prefix('reservation-template')->name('reservation-template.')->group(func
 });
 
 Route::prefix('user')->name('user.')->group(function () {
-    Volt::route('/', 'user.view-all')->name('view-all')
+    Volt::route('manage', 'user.manage')->name('manage')
         ->can('manageAny', User::class);
     Volt::route('/{user}/show', 'user.view')->name('view')
         ->withTrashed()

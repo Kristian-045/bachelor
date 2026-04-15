@@ -59,10 +59,10 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                 <flux:navbar.item icon-trailing="chevron-down">{{ __('Manage') }}</flux:navbar.item>
                 <flux:menu>
                     @if($canManageReservations)
-                        <flux:menu.item :href="route('reservation.view-all')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:menu.item>
+                        <flux:menu.item :href="route('reservation.manage')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:menu.item>
                     @endif
                     @if($canManageUsers)
-                        <flux:menu.item :href="route('user.view-all')" icon="users" wire:navigate>{{ __('Users') }}</flux:menu.item>
+                        <flux:menu.item :href="route('user.manage')" icon="users" wire:navigate>{{ __('Users') }}</flux:menu.item>
                     @endif
                 </flux:menu>
             </flux:dropdown>
@@ -159,10 +159,10 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
         @if($canManageReservations || $canManageUsers)
             <flux:navlist.group :heading="__('Manage')" expandable>
                 @if($canManageReservations)
-                    <flux:navlist.item :href="route('reservation.view-all')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
+                    <flux:navlist.item :href="route('reservation.manage')" icon="calendar-days" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
                 @endif
                 @if($canManageUsers)
-                    <flux:navlist.item :href="route('user.view-all')" icon="users" wire:navigate>{{ __('Users') }}</flux:navlist.item>
+                    <flux:navlist.item :href="route('user.manage')" icon="users" wire:navigate>{{ __('Users') }}</flux:navlist.item>
                 @endif
             </flux:navlist.group>
         @endif

@@ -45,7 +45,7 @@ class extends Component {
             <x-mary-button
                 :label="__('Clear filters')"
                 class="btn-ghost w-full btn-sm"
-                :link="route('user.view-all')"
+                :link="route('user.manage')"
                 icon="o-x-mark"
             />
         </div>
