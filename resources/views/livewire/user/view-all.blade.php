@@ -29,6 +29,13 @@ class extends Component {
                 :placeholder="__('Search by email')"
             />
 
+            <livewire:components.filters.date-range-filter
+                target="update-filter-user-table"
+                filter-key-from="created_at_from"
+                filter-key-to="created_at_to"
+                :label="__('Joined at')"
+            />
+
             <livewire:components.filters.boolean-filter
                 target="update-filter-user-table"
                 filter-key="trashed"

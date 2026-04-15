@@ -19,6 +19,14 @@ class UserQuery extends BaseQuery
             AllowedFilter::partial('name'),
             AllowedFilter::partial('email'),
             AllowedFilter::trashed(),
+            AllowedFilter::callback('created_at_from', function ($query, $value) {
+                if (blank($value)) return;
+                $query->whereDate('created_at', '>=', $value);
+            }),
+            AllowedFilter::callback('created_at_to', function ($query, $value) {
+                if (blank($value)) return;
+                $query->whereDate('created_at', '<=', $value);
+            }),
         ];
     }
 

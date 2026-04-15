@@ -1,0 +1,62 @@
+<?php
+
+use Livewire\Volt\Component;
+
+new class extends Component {
+    public string $filterKeyFrom;
+    public string $filterKeyTo;
+    public string $target;
+    public string $label;
+    public ?string $fromValue = null;
+    public ?string $toValue = null;
+
+    public function mount(string $filterKeyFrom, string $filterKeyTo, string $target = 'user-table', string $label = ''): void
+    {
+        $this->filterKeyFrom = $filterKeyFrom;
+        $this->filterKeyTo = $filterKeyTo;
+        $this->target = $target;
+        $this->label = $label ?: __('Date range');
+
+        $this->fromValue = request()->query($this->filterKeyFrom);
+        $this->toValue = request()->query($this->filterKeyTo);
+    }
+}; ?>
+
+<div x-data="{
+    update(name, value) {
+        const url = new URL(window.location.href);
+        if (value) {
+            url.searchParams.set(name, value);
+        } else {
+            url.searchParams.delete(name);
+        }
+        window.history.pushState({}, '', url);
+        $wire.dispatch('{{$target}}', {name: name, value: value});
+    }
+}" class="space-y-1">
+    <flux:label class="text-[12px] font-semibold pb-3">{{ $label }}</flux:label>
+
+    <div class="flex gap-2 items-center">
+        <flux:label class="min-w-5 text-[12px]">{{ __('From') }}</flux:label>
+        <div class="flex-1">
+            <x-mary-input
+                type="date"
+                x-init="$el.value = $wire.fromValue"
+                @change="update('{{ $filterKeyFrom }}', $event.target.value)"
+                @clear="update('{{ $filterKeyFrom }}', '')"
+            />
+        </div>
+    </div>
+
+    <div class="flex gap-2 items-center">
+        <flux:label class="min-w-5 text-[12px]">{{ __('To') }}</flux:label>
+        <div class="flex-1">
+            <x-mary-input
+                type="date"
+                x-init="$el.value = $wire.toValue"
+                @change="update('{{ $filterKeyTo }}', $event.target.value)"
+                @clear="update('{{ $filterKeyTo }}', '')"
+            />
+        </div>
+    </div>
+</div>
