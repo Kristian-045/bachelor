@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Reservation;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 
@@ -8,13 +9,19 @@ new
 class extends Component {
 
 }
- ?>
+?>
 
 <div>
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('Reservation management') }}</flux:heading>
 
         <div class="space-y-2">
+            @can('create', Reservation::class)
+                <flux:button href="{{ route('reservation.create') }}" class="w-full">
+                    {{ __('Create reservation') }}
+                </flux:button>
+            @endcan
+
             <livewire:components.filters.date-range-filter
                 target="update-filter-reservation-table"
                 filter-key-from="date_from"

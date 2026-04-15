@@ -12,14 +12,16 @@ class extends Component {
 
 <div>
     <x-slot:sidebar>
-        <div class="flex items-center justify-between mb-4">
-            <flux:heading size="xl">{{ __('Group management') }}</flux:heading>
-            @can('create', Group::class)
-                <flux:button icon="plus" variant="subtle" :href="route('group.create')" size="sm"/>
-            @endcan
-        </div>
+        <flux:heading size="xl" class="mb-4">{{ __('Group management') }}</flux:heading>
 
         <div class="space-y-2">
+            @can('create', Group::class)
+                <flux:button href="{{route('group.create')}}"
+                             class="w-full">
+                    {{__('Create group')}}
+                </flux:button>
+            @endcan
+
             <livewire:components.filters.text-filter
                 target="update-filter-group-table"
                 filter-key="name"
@@ -27,8 +29,6 @@ class extends Component {
                 :placeholder="__('Search by name')"
             />
 
-            {{-- We can add visibility filter here if we create a select-filter component, 
-                 or just stick to text and boolean for now like users/reservations --}}
 
             <livewire:components.filters.date-range-filter
                 target="update-filter-group-table"
