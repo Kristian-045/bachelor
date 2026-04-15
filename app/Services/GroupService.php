@@ -85,4 +85,20 @@ class GroupService extends BaseService
             __('toast.failed_to_delete_group')
         );
     }
+
+    public function restore(Group $group): ActionResult
+    {
+        if (Gate::denies('restore', $group)) {
+            return ActionResult::error(__(self::$unauthorizedMessage));
+        }
+
+        return self::tryAction(
+            function () use ($group) {
+                $group->restore();
+                $this->forget('group.all');
+            },
+            __('toast.group_restored_successfully'),
+            __('toast.failed_to_restore_group')
+        );
+    }
 }

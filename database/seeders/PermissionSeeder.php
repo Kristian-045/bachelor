@@ -69,6 +69,13 @@ class PermissionSeeder extends Seeder
             'scope' => 'global',
         ],
         [
+            'name' => 'Prístup k správe skupín',
+            'code' => 'access_management_group_global',
+            'action' => 'access_management',
+            'model' => 'group',
+            'scope' => 'global',
+        ],
+        [
             'name' => 'Vytvoriť skupinu globálne',
             'code' => 'create_group_global',
             'action' => 'create',
@@ -86,6 +93,13 @@ class PermissionSeeder extends Seeder
             'name' => 'Vymazať skupinu globálne',
             'code' => 'delete_group_global',
             'action' => 'delete',
+            'model' => 'group',
+            'scope' => 'global',
+        ],
+        [
+            'name' => 'Obnoviť skupinu globálne',
+            'code' => 'restore_group_global',
+            'action' => 'restore',
             'model' => 'group',
             'scope' => 'global',
         ],

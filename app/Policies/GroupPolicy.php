@@ -13,6 +13,11 @@ class GroupPolicy
         return true;
     }
 
+    public function manageAny(User $user): bool
+    {
+        return $user->canPerform('access_management', 'group');
+    }
+
     public function view(?User $user, Group $group): bool
     {
         if ($group->is_public) {
@@ -38,6 +43,11 @@ class GroupPolicy
     public function delete(User $user, Group $group): bool
     {
         return $user->canPerform('delete', 'group', $group);
+    }
+
+    public function restore(User $user, Group $group): bool
+    {
+        return $user->canPerform('restore', 'group') && $group->trashed();
     }
 
     public function manage_users(User $user, Group $group): bool

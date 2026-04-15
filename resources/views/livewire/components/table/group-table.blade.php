@@ -1,60 +1,204 @@
 <?php
 
+use App\Models\Group;
 use App\Queries\GroupQuery;
-use App\Queries\ReservationQuery;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
+use App\Services\GroupService;
+use App\Livewire\Traits\HasBulkActions;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\On;
+use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination;
+    use WithPagination, Toast, HasBulkActions;
 
     public array $filter = [];
     public array $headers = [];
-    public array $sortBy = ['column' => 'name', 'direction' => 'desc'];
+    public array $sortBy = ['column' => 'name', 'direction' => 'asc'];
+    public bool $useUrlParams = false;
 
-    public function mount($filter): void
+    public function mount(array $filter = [], bool $useUrlParams = false): void
+    {
+        $this->filter = $filter;
+        $this->useUrlParams = $useUrlParams;
+
+        if ($this->useUrlParams) {
+            $this->filter['filter'] = request()->query();
+        }
+
+        $this->updateHeaders();
+    }
+
+    public function updateHeaders(): void
     {
         $this->headers = [
+            ['key' => 'id', 'label' => '#', 'hidden' => true],
             ['key' => 'name', 'label' => __('Name')],
-            ['key'=>'contact_information.name','label'=> __('Contact person'), 'sortable' => false]
+            ['key' => 'users_count', 'label' => __('Members'), 'class' => 'hidden xl:table-cell text-center'],
+            ['key' => 'creator_name', 'label' => __('Created by'), 'sortable' => false, 'disableLink' => true],
+            ['key' => 'is_public', 'label' => __('Public')],
+            [
+                'key' => 'status',
+                'label' => __('Status'),
+                'sortable' => false,
+                'hidden' => data_get($this->filter, 'filter.trashed') !== 'with'
+            ],
+            ['key' => 'created_at', 'label' => __('Created at')],
         ];
     }
 
     public function with(): array
     {
         return [
-            'query' => (new GroupQuery())
-                ->query($this->filter)
-                ->orderBy(...array_values($this->sortBy))
+            'groups' => (new GroupQuery())
+                ->query($this->getQueryParams())
+                ->with('creator')
                 ->paginate(
-                    perPage: 7,
+                    perPage: 10,
                     pageName: 'group-page'
                 )
         ];
     }
-}
-?>
+
+    public function delete(Group $group): void
+    {
+        $service = app(GroupService::class);
+        $result = $service->destroy($group);
+        $this->toast(...$result->toToast());
+    }
+
+    public function restore(int $id): void
+    {
+        $group = Group::withTrashed()->findOrFail($id);
+        $service = app(GroupService::class);
+        $result = $service->restore($group);
+        $this->toast(...$result->toToast());
+    }
+
+    protected function bulkActionService(): object
+    {
+        return app(GroupService::class);
+    }
+
+    protected function bulkActionModel(): string
+    {
+        return Group::class;
+    }
+
+    #[On('update-filter-group-table')]
+    public function updateFilter(string $name, mixed $value): void
+    {
+        $this->filter['filter'][$name] = $value;
+        if (blank($value)) {
+            unset($this->filter['filter'][$name]);
+        }
+        $this->updateHeaders();
+        $this->resetPage('group-page');
+    }
+
+    #[On('bulk-restore-groups')]
+    public function handleBulkRestore(): void
+    {
+        $this->bulkRestore();
+    }
+
+    #[On('bulk-delete-groups')]
+    public function handleBulkDelete(): void
+    {
+        $this->bulkDelete();
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+    }
+}; ?>
+
 <div>
-    <x-mary-table
-        :headers="$headers"
-        :sort-by="$sortBy"
-        :rows="$query"
-        show-empty-text
-        :empty-text="__('No records found').'.'"
-        with-pagination>
+    <x-table.bulk-actions
+        wire:model="selected"
+        event="bulk-delete-groups"
+        restore-event="bulk-restore-groups"
+        :label="__('Selected groups')"
+        :confirm-title="__('Delete groups')"
+        :confirm-text="__('Are you sure you want to delete selected groups?')"
+        :restore-title="__('Restore groups')"
+        :restore-text="__('Are you sure you want to restore selected groups?')"
+    />
 
-        @scope('actions', $group)
-        <flux:dropdown>
-            <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
-            <flux:menu>
-                <flux:menu.item :href="route('group.view',$group)"
-                                icon="eye">{{__('View')}}</flux:menu.item>
-            </flux:menu>
-        </flux:dropdown>
-        @endscope
+    <div class="relative">
+        <div wire:loading
+             class="absolute inset-0 bg-white/50 dark:bg-base-100/50 z-10 backdrop-blur-sm flex items-center justify-center rounded-lg"></div>
 
-    </x-mary-table>
+        <x-mary-table
+            wire:key="group-table-{{ md5(serialize($this->filter)) }}"
+            :headers="$headers"
+            :sort-by="$sortBy"
+            :rows="$groups"
+            :link="route('group.view', ['group' => '[id]'])"
+            selectable
+            wire:model="selected"
+            show-empty-text
+            :empty-text="__('No records found').'.'"
+            with-pagination>
 
+            @scope('cell_users_count', $group)
+            <div class="text-center font-medium">
+                {{ $group->users_count }}
+            </div>
+            @endscope
+
+            @scope('cell_is_public', $group)
+            @if($group->is_public)
+                <x-mary-badge class="badge-success badge-outline" :value="__('Public')"/>
+            @else
+                <x-mary-badge class="badge-warning badge-outline" :value="__('Private')"/>
+            @endif
+            @endscope
+
+            @scope('cell_creator_name', $group)
+            @if($group->creator)
+                <flux:link :href="route('user.view', $group->creator->id)">{{ $group->creator->name }}</flux:link>
+            @else
+                <span class="text-zinc-400">—</span>
+            @endif
+            @endscope
+
+            @scope('cell_created_at', $group)
+            {{ $group->created_at->format('d.m.Y') }}
+            @endscope
+
+            @scope('cell_status', $group)
+            @if($group->trashed())
+                <x-mary-badge class="badge-error badge-outline" :value="__('Deactivated')"/>
+            @else
+                <x-mary-badge class="badge-success badge-outline" :value="__('Active')"/>
+            @endif
+            @endscope
+
+            @scope('actions', $group)
+            <flux:dropdown>
+                <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+                <flux:menu>
+                    <flux:menu.item :href="route('group.view', $group->id)" icon="eye">{{__('View')}}</flux:menu.item>
+                    @if($group->trashed())
+                        @can('restore', $group)
+                            <flux:menu.item href="#" wire:click="restore({{$group->id}})"
+                                            icon="arrow-path">{{__('Restore')}}</flux:menu.item>
+                        @endcan
+                    @else
+                        @can('update', $group)
+                            <flux:menu.item :href="route('group.edit', $group->id)"
+                                            icon="pencil-square">{{__('Edit')}}</flux:menu.item>
+                        @endcan
+                        @can('delete', $group)
+                            <flux:menu.item href="#" wire:click="delete({{$group->id}})"
+                                            icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+                        @endcan
+                    @endif
+                </flux:menu>
+            </flux:dropdown>
+            @endscope
+        </x-mary-table>
+    </div>
 </div>

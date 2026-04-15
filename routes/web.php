@@ -20,6 +20,8 @@ Route::model('setting', Setting::class);
 
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');
+    Volt::route('manage', 'group.manage')->name('manage')
+        ->can('manageAny', Group::class);
     Volt::route('{group}/show', 'group.view')->name('view')
         ->can('view', [Group::class, 'group']);
     Volt::route('create', 'group.form')->name('create')

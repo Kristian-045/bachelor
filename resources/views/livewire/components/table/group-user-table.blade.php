@@ -32,6 +32,7 @@ new class extends Component {
         return [
             'query' => (new GroupUserQuery())
                 ->query($this->filter)
+                ->with(['user', 'group', 'role'])
                 ->withAggregate('user', 'id')
                 ->withAggregate('user', 'name')
                 ->withAggregate('group', 'id')
