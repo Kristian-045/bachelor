@@ -47,6 +47,13 @@ class Reservation extends BaseReservation
         return $this->belongsTo(ReservationTemplate::class, 'template_id');
     }
 
+    protected function sportFieldName(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->sportField?->name
+        );
+    }
+
     protected function date(): Attribute
     {
         return Attribute::make(

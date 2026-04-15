@@ -49,9 +49,7 @@ new class extends Component {
         return [
             'query' => (new ReservationQuery())
                 ->query($params)
-                ->with([
-                    'reserver'
-                ])
+                ->with(['reserver', 'sportField'])
                 ->paginate(
                     perPage: 7,
                     pageName: 'reservation-page'

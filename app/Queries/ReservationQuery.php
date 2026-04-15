@@ -2,10 +2,14 @@
 
 namespace App\Queries;
 
+use App\Models\Group;
+use App\Models\Guest;
 use App\Models\Reservation;
+use App\Models\SportField;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\Enums\FilterOperator;
 
 class ReservationQuery extends BaseQuery
@@ -90,17 +94,6 @@ class ReservationQuery extends BaseQuery
         ];
     }
 
-    public function query(array $parameters = []): \Spatie\QueryBuilder\QueryBuilder
-    {
-        $request = new \Illuminate\Http\Request($parameters);
-        return \Spatie\QueryBuilder\QueryBuilder::for($this->model(), $request)
-            ->withAggregate('sportField', 'name')
-            ->withAggregate('sportField', 'id')
-            ->allowedFilters($this->allowedFilters())
-            ->allowedSorts($this->allowedSorts())
-            ->allowedIncludes($this->allowedIncludes());
-    }
-
     function allowedSorts(): array
     {
         return [
@@ -108,11 +101,15 @@ class ReservationQuery extends BaseQuery
             'end_time',
             'type',
             'total_cost',
-            \Spatie\QueryBuilder\AllowedSort::callback('sport_field_name', function (Builder $query, bool $descending) {
-                $direction = $descending ? 'DESC' : 'ASC';
-                $query->orderByRaw("LOWER(sport_field_name) $direction");
+            AllowedSort::callback('sport_field_name', function (Builder $query, bool $descending) {
+                $query->orderBy(
+                    SportField::select('name')
+                        ->whereColumn('sport_fields.id', 'reservations.sport_field_id')
+                        ->limit(1),
+                    $descending ? 'desc' : 'asc'
+                );
             }),
-            \Spatie\QueryBuilder\AllowedSort::callback('reserver_name', function (Builder $query, bool $descending) {
+            AllowedSort::callback('reserver_name', function (Builder $query, bool $descending) {
                 $direction = $descending ? 'DESC' : 'ASC';
 
                 $query->orderByRaw("
@@ -128,9 +125,9 @@ class ReservationQuery extends BaseQuery
                          AND reservations.reserver_type = ?)
                     )) $direction
                 ", [
-                    \App\Models\User::class,
-                    \App\Models\Group::class,
-                    \App\Models\Guest::class,
+                    User::class,
+                    Group::class,
+                    Guest::class,
                 ]);
             }),
         ];
