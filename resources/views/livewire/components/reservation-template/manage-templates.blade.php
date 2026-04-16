@@ -27,7 +27,7 @@ new class extends Component {
 }
 ?>
 <div class="w-full contents">
-    @can('manage',[ReservationTemplate::class, $reserver])
+    @can('showManage',[ReservationTemplate::class, $reserver])
         <x-mary-modal wire:model="modal" without-trap-focus
                       box-class="md:w-[1000px] max-w-200!">
             <flux:heading class="pb-4" size="xl">{{__('Manage reservation templates')}}</flux:heading>
