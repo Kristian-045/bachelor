@@ -26,6 +26,8 @@ class RoleForm extends Form
 
     public function setDefaults(Group $group, ?array $permissionModels, ?Role $role): void
     {
+        $this->resetErrorBag();
+
         $this->group_id = $group->id;
         $this->default = false;
         $this->permissions = [];

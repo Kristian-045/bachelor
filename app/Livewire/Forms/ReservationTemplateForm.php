@@ -32,7 +32,8 @@ class ReservationTemplateForm extends Form
 
     public function setDefaults(array $options, ?ReservationTemplate $reservation, array $default_values): void
     {
-        //reset template values
+        $this->resetErrorBag();
+
         $this->days_of_week = [];
         $this->from_date = null;
         $this->until_date = null;

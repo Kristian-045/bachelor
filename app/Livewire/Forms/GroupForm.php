@@ -22,6 +22,7 @@ class GroupForm extends Form
 
     public function setDefaults(): void
     {
+        $this->resetErrorBag();
         $this->is_public = true;
     }
 

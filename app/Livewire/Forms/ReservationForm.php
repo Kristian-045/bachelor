@@ -28,6 +28,7 @@ class ReservationForm extends Form
 
     public function setDefaults(array $options, ?Reservation $reservation, array $default_values): void
     {
+        $this->resetErrorBag();
         ReservationFormDefaults::apply($this, $options, $reservation, $default_values);
     }
 

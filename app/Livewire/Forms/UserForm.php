@@ -18,6 +18,8 @@ class UserForm extends Form
 
     public function setDefaults(?User $user): void
     {
+        $this->resetErrorBag();
+
         if ($user && $user->exists) {
             $this->fill($user->toArray());
         }

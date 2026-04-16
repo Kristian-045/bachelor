@@ -26,6 +26,8 @@ class SportFieldForm extends Form
 
     public function setDefaults(): void
     {
+        $this->resetErrorBag();
+
         $first_time_option = TimeService::getMinutesOptions()[0]['id'];
 
         $this->min_booking_duration = $first_time_option;
