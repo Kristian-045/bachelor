@@ -42,6 +42,9 @@ new class extends Component {
     {
         $result = $service->attachUsers($this->group, $this->user_searchable_ids);
 
+        if (in_array(auth()->id(), $this->user_searchable_ids)){
+            $this->dispatch('leave-group-refresh');
+        }
         $this->user_searchable_ids = [];
         $this->dispatch('user-group-refresh');
         // calling toast

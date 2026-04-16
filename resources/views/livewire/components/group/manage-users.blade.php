@@ -88,6 +88,7 @@ new class extends Component {
                 @endscope
 
                 @scope('actions', $row)
+                @if($row->user_id !== auth()->id())
                     <x-universal.confirm-action
                         event="confirm-delete-user-group"
                         :payload="[$row->id]"
@@ -97,6 +98,8 @@ new class extends Component {
                         button-class="btn-error btn-soft btn-sm"
                         button-label=""
                     />
+
+                @endif
                 @endscope
             </x-mary-table>
         </div>
