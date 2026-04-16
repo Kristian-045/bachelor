@@ -31,10 +31,10 @@ new class extends Component {
 ?>
 
 <div>
-    <livewire:components.universal.confirm-action
+    <x-universal.confirm-action
         event="deactivate-user-account"
         :title="__('Deactivate account')"
         :text="__('Do you really want to deactivate this account?')"
-        :button-label="__('Deactivate account')"
+        :buttonLabel="__('Deactivate account')"
     />
 </div>

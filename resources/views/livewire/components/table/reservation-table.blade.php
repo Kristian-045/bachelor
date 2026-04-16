@@ -64,6 +64,7 @@ new class extends Component {
     }
 
 
+    #[On('confirm-delete-reservation')]
     public function delete(Reservation $reservation): void
     {
         $service = app(ReservationService::class);
@@ -164,8 +165,16 @@ new class extends Component {
                                         icon="pencil-square" icon:variant="outline">{{__('Edit')}}</flux:menu.item>
                     @endcan
                     @can('delete',$reservation)
-                        <flux:menu.item href="#" wire:click="delete({{$reservation->id}})"
-                                        icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
+                        <x-universal.confirm-action
+                            event="confirm-delete-reservation"
+                            :payload="[$reservation->id]"
+                            :title="__('Delete reservation')"
+                            :text="__('Are you sure you want to delete this reservation?')"
+                        >
+                            <x-slot:button>
+                                <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
+                            </x-slot:button>
+                        </x-universal.confirm-action>
                     @endcan
                 </flux:menu>
             </flux:dropdown>

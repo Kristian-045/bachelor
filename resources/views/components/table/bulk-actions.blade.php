@@ -46,19 +46,18 @@
                 <div>
                     <x-mary-button
                         icon="o-arrow-path"
-                        class="btn-success btn-sm text-white"
+                        class="btn-success btn-soft btn-sm"
                         :label="__('Restore')"
                         wire:click="$dispatch('{{ $restoreEvent }}')"
                     />
                 </div>
             @endif
             <div>
-                <livewire:components.universal.confirm-action
-                    :wire:key="'bulk-action-'.$event"
+                <x-universal.confirm-action
                     :event="$event"
                     :title="$confirmTitle"
                     :text="$confirmText"
-                    button-class="btn-error btn-sm"
+                    button-class="btn-error btn-soft btn-sm"
                     icon="o-trash"
                     :button-label="__('Delete')"
                 />

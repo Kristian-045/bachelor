@@ -25,10 +25,10 @@ new class extends Component {
 }
 ?>
 <div>
-    <livewire:components.universal.confirm-action
+    <x-universal.confirm-action
         event="delete-sport-field"
         :title="__('Delete sport field')"
         :text="__('Do you really want to delete this sport field?')"
-        :button-label="__('Delete sport field')"
+        :buttonLabel="__('Delete sport field')"
     />
 </div>

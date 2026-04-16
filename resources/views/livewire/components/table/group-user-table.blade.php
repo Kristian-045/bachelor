@@ -7,6 +7,7 @@ use App\Queries\ReservationQuery;
 use App\Services\GroupUserService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 use Mary\Traits\Toast;
@@ -47,6 +48,7 @@ new class extends Component {
         ];
     }
 
+    #[On('confirm-remove-member')]
     public function delete(GroupUser $group_user, GroupUserService $service): void
     {
         $result = $service->destroyUserGroup($group_user);
@@ -85,8 +87,16 @@ new class extends Component {
                 <flux:menu.item :href="route('group.view',$group_user->group)"
                                 icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
                 @can('manage_users',$group_user->group)
-                    <flux:menu.item href="#" wire:click="delete({{$group_user->id}})"
-                                    icon="trash" icon:variant="outline" variant="danger">{{__('Remove member')}}</flux:menu.item>
+                    <x-universal.confirm-action
+                        event="confirm-remove-member"
+                        :payload="[$group_user->id]"
+                        :title="__('Remove member')"
+                        :text="__('Are you sure you want to remove this member from the group?')"
+                    >
+                        <x-slot:button>
+                            <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{__('Remove member')}}</flux:menu.item>
+                        </x-slot:button>
+                    </x-universal.confirm-action>
                 @endcan
             </flux:menu>
         </flux:dropdown>

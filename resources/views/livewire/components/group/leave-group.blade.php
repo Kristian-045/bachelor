@@ -31,11 +31,11 @@ new class extends Component {
 ?>
 <div class="contents">
     @isset($group_user)
-        <livewire:components.universal.confirm-action
+        <x-universal.confirm-action
             event="leave-group"
             :title="__('Leave group')"
             :text="__('Do you really want leave this group?')"
-            :button-label="__('Leave group')"
+            :buttonLabel="__('Leave group')"
         />
     @endisset
 </div>

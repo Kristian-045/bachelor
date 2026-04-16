@@ -79,14 +79,13 @@ new class extends Component {
 
         @scope('actions', $attendee)
         @can('removeAttend', [CapacityReservation::class, $attendee, $attendee->parentReservation])
-            <livewire:components.universal.confirm-action
-                :key="'attendance-delete-'.$attendee->id"
+            <x-universal.confirm-action
                 event="remove-attendee"
-                :payload="['attendee' => $attendee]"
+                :payload="[$attendee->id]"
                 :title="__('Delete attendee')"
                 :text="__('Do you really want to remove this attendee?')"
                 button-label=""
-                buttonClass="btn-error btn-soft sm:text-nowrap"
+                button-class="btn-error btn-soft sm:text-nowrap"
                 icon="o-trash"
             />
         @endcan

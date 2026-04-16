@@ -21,10 +21,10 @@ new class extends Component {
 }
 ?>
 <div>
-    <livewire:components.universal.confirm-action
+    <x-universal.confirm-action
             event="delete-group"
             :title="__('Delete group')"
             :text="__('Do you really want to delete this group?')"
-            :button-label="__('Delete group')"
+            :buttonLabel="__('Delete group')"
     />
 </div>

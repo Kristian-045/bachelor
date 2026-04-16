@@ -57,6 +57,7 @@ new class extends Component {
         ];
     }
 
+    #[On('confirm-delete-user')]
     public function delete(User $user): void
     {
         $service = app(UserService::class);
@@ -163,8 +164,16 @@ new class extends Component {
                         @endcan
                     @else
                         @can('delete', $user)
-                            <flux:menu.item href="#" wire:click="delete({{$user->id}})"
-                                            icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
+                            <x-universal.confirm-action
+                                event="confirm-delete-user"
+                                :payload="[$user->id]"
+                                :title="__('Deactivate user')"
+                                :text="__('Are you sure you want to deactivate this user?')"
+                            >
+                                <x-slot:button>
+                                    <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
+                                </x-slot:button>
+                            </x-universal.confirm-action>
                         @endcan
                     @endif
                 </flux:menu>

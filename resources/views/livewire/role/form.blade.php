@@ -75,13 +75,15 @@ new class extends Component {
                 @endif
             </flux:heading>
             @if(!$is_creating)
-                <livewire:components.universal.confirm-action
-                    icon="o-trash"
-                    event="delete-role"
-                    :title="__('Delete role')"
-                    :text="__('Do you really want to delete this role?')"
-                    :button-label="__('Delete role')"
-                />
+                <div>
+                    <x-universal.confirm-action
+                        icon="o-trash"
+                        event="delete-role"
+                        :title="__('Delete role')"
+                        :text="__('Do you really want to delete this role?')"
+                        :buttonLabel="__('Delete role')"
+                    />
+                </div>
             @endif
         </div>
         <form wire:submit="save()" class="flex flex-col gap-y-6 w-full max-w-[930px]">

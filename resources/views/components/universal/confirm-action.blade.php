@@ -4,19 +4,19 @@
     'text' => __('This action cannot be undone.'),
     'confirmLabel' => __('Confirm'),
     'cancelLabel' => __('Cancel'),
-    'modalButtonVariant' => 'danger',
+    'modalButtonClass' => 'btn-error btn-soft',
     'payload' => [],
     // Fallback button props
     'icon' => null,
     'buttonLabel' => __('Delete'),
-    'buttonVariant' => 'subtle',
+    'buttonClass' => 'btn-error btn-soft',
 ])
 
 @php
-    $name = 'confirm-' . bin2hex(random_bytes(8));
+    $name = 'confirm-' . md5($event . json_encode($payload));
 @endphp
 
-<div class="contents">
+<div {{ $attributes->merge(['class' => 'contents']) }} wire:key="trigger-{{ $name }}">
     @if(isset($button) && $button->hasActualContent())
         <div x-on:click.stop="$flux.modal('{{ $name }}').show()" class="cursor-pointer contents">
             {{ $button }}
@@ -26,18 +26,16 @@
             {{ $slot }}
         </div>
     @else
-        <flux:button
+        <x-mary-button
             :icon="$icon"
-            :variant="$buttonVariant"
-            class="w-full"
+            :label="$buttonLabel"
+            class="{{ $buttonClass }} w-full"
             x-on:click.stop="$flux.modal('{{ $name }}').show()"
-        >
-            {{ $buttonLabel }}
-        </flux:button>
+        />
     @endif
 
     <template x-teleport="body">
-        <flux:modal :name="$name" class="min-w-[22rem]">
+        <flux:modal :name="$name" class="min-w-[22rem]" wire:key="modal-{{ $name }}">
             <div class="space-y-6">
                 <div>
                     <flux:heading size="lg">{{ $title }}</flux:heading>
@@ -53,13 +51,11 @@
                         <flux:button variant="ghost">{{ $cancelLabel }}</flux:button>
                     </flux:modal.close>
 
-                    <flux:button
-                        type="submit"
-                        :variant="$modalButtonVariant"
+                    <x-mary-button
+                        :label="$confirmLabel"
+                        class="{{ $modalButtonClass }}"
                         x-on:click="$wire.dispatch('{{ $event }}', {{ json_encode($payload) }}); $flux.modal('{{ $name }}').close()"
-                    >
-                        {{ $confirmLabel }}
-                    </flux:button>
+                    />
                 </div>
             </div>
         </flux:modal>

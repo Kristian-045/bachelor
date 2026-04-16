@@ -47,6 +47,7 @@ new class extends Component {
     {
     }
 
+    #[On('confirm-delete-reservation-template')]
     public function delete(ReservationTemplate $template, bool $with_reservations = false): void
     {
         $service = app(ReservationTemplateService::class);
@@ -89,10 +90,27 @@ new class extends Component {
                                         icon="pencil-square" icon:variant="outline">{{ __('Edit') }}</flux:menu.item>
                     @endcan
                     @can('delete', $template)
-                        <flux:menu.item href="#" wire:click="delete({{ $template->id }})"
-                                        icon="trash" icon:variant="outline" variant="danger">{{ __('Delete') }}</flux:menu.item>
-                        <flux:menu.item href="#" wire:click="delete({{ $template->id }}, true)"
-                                        icon="trash" icon:variant="outline" variant="danger">{{ __('Delete with reservations') }}</flux:menu.item>
+                        <x-universal.confirm-action
+                            event="confirm-delete-reservation-template"
+                            :payload="[$template->id]"
+                            :title="__('Delete template')"
+                            :text="__('Are you sure you want to delete this template?')"
+                        >
+                            <x-slot:button>
+                                <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{ __('Delete') }}</flux:menu.item>
+                            </x-slot:button>
+                        </x-universal.confirm-action>
+
+                        <x-universal.confirm-action
+                            event="confirm-delete-reservation-template"
+                            :payload="[$template->id, true]"
+                            :title="__('Delete template with reservations')"
+                            :text="__('Are you sure you want to delete this template and ALL its reservations?')"
+                        >
+                            <x-slot:button>
+                                <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{ __('Delete with reservations') }}</flux:menu.item>
+                            </x-slot:button>
+                        </x-universal.confirm-action>
                     @endcan
                 </flux:menu>
             </flux:dropdown>

@@ -2,15 +2,18 @@
 
 use App\Livewire\Traits\WithSorting;
 use App\Models\Group;
+use App\Models\GroupUser;
 use App\Queries\GroupUserQuery;
+use App\Services\GroupUserService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
+use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination, WithSorting;
+    use WithPagination, WithSorting, Toast;
 
     public Group $group;
     public array $headers;
@@ -53,6 +56,15 @@ new class extends Component {
             ->with(['role', 'user'])
             ->paginate(7);
     }
+
+    #[On('confirm-delete-user-group')]
+    public function deleteUserGroup(int $groupUserId, GroupUserService $service): void
+    {
+        $groupUser = GroupUser::findOrFail($groupUserId);
+        $result = $service->destroyUserGroup($groupUser);
+        $this->dispatch('user-group-refresh');
+        $this->toast(...$result->toToast());
+    }
 };
 ?>
 <div class="">
@@ -76,9 +88,15 @@ new class extends Component {
                 @endscope
 
                 @scope('actions', $row)
-                <livewire:components.manage-users.delete-user-group
-                    :groupUser="$row"
-                    :key="'manage-users-delete-'.$row->id"/>
+                    <x-universal.confirm-action
+                        event="confirm-delete-user-group"
+                        :payload="[$row->id]"
+                        :title="__('Remove user from group')"
+                        :text="__('Are you sure you want to remove this user from the group?')"
+                        icon="o-trash"
+                        button-class="btn-error btn-soft btn-sm"
+                        button-label=""
+                    />
                 @endscope
             </x-mary-table>
         </div>
