@@ -57,7 +57,9 @@ new class extends Component {
             $result = app(RoleService::class)->destroy($this->role);
 
             $this->toast(...$result->toToast());
-            $this->redirect(route('group.view', $this->group), navigate: true);
+            if ($result->isSuccess()) {
+                $this->redirect(route('group.view', $this->group), navigate: true);
+            }
         }
     }
 }
