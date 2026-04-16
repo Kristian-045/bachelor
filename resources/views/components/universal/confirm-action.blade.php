@@ -1,0 +1,67 @@
+@props([
+    'event',
+    'title' => __('Are you sure?'),
+    'text' => __('This action cannot be undone.'),
+    'confirmLabel' => __('Confirm'),
+    'cancelLabel' => __('Cancel'),
+    'modalButtonVariant' => 'danger',
+    'payload' => [],
+    // Fallback button props
+    'icon' => null,
+    'buttonLabel' => __('Delete'),
+    'buttonVariant' => 'subtle',
+])
+
+@php
+    $name = 'confirm-' . bin2hex(random_bytes(8));
+@endphp
+
+<div class="contents">
+    @if(isset($button) && $button->hasActualContent())
+        <div x-on:click.stop="$flux.modal('{{ $name }}').show()" class="cursor-pointer contents">
+            {{ $button }}
+        </div>
+    @elseif(isset($slot) && $slot->hasActualContent())
+        <div x-on:click.stop="$flux.modal('{{ $name }}').show()" class="cursor-pointer contents">
+            {{ $slot }}
+        </div>
+    @else
+        <flux:button
+            :icon="$icon"
+            :variant="$buttonVariant"
+            class="w-full"
+            x-on:click.stop="$flux.modal('{{ $name }}').show()"
+        >
+            {{ $buttonLabel }}
+        </flux:button>
+    @endif
+
+    <template x-teleport="body">
+        <flux:modal :name="$name" class="min-w-[22rem]">
+            <div class="space-y-6">
+                <div>
+                    <flux:heading size="lg">{{ $title }}</flux:heading>
+                    <flux:text class="mt-2">
+                        {{ $text }}
+                    </flux:text>
+                </div>
+
+                <div class="flex gap-2">
+                    <flux:spacer />
+
+                    <flux:modal.close>
+                        <flux:button variant="ghost">{{ $cancelLabel }}</flux:button>
+                    </flux:modal.close>
+
+                    <flux:button
+                        type="submit"
+                        :variant="$modalButtonVariant"
+                        x-on:click="$wire.dispatch('{{ $event }}', {{ json_encode($payload) }}); $flux.modal('{{ $name }}').close()"
+                    >
+                        {{ $confirmLabel }}
+                    </flux:button>
+                </div>
+            </div>
+        </flux:modal>
+    </template>
+</div>

@@ -193,16 +193,16 @@ new class extends Component {
                                             icon="pencil-square" icon:variant="outline">{{__('Edit')}}</flux:menu.item>
                         @endcan
                         @can('delete', $group)
-                            <livewire:components.universal.confirm-action
-                                wire:key="delete-group-{{ $group->id }}"
+                            <x-universal.confirm-action
                                 event="confirm-delete-group"
                                 :payload="[$group->id]"
-                                icon="o-trash"
                                 :title="__('Delete group')"
                                 :text="__('Are you sure you want to delete this group?')"
-                                :buttonLabel="__('Delete')"
-                                buttonClass="justify-start px-2 py-1.5 gap-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
-                            />
+                            >
+                                <x-slot:button>
+                                    <flux:menu.item icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+                                </x-slot:button>
+                            </x-universal.confirm-action>
                         @endcan
                     @endif
                 </flux:menu>
