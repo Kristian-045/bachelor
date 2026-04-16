@@ -24,6 +24,8 @@ class extends Component {
             <livewire:components.reservation-template.form-modal
                 :reserver_id="$group->id"
                 :reserver_type="\App\Models\Group::class"/>
+            <livewire:components.reservation-template.manage-templates
+                :filter="['filter'=>['reservers'=> [\App\Models\Group::class . ':' . $group->id]]]"/>
             @can('update', $group)
                 <flux:button href="{{route('group.edit',$group)}}" wire:navigate>
                     {{__('Edit group')}}

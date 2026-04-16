@@ -10,6 +10,7 @@ new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
     public array $filter_reservers = [];
+    public array $template_filter = [];
 
     public function mount(): void
     {
@@ -17,9 +18,14 @@ class extends Component {
         $groups = $user->groups()->get();
 
         $this->filter_reservers[] = ['reserver_id' => $user->id, 'reserver_type' => User::class];
+        $template_reservers = [User::class . ':' . $user->id];
+
         foreach ($groups as $group) {
             $this->filter_reservers[] = ['reserver_id' => $group->id, 'reserver_type' => Group::class];
+            $template_reservers[] = Group::class . ':' . $group->id;
         }
+
+        $this->template_filter = ['filter' => ['reservers' => $template_reservers]];
     }
 
 }; ?>
@@ -30,6 +36,9 @@ class extends Component {
         <div class="gap-2 grid lg:grid-cols-1 md:grid-cols-2 items-end">
             <livewire:components.calendar.date-picker/>
             <livewire:components.reservation.open-reservation-form-button/>
+            <livewire:components.reservation-template.form-modal/>
+            <livewire:components.reservation-template.manage-templates
+                :filter="$this->template_filter"/>
             <livewire:components.calendar.filter type="my-reservations"/>
         </div>
     </x-slot:sidebar>
