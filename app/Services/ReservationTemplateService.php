@@ -28,7 +28,9 @@ class ReservationTemplateService extends BaseService
 
         return self::tryTransactionalAction(
             static function () use ($data) {
-                $template = ReservationTemplate::create($data);
+                $templateData = $data;
+                unset($templateData['type_data']);
+                $template = ReservationTemplate::create($templateData);
                 $type = ReservationType::from($data['type']);
                 $type->service()?->store($template, $data['type_data'] ?? []);
                 return $template;
