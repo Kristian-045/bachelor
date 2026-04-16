@@ -4,6 +4,7 @@ use App\Models\Reservation;
 use App\Models\ReservationTemplate;
 use App\Queries\ReservationTemplateQuery;
 use App\Services\ReservationTemplateService;
+use App\Livewire\Traits\HasBulkActions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\On;
@@ -12,14 +13,22 @@ use Livewire\WithPagination;
 use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination, Toast;
+    use WithPagination, Toast, HasBulkActions;
 
     public array $filter = [];
     public array $headers = [];
     public array $sortBy = ['column' => 'created_at', 'direction' => 'desc'];
+    public bool $useUrlParams = false;
 
-    public function mount($filter): void
+    public function mount(array $filter = [], bool $useUrlParams = false): void
     {
+        $this->filter = $filter;
+        $this->useUrlParams = $useUrlParams;
+
+        if ($this->useUrlParams) {
+            $this->filter['filter'] = request()->query();
+        }
+
         $this->headers = [
             ['key' => 'id', 'label' => '#', 'hidden' => true],
             ['key' => 'title', 'label' => __('Title')],
@@ -47,6 +56,15 @@ new class extends Component {
     {
     }
 
+    #[On('update-filter-reservation-table')]
+    public function updateFilter($name, $value): void
+    {
+        $this->filter['filter'][$name] = $value;
+        if (blank($value)) {
+            unset($this->filter['filter'][$name]);
+        }
+    }
+
     #[On('confirm-delete-reservation-template')]
     public function delete(ReservationTemplate $template, bool $with_reservations = false): void
     {
@@ -59,13 +77,45 @@ new class extends Component {
         $this->toast(...$result->toToast());
     }
 
+    protected function bulkActionService(): object
+    {
+        return app(ReservationTemplateService::class);
+    }
+
+    protected function bulkActionModel(): string
+    {
+        return ReservationTemplate::class;
+    }
+
+    #[On('bulk-delete-reservation-templates')]
+    public function deleteSelected(): void
+    {
+        $this->bulkDelete();
+        $this->dispatch('calendar-refresh');
+    }
+
+    #[On('bulk-delete-reservation-templates-with-reservations')]
+    public function deleteSelectedWithReservations(): void
+    {
+        $this->bulkDeleteWithReservations();
+        $this->dispatch('calendar-refresh');
+    }
+
 }
 ?>
 <div>
+    <x-table.reservation-template-bulk-actions
+        wire:model="selected"
+        delete-event="bulk-delete-reservation-templates"
+        delete-with-reservations-event="bulk-delete-reservation-templates-with-reservations"
+    />
+
     <x-mary-table
         :headers="$headers"
         :sort-by="$sortBy"
         :rows="$query"
+        selectable
+        wire:model="selected"
         show-empty-text
         :empty-text="__('No records found').'.'"
         with-pagination>

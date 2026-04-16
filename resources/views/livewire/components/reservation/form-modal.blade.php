@@ -32,7 +32,7 @@ new class extends Component {
     @can('create',[Reservation::class, $reservation])
         <x-mary-modal wire:model="open_create_reservation" without-trap-focus
                       box-class="md:w-[1000px] max-w-200!">
-            <livewire:reservation.form :default_values="$reservation"/>
+            <livewire:reservation.form :default_values="$reservation" :is_modal="true"/>
         </x-mary-modal>
     @endcan
 </div>

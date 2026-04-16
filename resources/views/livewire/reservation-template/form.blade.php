@@ -21,22 +21,26 @@ new class extends Component {
     protected bool $is_template = true;
 
     public bool $is_creating = true;
+    public bool $is_modal = false;
     public ?ReservationTemplate $reservation_template = null;
-    public ?array $default_values = null;
+    public array $default_values = [];
     public ?string $referer = null;
     public ReservationTemplateForm $reservation_data;
 
-    public function mount(?ReservationTemplate $reservation_template = null, ?array $default_values = []): void
+    public function mount(?ReservationTemplate $reservation_template = null, array $default_values = [], bool $is_modal = false): void
     {
         if ($reservation_template && $reservation_template->exists) {
             $this->is_creating = false;
         }
 
+        $this->is_modal = $is_modal;
+        $this->default_values = $default_values;
+
         $this->initSharedOptions();
 
         $this->referer = request()->headers->get('referer');
 
-        $this->reservation_data->setDefaults($this->options, $reservation_template, $default_values);
+        $this->reservation_data->setDefaults($this->options, $reservation_template, $this->default_values);
 
         $this->initReserver($this->reservation_data);
     }
@@ -93,8 +97,8 @@ new class extends Component {
             $this->toast(...$generation_result->toToast());
         }
 
-        if ($result->isSuccess() && !$this->is_creating) {
-            $this->redirect($this->referer, navigate: true);
+        if ($result->isSuccess() && (!$this->is_modal || !$this->is_creating)) {
+            $this->redirect($this->referer ?? route('reservation-template.manage'), navigate: true);
         } else {
             $this->dispatch('close-create-reservation-template');
             $this->dispatch('calendar-refresh');

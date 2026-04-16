@@ -9,6 +9,11 @@ use App\Models\User;
 
 class ReservationTemplatePolicy
 {
+    public function manageAny(User $user): bool
+    {
+        return $user->canPerform('manage', 'reservation_template');
+    }
+
     public function viewAny(User $user): bool
     {
         return $user->canPerform('manage', 'reservation_template');

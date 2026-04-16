@@ -310,6 +310,7 @@
     "Sat": "Sat",
     "Sun": "No",
     "Create reservation template": "Create reservation template",
+    "Reservation templates": "Reservation templates",
     "Manage reservation templates": "Manage reservation templates",
     "Repeats on": "Repeats on",
     "Last time Generated": "Last time Generated",
@@ -375,5 +376,10 @@
     "Phone": "Phone",
     "Restore items": "Restore items",
     "Search by phone number": "Search by phone number",
-    "Selected items": "Selected items"
+    "Selected items": "Selected items",
+    "Selected reservation templates": "Selected reservation templates",
+    "Delete templates": "Delete templates",
+    "Are you sure you want to delete selected templates?": "Are you sure you want to delete selected templates?",
+    "Delete templates with reservations": "Delete templates with reservations",
+    "Are you sure you want to delete selected templates and ALL their reservations?": "Are you sure you want to delete selected templates and ALL their reservations?"
 }

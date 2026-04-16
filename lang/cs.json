@@ -310,6 +310,7 @@
     "Sat": "So",
     "Sun": "Ne",
     "Create reservation template": "Vytvořit opakujíci rezervace",
+    "Reservation templates": "Opakující se rezervace",
     "Manage reservation templates": "Správa opakujúcich rezervací",
     "Repeats on": "Opakuje se ve dnech",
     "Last time Generated": "Naposledy vygenerováno",
@@ -375,5 +376,10 @@
     "Phone": "Telefon",
     "Restore items": "Obnovit položky",
     "Search by phone number": "Hledat podle telefonního čísla",
-    "Selected items": "Vybrané položky"
+    "Selected items": "Vybrané položky",
+    "Selected reservation templates": "Vybrané šablony rezervací",
+    "Delete templates": "Smazat šablony",
+    "Are you sure you want to delete selected templates?": "Opravdu chcete smazat vybrané šablony?",
+    "Delete templates with reservations": "Smazat šablony včetně rezervací",
+    "Are you sure you want to delete selected templates and ALL their reservations?": "Opravdu chcete smazat vybrané šablony a VŠECHNY jejich rezervace?"
 }

@@ -9,7 +9,6 @@ use App\Livewire\Traits\HasForm;
 use App\Models\ReservationTemplate;
 use App\Services\ReservationTemplateService;
 use Livewire\Form;
-use function Laravel\Prompts\number;
 
 class ReservationTemplateForm extends Form
 {

@@ -15,6 +15,7 @@ new class extends Component {
     use Toast, HasForm, HasReservationForm;
 
     public bool $is_creating = true;
+    public bool $is_modal = false;
     public ?Reservation $reservation = null;
     public ReservationForm $reservation_data;
     public GuestForm $guest_data;
@@ -24,11 +25,14 @@ new class extends Component {
     #[\Livewire\Attributes\Url]
     public ?string $token = null;
 
-    public function mount(?Reservation $reservation = null, array $default_values = []): void
+    public function mount(?Reservation $reservation = null, array $default_values = [], bool $is_modal = false): void
     {
         if ($reservation && $reservation->exists) {
             $this->is_creating = false;
         }
+
+        $this->is_modal = $is_modal;
+        $this->default_values = $default_values;
 
         $this->reservation_data->token = $this->token;
 
@@ -75,14 +79,16 @@ new class extends Component {
             $result = $this->reservation_data->update($this->reservation);
         }
 
+        dd('result details', $result->isSuccess(), $this->is_modal, $this->is_creating, (!$this->is_modal || !$this->is_creating));
+
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');
 
         if ($result->isSuccess()) {
             $this->resetValidation();
         }
-        if ($result->isSuccess() && !$this->is_creating) {
-             $this->redirect($this->referer, navigate: true);
+        if ($result->isSuccess() && (!$this->is_modal || !$this->is_creating)) {
+             $this->redirect($this->referer ?? route('home'), navigate: true);
         }
 
         $this->reservation_data->setDefaults($this->options, $this->reservation, $this->default_values);

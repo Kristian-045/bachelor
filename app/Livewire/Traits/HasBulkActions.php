@@ -52,6 +52,14 @@ trait HasBulkActions
     }
 
     /**
+     * Handle bulk deletion with reservations.
+     */
+    public function bulkDeleteWithReservations(): void
+    {
+        $this->performBulkAction('destroyWithReservations', __('Selected items deleted successfully'));
+    }
+
+    /**
      * Handle bulk restoration.
      */
     public function bulkRestore(): void

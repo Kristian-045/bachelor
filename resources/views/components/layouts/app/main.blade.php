@@ -51,18 +51,22 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
 
         @php
             $canManageReservations = auth()->user()?->can('manageAny', \App\Models\Reservation::class);
+            $canManageReservationTemplates = auth()->user()?->can('manageAny', \App\Models\ReservationTemplate::class);
             $canManageUsers = auth()->user()?->can('manageAny', \App\Models\User::class);
             $canManageGroups = auth()->user()?->can('manageAny', \App\Models\Group::class);
             $canManageGuests = auth()->user()?->can('manageAny', \App\Models\Guest::class);
             $canManageSportFields = auth()->user()?->can('manageAny', \App\Models\SportField::class);
         @endphp
 
-        @if($canManageReservations || $canManageUsers || $canManageGroups || $canManageGuests || $canManageSportFields)
+        @if($canManageReservations || $canManageReservationTemplates || $canManageUsers || $canManageGroups || $canManageGuests || $canManageSportFields)
             <flux:dropdown>
                 <flux:navbar.item icon-trailing="chevron-down">{{ __('Manage') }}</flux:navbar.item>
                 <flux:menu>
                     @if($canManageReservations)
                         <flux:menu.item :href="route('reservation.manage')" icon="calendar-days" icon:variant="outline" wire:navigate>{{ __('Reservations') }}</flux:menu.item>
+                    @endif
+                    @if($canManageReservationTemplates)
+                        <flux:menu.item :href="route('reservation-template.manage')" icon="calendar" icon:variant="outline" wire:navigate>{{ __('Reservation templates') }}</flux:menu.item>
                     @endif
                     @if($canManageUsers)
                         <flux:menu.item :href="route('user.manage')" icon="users" icon:variant="outline" wire:navigate>{{ __('Users') }}</flux:menu.item>
@@ -166,16 +170,20 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
 
         @php
             $canManageReservations = auth()->user()?->can('manageAny', \App\Models\Reservation::class);
+            $canManageReservationTemplates = auth()->user()?->can('manageAny', \App\Models\ReservationTemplate::class);
             $canManageUsers = auth()->user()?->can('manageAny', \App\Models\User::class);
             $canManageGroups = auth()->user()?->can('manageAny', \App\Models\Group::class);
             $canManageGuests = auth()->user()?->can('manageAny', \App\Models\Guest::class);
             $canManageSportFields = auth()->user()?->can('manageAny', \App\Models\SportField::class);
         @endphp
 
-        @if($canManageReservations || $canManageUsers || $canManageGroups || $canManageGuests || $canManageSportFields)
+        @if($canManageReservations || $canManageReservationTemplates || $canManageUsers || $canManageGroups || $canManageGuests || $canManageSportFields)
             <flux:navlist.group :heading="__('Manage')" expandable>
                 @if($canManageReservations)
                     <flux:navlist.item :href="route('reservation.manage')" icon="calendar-days" icon:variant="outline" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
+                @endif
+                @if($canManageReservationTemplates)
+                    <flux:navlist.item :href="route('reservation-template.manage')" icon="calendar" icon:variant="outline" wire:navigate>{{ __('Reservation templates') }}</flux:navlist.item>
                 @endif
                 @if($canManageUsers)
                     <flux:navlist.item :href="route('user.manage')" icon="users" icon:variant="outline" wire:navigate>{{ __('Users') }}</flux:navlist.item>

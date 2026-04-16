@@ -63,6 +63,8 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
 });
 
 Route::prefix('reservation-template')->name('reservation-template.')->group(function () {
+    Volt::route('manage', 'reservation-template.manage')->name('manage')
+        ->can('manageAny', \App\Models\ReservationTemplate::class);
     Volt::route('create', 'reservation-template.form')->name('create');
     Volt::route('{reservation_template}/edit', 'reservation-template.form')->name('edit');
 });
