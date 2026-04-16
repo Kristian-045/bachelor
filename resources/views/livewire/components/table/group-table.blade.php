@@ -53,6 +53,7 @@ new class extends Component {
             'groups' => (new GroupQuery())
                 ->query($this->getQueryParams())
                 ->with('creator')
+                ->withCount('users')
                 ->paginate(
                     perPage: 10,
                     pageName: 'group-page'
