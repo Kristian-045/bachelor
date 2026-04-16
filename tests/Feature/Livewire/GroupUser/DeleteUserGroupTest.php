@@ -4,6 +4,7 @@ use App\Models\Group;
 use App\Models\GroupUser;
 use App\Models\Role;
 use App\Models\User;
+use Livewire\Volt\Volt;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
@@ -23,9 +24,8 @@ beforeEach(function () {
 it('deletes group user and dispatches event', function () {
     actingAs($this->admin);
 
-    Livewire::test('components.manage-users.delete-user-group',
-        ['groupUser' => $this->groupUser])
-        ->call('deleteUserGroup')
+    Volt::test('components.group.manage-users', ['group' => $this->groupUser->group])
+        ->call('deleteUserGroup', $this->groupUser->id)
         ->assertDispatched('user-group-refresh');
 
     $this->assertDatabaseMissing('group_user', [
