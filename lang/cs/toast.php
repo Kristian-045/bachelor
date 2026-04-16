@@ -11,6 +11,8 @@ return [
     'failed_to_update_group' => 'Nepodařilo se aktualizovat skupinu',
     'group_deleted_successfully' => 'Skupina byla úspěšně odstraněna',
     'failed_to_delete_group' => 'Nepodařilo se odstranit skupinu',
+    'group_restored_successfully' => 'Skupina byla úspěšně obnovena',
+    'failed_to_restore_group' => 'Nepodařilo se obnovit skupinu',
 
     // GroupUserService
     'no_users_provided' => 'Nebyli poskytnuti žádní uživatelé',
@@ -66,6 +68,7 @@ return [
     // UserService
     'user_deleted_successfully' => 'Uživatel byl úspěšně odstraněn',
     'failed_to_delete_user' => 'Nepodařilo se odstranit uživatele',
+    'user_not_deactivated' => 'Uživatel není deaktivován',
     'user_restored_successfully' => 'Uživatel byl úspěšně obnoven',
     'failed_to_restore_user' => 'Nepodařilo se obnovit uživatele',
 
