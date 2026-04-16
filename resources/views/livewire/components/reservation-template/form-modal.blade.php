@@ -1,42 +1,38 @@
 <?php
 
-use App\Models\GroupUser;
-use App\Models\Reservation;
 use App\Models\ReservationTemplate;
-use App\Queries\ReservationQuery;
-use App\Services\CalendarService;
-use Carbon\Carbon;
-use Carbon\CarbonInterface;
-use Illuminate\Support\Collection;
-use JetBrains\PhpStorm\NoReturn;
 use Livewire\Attributes\On;
-use Livewire\Attributes\Url;
 use Livewire\Volt\Component;
 
 new class extends Component {
-
     public array $templates_filter = [];
+    public array $reserver = [];
     public bool $modal = false;
 
-    public function mount($reserver_type = null, $reserver_id = null, $sport_field_id = null): void
+    public function mount(array $filter = [], ?string $reserver_type = null, ?string $reserver_id = null): void
     {
-        $this->templates_filter = [
-            'reserver_id' => $reserver_id,
-            'reserver_type' => $reserver_type,
-            'sport_field_id' => $sport_field_id
-        ];
+        $this->templates_filter = $filter;
+        $reserver_type = $reserver_type ?? $this->templates_filter['filter']['reserver_type'] ?? null;
+        $reserver_id = $reserver_id ?? $this->templates_filter['filter']['reserver_id'] ?? null;
+
+        if ($reserver_type && $reserver_id) {
+            $this->reserver = [
+                'reserver_type' => $reserver_type,
+                'reserver_id' => $reserver_id
+            ];
+        }
     }
 
     #[On('close-create-reservation-template')]
     public function close(): void
     {
-        $this->modal=false;
+        $this->modal = false;
     }
 };
 ?>
 
 <div class="contents">
-    @can('create',[ReservationTemplate::class, $templates_filter])
+    @can('create',[ReservationTemplate::class, $reserver])
         <x-mary-modal wire:model="modal" without-trap-focus
                       box-class="md:w-[1000px] max-w-200! max-h-[90vh]">
             <livewire:reservation-template.form :default_values="$templates_filter"/>

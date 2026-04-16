@@ -14,12 +14,17 @@ class ReservationTemplatePolicy
         return $user->canPerform('manage', 'reservation_template');
     }
 
-    public function create(User $user, array $data): bool
+    public function create(User $user, array $reserver = []): bool
     {
-        if (!$this->canManageTemplate($user, $data)) {
-            return false;
+        if ($user->canPerform('manage', 'reservation_template')) {
+            return true;
         }
-        return true;
+
+        if (empty($reserver)) {
+            return $user->canPerformOnAnyGroup('manage', 'reservation_template');
+        }
+
+        return $this->canManageTemplate($user, $reserver);
     }
 
     public function store(User $user, array $data): bool
@@ -58,9 +63,17 @@ class ReservationTemplatePolicy
         return $this->checkTypePolicy('delete', $user, $template);
     }
 
-    public function manage(User $user, array $data): bool
+    public function manage(User $user, array $reserver = []): bool
     {
-        return $this->canManageTemplate($user, $data);
+        if ($user->canPerform('manage', 'reservation_template')) {
+            return true;
+        }
+
+        if (empty($reserver)) {
+            return $user->canPerformOnAnyGroup('manage', 'reservation_template');
+        }
+
+        return $this->canManageTemplate($user, $reserver);
     }
 
     /**
