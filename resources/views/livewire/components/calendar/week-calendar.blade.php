@@ -115,20 +115,22 @@ new class extends Component {
         </div>
     </div>
     {{--    grid --}}
-    <div class="flex-1 grid grid-cols-7 mb-4 relative
-    divide-x divide-zinc-400
-    border-x border-zinc-400">
-        @foreach($week_reservations as $day_reservations)
-            <div :key="'{{ $day_reservations['date'] }}'"
-                @class([ 'grid grid-cols-1 relative',
-                'bg-base-200/50'=>$day_reservations['active']]
-                )>
-                {{-- header of calendar --}}
-                <div @class(["text-center pb-2 border-b border-b-zinc-400
-                            sticky lg:top-0 top-16 bg-base-100 z-2",
-                            'bg-base-200'=>$day_reservations['active']
-                            ]
-                )>
+    <div class="flex-1 overflow-x-auto snap-x snap-mandatory lg:overflow-x-visible lg:snap-none scroll-smooth">
+        <div class="flex lg:grid lg:grid-cols-7 mb-4 relative
+        divide-x divide-zinc-400
+        border-x border-zinc-400
+        w-[350%] md:w-[233.33%] lg:w-auto">
+            @foreach($week_reservations as $day_reservations)
+                <div :key="'{{ $day_reservations['date'] }}'"
+                    @class([ 'flex-1 grid grid-cols-1 relative snap-start',
+                    'bg-base-200/50'=>$day_reservations['active']]
+                    )>
+                    {{-- header of calendar --}}
+                    <div @class(["text-center pb-2 border-b border-b-zinc-400
+                                sticky lg:top-0 top-16 bg-base-100 z-2",
+                                'bg-base-200'=>$day_reservations['active']
+                                ]
+                    )>
                     <flux:text size="xl">{{__('calendar.'.$day_reservations['day_name'])}}</flux:text>
                     <flux:text size="lg">{{__($day_reservations['date'])}}</flux:text>
                 </div>
