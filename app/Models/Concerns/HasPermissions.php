@@ -10,10 +10,17 @@ trait HasPermissions
 {
     protected ?Collection $cachedGlobalPermissions = null;
     protected array $cachedGroupPermissions = [];
+    protected array $cachedCanPerform = [];
+    protected array $cachedCanPerformOnAnyGroup = [];
 
     public function canPerform(string $action, string $model_name, ?Group $group = null): bool
     {
-        return $this->can("{$action}_{$model_name}_global") ||
+        $key = "{$action}_{$model_name}_" . ($group?->id ?? 'null');
+        if (isset($this->cachedCanPerform[$key])) {
+            return $this->cachedCanPerform[$key];
+        }
+
+        return $this->cachedCanPerform[$key] = $this->can("{$action}_{$model_name}_global") ||
             $this->can("{$action}_{$model_name}_group", $group);
     }
 
@@ -60,13 +67,18 @@ trait HasPermissions
 
     public function canPerformOnAnyGroup(string $action, string $model_name): bool
     {
+        $key = "{$action}_{$model_name}";
+        if (isset($this->cachedCanPerformOnAnyGroup[$key])) {
+            return $this->cachedCanPerformOnAnyGroup[$key];
+        }
+
         // Check global permission first
         if ($this->can("{$action}_{$model_name}_global")) {
-            return true;
+            return $this->cachedCanPerformOnAnyGroup[$key] = true;
         }
 
         // Check group permissions: does the user have this permission in at least one group
-        return $this->roles()
+        return $this->cachedCanPerformOnAnyGroup[$key] = $this->roles()
             ->whereHas('permissions', function ($query) use ($action, $model_name) {
                 $query->scope('group')
                     ->where('code', "{$action}_{$model_name}_group");

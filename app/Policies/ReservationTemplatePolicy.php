@@ -9,6 +9,8 @@ use App\Models\User;
 
 class ReservationTemplatePolicy
 {
+    protected static array $cachedGroups = [];
+
     public function manageAny(User $user): bool
     {
         return $user->canPerform('manage', 'reservation_template') ||
@@ -132,7 +134,12 @@ class ReservationTemplatePolicy
             isset($data['reserver_type'], $data['reserver_id']) &&
             $data['reserver_type'] === Group::class
         ) {
-            $group = Group::find($data['reserver_id']);
+            $groupId = $data['reserver_id'];
+            if (!isset(self::$cachedGroups[$groupId])) {
+                self::$cachedGroups[$groupId] = Group::find($groupId);
+            }
+            $group = self::$cachedGroups[$groupId];
+
             return $user->canPerform('manage', 'reservation_template', $group);
         }
 
