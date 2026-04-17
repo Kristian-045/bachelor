@@ -381,5 +381,6 @@
     "Delete templates": "Delete templates",
     "Are you sure you want to delete selected templates?": "Are you sure you want to delete selected templates?",
     "Delete templates with reservations": "Delete templates with reservations",
-    "Are you sure you want to delete selected templates and ALL their reservations?": "Are you sure you want to delete selected templates and ALL their reservations?"
-}
+    "Are you sure you want to delete selected templates and ALL their reservations?": "Are you sure you want to delete selected templates and ALL their reservations?",
+    "Information": "Information"
+    }
