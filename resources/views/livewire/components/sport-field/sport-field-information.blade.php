@@ -28,7 +28,7 @@ new class extends Component {
     <div class="flex items-center gap-2">
         <flux:icon.clock size="sm" variant="mini" class="text-zinc-400 dark:text-white" />
         <div class="flex flex-col">
-            <flux:text size="xs" class="dark:text-white/60">{{ __('Duration') }}</flux:text>
+            <flux:text size="xs" class="dark:text-white/60">{{ __('Reservation duration') }}</flux:text>
             <flux:text weight="medium" class="dark:text-white">
                 {{ $sportField->min_booking_duration ?? '-' }} - {{ $sportField->max_booking_duration ?? '-' }} min
             </flux:text>

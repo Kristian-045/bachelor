@@ -14,7 +14,7 @@ class extends Component {
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('Group management') }}</flux:heading>
 
-        <div class="space-y-2">
+        <div class="space-y-2.5">
             @can('create', Group::class)
                 <flux:button href="{{route('group.create')}}"
                              class="w-full">

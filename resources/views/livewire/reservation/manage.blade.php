@@ -15,7 +15,7 @@ class extends Component {
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('Reservation management') }}</flux:heading>
 
-        <div class="space-y-2">
+        <div class="space-y-2.5">
             @can('create', Reservation::class)
                 <flux:button href="{{ route('reservation.create') }}" class="w-full">
                     {{ __('Create reservation') }}

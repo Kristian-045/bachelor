@@ -14,7 +14,7 @@ class extends Component {
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('User management') }}</flux:heading>
 
-        <div class="space-y-2">
+        <div class="space-y-2.5">
             <livewire:components.filters.text-filter
                 target="update-filter-user-table"
                 filter-key="name"

@@ -14,7 +14,7 @@ class extends Component {
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('Sport field management') }}</flux:heading>
 
-        <div class="space-y-2">
+        <div class="space-y-2.5">
             @can('store', SportField::class)
                 <flux:button href="{{route('sport-field.create')}}"
                              class="w-full">
