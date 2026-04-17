@@ -72,31 +72,39 @@ new class extends Component {
 
 <span class="contents">
     @auth
-        <flux:menu.group>
-            @can('manage-attendees', [CapacityReservation::class, $reservation])
-                <flux:menu.item class="gap-3"
-                                :href="route('reservation.view', $reservation->id)">
-                    <flux:icon.user-group class="w-5 h-5"/>
-                    {{ __('Manage attendees') }}
-                </flux:menu.item>
-            @endcan
+        @php
+            $canManage = auth()->user()->can('manage-attendees', [CapacityReservation::class, $reservation]);
+            $showAttend = !$isAttending && !$isMyReservation;
+            $showCancel = $isAttending;
+        @endphp
 
-            @if(!$isAttending)
-                @if(!$isMyReservation)
+        @if($canManage || $showAttend || $showCancel)
+            <flux:menu.group>
+                @if($canManage)
+                    <flux:menu.item class="gap-3"
+                                    :href="route('reservation.view', $reservation->id)">
+                        <flux:icon.user-group class="w-5 h-5"/>
+                        {{ __('Manage attendees') }}
+                    </flux:menu.item>
+                @endif
+
+                @if($showAttend)
                     <flux:menu.item class="gap-3"
                                     wire:click="attend()">
                         <flux:icon.check-circle class="w-5 h-5"/>
                         {{ __('Attend') }}
                     </flux:menu.item>
                 @endif
-            @else
-                <flux:menu.item class="gap-3 cursor-pointer"
-                                variant="danger"
-                                wire:click="cancelAttendance()">
-                    <flux:icon.trash class="w-4 h-4"/>
-                    {{ __('Cancel attendance') }}
-                </flux:menu.item>
-            @endif
-        </flux:menu.group>
+
+                @if($showCancel)
+                    <flux:menu.item class="gap-3 cursor-pointer"
+                                    variant="danger"
+                                    wire:click="cancelAttendance()">
+                        <flux:icon.trash class="w-4 h-4"/>
+                        {{ __('Cancel attendance') }}
+                    </flux:menu.item>
+                @endif
+            </flux:menu.group>
+        @endif
     @endauth
 </span>

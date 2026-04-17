@@ -79,8 +79,6 @@ new class extends Component {
             $result = $this->reservation_data->update($this->reservation);
         }
 
-        dd('result details', $result->isSuccess(), $this->is_modal, $this->is_creating, (!$this->is_modal || !$this->is_creating));
-
         $this->toast(...$result->toToast());
         $this->dispatch('close-create-reservation');
 
