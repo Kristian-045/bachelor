@@ -71,7 +71,7 @@ class extends Component {
                     </div>
                 </x-universal.accordion.item>
 
-                <x-universal.accordion.item :title="__('Information')">
+                <x-universal.accordion.item :title="__('Information')" open>
                     <livewire:components.universal.contact-information :model="$group"/>
                 </x-universal.accordion.item>
             </x-universal.accordion>
