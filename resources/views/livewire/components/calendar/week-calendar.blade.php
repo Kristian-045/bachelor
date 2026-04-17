@@ -108,7 +108,7 @@ new class extends Component {
 
     <!-- TIME COLUMN -->
     <div class="w-8 md:w-10 relative shrink-0">
-        <div class="pt-[50px] md:pt-14 absolute w-full">
+        <div class="pt-[59px] md:pt-14 absolute w-full">
             @foreach($time_hours as $hours)
                 <div class="h-14">
                     <flux:text class="text-right md:text-[14px] text-[12px]">
@@ -126,11 +126,12 @@ new class extends Component {
     >
 
         <!--  STICKY HEADER (OUTSIDE SCROLL) -->
-        <div class="sticky top-16 lg:top-0 z-20 bg-base-100 overflow-hidden border-b border-zinc-400">
-            <div
-                class="grid grid-cols-7 w-[350%] md:w-[233.33%] lg:w-auto divide-x divide-zinc-400"
-                :style="'transform: translateX(-' + scrollX + 'px)'"
-            >
+        <div
+            class="sticky top-16 lg:top-0 z-20 bg-base-100 border-b border-zinc-400
+           overflow-x-auto scrollbar-none"
+            x-ref="headerWrapper"
+        >
+            <div class="grid grid-cols-7 w-[350%] md:w-[233.33%] lg:w-auto divide-x divide-zinc-400">
                 @foreach($week_reservations as $day)
                     <div
                         @class([
@@ -153,7 +154,8 @@ new class extends Component {
         <!-- SCROLLABLE BODY -->
         <div
             class="overflow-x-auto snap-x snap-mandatory scroll-smooth"
-            @scroll="scrollX = $event.target.scrollLeft"
+            {{--            @scroll="scrollX = $event.target.scrollLeft"--}}
+            @scroll="$refs.headerWrapper.scrollLeft = $event.target.scrollLeft"
         >
             <div class="grid grid-cols-7 w-[350%] md:w-[233.33%] lg:w-auto
                         divide-x divide-zinc-400">
