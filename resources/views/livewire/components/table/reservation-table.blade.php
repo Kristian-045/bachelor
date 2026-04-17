@@ -20,16 +20,23 @@ new class extends Component {
     public array $headers = [];
     public array $sortBy = ['column' => 'start_time', 'direction' => 'desc'];
     public bool $useUrlParams = false;
+    public int $perPage = 7;
 
-    public function mount(array $filter = [], bool $useUrlParams = false): void
+    public function mount(array $filter = [], bool $useUrlParams = false, int $perPage = 7): void
     {
         $this->filter = $filter;
         $this->useUrlParams = $useUrlParams;
+        $this->perPage = $perPage;
 
         if ($this->useUrlParams) {
             $this->filter['filter'] = request()->query();
         }
 
+        $this->updateHeaders();
+    }
+
+    public function updateHeaders(): void
+    {
         $this->headers = [
             ['key' => 'id', 'label' => '#', 'hidden' => true],
             ['key' => 'sport_field_name', 'label' => __('Sport field'), 'disableLink' => true],
@@ -48,7 +55,7 @@ new class extends Component {
             'query' => $queryHelper->applyPermissionScope($queryHelper->query($this->getQueryParams()), 'reservation')
                 ->with(['reserver', 'sportField'])
                 ->paginate(
-                    perPage: 7,
+                    perPage: $this->perPage,
                     pageName: 'reservation-page'
                 )
         ];
@@ -62,7 +69,6 @@ new class extends Component {
             unset($this->filter['filter'][$name]);
         }
     }
-
 
     #[On('confirm-delete-reservation')]
     public function delete(Reservation $reservation): void
@@ -172,7 +178,8 @@ new class extends Component {
                             :text="__('Are you sure you want to delete this reservation?')"
                         >
                             <x-slot:button>
-                                <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
+                                <flux:menu.item icon="trash" icon:variant="outline"
+                                                variant="danger">{{__('Delete')}}</flux:menu.item>
                             </x-slot:button>
                         </x-universal.confirm-action>
                     @endcan

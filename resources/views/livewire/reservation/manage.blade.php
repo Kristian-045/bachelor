@@ -65,6 +65,7 @@ class extends Component {
             <x-card>
                 <livewire:components.table.reservation-table
                     :useUrlParams="true"
+                    :perPage="12"
                 />
             </x-card>
         </div>

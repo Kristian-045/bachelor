@@ -59,6 +59,7 @@ class extends Component {
             <x-card>
                 <livewire:components.table.group-table
                     :useUrlParams="true"
+                    :perPage="12"
                 />
             </x-card>
         </div>

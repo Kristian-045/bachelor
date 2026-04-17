@@ -16,11 +16,13 @@ new class extends Component {
     public array $headers = [];
     public array $sortBy = ['column' => 'name', 'direction' => 'asc'];
     public bool $useUrlParams = false;
+    public int $perPage = 7;
 
-    public function mount(array $filter = [], bool $useUrlParams = false): void
+    public function mount(array $filter = [], bool $useUrlParams = false, int $perPage = 7): void
     {
         $this->filter = $filter;
         $this->useUrlParams = $useUrlParams;
+        $this->perPage = $perPage;
 
         if ($this->useUrlParams) {
             $this->filter['filter'] = request()->query();
@@ -51,7 +53,7 @@ new class extends Component {
             'users' => (new UserQuery())
                 ->query($this->getQueryParams())
                 ->paginate(
-                    perPage: 10,
+                    perPage: $this->perPage,
                     pageName: 'user-page'
                 )
         ];

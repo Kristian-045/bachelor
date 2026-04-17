@@ -19,11 +19,13 @@ new class extends Component {
     public array $headers = [];
     public array $sortBy = ['column' => 'created_at', 'direction' => 'desc'];
     public bool $useUrlParams = false;
+    public int $perPage = 7;
 
-    public function mount(array $filter = [], bool $useUrlParams = false): void
+    public function mount(array $filter = [], bool $useUrlParams = false, int $perPage = 7): void
     {
         $this->filter = $filter;
         $this->useUrlParams = $useUrlParams;
+        $this->perPage = $perPage;
 
         if ($this->useUrlParams) {
             $this->filter['filter'] = request()->query();
@@ -46,7 +48,7 @@ new class extends Component {
                 ->orderBy(...array_values($this->sortBy))
                 ->with(['reserver', 'sportField', 'creator'])
                 ->paginate(
-                    perPage: 7,
+                    perPage: $this->perPage,
                 )
         ];
     }
