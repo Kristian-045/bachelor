@@ -97,6 +97,28 @@ new class extends Component {
         $this->sport_fields = $sport_fields;
     }
 
+    #[On('update-calendar-filters')]
+    public function updateFilter(string $name, mixed $value): void
+    {
+        if ($name === 'reservers') {
+            $reservers = [];
+            foreach ((array)$value as $item) {
+                if (is_string($item) && str_contains($item, ':')) {
+                    [$type, $id] = explode(':', $item);
+                    $reservers[] = [
+                        'reserver_id' => $id,
+                        'reserver_type' => str_contains($type, '\\') ? $type : "App\\Models\\$type"
+                    ];
+                }
+            }
+            $this->reservers = !empty($reservers) ? $reservers : $this->base_reservers;
+        }
+
+        if ($name === 'sport_fields') {
+            $this->sport_fields = !empty($value) ? (array)$value : $this->base_sport_fields;
+        }
+    }
+
     public function placeholder(array $params = [])
     {
         return view('components.skeleton.calendar', $params);
