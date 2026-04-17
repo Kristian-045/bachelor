@@ -55,7 +55,6 @@ class extends Component {
                             target="update-calendar-filters"
                             filter-key="reservers"
                             :label="__('Reservers')"
-                            :permissions="[]"
                         />
 
                         <livewire:components.filters.sport-field-filter

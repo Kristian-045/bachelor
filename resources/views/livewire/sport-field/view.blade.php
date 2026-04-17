@@ -54,6 +54,8 @@ class extends Component {
                             target="update-calendar-filters"
                             filter-key="reservers"
                             :label="__('Reservers')"
+                            :permissions="[]"
+                            :show-public="true"
                         />
 
                         <x-mary-button
