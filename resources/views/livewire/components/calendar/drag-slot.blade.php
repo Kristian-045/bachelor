@@ -17,7 +17,7 @@ new class extends Component {
 ?>
 <div
     x-ref="dragContainer"
-    class="absolute inset-0 top-[61px]"
+    class="absolute inset-0"
     @mousedown="$js.startDrag($event)"
     @mousemove="$js.onDrag($event)"
     @mouseup="$js.endDrag()"
@@ -40,7 +40,7 @@ new class extends Component {
         >
             <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20"/>
 
-            <div class="w-full bg-zinc-200 dark:bg-zinc-950/50 overflow-hidden h-full">
+            <div class="w-full bg-zinc-200 dark:bg-zinc-950/50 overflow-hidden h-full bg-yellow-400!">
                 <div class="px-2">
                     <flux:heading class="text-[12px] leading-[14px] md:leading-4">
                         <span x-text="dragStartTime"></span>
@@ -59,7 +59,7 @@ new class extends Component {
         const spacing = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spacing')) * 16;
         return {
             spacing,
-            headerHeight: 15 * spacing,
+            headerHeight: 0,
             hourHeight: 14 * spacing,
             intervalHeight: (14 * spacing) / 2, // 30-min interval
         };

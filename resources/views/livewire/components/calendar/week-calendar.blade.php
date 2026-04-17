@@ -154,7 +154,6 @@ new class extends Component {
         <!-- SCROLLABLE BODY -->
         <div
             class="overflow-x-auto snap-x snap-mandatory scroll-smooth"
-            {{--            @scroll="scrollX = $event.target.scrollLeft"--}}
             @scroll="$refs.headerWrapper.scrollLeft = $event.target.scrollLeft"
         >
             <div class="grid grid-cols-7 w-[350%] md:w-[233.33%] lg:w-auto

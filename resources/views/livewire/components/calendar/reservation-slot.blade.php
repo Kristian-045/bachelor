@@ -19,10 +19,13 @@ use Mary\Traits\Toast;
 new class extends Component {
     use Toast;
 
+    public int $hourSlotHeight;
+
     public Reservation $reservation;
 
     public function mount($reservation = null): void
     {
+        $this->hourSlotHeight = config('reservation.hour_slot_height');
     }
 
     #[On('reservation-slot-refresh-{reservation.id}')]
@@ -49,7 +52,7 @@ new class extends Component {
 ?>
 
 <div class="reservation-slot absolute w-full mt-[1px] "
-     style="top: calc((var(--spacing)*14*{{$reservation->time_slot_minutes}}/60) + var(--spacing)*15);
+     style="top: calc({{$hourSlotHeight}}px*{{$reservation->time_slot_minutes}}/60 );
             left: calc({{ $reservation->column_index }} * (100% / {{ $reservation->column_count }}));
             width: calc(100% / {{ $reservation->column_count }});"
 >
