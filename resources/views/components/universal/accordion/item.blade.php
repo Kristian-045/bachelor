@@ -1,7 +1,7 @@
 @props(['open' => false, 'title' => null])
 
 <div x-data="{ open: @js($open) }" {{ $attributes->class(['border-b border-zinc-200 dark:border-zinc-700']) }}>
-    <button @click="open = !open" class="flex items-center justify-between w-full py-2 text-left select-none group">
+    <button @click="open = !open" class="flex items-center justify-between w-full py-3 text-left select-none group">
         @if($title)
             <flux:heading size="lg">{{ $title }}</flux:heading>
         @else
