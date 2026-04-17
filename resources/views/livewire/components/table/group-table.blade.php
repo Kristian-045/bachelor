@@ -60,7 +60,6 @@ new class extends Component {
                 'id'
             )
                 ->with('creator')
-                ->withCount('users')
                 ->paginate(
                     perPage: $this->perPage,
                     pageName: 'group-page'
