@@ -53,7 +53,7 @@ new class extends Component {
             left: calc({{ $reservation->column_index }} * (100% / {{ $reservation->column_count }}));
             width: calc(100% / {{ $reservation->column_count }});"
 >
-    <flux:dropdown position="left" align="center">
+    <flux:dropdown x-data="{ position: window.innerWidth < 640 ? 'bottom' : 'left' }" ::position="position" align="center">
         @if($reservation['type'] === ReservationType::Normal)
             <x-calendar.slot.normal :reservation="$reservation"/>
             <x-calendar.slot.tab.normal :reservation="$reservation"/>
