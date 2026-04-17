@@ -3,6 +3,7 @@
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
+use App\Models\ReservationTemplate;
 use App\Models\Setting;
 use App\Models\SportField;
 use App\Models\User;
@@ -23,7 +24,7 @@ Route::prefix('group')->name('group.')->group(function () {
     Volt::route('manage', 'group.manage')->name('manage')
         ->can('manageAny', Group::class);
     Volt::route('{group}/show', 'group.view')->name('view')
-        ->can('view', [Group::class, 'group']);
+        ->can('view', 'group');
     Volt::route('create', 'group.form')->name('create')
         ->can('create', Group::class)
         ->middleware('auth');
@@ -64,9 +65,11 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
 
 Route::prefix('reservation-template')->name('reservation-template.')->group(function () {
     Volt::route('manage', 'reservation-template.manage')->name('manage')
-        ->can('manageAny', \App\Models\ReservationTemplate::class);
-    Volt::route('create', 'reservation-template.form')->name('create');
-    Volt::route('{reservation_template}/edit', 'reservation-template.form')->name('edit');
+        ->can('manageAny', ReservationTemplate::class);
+    Volt::route('create', 'reservation-template.form')->name('create')
+        ->can('create', ReservationTemplate::class);
+    Volt::route('{reservation_template}/edit', 'reservation-template.form')->name('edit')
+        ->can('edit', 'reservation_template');
 });
 
 Route::prefix('user')->name('user.')->group(function () {
@@ -82,7 +85,7 @@ Route::prefix('guest')->name('guest.')->group(function () {
         ->can('manageAny', Guest::class);
     Volt::route('{guest}/show', 'guest.view')->name('view')
         ->withTrashed()
-        ->can('viewDetails', 'guest');
+        ->can('view', 'guest');
 });
 
 Route::prefix('setting')->name('setting.')->group(function () {
@@ -93,7 +96,6 @@ Route::prefix('setting')->name('setting.')->group(function () {
 if (app()->isLocal()) {
 //    Volt::route('test/', 'test.test');
     Route::get('test', function () {
-       return SportField::factory()->create();
     });
 }
 
