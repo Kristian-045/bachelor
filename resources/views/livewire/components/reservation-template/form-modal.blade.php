@@ -9,9 +9,20 @@ new class extends Component {
     public array $reserver = [];
     public bool $modal = false;
 
-    public function mount(array $filter = [], ?string $reserver_type = null, ?string $reserver_id = null): void
+    public function mount(array $filter = [], ?string $reserver_type = null, ?string $reserver_id = null, ?int $sport_field_id = null): void
     {
         $this->templates_filter = $filter;
+
+        if ($reserver_type) {
+            $this->templates_filter['reserver_type'] = $reserver_type;
+        }
+        if ($reserver_id) {
+            $this->templates_filter['reserver_id'] = $reserver_id;
+        }
+        if ($sport_field_id) {
+            $this->templates_filter['sport_field_id'] = $sport_field_id;
+        }
+
         $reserver_type = $reserver_type ?? $this->templates_filter['filter']['reserver_type'] ?? null;
         $reserver_id = $reserver_id ?? $this->templates_filter['filter']['reserver_id'] ?? null;
 
