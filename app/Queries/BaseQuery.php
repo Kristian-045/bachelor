@@ -32,13 +32,12 @@ abstract class BaseQuery
         string       $permissionBase,
         ?string      $reserverTypeColumn = 'reserver_type',
         string       $reserverIdColumn = 'reserver_id'
-    ): QueryBuilder {
+    ): QueryBuilder
+    {
         $user = auth()->user();
 
         if ($user && !$user->canPerform('manage', $permissionBase)) {
-            $groupIds = $user->roles()
-                ->whereHas('permissions', fn($q) => $q->where('code', "manage_{$permissionBase}_group"))
-                ->pluck('group_user.group_id');
+            $groupIds = $user->getGroupsWithPermission("manage_{$permissionBase}_group");
 
             $query->where(function (Builder $q) use ($groupIds, $reserverTypeColumn, $reserverIdColumn) {
                 if ($reserverTypeColumn) {

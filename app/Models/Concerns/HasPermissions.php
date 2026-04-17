@@ -14,9 +14,10 @@ trait HasPermissions
     protected array $cachedCanPerform = [];
     protected array $cachedCanPerformOnAnyGroup = [];
 
-    public function canPerform(string $action, string $model_name, ?Group $group = null): bool
+    public function canPerform(string $action, string $model_name, Group|int|null $group = null): bool
     {
-        $key = "{$action}_{$model_name}_" . ($group?->id ?? 'null');
+        $groupId = $group instanceof Group ? $group->id : $group;
+        $key = "{$action}_{$model_name}_" . ($groupId ?? 'null');
         if (isset($this->cachedCanPerform[$key])) {
             return $this->cachedCanPerform[$key];
         }
@@ -73,11 +74,27 @@ trait HasPermissions
         $this->groupPermissionsPreloaded = true;
     }
 
-    public function getGroupPermission(Group $group)
+    public function getGroupPermission(Group|int $group)
     {
         $this->preloadGroupPermissions();
 
-        return $this->cachedGroupPermissions[$group->id] ?? collect();
+        $groupId = $group instanceof Group ? $group->id : $group;
+
+        return $this->cachedGroupPermissions[$groupId] ?? collect();
+    }
+
+    public function getGroupsWithPermission(string $code): array
+    {
+        $this->preloadGroupPermissions();
+
+        $groupIds = [];
+        foreach ($this->cachedGroupPermissions as $groupId => $permissions) {
+            if ($permissions->contains($code)) {
+                $groupIds[] = $groupId;
+            }
+        }
+
+        return $groupIds;
     }
 
 

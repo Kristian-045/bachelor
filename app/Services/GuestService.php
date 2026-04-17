@@ -5,10 +5,26 @@ namespace App\Services;
 use App\Data\ActionResult;
 use App\Http\Requests\GuestRequest;
 use App\Models\Guest;
+use App\Services\Traits\HasServiceCache;
+use Illuminate\Database\Eloquent\Collection;
 use Gate;
 
 class GuestService extends BaseService
 {
+    use HasServiceCache;
+
+    public function getGuestsByIds(array $ids): Collection
+    {
+        $ids = array_unique(array_filter($ids));
+        if (empty($ids)) {
+            return new Collection();
+        }
+
+        sort($ids);
+        $key = 'guest.ids.' . implode(',', $ids);
+
+        return $this->remember($key, fn() => Guest::withTrashed()->whereIn('id', $ids)->get());
+    }
     public function store(array $data): ActionResult
     {
         $data = self::validateWithRequest($data, new GuestRequest());

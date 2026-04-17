@@ -3,6 +3,7 @@
 
 use App\Models\Group;
 use App\Models\User;
+use App\Services\GroupService;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -15,7 +16,7 @@ class extends Component {
     public function mount(): void
     {
         $user = auth()->user();
-        $groups = $user->groups()->get();
+        $groups = app(GroupService::class)->getGroupsForUser($user);
 
         $this->filter_reservers[] = ['reserver_id' => $user->id, 'reserver_type' => User::class];
         $template_reservers = [User::class . ':' . $user->id];

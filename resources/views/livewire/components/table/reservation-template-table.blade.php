@@ -46,13 +46,17 @@ new class extends Component {
     public function with(): array
     {
         $queryHelper = new ReservationTemplateQuery();
+        $query = $queryHelper->applyPermissionScope($queryHelper->query($this->filter), 'reservation_template')
+            ->orderBy(...array_values($this->sortBy))
+            ->with(['sportField', 'creator'])
+            ->paginate(
+                perPage: $this->perPage,
+            );
+
+        ReservationTemplate::eagerLoadReservers($query->items());
+
         return [
-            'query' => $queryHelper->applyPermissionScope($queryHelper->query($this->filter), 'reservation_template')
-                ->orderBy(...array_values($this->sortBy))
-                ->with(['reserver', 'sportField', 'creator'])
-                ->paginate(
-                    perPage: $this->perPage,
-                )
+            'query' => $query
         ];
     }
 

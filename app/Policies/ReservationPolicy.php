@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\Hash;
 
 class ReservationPolicy
 {
-    protected static array $cachedGroups = [];
-
     public function manageAny(?User $user): bool
     {
         if ($user === null) {
@@ -189,12 +187,8 @@ class ReservationPolicy
         // User can manage group reservations
         if ($reservation['reserver_type'] === Group::class) {
             $groupId = $reservation['reserver_id'];
-            if (!isset(self::$cachedGroups[$groupId])) {
-                self::$cachedGroups[$groupId] = Group::find($groupId);
-            }
-            $group = self::$cachedGroups[$groupId];
 
-            if ($group instanceof Group && $user->canPerform('manage', 'reservation', $group)) {
+            if ($user->canPerform('manage', 'reservation', $groupId)) {
                 return true;
             }
         }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Reservation;
 use App\Data\ReservationType;
 use App\Queries\ReservationQuery;
 use Carbon\Carbon;
@@ -36,7 +37,6 @@ class CalendarService
             ->withCount('attendees')
             ->with([
                 'sportField',
-                'reserver',
                 'capacity.attendees' => function ($query) {
                     // Only fetch the currently authenticated user's pivot
                     $query->where('user_id', auth()->id());
@@ -49,7 +49,10 @@ class CalendarService
             $query->where('type', '!=', ReservationType::Unavailability->name);
         }
 
-        $reservations = $query->get()
+        $allReservations = $query->get();
+        Reservation::eagerLoadReservers($allReservations);
+
+        $reservations = $allReservations
             ->groupBy(fn($r) => $r->start_time->format('j.n'));
 
         $data = [];

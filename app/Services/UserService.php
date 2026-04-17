@@ -5,10 +5,26 @@ namespace App\Services;
 use App\Data\ActionResult;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
+use App\Services\Traits\HasServiceCache;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 
 class UserService extends BaseService
 {
+    use HasServiceCache;
+
+    public function getUsersByIds(array $ids): Collection
+    {
+        $ids = array_unique(array_filter($ids));
+        if (empty($ids)) {
+            return new Collection();
+        }
+
+        sort($ids);
+        $key = 'user.ids.' . implode(',', $ids);
+
+        return $this->remember($key, fn() => User::withTrashed()->whereIn('id', $ids)->get());
+    }
 
     public function update(User $user, array $data): ActionResult
     {

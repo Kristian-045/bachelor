@@ -3,6 +3,7 @@
 use App\Models\Group;
 use App\Models\SportField;
 use App\Models\User;
+use App\Services\GroupService;
 use App\Services\SportFieldService;
 use Illuminate\Support\Collection;
 use Livewire\Volt\Component;
@@ -24,7 +25,7 @@ new class extends Component {
     {
         $this->user = auth()->user();
         if ($type === 'my-reservations') {
-            $this->groups = $this->user->groups()->whereHas('reservations')->get();
+            $this->groups = app(GroupService::class)->getGroupsForUser($this->user);
         } else if ($type === 'sport-field') {
             $this->groups = Group::whereHas('reservations')->get();
             $this->show_sport_fields_filter = false;

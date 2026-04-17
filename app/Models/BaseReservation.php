@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Data\ReservationType;
+use App\Services\GroupService;
+use App\Services\GuestService;
+use App\Services\UserService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -91,6 +94,39 @@ abstract class BaseReservation extends Model
      | Relationships (shared)
      |--------------------------------------------------------------------------
      */
+
+    public static function eagerLoadReservers(iterable $models): void
+    {
+        $groups = [];
+        $users = [];
+        $guests = [];
+
+        foreach ($models as $model) {
+            if ($model->reserver_type === Group::class) {
+                $groups[] = $model->reserver_id;
+            } elseif ($model->reserver_type === User::class) {
+                $users[] = $model->reserver_id;
+            } elseif ($model->reserver_type === Guest::class) {
+                $guests[] = $model->reserver_id;
+            }
+        }
+
+        $groupModels = app(GroupService::class)->getGroupsByIds($groups);
+        $userModels = app(UserService::class)->getUsersByIds($users);
+        $guestModels = app(GuestService::class)->getGuestsByIds($guests);
+
+        foreach ($models as $model) {
+            $relation = null;
+            if ($model->reserver_type === Group::class) {
+                $relation = $groupModels->find($model->reserver_id);
+            } elseif ($model->reserver_type === User::class) {
+                $relation = $userModels->find($model->reserver_id);
+            } elseif ($model->reserver_type === Guest::class) {
+                $relation = $guestModels->find($model->reserver_id);
+            }
+            $model->setRelation('reserver', $relation);
+        }
+    }
 
     public function reserver(): MorphTo
     {

@@ -10,6 +10,7 @@ use App\Events\Reservation\ReservationDeleted;
 use App\Events\Reservation\ReservationUpdated;
 use App\Form\Helpers\ReserverOption;
 use App\Http\Requests\ReservationRequest;
+use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\SportField;
@@ -180,11 +181,7 @@ class ReservationService extends BaseService
 
         $groups = $user->can('manage_reservation_global')
             ? app(GroupService::class)->getAll()
-            : $user->roles()
-                ->whereHas('permissions', fn($query) => $query->where('code', 'manage_reservation_group'))
-                ->with('group')
-                ->get()
-                ->pluck('group');
+            : app(GroupService::class)->getGroupsByIds($user->getGroupsWithPermission('manage_reservation_group'));
 
         $groupOptions = $groups->map(fn($group) => ReserverOption::fromGroup($group));
 

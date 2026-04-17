@@ -63,9 +63,11 @@ class AppServiceProvider extends ServiceProvider
             }
 
             // Priority 2: Check Group-specific database permissions
-            $group = $arguments[0] ?? null;
-            if ($group instanceof Group) {
-                if ($user->getGroupPermission($group)?->contains($ability)) {
+            $groupOrId = $arguments[0] ?? null;
+            $groupId = $groupOrId instanceof Group ? $groupOrId->id : (is_numeric($groupOrId) ? (int)$groupOrId : null);
+
+            if ($groupId !== null) {
+                if ($user->getGroupPermission($groupId)?->contains($ability)) {
                     return true;
                 }
             }

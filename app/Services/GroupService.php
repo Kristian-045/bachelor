@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Data\ActionResult;
 use App\Http\Requests\GroupRequest;
 use App\Models\Group;
+use App\Models\User;
 use App\Services\Traits\HasServiceCache;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,24 @@ class GroupService extends BaseService
     public function getAll()
     {
         return $this->remember('group.all', fn() => Group::all());
+    }
+
+    public function getGroupsByIds(array $ids): Collection
+    {
+        $ids = array_unique(array_filter($ids));
+        if (empty($ids)) {
+            return new Collection();
+        }
+
+        sort($ids);
+        $key = 'group.ids.' . implode(',', $ids);
+
+        return $this->remember($key, fn() => Group::whereIn('id', $ids)->get());
+    }
+
+    public function getGroupsForUser(User $user): Collection
+    {
+        return $this->remember('user.' . $user->id . '.groups', fn() => $user->groups()->get());
     }
 
     public function store(array $data): ActionResult
