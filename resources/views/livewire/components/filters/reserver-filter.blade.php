@@ -10,14 +10,19 @@ new class extends Component {
     public string $filterKey;
     public string $target;
     public string $label;
+    public array $permissions = ['manage_reservation_group', 'manage_reservation_template_group'];
     public Collection $options;
     public array $value = [];
 
-    public function mount(string $filterKey, string $target = 'reservation-table', string $label = ''): void
+    public function mount(string $filterKey, string $target = 'reservation-table', string $label = '', array $permissions = []): void
     {
         $this->filterKey = $filterKey;
         $this->target = $target;
         $this->label = $label ?: __('Filter by reserver');
+        if (!empty($permissions)) {
+            $this->permissions = $permissions;
+        }
+
         $urlValue = request()->query($this->filterKey);
         if ($urlValue) {
             $this->value = is_array($urlValue) ? $urlValue : explode(',', $urlValue);
@@ -55,25 +60,33 @@ new class extends Component {
                 ->map(fn($id) => explode(':', $id)[1])
                 ->toArray();
 
-            $query = $class::query()->where('name', 'like', "%$value%");
-
-            if ($short === 'User' || $short === 'Guest') {
-                $query->orWhere('email', 'like', "%$value%");
-            }
+            $query = $class::query()->where(function ($q) use ($value, $short) {
+                $q->where('name', 'like', "%$value%");
+                if ($short === 'User' || $short === 'Guest') {
+                    $q->orWhere('email', 'like', "%$value%");
+                }
+            });
 
             if ($short === 'Group' && !$canManageGlobal) {
-                $query->whereHas('roles.users', function ($q) use ($user) {
-                    $q->where('users.id', $user->id);
-                })->whereHas('roles.permissions', function ($q) {
-                    $q->whereIn('code', ['manage_reservation_group', 'manage_reservation_template_group']);
+                $query->whereHas('roles', function ($q) use ($user) {
+                    $q->whereHas('users', fn($uq) => $uq->where('users.id', $user->id))
+                      ->whereHas('permissions', fn($pq) => $pq->whereIn('code', $this->permissions));
                 });
             }
 
             $query->take(5);
 
             if (!empty($typeSelectedIds)) {
-                $selectedItems = $class::withTrashed()->whereIn('id', $typeSelectedIds)->get();
-                $results = $results->merge($selectedItems->map(fn($i) => [
+                $selectedItemsQuery = $class::withTrashed()->whereIn('id', $typeSelectedIds);
+                
+                if ($short === 'Group' && !$canManageGlobal) {
+                    $selectedItemsQuery->whereHas('roles', function ($q) use ($user) {
+                        $q->whereHas('users', fn($uq) => $uq->where('users.id', $user->id))
+                          ->whereHas('permissions', fn($pq) => $pq->whereIn('code', $this->permissions));
+                    });
+                }
+                
+                $results = $results->merge($selectedItemsQuery->get()->map(fn($i) => [
                     'id' => "$short:{$i->id}",
                     'name' => $i->name,
                     'email' => $short !== 'Group' ? $i->email : null,
