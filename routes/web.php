@@ -31,7 +31,7 @@ Route::prefix('group')->name('group.')->group(function () {
     Volt::route('{group}/edit', 'group.form')->name('edit')
         ->can('update', 'group')
         ->middleware('auth');
-    Route::name('role.')->group(function () {
+    Route::name('role.')->middleware('auth')->group(function () {
         Volt::route('{group}/role/create', 'role.form')->name('create')
             ->can('manage_roles', 'group');
         Volt::route('{group}/role/{role}/edit', 'role.form')->name('edit')
@@ -42,7 +42,8 @@ Route::prefix('group')->name('group.')->group(function () {
 Route::prefix('sport-field')->name('sport-field.')->group(function () {
     Volt::route('/', 'sport-field.view-all')->name('view-all');
     Volt::route('manage', 'sport-field.manage')->name('manage')
-        ->can('manageAny', SportField::class);
+        ->can('manageAny', SportField::class)
+        ->middleware('auth');
     Volt::route('{sport_field}/show', 'sport-field.view')->name('view');
     Volt::route('create', 'sport-field.form')->name('create')
         ->can('create', SportField::class)
@@ -54,7 +55,8 @@ Route::prefix('sport-field')->name('sport-field.')->group(function () {
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('manage', 'reservation.manage')->name('manage')
-        ->can('manageAny', Reservation::class);
+        ->can('manageAny', Reservation::class)
+        ->middleware('auth');
     Volt::route('{reservation}/show', 'reservation.view')->name('view');
     Volt::route('create', 'reservation.form')->name('create');
     Volt::route('{reservation}/edit', 'reservation.form')->name('edit')
@@ -63,7 +65,7 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
         ->middleware(['auth']);
 });
 
-Route::prefix('reservation-template')->name('reservation-template.')->group(function () {
+Route::prefix('reservation-template')->name('reservation-template.')->middleware('auth')->group(function () {
     Volt::route('manage', 'reservation-template.manage')->name('manage')
         ->can('manageAny', ReservationTemplate::class);
     Volt::route('create', 'reservation-template.form')->name('create')
@@ -72,15 +74,15 @@ Route::prefix('reservation-template')->name('reservation-template.')->group(func
         ->can('edit', 'reservation_template');
 });
 
-Route::prefix('user')->name('user.')->group(function () {
+Route::prefix('user')->name('user.')->middleware('auth')->group(function () {
     Volt::route('manage', 'user.manage')->name('manage')
         ->can('manageAny', User::class);
     Volt::route('/{user}/show', 'user.view')->name('view')
         ->withTrashed()
-        ->can('view,user');
+        ->can('view', 'user');
 });
 
-Route::prefix('guest')->name('guest.')->group(function () {
+Route::prefix('guest')->name('guest.')->middleware('auth')->group(function () {
     Volt::route('manage', 'guest.manage')->name('manage')
         ->can('manageAny', Guest::class);
     Volt::route('{guest}/show', 'guest.view')->name('view')
@@ -88,7 +90,7 @@ Route::prefix('guest')->name('guest.')->group(function () {
         ->can('view', 'guest');
 });
 
-Route::prefix('setting')->name('setting.')->group(function () {
+Route::prefix('setting')->name('setting.')->middleware('auth')->group(function () {
     Volt::route('/', 'system-settings.view-all')->name('view-all')
         ->can('viewAny', Setting::class);
 });
