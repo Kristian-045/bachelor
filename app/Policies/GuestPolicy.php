@@ -12,7 +12,12 @@ class GuestPolicy
         return $user->canPerform('manage', 'guest');
     }
 
-    public function viewDetails(User $user, Guest $guest): bool
+    public function view(User $user, Guest $guest): bool
+    {
+        return $user->canPerform('manage', 'guest');
+    }
+
+    public function create(User $user): bool
     {
         return $user->canPerform('manage', 'guest');
     }

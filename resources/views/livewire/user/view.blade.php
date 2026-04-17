@@ -64,7 +64,7 @@ class extends Component {
     </x-slot:sidebar>
     <x-slot:content>
         <div class="grid box-padding gap-5 grid-cols-1 pt-2">
-            @can('viewDetails',$user)
+            @can('view',$user)
                 <x-card>
                     <flux:heading class="text-[20px] px-4">{{__('User reservations')}}</flux:heading>
                     <flux:separator class="mt-2"/>

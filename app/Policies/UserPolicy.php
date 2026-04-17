@@ -11,11 +11,16 @@ class UserPolicy
         return $user?->canPerform('manage', 'user') ?? false;
     }
 
-    public function viewDetails(User $user, $detailUser): bool
+    public function view(User $user, $detailUser): bool
     {
         if ($detailUser->id === $user->id) {
             return true;
         }
+        return $user->canPerform('manage', 'user');
+    }
+
+    public function create(User $user): bool
+    {
         return $user->canPerform('manage', 'user');
     }
 

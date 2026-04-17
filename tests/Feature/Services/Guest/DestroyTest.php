@@ -80,6 +80,7 @@ describe('GuestService - destroy', function () {
         actingAs($this->admin);
         $guest = Guest::factory()->create();
 
-        expect(Gate::allows('viewDetails', $guest))->toBeTrue();
+        expect(Gate::allows('view', $guest))->toBeTrue();
+
     });
 });
