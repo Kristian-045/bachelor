@@ -10,6 +10,7 @@ trait HasPermissions
 {
     protected ?Collection $cachedGlobalPermissions = null;
     protected array $cachedGroupPermissions = [];
+    protected bool $groupPermissionsPreloaded = false;
     protected array $cachedCanPerform = [];
     protected array $cachedCanPerformOnAnyGroup = [];
 
@@ -20,8 +21,8 @@ trait HasPermissions
             return $this->cachedCanPerform[$key];
         }
 
-        return $this->cachedCanPerform[$key] = $this->can("{$action}_{$model_name}_global") ||
-            $this->can("{$action}_{$model_name}_group", $group);
+        return $this->cachedCanPerform[$key] = ($this->can("{$action}_{$model_name}_global") ||
+            $this->can("{$action}_{$model_name}_group", $group));
     }
 
     public function getGlobalPermissions(): Collection
@@ -48,20 +49,35 @@ trait HasPermissions
             ->pluck('id')->toArray();
     }
 
-    public function getGroupPermission(Group $group)
+    private function preloadGroupPermissions(): void
     {
-        if (isset($this->cachedGroupPermissions[$group->id])) {
-            return $this->cachedGroupPermissions[$group->id];
+        if ($this->groupPermissionsPreloaded) {
+            return;
         }
 
-        $permissions = $this->roles()
-            ->wherePivot('group_id', $group->id)
-            ->first()?->permissions()
-            ->scope('group')
-            ->get()
-            ->pluck('code');
+        $roles = $this->roles()->with(['permissions' => function ($query) {
+            $query->scope('group');
+        }])->get();
 
-        return $this->cachedGroupPermissions[$group->id] = $permissions;
+        foreach ($roles as $role) {
+            $groupId = $role->pivot->group_id;
+            $newPermissions = $role->permissions->pluck('code');
+
+            if (isset($this->cachedGroupPermissions[$groupId])) {
+                $this->cachedGroupPermissions[$groupId] = $this->cachedGroupPermissions[$groupId]->merge($newPermissions)->unique();
+            } else {
+                $this->cachedGroupPermissions[$groupId] = $newPermissions;
+            }
+        }
+
+        $this->groupPermissionsPreloaded = true;
+    }
+
+    public function getGroupPermission(Group $group)
+    {
+        $this->preloadGroupPermissions();
+
+        return $this->cachedGroupPermissions[$group->id] ?? collect();
     }
 
 
@@ -78,11 +94,15 @@ trait HasPermissions
         }
 
         // Check group permissions: does the user have this permission in at least one group
-        return $this->cachedCanPerformOnAnyGroup[$key] = $this->roles()
-            ->whereHas('permissions', function ($query) use ($action, $model_name) {
-                $query->scope('group')
-                    ->where('code', "{$action}_{$model_name}_group");
-            })
-            ->exists();
+        $this->preloadGroupPermissions();
+        $code = "{$action}_{$model_name}_group";
+
+        foreach ($this->cachedGroupPermissions as $permissions) {
+            if ($permissions->contains($code)) {
+                return $this->cachedCanPerformOnAnyGroup[$key] = true;
+            }
+        }
+
+        return $this->cachedCanPerformOnAnyGroup[$key] = false;
     }
 }
