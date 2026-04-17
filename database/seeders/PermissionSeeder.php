@@ -69,13 +69,6 @@ class PermissionSeeder extends Seeder
             'scope' => 'global',
         ],
         [
-            'name' => 'Prístup k správe skupín',
-            'code' => 'access_management_group_global',
-            'action' => 'access_management',
-            'model' => 'group',
-            'scope' => 'global',
-        ],
-        [
             'name' => 'Vytvoriť skupinu globálne',
             'code' => 'create_group_global',
             'action' => 'create',

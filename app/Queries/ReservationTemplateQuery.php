@@ -2,10 +2,12 @@
 
 namespace App\Queries;
 
+use App\Models\Group;
 use App\Models\ReservationTemplate;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\Enums\FilterOperator;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class ReservationTemplateQuery extends BaseQuery
 {
@@ -14,8 +16,12 @@ class ReservationTemplateQuery extends BaseQuery
         return ReservationTemplate::class;
     }
 
-    public function allowedFilters(): array
+    public function query(array $parameters = []): QueryBuilder
     {
+        return parent::query($parameters);
+    }
+
+    public function allowedFilters(): array    {
         return [
             // Morph reserver filter
             AllowedFilter::callback('reservers', static function (Builder $query, $value) {

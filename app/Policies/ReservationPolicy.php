@@ -13,7 +13,12 @@ class ReservationPolicy
 {
     public function manageAny(?User $user): bool
     {
-        return $user?->canPerform('manage', 'reservation') ?? false;
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->canPerform('manage', 'reservation') ||
+            $user->canPerformOnAnyGroup('manage', 'reservation');
     }
 
     public function create(?User $user, array $reservation = []): bool

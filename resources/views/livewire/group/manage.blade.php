@@ -37,11 +37,13 @@ class extends Component {
                 :label="__('Created at')"
             />
 
-            <livewire:components.filters.boolean-filter
-                target="update-filter-group-table"
-                filter-key="trashed"
-                :label="__('Show deactivated')"
-            />
+            @can('view_hidden_group_global')
+                <livewire:components.filters.boolean-filter
+                    target="update-filter-group-table"
+                    filter-key="trashed"
+                    :label="__('Show deactivated')"
+                />
+            @endcan
 
             <x-mary-button
                 :label="__('Clear filters')"

@@ -43,9 +43,9 @@ new class extends Component {
 
     public function with(): array
     {
+        $queryHelper = new ReservationQuery();
         return [
-            'query' => (new ReservationQuery())
-                ->query($this->getQueryParams())
+            'query' => $queryHelper->applyPermissionScope($queryHelper->query($this->getQueryParams()), 'reservation')
                 ->with(['reserver', 'sportField'])
                 ->paginate(
                     perPage: 7,

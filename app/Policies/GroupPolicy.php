@@ -15,7 +15,12 @@ class GroupPolicy
 
     public function manageAny(User $user): bool
     {
-        return $user->canPerform('access_management', 'group');
+        return $user->canPerform('create', 'group') ||
+            $user->canPerform('update', 'group') ||
+            $user->canPerform('delete', 'group') ||
+            $user->canPerform('restore', 'group') ||
+            $user->canPerformOnAnyGroup('manage', 'group_user') ||
+            $user->canPerformOnAnyGroup('update', 'group');
     }
 
     public function view(?User $user, Group $group): bool

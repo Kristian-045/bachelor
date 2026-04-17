@@ -40,9 +40,9 @@ new class extends Component {
 
     public function with(): array
     {
+        $queryHelper = new ReservationTemplateQuery();
         return [
-            'query' => (new ReservationTemplateQuery())
-                ->query($this->filter)
+            'query' => $queryHelper->applyPermissionScope($queryHelper->query($this->filter), 'reservation_template')
                 ->orderBy(...array_values($this->sortBy))
                 ->with(['reserver', 'sportField', 'creator'])
                 ->paginate(

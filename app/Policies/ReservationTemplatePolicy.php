@@ -11,12 +11,14 @@ class ReservationTemplatePolicy
 {
     public function manageAny(User $user): bool
     {
-        return $user->canPerform('manage', 'reservation_template');
+        return $user->canPerform('manage', 'reservation_template') ||
+            $user->canPerformOnAnyGroup('manage', 'reservation_template');
     }
 
     public function viewAny(User $user): bool
     {
-        return $user->canPerform('manage', 'reservation_template');
+        return $user->canPerform('manage', 'reservation_template') ||
+            $user->canPerformOnAnyGroup('manage', 'reservation_template');
     }
 
     public function create(User $user, array $reserver = []): bool

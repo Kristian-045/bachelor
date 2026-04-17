@@ -49,9 +49,14 @@ new class extends Component {
 
     public function with(): array
     {
+        $queryHelper = new GroupQuery();
         return [
-            'groups' => (new GroupQuery())
-                ->query($this->getQueryParams())
+            'groups' => $queryHelper->applyPermissionScope(
+                $queryHelper->query($this->getQueryParams()),
+                'group_user',
+                null,
+                'id'
+            )
                 ->with('creator')
                 ->withCount('users')
                 ->paginate(

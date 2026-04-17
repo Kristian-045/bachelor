@@ -27,12 +27,27 @@ new class extends Component {
 
     public function search(string $value = ''): void
     {
+        $user = auth()->user();
+        if (!$user) {
+            $this->options = collect();
+            return;
+        }
+
+        $canManageGlobal = $user->canPerform('manage', 'reservation');
         $selectedIds = collect($this->value);
-        $types = [
-            'User' => User::class,
-            'Group' => Group::class,
-            'Guest' => Guest::class
-        ];
+
+        if ($canManageGlobal) {
+            $types = [
+                'User' => User::class,
+                'Group' => Group::class,
+                'Guest' => Guest::class
+            ];
+        } else {
+            $types = [
+                'Group' => Group::class
+            ];
+        }
+
         $results = collect();
         foreach ($types as $short => $class) {
             $typeSelectedIds = $selectedIds
@@ -44,6 +59,14 @@ new class extends Component {
 
             if ($short === 'User' || $short === 'Guest') {
                 $query->orWhere('email', 'like', "%$value%");
+            }
+
+            if ($short === 'Group' && !$canManageGlobal) {
+                $query->whereHas('roles.users', function ($q) use ($user) {
+                    $q->where('users.id', $user->id);
+                })->whereHas('roles.permissions', function ($q) {
+                    $q->whereIn('code', ['manage_reservation_group', 'manage_reservation_template_group']);
+                });
             }
 
             $query->take(5);
