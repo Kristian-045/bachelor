@@ -127,7 +127,7 @@ new class extends Component {
 
         <!--  STICKY HEADER (OUTSIDE SCROLL) -->
         <div
-            class="sticky top-16 lg:top-0 z-20 bg-base-100 border-b border-zinc-400
+            class="sticky top-16 lg:top-0 z-3 bg-base-100 border-b border-zinc-400
            overflow-x-auto scrollbar-none"
             x-ref="headerWrapper"
         >
