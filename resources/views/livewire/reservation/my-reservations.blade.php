@@ -3,8 +3,11 @@
 
 use App\Models\Group;
 use App\Models\User;
+use App\Models\Reservation;
+use App\Models\ReservationTemplate;
 use App\Services\GroupService;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Computed;
 use Livewire\Volt\Component;
 
 new
@@ -29,6 +32,12 @@ class extends Component {
         $this->template_filter = ['filter' => ['reservers' => $template_reservers]];
     }
 
+    #[Computed]
+    public function hasActions(): bool
+    {
+        return auth()->check(); // In My Reservations, an auth user always has actions
+    }
+
 }; ?>
 
 <div>
@@ -39,14 +48,16 @@ class extends Component {
             <livewire:components.calendar.date-picker/>
 
             <x-universal.accordion>
-                <x-universal.accordion.item :title="__('Actions')" open class="">
-                    <div class="flex flex-col gap-y-2.5">
-                        <livewire:components.reservation.open-reservation-form-button/>
-                        <livewire:components.reservation-template.form-modal/>
-                        <livewire:components.reservation-template.manage-templates
-                            :filter="$this->template_filter"/>
-                    </div>
-                </x-universal.accordion.item>
+                @if($this->hasActions)
+                    <x-universal.accordion.item :title="__('Actions')" open class="">
+                        <div class="flex flex-col gap-y-2.5">
+                            <livewire:components.reservation.open-reservation-form-button/>
+                            <livewire:components.reservation-template.form-modal/>
+                            <livewire:components.reservation-template.manage-templates
+                                :filter="$this->template_filter"/>
+                        </div>
+                    </x-universal.accordion.item>
+                @endif
 
                 <x-universal.accordion.item :title="__('Filters')" class="">
                     <div class="flex flex-col gap-y-2.5">

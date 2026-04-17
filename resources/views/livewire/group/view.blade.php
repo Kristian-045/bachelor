@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\Group;
+use App\Models\GroupUser;
 use App\Models\Reservation;
+use App\Models\ReservationTemplate;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Computed;
 use Livewire\Volt\Component;
 use Mary\Traits\Toast;
 
@@ -12,6 +15,21 @@ class extends Component {
     use Toast;
 
     public Group $group;
+
+    #[Computed]
+    public function hasActions(): bool
+    {
+        $reserver = ['reserver_id' => $this->group->id, 'reserver_type' => Group::class];
+
+        return auth()->user()?->can('create', [Reservation::class, $reserver])
+            || auth()->user()?->can('create', [ReservationTemplate::class, $reserver])
+            || auth()->user()?->can('showManage', [ReservationTemplate::class, $reserver])
+            || auth()->user()?->can('update', $this->group)
+            || auth()->user()?->can('delete', $this->group)
+            || auth()->user()?->can('manage_users', $this->group)
+            || auth()->user()?->can('manage_roles', $this->group)
+            || GroupUser::whereGroupId($this->group->id)->whereUserId(auth()->id())->exists();
+    }
 }; ?>
 
 <div>
@@ -22,37 +40,39 @@ class extends Component {
             <livewire:components.calendar.date-picker/>
 
             <x-universal.accordion>
-                <x-universal.accordion.item :title="__('Actions')" open>
-                    <div class="flex flex-col gap-y-2.5">
-                        @can('create',  [Reservation::class, ['reserver_id' => $group->id, 'reserver_type' => Group::class]])
-                            <livewire:components.reservation.open-reservation-form-button/>
-                        @endcan
-                        <livewire:components.reservation-template.form-modal
-                            :reserver_id="$group->id"
-                            :reserver_type="\App\Models\Group::class"/>
-                        <livewire:components.reservation-template.manage-templates
-                            :filter="['filter'=>['reservers'=> [\App\Models\Group::class . ':' . $group->id]]]"/>
+                @if($this->hasActions)
+                    <x-universal.accordion.item :title="__('Actions')" open>
+                        <div class="flex flex-col gap-y-2.5">
+                            @can('create',  [Reservation::class, ['reserver_id' => $group->id, 'reserver_type' => Group::class]])
+                                <livewire:components.reservation.open-reservation-form-button/>
+                            @endcan
+                            <livewire:components.reservation-template.form-modal
+                                :reserver_id="$group->id"
+                                :reserver_type="\App\Models\Group::class"/>
+                            <livewire:components.reservation-template.manage-templates
+                                :filter="['filter'=>['reservers'=> [\App\Models\Group::class . ':' . $group->id]]]"/>
 
-                        @can('update', $group)
-                            <flux:button href="{{route('group.edit',$group)}}" wire:navigate class="w-full">
-                                {{__('Edit group')}}
-                            </flux:button>
-                        @endcan
-                        @can('delete', $group)
-                            <livewire:components.group.delete-group-btn :group="$group"/>
-                        @endcan
+                            @can('update', $group)
+                                <flux:button href="{{route('group.edit',$group)}}" wire:navigate class="w-full">
+                                    {{__('Edit group')}}
+                                </flux:button>
+                            @endcan
+                            @can('delete', $group)
+                                <livewire:components.group.delete-group-btn :group="$group"/>
+                            @endcan
 
-                        <livewire:components.group.leave-group :group="$group"/>
+                            <livewire:components.group.leave-group :group="$group"/>
 
-                        @can('manage_users',$group)
-                            <livewire:components.group.manage-users :group="$group"/>
-                        @endcan
-                        @can('manage_roles',$group)
-                            <livewire:components.group.manage-roles
-                                :group="$group"></livewire:components.group.manage-roles>
-                        @endcan
-                    </div>
-                </x-universal.accordion.item>
+                            @can('manage_users',$group)
+                                <livewire:components.group.manage-users :group="$group"/>
+                            @endcan
+                            @can('manage_roles',$group)
+                                <livewire:components.group.manage-roles
+                                    :group="$group"></livewire:components.group.manage-roles>
+                            @endcan
+                        </div>
+                    </x-universal.accordion.item>
+                @endif
 
                 <x-universal.accordion.item :title="__('Filters')">
                     <div class="flex flex-col gap-y-2.5">
