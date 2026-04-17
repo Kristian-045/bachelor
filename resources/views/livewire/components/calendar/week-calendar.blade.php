@@ -131,43 +131,44 @@ new class extends Component {
                                 'bg-base-200'=>$day_reservations['active']
                                 ]
                     )>
-                    <flux:text size="xl">{{__('calendar.'.$day_reservations['day_name'])}}</flux:text>
-                    <flux:text size="lg">{{__($day_reservations['date'])}}</flux:text>
-                </div>
-
-                {{-- hour grid --}}
-                @for ($i = 0; $i < count($time_hours)-1; $i++)
-                    <div :key="'{{ $day_reservations['date'] . $i }}'"
-                         class="h-14 border-b border-dashed border-zinc-400
-                    grid grid-cols-1 divide-y divide-dashed divide-zinc-200 dark:divide-zinc-600 ">
-                        <div></div>
-                        <div></div>
+                        <flux:text size="xl">{{__('calendar.'.$day_reservations['day_name'])}}</flux:text>
+                        <flux:text size="lg">{{__($day_reservations['date'])}}</flux:text>
                     </div>
-                @endfor
 
-                {{-- Draggable Slot Component --}}
-                @can('create',  [Reservation::class, count($reservers)==1? $reservers[0]:[] ])
-                    <livewire:components.calendar.drag-slot
-                        :key="'drag-'.$day_reservations['date']"
-                        :date="$day_reservations['full_date']"
-                        :start_time="$start_time_hour"
-                        :end_time="$end_time_hour"
-                    />
-                @endcan
-                <livewire:components.calendar.unavailable-time-overlay
-                    :key="'calendar-unavailability'.$day_reservations['day_name'].implode('',$sport_fields).$refresh"
-                    :sport_field="$sport_field"
-                    :day_name="$day_reservations['day_name']"
-                />
+                    {{-- hour grid --}}
+                    @for ($i = 0; $i < count($time_hours)-1; $i++)
+                        <div :key="'{{ $day_reservations['date'] . $i }}'"
+                             class="h-14 border-b border-dashed border-zinc-400
+                    grid grid-cols-1 divide-y divide-dashed divide-zinc-200 dark:divide-zinc-600 ">
+                            <div></div>
+                            <div></div>
+                        </div>
+                    @endfor
 
-                {{-- Existing reservations --}}
-                @foreach($day_reservations['reservations'] as $reservation)
-                    <livewire:components.calendar.reservation-slot
-                        :key="'reservation-'.$reservation->id.'-'.$reservation->column_index.'-'.$reservation->column_count"
-                        :reservation="$reservation"
+                    {{-- Draggable Slot Component --}}
+                    @can('create',  [Reservation::class, count($reservers)==1? $reservers[0]:[] ])
+                        <livewire:components.calendar.drag-slot
+                            :key="'drag-'.$day_reservations['date']"
+                            :date="$day_reservations['full_date']"
+                            :start_time="$start_time_hour"
+                            :end_time="$end_time_hour"
+                        />
+                    @endcan
+                    <livewire:components.calendar.unavailable-time-overlay
+                        :key="'calendar-unavailability'.$day_reservations['day_name'].implode('',$sport_fields).$refresh"
+                        :sport_field="$sport_field"
+                        :day_name="$day_reservations['day_name']"
                     />
-                @endforeach
-            </div>
-        @endforeach
+
+                    {{-- Existing reservations --}}
+                    @foreach($day_reservations['reservations'] as $reservation)
+                        <livewire:components.calendar.reservation-slot
+                            :key="'reservation-'.$reservation->id.'-'.$reservation->column_index.'-'.$reservation->column_count"
+                            :reservation="$reservation"
+                        />
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
     </div>
 </div>
