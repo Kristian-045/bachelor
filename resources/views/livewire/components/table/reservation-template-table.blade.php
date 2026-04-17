@@ -20,12 +20,14 @@ new class extends Component {
     public array $sortBy = ['column' => 'created_at', 'direction' => 'desc'];
     public bool $useUrlParams = false;
     public int $perPage = 7;
+    public bool $showReserver = true;
 
-    public function mount(array $filter = [], bool $useUrlParams = false, int $perPage = 7): void
+    public function mount(array $filter = [], bool $useUrlParams = false, int $perPage = 7, bool $showReserver = true): void
     {
         $this->filter = $filter;
         $this->useUrlParams = $useUrlParams;
         $this->perPage = $perPage;
+        $this->showReserver = $showReserver;
 
         if ($this->useUrlParams) {
             $this->filter['filter'] = request()->query();
@@ -36,7 +38,8 @@ new class extends Component {
             ['key' => 'title', 'label' => __('Title')],
             ['key' => 'from_date', 'label' => __('From date')],
             ['key' => 'until_date', 'label' => __('Until date')],
-            ['key' => 'reserver_name', 'label' => __('Reservation data'), 'sortable' => false],
+            ['key' => 'reserver_name', 'label' => __('Reserver'), 'sortable' => false, 'hidden' => !$this->showReserver],
+            ['key' => 'details', 'label' => __('Details'), 'sortable' => false],
         ];
     }
 
@@ -121,7 +124,7 @@ new class extends Component {
         show-empty-text
         :empty-text="__('No records found').'.'"
         with-pagination>
-        @scope('cell_from_date', $template)
+        @scope('cell_title', $template)
         {{ $template->title ?? '-'}}
         @endscope
         @scope('cell_from_date', $template)
@@ -130,6 +133,30 @@ new class extends Component {
 
         @scope('cell_until_date', $template)
         {{ $template->until_date_formatted }}
+        @endscope
+
+        @scope('cell_reserver_name', $template)
+        <div class="flex flex-col">
+            <div class="flex items-center gap-1">
+                <x-mary-icon
+                    :name="match($template->reserver_type_name) {
+                            'User' => 'o-user',
+                            'Group' => 'o-user-group',
+                            'Guest' => 'o-user-plus',
+                            default => 'o-user'
+                        }"
+                    class="w-4 h-4 text-zinc-400"
+                />
+                <flux:link :href="$template->reserver_link">{{$template->reserver_name}}</flux:link>
+            </div>
+            @if(($template->reserver instanceof \App\Models\User || $template->reserver instanceof \App\Models\Guest) && $template->reserver->email)
+                <span
+                    class="text-xs text-zinc-500 dark:text-zinc-400 pl-5">{{ $template->reserver->email }}</span>
+            @elseif(($template->reserver instanceof \App\Models\User || $template->reserver instanceof \App\Models\Guest) && $template->reserver->phone)
+                <span
+                    class="text-xs text-zinc-500 dark:text-zinc-400 pl-5">{{ $template->reserver->phone }}</span>
+            @endif
+        </div>
         @endscope
 
         @scope('actions', $template)
@@ -169,7 +196,7 @@ new class extends Component {
         @endcanany
         @endscope
 
-        @scope('cell_reserver_name', $template)
+        @scope('cell_details', $template)
         <flux:dropdown position="left" align="center">
             <flux:button icon:trailing="chevron-down">{{__('Details')}}</flux:button>
             <flux:menu>
