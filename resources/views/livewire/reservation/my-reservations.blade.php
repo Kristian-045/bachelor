@@ -39,37 +39,7 @@ class extends Component {
             <livewire:components.calendar.date-picker/>
 
             <x-universal.accordion>
-                <x-universal.accordion.item :title="__('Actions')"
-      12     </button>
-      13
-      14     <div x-show="open" x-collapse x-cloak>
-      15         <div {{ $attributes->merge(['class' => 'pb-4']) }}>
-      16             {{ $slot }}
-      17         </div>
-      18     </div>
-      19 </div>
-
-
-✦ 2. Update the Views
-
-  Now I will refactor the sidebars to use these new components.
-
-  My Reservations
-  resources/views/livewire/reservation/my-reservations.blade.php
-
-
-  ✓  Edit  my-reservations.blade.php → Accepted (+28, -46)
-
-      38       <div class="space-y-4">
-      39           <livewire:components.calendar.date-picker/>
-      40
-      41 -         <div class="space-y-2">
-      42 -             {{-- Actions Section --}}
-      43 -             <div x-data="{ open: true }" class="border-b border-zinc-200 dark:border-zinc-800">
-      44 -                 <button @click="open = !open" class="flex items-center justify-between w-full py-3 text-left
-         select-none group">
-      45 -                     <flux:heading size="lg">{{ __('Actions') }}</flux:heading>
-      46 -                     <flux open class="">
+                <x-universal.accordion.item :title="__('Actions')" open class="">
                     <div class="flex flex-col gap-y-2.5">
                         <livewire:components.reservation.open-reservation-form-button/>
                         <livewire:components.reservation-template.form-modal/>
