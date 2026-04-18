@@ -12,10 +12,7 @@ new class extends Component {
 @script
 <script>
     $js('openModal', () => {
-        const reservationModal = Livewire.getByName('components.reservation.form-modal')[0];
-        if (reservationModal) {
-            reservationModal.set('open_create_reservation', true);
-        }
+        document.getElementById('create_reservation_modal').showModal();
     })
 </script>
 @endscript

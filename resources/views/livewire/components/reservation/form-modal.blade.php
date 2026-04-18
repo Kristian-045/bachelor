@@ -15,7 +15,6 @@ use Livewire\Volt\Component;
 new class extends Component {
 
     public array $reservation = [];
-    public bool $open_create_reservation = false;
 
     public function mount($reserver_type = null, $reserver_id = null, $sport_field_id = null): void
     {
@@ -30,7 +29,7 @@ new class extends Component {
 
 <div>
     @can('create',[Reservation::class, $reservation])
-        <x-mary-modal wire:model="open_create_reservation" without-trap-focus
+        <x-mary-modal id="create_reservation_modal" without-trap-focus
                       box-class="md:w-[1000px] max-w-200!">
             <livewire:reservation.form :default_values="$reservation" :is_modal="true"/>
         </x-mary-modal>
@@ -39,7 +38,7 @@ new class extends Component {
 @script
     <script>
         $wire.on('close-create-reservation', () => {
-            $wire.open_create_reservation = false;
+            document.getElementById('create_reservation_modal').close();
         });
     </script>
 @endscript

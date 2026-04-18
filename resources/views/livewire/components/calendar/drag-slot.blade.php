@@ -100,13 +100,16 @@ new class extends Component {
             alpine.isDragging = false;
 
             // Set data in form for reservation
-            const reservationModal = Livewire.getByName('components.reservation.form-modal')[0];
             const reservationForm = Livewire.getByName('reservation.form')[0];
-            if (reservationModal && reservationForm) {
-                reservationModal.set('open_create_reservation', true);
-                reservationForm.set('reservation_data.date', alpine.date)
-                reservationForm.set('reservation_data.start_time', alpine.dragStartTime)
-                reservationForm.set('reservation_data.end_time', alpine.dragEndTime)
+            if (reservationForm) {
+                document.getElementById('create_reservation_modal').showModal();
+                window.dispatchEvent(new CustomEvent('set-reservation-data', {
+                    detail: {
+                        date: alpine.date,
+                        start_time: alpine.dragStartTime,
+                        end_time: alpine.dragEndTime
+                    }
+                }));
             }
             // Reset
             component._dragStartY = 0;

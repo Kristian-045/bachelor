@@ -107,7 +107,13 @@ new class extends Component {
 }
 ?>
 
-<div class="box-padding">
+<div class="box-padding"
+     x-data
+     @set-reservation-data.window="
+         $wire.set('reservation_data.date', $event.detail.date, false);
+         $wire.set('reservation_data.start_time', $event.detail.start_time, false);
+         $wire.set('reservation_data.end_time', $event.detail.end_time, false);
+     ">
     <form wire:submit="save">
         <x-form.section :section="$this->createMainSection(
             fields: $this->fields(),
