@@ -18,6 +18,10 @@ class Role extends Model
         'group_id'
     ];
 
+    protected $casts = [
+        'default' => 'boolean',
+    ];
+
     public function permissions(): BelongsToMany
     {
         return $this->belongsToMany(Permission::class);

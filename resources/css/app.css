@@ -93,7 +93,7 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-[data-flux-control]:not([data-flux-radio-segmented]) {
+[data-flux-control]:not([data-flux-radio-segmented]):not([data-flux-switch]):not(ui-switch) {
     @apply dark:bg-zinc-800;
 }
 
