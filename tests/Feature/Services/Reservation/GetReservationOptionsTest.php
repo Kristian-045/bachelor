@@ -23,7 +23,7 @@ describe('ReservationService - GetReservationOptions', function () {
         $result = $this->service->getReserverOptions();
 
         expect($result)->not->toBeEmpty()
-            ->and($result[0]['id'])->toBe($user->id . ':' . User::class)
+            ->and($result[0]['id'])->toBe('User:' . $user->id)
             ->and($result[0]['name'])->toContain($user->name);
     });
 
@@ -46,7 +46,7 @@ describe('ReservationService - GetReservationOptions', function () {
         $groupIds = collect($result)->pluck('id');
 
         foreach ($groups as $group) {
-            expect($groupIds)->toContain($group->id . ':' . Group::class);
+            expect($groupIds)->toContain('Group:' . $group->id);
         }
     });
 
@@ -66,7 +66,7 @@ describe('ReservationService - GetReservationOptions', function () {
 
         $groupIds = collect($result)->pluck('id');
 
-        expect($groupIds)->toContain($allowedGroup->id . ':' . Group::class)
-            ->and($groupIds)->not->toContain($otherGroup->id . ':' . Group::class);
+        expect($groupIds)->toContain('Group:' . $allowedGroup->id)
+            ->and($groupIds)->not->toContain('Group:' . $otherGroup->id);
     });
 });
