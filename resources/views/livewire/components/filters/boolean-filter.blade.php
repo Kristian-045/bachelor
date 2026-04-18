@@ -32,9 +32,12 @@ new class extends Component {
     }
 }"
 class="py-2">
-    <flux:checkbox
-        x-init="$el.checked = $wire.value"
-        @change="update('{{ $filterKey }}', $event.target.checked)"
-        :label="$label"
-    />
+    <flux:field variant="inline" class="cursor-pointer">
+        <flux:checkbox
+            x-init="$el.checked = $wire.value"
+            @change="update('{{ $filterKey }}', $event.target.checked)"
+            class="cursor-pointer"
+        />
+        <flux:label class="cursor-pointer">{{ $label }}</flux:label>
+    </flux:field>
 </div>

@@ -22,14 +22,15 @@
             :class="$field->getStyle()"
         />
     @elseif($field->component() === 'flux:switch')
-        <flux:field :class="$field->getStyle()">
+        <flux:field :class="$field->getStyle() . ' cursor-pointer'">
             @if($field->isWithLabel())
-                <flux:label class="pb-2">{{$field->getLabel()}}</flux:label>
+                <flux:label class="pb-2 cursor-pointer">{{$field->getLabel()}}</flux:label>
             @endif
             <flux:switch
                 wire:model="{{$field->getName()}}"
                 :required="$field->isRequired()"
                 :readonly="$field->isReadonly()"
+                class="cursor-pointer"
             />
         </flux:field>
     @elseif($field->component() === 'flux:textarea')

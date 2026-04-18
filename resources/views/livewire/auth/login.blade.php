@@ -138,7 +138,10 @@ new #[Layout('components.layouts.auth')] class extends Component {
         </div>
 
         <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" :label="__('Remember me')" />
+        <flux:field variant="inline" class="cursor-pointer">
+            <flux:checkbox wire:model="remember" class="cursor-pointer" />
+            <flux:label class="cursor-pointer">{{ __('Remember me') }}</flux:label>
+        </flux:field>
 
         <div class="flex items-center justify-end">
             <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">

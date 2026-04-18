@@ -99,9 +99,9 @@ new class extends Component {
                         :placeholder="__('Administrator')"
                     />
                     <flux:field
-                        class="shrink w-[80px]">
-                        <flux:label>{{__('Default')}}</flux:label>
-                        <flux:switch wire:model="form_data.default" :disabled="$role?->default"/>
+                        class="shrink w-[80px] cursor-pointer">
+                        <flux:label class="cursor-pointer">{{__('Default')}}</flux:label>
+                        <flux:switch wire:model="form_data.default" :disabled="$role?->default" class="cursor-pointer"/>
                     </flux:field>
                 </div>
                 <flux:input
