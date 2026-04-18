@@ -95,6 +95,9 @@ Route::prefix('setting')->name('setting.')->middleware('auth')->group(function (
         ->can('viewAny', Setting::class);
 });
 
+Volt::route('/privacy-policy', 'legal.privacy-policy')->name('privacy-policy');
+Volt::route('/terms', 'legal.terms')->name('terms');
+
 if (app()->isLocal()) {
 //    Volt::route('test/', 'test.test');
     Route::get('test', function () {

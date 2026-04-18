@@ -15,6 +15,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
     public string $phone = '';
     public string $password = '';
     public string $password_confirmation = '';
+    public bool $gdpr_agreement = false;
 
     /**
      * Handle an incoming registration request.
@@ -26,17 +27,26 @@ new #[Layout('components.layouts.auth')] class extends Component {
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'phone' => ['required'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+            'gdpr_agreement' => ['accepted'],
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+        $userData = collect($validated)->except('gdpr_agreement')->toArray();
+        $userData['password'] = Hash::make($userData['password']);
 
-        event(new Registered(($user = User::create($validated))));
+        event(new Registered(($user = User::create($userData))));
 
         Auth::login($user);
 
         Session::regenerate();
 
         $this->redirectIntended(route(config('project.home_route'), absolute: false), navigate: true);
+    }
+
+    public function validationAttributes(): array
+    {
+        return [
+            'gdpr_agreement' => __('legal.gdpr_agreement'),
+        ];
     }
 }; ?>
 
@@ -98,6 +108,18 @@ new #[Layout('components.layouts.auth')] class extends Component {
             :placeholder="__('Confirm password')"
             viewable
         />
+
+        <!-- GDPR Agreement -->
+        <flux:field variant="inline" class="cursor-pointer items-start">
+            <flux:checkbox wire:model="gdpr_agreement" class="cursor-pointer mt-0.5" />
+            <flux:label class="cursor-pointer !block leading-relaxed">
+                {{ __('legal.i_agree_to_the') }}
+                <a href="{{ route('privacy-policy') }}" target="_blank" class="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors duration-200">{{ __('legal.privacy_policy_agreement') }}</a>
+                {{ __('legal.and') }}
+                <a href="{{ route('terms') }}" target="_blank" class="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors duration-200">{{ __('legal.terms_and_conditions_agreement') }}</a>.
+            </flux:label>
+            <flux:error name="gdpr_agreement" />
+        </flux:field>
 
         <div class="flex items-center justify-end">
             <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">

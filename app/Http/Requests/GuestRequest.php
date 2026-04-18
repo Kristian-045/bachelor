@@ -26,6 +26,9 @@ class GuestRequest extends FormRequest
                 'string',
                 'max:20'
             ],
+            'gdpr_agreement' => [
+                'accepted'
+            ],
         ];
     }
 
@@ -35,6 +38,7 @@ class GuestRequest extends FormRequest
             'name' => __('name'),
             'email' => __('email'),
             'phone' => __('phone'),
+            'gdpr_agreement' => __('legal.gdpr_agreement'),
         ];
     }
 

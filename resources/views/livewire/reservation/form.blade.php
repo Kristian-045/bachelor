@@ -1,5 +1,6 @@
 <?php
 
+use App\Form\Inputs\CheckboxInput;
 use App\Form\FormSection;
 use App\Form\Inputs\TextInput;
 use App\Livewire\Forms\GuestForm;
@@ -59,6 +60,13 @@ new class extends Component {
             TextInput::make('guest_data.phone', __('Phone number'))
                 ->placeholder(__('0998 765 432 210'))
                 ->required(),
+            CheckboxInput::make('guest_data.gdpr_agreement',
+                __('legal.i_agree_to_the') . ' ' .
+                '<a class="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors duration-200" href="' . route('privacy-policy') . '" target="_blank">' . __('legal.privacy_policy_agreement') . '</a>' . ' ' .
+                __('legal.and') . ' ' .
+                '<a class="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors duration-200" href="' . route('terms') . '" target="_blank">' . __('legal.terms_and_conditions_agreement') . '</a>.')
+                ->required()
+                ->style('md:col-span-2'),
         ])->visible(fn() => !auth()->check() && $this->is_creating)
             ->heading(
                 __('Enter guest details') . ' ' . __('or') . ' ' .
