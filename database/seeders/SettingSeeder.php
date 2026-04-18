@@ -13,7 +13,7 @@ class SettingSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('settings')->insert([
+        $settings = [
             [
                 'key' => 'reservation_gen_days',
                 'value' => 60,
@@ -26,6 +26,19 @@ class SettingSeeder extends Seeder
                 'value_type' => SettingType::INT,
                 'description' => 'Kolik dní do budoucna mohou uživatelé vytvářet rezervace',
             ],
-        ]);
+            [
+                'key' => 'require_email_verification',
+                'value' => '1',
+                'value_type' => SettingType::BOOL,
+                'description' => 'Vyžadovat ověření e-mailu pro provádění akcí',
+            ],
+        ];
+
+        foreach ($settings as $setting) {
+            DB::table('settings')->updateOrInsert(
+                ['key' => $setting['key']],
+                $setting
+            );
+        }
     }
 }

@@ -57,6 +57,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::before(function (User $user, string $ability, $arguments) {
+            // Check if email verification is required and user is unverified
+            if (!$user->hasVerifiedEmail()) {
+                $requireVerification = app(SettingService::class)->get('require_email_verification', true);
+
+                if ($requireVerification === true) {
+                    // Allow view-related actions to fall back to policies (read-only access)
+                    $viewAbilities = ['view', 'viewAny', 'view_hidden_group_global'];
+                    if (!in_array($ability, $viewAbilities)) {
+                        return false; // Strictly deny all other actions
+                    }
+                }
+            }
+
             // Priority 1: Check Global database permissions
             if ($user->getGlobalPermissions()->contains($ability)) {
                 return true;
