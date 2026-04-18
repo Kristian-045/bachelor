@@ -44,13 +44,15 @@ class extends Component {
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('My reservations') }}</flux:heading>
 
-        <div class="gap-2 grid lg:grid-cols-1 md:grid-cols-2 items-end space-y-0">
-            <livewire:components.calendar.date-picker/>
+        <div class="flex flex-col gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1">
+                <livewire:components.calendar.date-picker/>
+            </div>
 
             <x-universal.accordion>
                 @if($this->hasActions)
                     <x-universal.accordion.item :title="__('Actions')" open class="">
-                        <div class="flex flex-col gap-y-2.5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2.5">
                             <livewire:components.reservation.open-reservation-form-button/>
                             <livewire:components.reservation-template.form-modal/>
                             <livewire:components.reservation-template.manage-templates
@@ -60,7 +62,7 @@ class extends Component {
                 @endif
 
                 <x-universal.accordion.item :title="__('Filters')" class="">
-                    <div class="flex flex-col gap-y-2.5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2.5">
 
                         <livewire:components.filters.reserver-filter
                             target="update-calendar-filters"
@@ -74,12 +76,15 @@ class extends Component {
                             :label="__('Sport fields')"
                         />
 
-                        <x-mary-button
-                            :label="__('Clear filters')"
-                            class="btn-ghost w-full btn-sm"
-                            :link="route('reservation.my-reservation')"
-                            icon="o-x-mark"
-                        />
+                        <flux:button
+                            variant="ghost"
+                            class="border border-zinc-200 dark:border-zinc-700 w-full md:col-span-2 lg:col-span-1 mt-2"
+                            :href="route('reservation.my-reservation')"
+                            icon="x-mark"
+                            wire:navigate
+                        >
+                            {{ __('Clear filters') }}
+                        </flux:button>
                     </div>
                 </x-universal.accordion.item>
             </x-universal.accordion>

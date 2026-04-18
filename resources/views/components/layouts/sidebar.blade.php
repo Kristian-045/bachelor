@@ -1,6 +1,6 @@
 <x-layouts.app.main :title="$title ?? null">
     <div class=" flex-1 lg:flex lg:overflow-hidden">
-        <div class="lg:w-[300px] shrink-0 box-padding border-r border-r-zinc-100 dark:border-r-zinc-600
+        <div class="lg:w-[300px] shrink-0 box-padding lg:border-r lg:border-r-zinc-100 dark:lg:border-r-zinc-600
                 dark:lg:shadow-lg/40 lg:shadow-md/10 pt-3 overflow-y-auto
                 lg:overflow-y-auto lg:h-[calc(100vh-64px)]">
             {{ $sidebar }}
