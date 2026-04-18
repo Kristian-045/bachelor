@@ -14,47 +14,58 @@ class extends Component {
     <x-slot:sidebar>
         <flux:heading size="xl" class="mb-4">{{ __('Guest management') }}</flux:heading>
 
-        <div class="space-y-2.5">
-            <livewire:components.filters.text-filter
-                target="update-filter-guest-table"
-                filter-key="name"
-                :label="__('Name')"
-                :placeholder="__('Search by name')"
-            />
+        <div class="flex flex-col gap-4">
+            <x-universal.accordion>
+                <x-universal.accordion.item :title="__('Filters')" open>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                        <livewire:components.filters.text-filter
+                            target="update-filter-guest-table"
+                            filter-key="name"
+                            :label="__('Name')"
+                            :placeholder="__('Search by name')"
+                        />
 
-            <livewire:components.filters.text-filter
-                target="update-filter-guest-table"
-                filter-key="email"
-                :label="__('Email')"
-                :placeholder="__('Search by email')"
-            />
+                        <livewire:components.filters.text-filter
+                            target="update-filter-guest-table"
+                            filter-key="email"
+                            :label="__('Email')"
+                            :placeholder="__('Search by email')"
+                        />
 
-            <livewire:components.filters.text-filter
-                target="update-filter-guest-table"
-                filter-key="phone"
-                :label="__('Phone number')"
-                :placeholder="__('Search by phone number')"
-            />
+                        <livewire:components.filters.text-filter
+                            target="update-filter-guest-table"
+                            filter-key="phone"
+                            :label="__('Phone number')"
+                            :placeholder="__('Search by phone number')"
+                        />
 
-            <livewire:components.filters.date-range-filter
-                target="update-filter-guest-table"
-                filter-key-from="created_at_from"
-                filter-key-to="created_at_to"
-                :label="__('Created at')"
-            />
+                        <livewire:components.filters.date-range-filter
+                            target="update-filter-guest-table"
+                            filter-key-from="created_at_from"
+                            filter-key-to="created_at_to"
+                            :label="__('Created at')"
+                        />
 
-            <livewire:components.filters.boolean-filter
-                target="update-filter-guest-table"
-                filter-key="trashed"
-                :label="__('Show deactivated')"
-            />
+                        <div class="md:col-span-2 lg:col-span-1">
+                            <livewire:components.filters.boolean-filter
+                                target="update-filter-guest-table"
+                                filter-key="trashed"
+                                :label="__('Show deactivated')"
+                            />
+                        </div>
 
-            <x-mary-button
-                :label="__('Clear filters')"
-                class="btn-ghost w-full btn-sm"
-                :link="route('guest.manage')"
-                icon="o-x-mark"
-            />
+                        <flux:button
+                            variant="ghost"
+                            class="border border-zinc-200 dark:border-zinc-700 w-full md:col-span-2 lg:col-span-1 mt-2"
+                            :href="route('guest.manage')"
+                            icon="x-mark"
+                            wire:navigate
+                        >
+                            {{ __('Clear filters') }}
+                        </flux:button>
+                    </div>
+                </x-universal.accordion.item>
+            </x-universal.accordion>
         </div>
     </x-slot:sidebar>
 
