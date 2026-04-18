@@ -157,7 +157,7 @@ describe('RoleService - update', function () {
             'default' => true
         ]));
 
-        expect($existingDefault->fresh()->default)->toBe(0);
+        expect($existingDefault->fresh()->default)->toBeFalse();
     });
 
     it('does not unset default roles in other groups', function () {
@@ -174,7 +174,7 @@ describe('RoleService - update', function () {
             'default' => true
         ]));
 
-        expect($otherDefault->fresh()->default)->toBe(1);
+        expect($otherDefault->fresh()->default)->toBeTrue();
     });
 
     it('cannot unset default role', function () {
@@ -189,7 +189,7 @@ describe('RoleService - update', function () {
             'default' => false
         ]));
 
-        expect($defaultRole->fresh()->default)->toBe(1);
+        expect($defaultRole->fresh()->default)->toBeTrue();
     });
 
     // Persistence

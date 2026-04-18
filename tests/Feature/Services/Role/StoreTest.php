@@ -132,7 +132,7 @@ describe('RoleService - store', function () {
 
         $this->service->store(validRoleData(['default' => true]));
 
-        expect($existingDefault->fresh()->default)->toBe(0);
+        expect($existingDefault->fresh()->default)->toBeFalse();
     });
 
     it('does not unset other default roles when creating a non-default role', function () {
@@ -142,7 +142,7 @@ describe('RoleService - store', function () {
 
         $this->service->store(validRoleData(['default' => false]));
 
-        expect($existingDefault->fresh()->default)->toBe(1);
+        expect($existingDefault->fresh()->default)->toBeTrue();
     });
 
     it('does not unset default role in other groups', function () {
@@ -153,7 +153,7 @@ describe('RoleService - store', function () {
 
         $this->service->store(validRoleData(['default' => true]));
 
-        expect($otherDefault->fresh()->default)->toBe(1);
+        expect($otherDefault->fresh()->default)->toBeTrue();
     });
 
     // Persistence

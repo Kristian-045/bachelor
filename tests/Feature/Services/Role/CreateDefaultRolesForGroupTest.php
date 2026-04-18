@@ -38,7 +38,7 @@ describe('Role - createDefaultRolesForGroup', function () {
 
         $memberRole = $this->group->roles()->where('name', 'Člen')->first();
 
-        expect($memberRole->default)->toBe(1);
+        expect($memberRole->default)->toBeTrue();
     });
 
     it('does not set administrator role as default', function () {
@@ -46,7 +46,7 @@ describe('Role - createDefaultRolesForGroup', function () {
 
         $adminRole = $this->group->roles()->where('name', 'Administrátor')->first();
 
-        expect($adminRole->default)->toBe(0);
+        expect($adminRole->default)->toBeFalse();
     });
 
     it('attaches authenticated user to the administrator role', function () {
