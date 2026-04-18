@@ -10,26 +10,26 @@ new class extends Component {
 
 <div class="space-y-4">
     <div class="flex items-center gap-2">
-        <flux:icon.banknotes size="sm" variant="mini" class="text-zinc-400 dark:text-white" />
+        <flux:icon.banknotes size="sm" variant="outline" class="text-black dark:text-white" />
         <div class="flex flex-col">
-            <flux:text size="xs" class="dark:text-white/60">{{ __('Hourly rate') }}</flux:text>
-            <flux:text weight="medium" class="dark:text-white">{{ number_format($sportField->hourly_rate, 2) }} €</flux:text>
+            <flux:text size="xs" class="text-zinc-500 dark:text-white/60">{{ __('Hourly rate') }}</flux:text>
+            <flux:text weight="medium" class="text-black dark:text-white">{{ number_format($sportField->hourly_rate, 2) }} €</flux:text>
         </div>
     </div>
 
     <div class="flex items-center gap-2">
-        <flux:icon.users size="sm" variant="mini" class="text-zinc-400 dark:text-white" />
+        <flux:icon.users size="sm" variant="outline" class="text-black dark:text-white" />
         <div class="flex flex-col">
-            <flux:text size="xs" class="dark:text-white/60">{{ __('Capacity') }}</flux:text>
-            <flux:text weight="medium" class="dark:text-white">{{ $sportField->capacity ?? '-' }}</flux:text>
+            <flux:text size="xs" class="text-zinc-500 dark:text-white/60">{{ __('Capacity') }}</flux:text>
+            <flux:text weight="medium" class="text-black dark:text-white">{{ $sportField->capacity ?? '-' }}</flux:text>
         </div>
     </div>
 
     <div class="flex items-center gap-2">
-        <flux:icon.clock size="sm" variant="mini" class="text-zinc-400 dark:text-white" />
+        <flux:icon.clock size="sm" variant="outline" class="text-black dark:text-white" />
         <div class="flex flex-col">
-            <flux:text size="xs" class="dark:text-white/60">{{ __('Reservation duration') }}</flux:text>
-            <flux:text weight="medium" class="dark:text-white">
+            <flux:text size="xs" class="text-zinc-500 dark:text-white/60">{{ __('Reservation duration') }}</flux:text>
+            <flux:text weight="medium" class="text-black dark:text-white">
                 {{ $sportField->min_booking_duration ?? '-' }} - {{ $sportField->max_booking_duration ?? '-' }} min
             </flux:text>
         </div>

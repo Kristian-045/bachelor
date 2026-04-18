@@ -15,26 +15,26 @@ new class extends Component {
 
 <div class="space-y-4">
     <div class="flex items-center gap-2">
-        <flux:icon.user size="sm" variant="mini" class="text-zinc-400 dark:text-white" />
+        <flux:icon.user size="sm" variant="outline" class="text-black dark:text-white" />
         <div class="flex flex-col">
-            <flux:text size="xs" class="dark:text-white/60">{{ __('Contact person') }}</flux:text>
-            <flux:text weight="medium" class="dark:text-white">{{ $model->contact_information['name'] ?? '-' }}</flux:text>
+            <flux:text size="xs" class="text-zinc-500 dark:text-white/60">{{ __('Contact person') }}</flux:text>
+            <flux:text weight="medium" class="text-black dark:text-white">{{ $model->contact_information['name'] ?? '-' }}</flux:text>
         </div>
     </div>
 
     <div class="flex items-center gap-2">
-        <flux:icon.envelope size="sm" variant="mini" class="text-zinc-400 dark:text-white" />
+        <flux:icon.envelope size="sm" variant="outline" class="text-black dark:text-white" />
         <div class="flex flex-col overflow-hidden">
-            <flux:text size="xs" class="dark:text-white/60">{{ __('Email') }}</flux:text>
-            <flux:text weight="medium" class="break-all dark:text-white">{{ $model->contact_information['email'] ?? '-' }}</flux:text>
+            <flux:text size="xs" class="text-zinc-500 dark:text-white/60">{{ __('Email') }}</flux:text>
+            <flux:text weight="medium" class="break-all text-black dark:text-white">{{ $model->contact_information['email'] ?? '-' }}</flux:text>
         </div>
     </div>
 
     <div class="flex items-center gap-2">
-        <flux:icon.phone size="sm" variant="mini" class="text-zinc-400 dark:text-white" />
+        <flux:icon.phone size="sm" variant="outline" class="text-black dark:text-white" />
         <div class="flex flex-col">
-            <flux:text size="xs" class="dark:text-white/60">{{ __('Phone number') }}</flux:text>
-            <flux:text weight="medium" class="dark:text-white">{{ $model->contact_information['phone'] ?? '-' }}</flux:text>
+            <flux:text size="xs" class="text-zinc-500 dark:text-white/60">{{ __('Phone number') }}</flux:text>
+            <flux:text weight="medium" class="text-black dark:text-white">{{ $model->contact_information['phone'] ?? '-' }}</flux:text>
         </div>
     </div>
 </div>
