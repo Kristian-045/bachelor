@@ -19,6 +19,15 @@ abstract class BaseQuery
 
     public function query(array $parameters = []): QueryBuilder
     {
+        // Strip pagination parameters from filters to avoid strict Spatie exceptions
+        if (isset($parameters['filter']) && is_array($parameters['filter'])) {
+            $parameters['filter'] = array_filter(
+                $parameters['filter'],
+                fn($key) => !str_ends_with($key, '-page'),
+                ARRAY_FILTER_USE_KEY
+            );
+        }
+
         $request = new Request($parameters);
         return QueryBuilder::for($this->model(), $request)
             ->allowedFilters($this->allowedFilters())
