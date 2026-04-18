@@ -17,8 +17,13 @@
                             </span>
                         </span>
 
-                        <div class="grid flex-1 text-start text-sm leading-tight">
-                            <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
+                        <div class="grid flex-1 text-start text-sm leading-tight min-w-0">
+                            <div class="flex items-center gap-1 overflow-hidden">
+                                <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
+                                @if(!auth()->user()->hasVerifiedEmail())
+                                    <x-mary-badge class="badge-warning badge-soft badge-xs shrink-0" :value="__('Not verified')"/>
+                                @endif
+                            </div>
                             <span class="truncate text-xs">{{ auth()->user()->email }}</span>
                         </div>
                     </div>

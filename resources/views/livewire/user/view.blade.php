@@ -46,6 +46,21 @@ class extends Component {
             :email="$user->email"
             :phone="$user->phone"
         />
+        @if (!$user->hasVerifiedEmail())
+            <div class="mt-2">
+                <x-mary-badge class="badge-warning badge-soft" :value="__('Not verified')"/>
+            </div>
+        @endif
+        @if($user->id === auth()->id() && !$user->hasVerifiedEmail())
+            <div class="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                <p class="text-sm text-yellow-800 dark:text-yellow-200">
+                    {{ __('Your email address is not verified.') }}
+                    <a href="{{ route('verification.notice') }}" class="font-bold underline ml-1 hover:text-yellow-900 dark:hover:text-yellow-100">
+                        {{ __('Verify here') }}
+                    </a>
+                </p>
+            </div>
+        @endif
         <flux:separator class="my-4"/>
         <div class="grid gap-y-2">
             @can('update',$user)

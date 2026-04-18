@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias([
+            'verified.setting' => \App\Http\Middleware::class . '\EnsureEmailVerifiedIfEnabled',
+        ]);
         $middleware->trustProxies(at: '*');
         $middleware->append(ForceHttpsMiddleware::class);
     })

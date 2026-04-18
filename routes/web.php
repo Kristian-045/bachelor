@@ -62,10 +62,10 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('{reservation}/edit', 'reservation.form')->name('edit')
         ->can('edit', 'reservation');
     Volt::route('my', 'reservation.my-reservations')->name('my-reservation')
-        ->middleware(['auth']);
+        ->middleware(['auth', 'verified.setting']);
 });
 
-Route::prefix('reservation-template')->name('reservation-template.')->middleware('auth')->group(function () {
+Route::prefix('reservation-template')->name('reservation-template.')->middleware(['auth', 'verified.setting'])->group(function () {
     Volt::route('manage', 'reservation-template.manage')->name('manage')
         ->can('manageAny', ReservationTemplate::class);
     Volt::route('create', 'reservation-template.form')->name('create')
@@ -76,13 +76,14 @@ Route::prefix('reservation-template')->name('reservation-template.')->middleware
 
 Route::prefix('user')->name('user.')->middleware('auth')->group(function () {
     Volt::route('manage', 'user.manage')->name('manage')
-        ->can('manageAny', User::class);
+        ->can('manageAny', User::class)
+        ->middleware('verified.setting');
     Volt::route('/{user}/show', 'user.view')->name('view')
         ->withTrashed()
         ->can('view', 'user');
 });
 
-Route::prefix('guest')->name('guest.')->middleware('auth')->group(function () {
+Route::prefix('guest')->name('guest.')->middleware(['auth', 'verified.setting'])->group(function () {
     Volt::route('manage', 'guest.manage')->name('manage')
         ->can('manageAny', Guest::class);
     Volt::route('{guest}/show', 'guest.view')->name('view')
@@ -90,7 +91,7 @@ Route::prefix('guest')->name('guest.')->middleware('auth')->group(function () {
         ->can('view', 'guest');
 });
 
-Route::prefix('setting')->name('setting.')->middleware('auth')->group(function () {
+Route::prefix('setting')->name('setting.')->middleware(['auth', 'verified.setting'])->group(function () {
     Volt::route('/', 'system-settings.view-all')->name('view-all')
         ->can('viewAny', Setting::class);
 });
