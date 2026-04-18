@@ -133,10 +133,10 @@ new class extends Component {
                                         <flux:radio.group wire:model="form_data.permissions.{{ $model }}.{{$action}}"
                                                           variant="segmented" class="p-0!">
 
-                                            <flux:radio :label="__('role.none')" :value="0"/>
+                                            <flux:radio :label="__('role.none')" :value="0" class="cursor-pointer"/>
                                             @foreach($permissions as $permission)
                                                 <flux:radio :label="__('role.'.$permission['scope'])"
-                                                            :value="$permission['id']"/>
+                                                            :value="$permission['id']" class="cursor-pointer"/>
                                             @endforeach
 
                                         </flux:radio.group>
