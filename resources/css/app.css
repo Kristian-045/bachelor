@@ -127,6 +127,19 @@ select:focus[data-flux-control] {
     .dark .mary-choices-container {
         @apply bg-zinc-800;
     }
+
+    /* Segmented Radio Group Styling */
+    [data-flux-radio-group-segmented] {
+        @apply !bg-white !border !border-zinc-200 dark:!bg-zinc-800 dark:!border-white/10;
+    }
+
+    [data-flux-radio-segmented][data-checked] {
+        @apply !bg-zinc-100 dark:!bg-zinc-700/80 dark:!text-white;
+    }
+    
+    [data-flux-radio-segmented]:not([data-checked]) {
+        @apply !bg-transparent;
+    }
 }
 
 
