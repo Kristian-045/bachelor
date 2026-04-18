@@ -129,7 +129,7 @@ new class extends Component {
                                     <flux:separator class="mb-3"/>
                                     <div
                                         class="flex flex-col lg:flex-row justify-between gap-y-2 gap-x-5 lg:items-center">
-                                        <flux:text class="text-base-300">{{__('role.'.$action)}}</flux:text>
+                                        <flux:text>{{__('role.'.$action)}}</flux:text>
                                         <flux:radio.group wire:model="form_data.permissions.{{ $model }}.{{$action}}"
                                                           variant="segmented">
 

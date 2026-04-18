@@ -243,7 +243,7 @@ new class extends Component {
                         <flux:icon.calendar class="w-5 h-5"/>
                         <div class="flex flex-col">
                             <flux:text size="md" class="">{{ __('Repeats on') }}</flux:text>
-                            <flux:text size="md" class="text-base-300">
+                            <flux:text size="md">
                                 {{ $template->days_of_week_formatted }}
                             </flux:text>
                         </div>
@@ -252,7 +252,7 @@ new class extends Component {
                         <flux:icon.information-circle class="w-5 h-5"/>
                         <div class="flex flex-col">
                             <flux:text size="md" class="">{{ __('Reservation type') }}</flux:text>
-                            <flux:text size="md" class="text-base-300">
+                            <flux:text size="md">
                                 {{ __('reservation_'.$template->type->value) }}
                             </flux:text>
                         </div>
@@ -263,7 +263,7 @@ new class extends Component {
                             <flux:icon.information-circle class="w-5 h-5"/>
                             <div class="flex flex-col">
                                 <flux:text size="md" class="">{{ __(ucfirst(str_replace('_', ' ', $key))) }}</flux:text>
-                                <flux:text size="md" class="text-base-300">{{ $value }}</flux:text>
+                                <flux:text size="md">{{ $value }}</flux:text>
                             </div>
                         </flux:menu.item>
                     @endforeach

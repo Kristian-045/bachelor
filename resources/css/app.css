@@ -93,7 +93,7 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-[data-flux-control] {
+[data-flux-control]:not([data-flux-radio-segmented]) {
     @apply dark:bg-zinc-800;
 }
 
@@ -121,7 +121,7 @@ select:focus[data-flux-control] {
         @apply text-zinc-400 dark:text-zinc-500 !opacity-100;
     }
 
-    .dark input,
+    .dark input:not([type="checkbox"]):not([type="radio"]),
     .dark textarea,
     .dark select,
     .dark .mary-choices-container {
