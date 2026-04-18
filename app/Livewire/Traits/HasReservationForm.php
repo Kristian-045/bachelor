@@ -99,7 +99,7 @@ trait HasReservationForm
                 \App\Models\Guest::class => 'Guest',
                 default => $form->reserver_type
             };
-            $this->reserver = $form->reserver_id . ':' . $type;
+            $this->reserver = $type . ':' . $form->reserver_id;
         } else {
             $this->reserver = '';
         }
@@ -154,7 +154,7 @@ trait HasReservationForm
             $this->reservation_data->reserver_type = null;
             $this->reserver = '';
         } else {
-            [$id, $type] = explode(':', $value);
+            [$type, $id] = explode(':', $value);
             
             // Map short names to FQCNs
             $type = match($type) {

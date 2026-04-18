@@ -19,8 +19,16 @@ class ReserverOption
     // Converts to the array that mary select expects
     public function toSelectArray(): array
     {
+        // Use Type:ID format
+        $typeShort = match($this->type) {
+            \App\Models\User::class => 'User',
+            \App\Models\Group::class => 'Group',
+            \App\Models\Guest::class => 'Guest',
+            default => $this->type
+        };
+
         return [
-            'id' => $this->id . ':' . $this->type,
+            'id' => $typeShort . ':' . $this->id,
             'name' => $this->label,
         ];
     }
@@ -44,7 +52,7 @@ class ReserverOption
             return null;
         }
 
-        [$id, $type] = explode(':', $encoded, 2);
+        [$type, $id] = explode(':', $encoded, 2);
 
         if (!is_numeric($id)) {
             return null;

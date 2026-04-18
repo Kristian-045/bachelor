@@ -25,9 +25,6 @@ new class extends Component {
         
         if ($permissions !== null) {
             $this->permissions = $permissions;
-        } else {
-            // Default "Management" permissions if nothing is passed
-            $this->permissions = ['manage_reservation_group', 'manage_reservation_template_group'];
         }
 
         $urlValue = request()->query($this->filterKey);

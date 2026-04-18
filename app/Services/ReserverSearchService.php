@@ -43,14 +43,14 @@ class ReserverSearchService extends BaseService
         }
 
         foreach ($types as $short => $class) {
-            // Selected IDs can be in "id:type" or "id:FQCN" format
+            // Selected IDs are in "Type:ID" format (e.g., "User:1")
             $typeSelectedIds = $selectedIds
                 ->filter(fn($id) => is_string($id) && str_contains($id, ':'))
                 ->filter(function($id) use ($class, $short) {
-                    [$selectedId, $selectedType] = explode(':', $id, 2);
-                    return $selectedType === $class || $selectedType === $short;
+                    [$selectedType, $selectedId] = explode(':', $id, 2);
+                    return $selectedType === $short || $selectedType === $class;
                 })
-                ->map(fn($id) => explode(':', $id)[0])
+                ->map(fn($id) => explode(':', $id)[1])
                 ->filter(fn($id) => !empty($id))
                 ->toArray();
 
@@ -136,7 +136,7 @@ class ReserverSearchService extends BaseService
     private function formatResult($item, string $typeLabel): array
     {
         return [
-            'id' => "{$item->id}:$typeLabel",
+            'id' => "$typeLabel:{$item->id}",
             'name' => $item->name,
             'email' => $typeLabel !== 'Group' ? $item->email : null,
             'type' => __($typeLabel),
