@@ -25,7 +25,7 @@ new class extends Component {
     {
         $service = app(GroupUserService::class);
         $result = $service->updateRole($this->groupUser, $role_id);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 };
 ?>

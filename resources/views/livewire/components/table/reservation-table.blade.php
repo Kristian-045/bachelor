@@ -75,7 +75,8 @@ new class extends Component {
     {
         $service = app(ReservationService::class);
         $result = $service->destroy($reservation);
-        $this->toast(...$result->toToast());
+        
+        $result->dispatch($this);
     }
 
     protected function bulkActionService(): object

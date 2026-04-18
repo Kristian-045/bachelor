@@ -63,7 +63,7 @@ new class extends Component {
         $groupUser = GroupUser::findOrFail($groupUserId);
         $result = $service->destroyUserGroup($groupUser);
         $this->dispatch('user-group-refresh');
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 };
 ?>

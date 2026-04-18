@@ -75,7 +75,7 @@ new class extends Component {
         $service = app(GuestService::class);
         $result = $service->update($this->guest, $validated_data);
 
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->redirect(route('guest.view', $this->guest->id), navigate: true);
     }
 

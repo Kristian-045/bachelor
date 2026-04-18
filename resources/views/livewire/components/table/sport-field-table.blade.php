@@ -52,7 +52,7 @@ new class extends Component {
     {
         $service = app(SportFieldService::class);
         $result = $service->destroy($sportField);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 
     protected function bulkActionService(): object

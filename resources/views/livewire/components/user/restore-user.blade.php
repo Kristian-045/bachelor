@@ -17,7 +17,7 @@ new class extends Component {
     public function restore(): void
     {
         $result = app(UserService::class)->restore($this->user);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->redirect(route('user.view', $this->user->id), navigate: true);
     }
 }

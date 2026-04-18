@@ -55,6 +55,7 @@ class GuestService extends BaseService
         }
 
         $data = self::validateWithRequest($data, new GuestRequest());
+        unset($data['gdpr_agreement']);
 
         return self::tryAction(
             static fn() => $guest->update($data),

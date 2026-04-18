@@ -15,7 +15,7 @@ new class extends Component {
     public function delete(GroupService $service): void
     {
         $result = $service->destroy($this->group);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->redirect(route('group.view-all'), navigate: true);
     }
 }

@@ -13,7 +13,7 @@ use Carbon\Carbon;
 
 function defaultGuestData(array $overrides = []): array
 {
-    return array_merge(Guest::factory()->make()->toArray(), $overrides);
+    return array_merge(Guest::factory()->make()->toArray(), ['gdpr_agreement' => true], $overrides);
 }
 
 function defaultSportFieldData(array $overrides = []): array
@@ -32,6 +32,7 @@ function validGuestData(array $overrides = []): array
         'name' => 'John Doe',
         'email' => 'john@example.com',
         'phone' => '123456789',
+        'gdpr_agreement' => true,
     ], $overrides);
 }
 

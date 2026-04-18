@@ -77,6 +77,16 @@ class ActionResult
 
     /* ---------- Presentation ---------- */
 
+    public function dispatch(object $component): void
+    {
+        $status = $this->status;
+        if (method_exists($component, $status)) {
+            $component->$status($this->message);
+        } elseif (method_exists($component, 'toast')) {
+            $component->toast(...$this->toToast());
+        }
+    }
+
     public function toToast(): array
     {
         $styles = [

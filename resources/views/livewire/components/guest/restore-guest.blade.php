@@ -13,7 +13,7 @@ new class extends Component {
     public function restore(): void
     {
         $result = app(GuestService::class)->restore($this->guest);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->redirect(route('guest.view', $this->guest), navigate: true);
     }
 }

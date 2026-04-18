@@ -48,7 +48,7 @@ trait HasBulkActions
      */
     public function bulkDelete(): void
     {
-        $this->performBulkAction('destroy', __('Selected items deleted successfully'));
+        $this->performBulkAction('destroy', 'bulk.success_deleted');
     }
 
     /**
@@ -56,7 +56,7 @@ trait HasBulkActions
      */
     public function bulkDeleteWithReservations(): void
     {
-        $this->performBulkAction('destroyWithReservations', __('Selected items deleted successfully'));
+        $this->performBulkAction('destroyWithReservations', 'bulk.success_deleted');
     }
 
     /**
@@ -64,22 +64,23 @@ trait HasBulkActions
      */
     public function bulkRestore(): void
     {
-        $this->performBulkAction('restore', __('Selected items restored successfully'));
+        $this->performBulkAction('restore', 'bulk.success_restored');
     }
 
     /**
      * Generic bulk action performer.
      */
-    protected function performBulkAction(string $method, string $defaultSuccessMessage): void
+    protected function performBulkAction(string $method, string $successKey): void
     {
-        $count = count($this->selected);
-        if ($count === 0) {
+        $totalCount = count($this->selected);
+        if ($totalCount === 0) {
             return;
         }
 
         $service = $this->bulkActionService();
         $modelClass = $this->bulkActionModel();
         $successCount = 0;
+        $errors = [];
 
         foreach ($this->selected as $id) {
             $isSoftDeletable = in_array('Illuminate\Database\Eloquent\SoftDeletes', class_uses_recursive($modelClass));
@@ -91,25 +92,49 @@ trait HasBulkActions
 
             if ($model && method_exists($service, $method)) {
                 $result = $service->$method($model);
-                if ($result instanceof ActionResult && $result->isSuccess()) {
-                    $successCount++;
+                if ($result instanceof ActionResult) {
+                    if ($result->isSuccess()) {
+                        $successCount++;
+                    } else {
+                        $errors[] = $result->message;
+                    }
                 } elseif ($result === true) {
                     $successCount++;
+                } else {
+                    $errors[] = __('Failed to process item') . ' #' . $id;
                 }
+            } else {
+                $errors[] = __('Item not found') . ' #' . $id;
             }
         }
 
         if ($successCount > 0) {
-            if (method_exists($this, 'success')) {
-                $this->success($defaultSuccessMessage);
-            } elseif (method_exists($this, 'toast')) {
-                $this->toast(
-                    type: 'success',
-                    title: $successCount . ' ' . ($successCount === 1 ? __('item') : __('items')),
-                    description: $defaultSuccessMessage,
+            $successMessage = trans_choice($successKey, $successCount, ['count' => $successCount]);
+            
+            if ($successCount < $totalCount) {
+                // Partial success
+                $failedCount = $totalCount - $successCount;
+                $failedMessage = trans_choice('bulk.failed_count', $failedCount, ['count' => $failedCount]);
+                
+                $this->warning(
+                    title: __('bulk.partial_success'),
+                    description: $successMessage . '. ' . $failedMessage . '.',
+                );
+            } else {
+                // Full success
+                $this->success(
+                    title: __('Success'),
+                    description: $successMessage,
                 );
             }
             $this->selected = [];
+        } else {
+            // Full failure
+            $uniqueErrors = array_unique($errors);
+            $this->error(
+                title: __('bulk.action_failed'),
+                description: !empty($uniqueErrors) ? implode('. ', $uniqueErrors) : __('bulk.none_processed'),
+            );
         }
     }
 }

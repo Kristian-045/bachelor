@@ -42,7 +42,7 @@ new class extends Component {
         if ($result->status === 'success') {
             $this->setData();
         }
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->dispatch("reservation-slot-refresh-{$this->reservation->id}");
     }
 
@@ -50,14 +50,14 @@ new class extends Component {
     {
         if (!$this->isAttending) {
             $result = ActionResult::warning(__('toast.not_attending_self'));
-            $this->toast(...$result->toToast());
+            $result->dispatch($this);
             return;
         }
         $result = $service->cancelAttendance($this->attendeePivot);
         if ($result->status === 'success') {
             $this->setData();
         }
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->dispatch("reservation-slot-refresh-{$this->reservation->id}");
 
         //refresh whole calendar so it can be removed if needed

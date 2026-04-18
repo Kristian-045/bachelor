@@ -30,7 +30,7 @@ new class extends Component {
     public function leave(GroupUserService $service): void
     {
         $result = $service->destroyUserGroup($this->groupUser);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->redirect(route('group.view', $this->group), navigate: true);
     }
 }

@@ -383,5 +383,11 @@
     "Delete templates with reservations": "Smazat šablony včetně rezervací",
     "Are you sure you want to delete selected templates and ALL their reservations?": "Opravdu chcete smazat vybrané šablony a VŠECHNY jejich rezervace?",
     "Information": "Informace",
-    "Reservation duration": "Doba trvání rezervace"
+    "Reservation duration": "Doba trvání rezervace",
+    "Partial success": "Částečný úspěch",
+    "Action failed": "Akce se nezdařila",
+    "items failed": "položek selhalo",
+    "Failed to process item": "Nepodařilo se zpracovat položku",
+    "Item not found": "Položka nebyla nalezena",
+    "None of the selected items could be processed.": "Žádnou z vybraných položek se nepodařilo zpracovat."
 }

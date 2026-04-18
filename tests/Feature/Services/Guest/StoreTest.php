@@ -48,6 +48,7 @@ describe('GuestService - store', function () {
             'name' => 'John Doe',
             'email' => 'john@example.com',
             'phone' => '123456789',
+            'gdpr_agreement' => true,
         ];
 
         $first = $this->service->store($data);
@@ -62,11 +63,13 @@ describe('GuestService - store', function () {
             'name' => 'John Doe',
             'email' => 'john@example.com',
             'phone' => '111111111',
+            'gdpr_agreement' => true,
         ];
         $data2 = [
             'name' => 'John Doe',
             'email' => 'john@example.com',
             'phone' => '222222222',
+            'gdpr_agreement' => true,
         ];
 
         $first = $this->service->store($data1);
@@ -81,6 +84,7 @@ describe('GuestService - store', function () {
             'name' => 'John Doe',
             'email' => 'john@example.com',
             'phone' => '123456789',
+            'gdpr_agreement' => true,
         ];
 
         $guest = Guest::create($data);

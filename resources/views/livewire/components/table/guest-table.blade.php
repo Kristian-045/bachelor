@@ -65,7 +65,7 @@ new class extends Component {
     {
         $service = app(GuestService::class);
         $result = $service->destroy($guest);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 
     public function restore(int $id): void
@@ -73,7 +73,7 @@ new class extends Component {
         $guest = Guest::withTrashed()->findOrFail($id);
         $service = app(GuestService::class);
         $result = $service->restore($guest);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 
     protected function bulkActionService(): object

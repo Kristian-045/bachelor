@@ -44,7 +44,7 @@ new class extends Component {
     {
         $service = app(ReservationService::class);
         $result = $service->destroy($this->reservation);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->dispatch('calendar-refresh');
         $this->skipRender();
     }

@@ -72,7 +72,7 @@ new class extends Component {
     {
         $service = app(GroupService::class);
         $result = $service->destroy($group);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 
     public function restore(int $id): void
@@ -80,7 +80,7 @@ new class extends Component {
         $group = Group::withTrashed()->findOrFail($id);
         $service = app(GroupService::class);
         $result = $service->restore($group);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 
     protected function bulkActionService(): object

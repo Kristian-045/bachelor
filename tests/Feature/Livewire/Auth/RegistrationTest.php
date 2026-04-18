@@ -15,6 +15,7 @@ test('new users can register', function () {
         ->set('phone', '+420 123 456 789')
         ->set('password', 'password')
         ->set('password_confirmation', 'password')
+        ->set('gdpr_agreement', true)
         ->call('register');
 
     $response

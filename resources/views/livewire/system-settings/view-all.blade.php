@@ -27,7 +27,7 @@ new class extends component {
     public function update(string $key): void
     {
         $result = app(SettingService::class)->update($key, $this->settings[$key]['value']);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 }
 ?>

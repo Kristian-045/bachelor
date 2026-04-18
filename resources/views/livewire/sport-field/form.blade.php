@@ -111,7 +111,7 @@ new class extends Component {
             return;
         }
 
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
 
         if ($result->isSuccess()) {
             $this->redirect(route('sport-field.view', $result->data->id), navigate: true);
@@ -123,7 +123,7 @@ new class extends Component {
         $result = $this->form_data->update($this->sport_field, force: true);
         $this->confirm_update_modal = false;
 
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
 
         if ($result->isSuccess()) {
             $this->redirect(route('sport-field.view', $result->data->id), navigate: true);

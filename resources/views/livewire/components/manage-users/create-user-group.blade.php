@@ -48,7 +48,7 @@ new class extends Component {
         $this->user_searchable_ids = [];
         $this->dispatch('user-group-refresh');
         // calling toast
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
 
         $this->search();
     }

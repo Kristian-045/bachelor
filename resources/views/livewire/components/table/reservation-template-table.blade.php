@@ -83,7 +83,7 @@ new class extends Component {
             : $service->destroy($template);
 
         $this->dispatch('calendar-refresh');
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 
     protected function bulkActionService(): object

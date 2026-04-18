@@ -21,7 +21,7 @@ new class extends Component {
     {
         $service = app(ReservationService::class);
         $result = $service->destroy($this->reservation, $this->token);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->redirect(route($this->redirect_url ?? 'home'));
     }
 }

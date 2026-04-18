@@ -40,7 +40,8 @@ new class extends Component {
     public function save(): void
     {
         $result = $this->form_data->update($this->user);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
+
         if ($result->isSuccess()) {
             $this->redirect(route('user.view', $this->user->id), navigate: true);
         }

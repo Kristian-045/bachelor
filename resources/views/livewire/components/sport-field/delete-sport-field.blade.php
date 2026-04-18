@@ -19,7 +19,7 @@ new class extends Component {
     public function delete(SportFieldService $service): void
     {
         $result = $service->destroy($this->sportField);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
         $this->redirect(route('sport-field.view-all'), navigate: true);
     }
 }

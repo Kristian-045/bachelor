@@ -42,7 +42,7 @@ new class extends Component {
             ? $this->form_data->store()
             : $this->form_data->update($this->role);
 
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
 
         if ($result->isSuccess()) {
             $this->redirect(route('group.view', $result->data['group_id']), navigate: true);
@@ -56,7 +56,7 @@ new class extends Component {
 
             $result = app(RoleService::class)->destroy($this->role);
 
-            $this->toast(...$result->toToast());
+            $result->dispatch($this);
             if ($result->isSuccess()) {
                 $this->redirect(route('group.view', $this->group), navigate: true);
             }

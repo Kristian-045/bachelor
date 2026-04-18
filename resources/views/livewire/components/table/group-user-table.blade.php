@@ -52,7 +52,7 @@ new class extends Component {
     public function delete(GroupUser $group_user, GroupUserService $service): void
     {
         $result = $service->destroyUserGroup($group_user);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 }
 ?>

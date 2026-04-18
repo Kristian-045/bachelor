@@ -53,7 +53,7 @@ new class extends Component {
         $service = app(CapacityReservationService::class);
         $result = $service->cancelAttendance($attendee);
 
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
     }
 };
 ?>

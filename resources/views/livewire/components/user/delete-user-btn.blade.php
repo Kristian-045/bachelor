@@ -17,7 +17,7 @@ new class extends Component {
         $isSelf = $this->user->id === auth()->id();
 
         $result = app(UserService::class)->destroy($this->user);
-        $this->toast(...$result->toToast());
+        $result->dispatch($this);
 
         if ($result->isSuccess()) {
             if ($isSelf) {

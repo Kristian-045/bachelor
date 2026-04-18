@@ -383,5 +383,11 @@
     "Delete templates with reservations": "Delete templates with reservations",
     "Are you sure you want to delete selected templates and ALL their reservations?": "Are you sure you want to delete selected templates and ALL their reservations?",
     "Information": "Information",
-    "Reservation duration": "Reservation duration"
+    "Reservation duration": "Reservation duration",
+    "Partial success": "Partial success",
+    "Action failed": "Action failed",
+    "items failed": "items failed",
+    "Failed to process item": "Failed to process item",
+    "Item not found": "Item not found",
+    "None of the selected items could be processed.": "None of the selected items could be processed."
     }

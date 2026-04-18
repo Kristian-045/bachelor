@@ -42,8 +42,8 @@ new class extends Component {
             ? $this->form_data->store()
             : $this->form_data->update($this->group);
 
+        $result->dispatch($this);
         $this->redirect(route('group.view', $result->data->id), navigate: true);
-        $this->toast(...$result->toToast());
     }
 
     public function fields(): array
