@@ -56,9 +56,10 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
             $canManageGroups = auth()->user()?->can('manageAny', \App\Models\Group::class);
             $canManageGuests = auth()->user()?->can('manageAny', \App\Models\Guest::class);
             $canManageSportFields = auth()->user()?->can('manageAny', \App\Models\SportField::class);
+            $canManageSettings = auth()->user()?->can('view-any', \App\Models\Setting::class);
         @endphp
 
-        @if($canManageReservations || $canManageReservationTemplates || $canManageUsers || $canManageGroups || $canManageGuests || $canManageSportFields)
+        @if($canManageReservations || $canManageReservationTemplates || $canManageUsers || $canManageGroups || $canManageGuests || $canManageSportFields || $canManageSettings)
             <flux:dropdown>
                 <flux:navbar.item icon-trailing="chevron-down">{{ __('Manage') }}</flux:navbar.item>
                 <flux:navmenu>
@@ -69,26 +70,33 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                         <flux:navmenu.item :href="route('reservation-template.manage')" icon="arrow-path" icon:variant="outline" wire:navigate>{{ __('Reservation templates') }}</flux:navmenu.item>
                     @endif
 
-                    @if(($canManageReservations || $canManageReservationTemplates) && ($canManageUsers || $canManageGroups || $canManageGuests))
-                        <flux:menu.separator />
-                    @endif
-
-                    @if($canManageUsers)
-                        <flux:navmenu.item :href="route('user.manage')" icon="users" icon:variant="outline" wire:navigate>{{ __('Users') }}</flux:navmenu.item>
-                    @endif
-                    @if($canManageGroups)
-                        <flux:navmenu.item :href="route('group.manage')" icon="user-group" icon:variant="outline" wire:navigate>{{ __('Groups') }}</flux:navmenu.item>
-                    @endif
-                    @if($canManageGuests)
-                        <flux:navmenu.item :href="route('guest.manage')" icon="user-plus" icon:variant="outline" wire:navigate>{{ __('Guests') }}</flux:navmenu.item>
-                    @endif
-
-                    @if(($canManageUsers || $canManageGroups || $canManageGuests || $canManageReservations || $canManageReservationTemplates) && $canManageSportFields)
-                        <flux:menu.separator />
+                    @if($canManageUsers || $canManageGroups || $canManageGuests)
+                        @if($canManageReservations || $canManageReservationTemplates)
+                            <flux:menu.separator />
+                        @endif
+                        @if($canManageUsers)
+                            <flux:navmenu.item :href="route('user.manage')" icon="users" icon:variant="outline" wire:navigate>{{ __('Users') }}</flux:navmenu.item>
+                        @endif
+                        @if($canManageGroups)
+                            <flux:navmenu.item :href="route('group.manage')" icon="user-group" icon:variant="outline" wire:navigate>{{ __('Groups') }}</flux:navmenu.item>
+                        @endif
+                        @if($canManageGuests)
+                            <flux:navmenu.item :href="route('guest.manage')" icon="user-plus" icon:variant="outline" wire:navigate>{{ __('Guests') }}</flux:navmenu.item>
+                        @endif
                     @endif
 
                     @if($canManageSportFields)
+                        @if($canManageUsers || $canManageGroups || $canManageGuests || $canManageReservations || $canManageReservationTemplates)
+                            <flux:menu.separator />
+                        @endif
                         <flux:navmenu.item :href="route('sport-field.manage')" icon="map-pin" icon:variant="outline" wire:navigate>{{ __('Sport fields') }}</flux:navmenu.item>
+                    @endif
+
+                    @if($canManageSettings)
+                        @if($canManageSportFields || $canManageUsers || $canManageGroups || $canManageGuests || $canManageReservations || $canManageReservationTemplates)
+                            <flux:menu.separator />
+                        @endif
+                        <flux:navmenu.item :href="route('setting.view-all')" icon="cog-6-tooth" icon:variant="outline" wire:navigate>{{ __('System settings') }}</flux:navmenu.item>
                     @endif
                 </flux:navmenu>
             </flux:dropdown>
@@ -134,12 +142,6 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                                         icon:variant="outline">
                             {{ __('My profile') }}
                         </flux:menu.item>
-                        @can('view-any',Setting::class)
-                            <flux:menu.item :href="route('setting.view-all')" icon="cog-6-tooth"
-                                            icon:variant="outline">
-                                {{ __('System settings') }}
-                            </flux:menu.item>
-                        @endcan
                     </flux:menu.radio.group>
 
                     <flux:menu.separator/>
@@ -185,9 +187,10 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                 $canManageGroups = auth()->user()?->can('manageAny', \App\Models\Group::class);
                 $canManageGuests = auth()->user()?->can('manageAny', \App\Models\Guest::class);
                 $canManageSportFields = auth()->user()?->can('manageAny', \App\Models\SportField::class);
+                $canManageSettings = auth()->user()?->can('view-any', \App\Models\Setting::class);
             @endphp
 
-            @if($canManageReservations || $canManageReservationTemplates || $canManageUsers || $canManageGroups || $canManageGuests || $canManageSportFields)
+            @if($canManageReservations || $canManageReservationTemplates || $canManageUsers || $canManageGroups || $canManageGuests || $canManageSportFields || $canManageSettings)
                 <flux:navlist.group :heading="__('Manage')" expandable>
                     @if($canManageReservations)
                         <flux:navlist.item :href="route('reservation.manage')" icon="calendar-days" icon:variant="outline" wire:navigate>{{ __('Reservations') }}</flux:navlist.item>
@@ -196,26 +199,33 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                         <flux:navlist.item :href="route('reservation-template.manage')" icon="arrow-path" icon:variant="outline" wire:navigate>{{ __('Reservation templates') }}</flux:navlist.item>
                     @endif
 
-                    @if(($canManageReservations || $canManageReservationTemplates) && ($canManageUsers || $canManageGroups || $canManageGuests))
-                        <flux:separator class="my-2"></flux:separator>
-                    @endif
-
-                    @if($canManageUsers)
-                        <flux:navlist.item :href="route('user.manage')" icon="users" icon:variant="outline" wire:navigate>{{ __('Users') }}</flux:navlist.item>
-                    @endif
-                    @if($canManageGroups)
-                        <flux:navlist.item :href="route('group.manage')" icon="user-group" icon:variant="outline" wire:navigate>{{ __('Groups') }}</flux:navlist.item>
-                    @endif
-                    @if($canManageGuests)
-                        <flux:navlist.item :href="route('guest.manage')" icon="user-plus" icon:variant="outline" wire:navigate>{{ __('Guests') }}</flux:navlist.item>
-                    @endif
-
-                    @if(($canManageUsers || $canManageGroups || $canManageGuests || $canManageReservations || $canManageReservationTemplates) && $canManageSportFields)
-                        <flux:separator class="my-2"></flux:separator>
+                    @if($canManageUsers || $canManageGroups || $canManageGuests)
+                        @if($canManageReservations || $canManageReservationTemplates)
+                            <flux:separator class="my-2"></flux:separator>
+                        @endif
+                        @if($canManageUsers)
+                            <flux:navlist.item :href="route('user.manage')" icon="users" icon:variant="outline" wire:navigate>{{ __('Users') }}</flux:navlist.item>
+                        @endif
+                        @if($canManageGroups)
+                            <flux:navlist.item :href="route('group.manage')" icon="user-group" icon:variant="outline" wire:navigate>{{ __('Groups') }}</flux:navlist.item>
+                        @endif
+                        @if($canManageGuests)
+                            <flux:navlist.item :href="route('guest.manage')" icon="user-plus" icon:variant="outline" wire:navigate>{{ __('Guests') }}</flux:navlist.item>
+                        @endif
                     @endif
 
                     @if($canManageSportFields)
+                        @if($canManageUsers || $canManageGroups || $canManageGuests || $canManageReservations || $canManageReservationTemplates)
+                            <flux:separator class="my-2"></flux:separator>
+                        @endif
                         <flux:navlist.item :href="route('sport-field.manage')" icon="map-pin" icon:variant="outline" wire:navigate>{{ __('Sport fields') }}</flux:navlist.item>
+                    @endif
+
+                    @if($canManageSettings)
+                        @if($canManageSportFields || $canManageUsers || $canManageGroups || $canManageGuests || $canManageReservations || $canManageReservationTemplates)
+                            <flux:separator class="my-2"></flux:separator>
+                        @endif
+                        <flux:navlist.item :href="route('setting.view-all')" icon="cog-6-tooth" icon:variant="outline" wire:navigate>{{ __('System settings') }}</flux:navlist.item>
                     @endif
                 </flux:navlist.group>
             @endif
@@ -241,7 +251,7 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
                     </div>
                 </flux:navlist.item>
 
-                <flux:navlist.item :href="route('user.view', auth()->id())" icon="cog-6-tooth" icon:variant="outline" wire:navigate>
+                <flux:navlist.item :href="route('user.view', auth()->id())" icon="user" icon:variant="outline" wire:navigate>
                     {{ __('My profile') }}
                 </flux:navlist.item>
 
