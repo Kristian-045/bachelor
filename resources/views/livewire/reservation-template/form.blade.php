@@ -97,14 +97,25 @@ new class extends Component {
             $this->toast(...$generation_result->toToast());
         }
 
-        if ($result->isSuccess() && (!$this->is_modal || !$this->is_creating)) {
-            $this->redirect($this->referer ?? route('reservation-template.manage'), navigate: true);
-        } else {
-            $this->dispatch('close-create-reservation-template');
-            $this->dispatch('calendar-refresh');
-            $this->dispatch('reservation-template-refresh');
-            $this->reservation_data->setDefaults($this->options, $this->reservation_template, $this->default_values);
+        if ($result->isSuccess()) {
+            if ($this->is_creating) {
+                $this->reservation_data->reserver_id = null;
+                $this->reservation_data->reserver_type = null;
+                $this->reserver = '';
+                $this->initSharedOptions();
+            }
+
+            if (!$this->is_modal || !$this->is_creating) {
+                $this->redirect($this->referer ?? route('reservation-template.manage'), navigate: true);
+                return;
+            }
         }
+
+        $this->dispatch('close-create-reservation-template');
+        $this->dispatch('calendar-refresh');
+        $this->dispatch('reservation-template-refresh');
+        $this->reservation_data->setDefaults($this->options, $this->reservation_template, $this->default_values);
+        $this->initReserver($this->reservation_data);
     }
 }
 ?>

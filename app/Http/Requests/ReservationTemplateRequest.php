@@ -22,7 +22,7 @@ class ReservationTemplateRequest extends FormRequest
             'days_of_week' => ['required', 'array', 'min:1'],
             'days_of_week.*' => ['integer', 'between:0,6', 'distinct'],
             'reserver_id' => [
-                'required_with:reserver_type',
+                'required',
                 'integer',
                 Rule::when(
                     in_array($this->reserver_type, [User::class, Group::class, Guest::class]),
@@ -42,6 +42,14 @@ class ReservationTemplateRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return [
+            'reserver_id.required' => __('validation.required', ['attribute' => __('reserver')]),
+            'reserver_type.required' => __('validation.required', ['attribute' => __('reserver')]),
+        ];
+    }
+
     public function validationAttributes(): array
     {
         return [
@@ -56,7 +64,7 @@ class ReservationTemplateRequest extends FormRequest
             'start_time' => __('start time'),
             'end_time' => __('end time'),
             'notes' => __('notes'),
-            'reserver_id' => __('reserver id'),
+            'reserver_id' => __('reserver'),
             'reserver_type' => __('reserver type'),
             'type' => __('reservation type'),
         ];

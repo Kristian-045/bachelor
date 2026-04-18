@@ -5,10 +5,11 @@ namespace App\Livewire\Traits;
 use App\Data\FormSectionLayoutEnum;
 use App\Data\ReservationType;
 use App\Form\FormSection;
+use App\Form\Inputs\ReserverSearchInput;
 use App\Form\Inputs\Select;
 use App\Form\Inputs\TextInput;
 use App\Services\ReservationService;
-use App\Services\ReservationTemplateService;
+use App\Services\ReserverSearchService;
 use App\Services\SportFieldService;
 use App\Services\TimeService;
 
@@ -33,7 +34,7 @@ trait HasReservationForm
         return [
             // Reserver selection (for logged-in users)
             FormSection::make([
-                Select::make('reserver', __('For'))
+                ReserverSearchInput::make('reserver', __('Reserver'))
                     ->options($this->options['reservers']),
 
             ])->visible(fn() => auth()->check() && $this->is_creating)
@@ -91,7 +92,17 @@ trait HasReservationForm
 
     protected function initReserver($form): void
     {
-        $this->reserver = $form->reserver_id.':'.$form->reserver_type;
+        if ($form->reserver_id && $form->reserver_type) {
+            $type = match($form->reserver_type) {
+                \App\Models\User::class => 'User',
+                \App\Models\Group::class => 'Group',
+                \App\Models\Guest::class => 'Guest',
+                default => $form->reserver_type
+            };
+            $this->reserver = $form->reserver_id . ':' . $type;
+        } else {
+            $this->reserver = '';
+        }
     }
 
     protected function setTimeOptions(): void
@@ -101,12 +112,24 @@ trait HasReservationForm
 
     protected function setReserverOptions(): void
     {
-        if ($this->isTemplate()) {
-            $service = app(ReservationTemplateService::class);
-        } else {
-            $service = app(ReservationService::class);
-        }
-        $this->options['reservers'] = $service->getReserverOptions();
+        $this->searchReserver();
+    }
+
+    public function searchReserver(string $value = ''): void
+    {
+        $permissions = $this->isTemplate()
+            ? ['manage_reservation_template_group']
+            : ['manage_reservation_group'];
+
+        $globalAction = $this->isTemplate() ? 'reservation_template' : 'reservation';
+
+        $this->options['reservers'] = app(ReserverSearchService::class)->search(
+            user: auth()->user(),
+            value: $value,
+            permissions: $permissions,
+            globalAction: $globalAction,
+            selectedIds: $this->reserver ? [$this->reserver] : []
+        );
     }
 
     protected function setSportFieldOptions(): void
@@ -126,8 +149,25 @@ trait HasReservationForm
      */
     public function updatedReserver($value): void
     {
-        [$id, $type] = explode(':', $value);
-        $this->reservation_data->reserver_id = $id;
-        $this->reservation_data->reserver_type = $type;
+        if (!$value || !str_contains($value, ':')) {
+            $this->reservation_data->reserver_id = null;
+            $this->reservation_data->reserver_type = null;
+            $this->reserver = '';
+        } else {
+            [$id, $type] = explode(':', $value);
+            
+            // Map short names to FQCNs
+            $type = match($type) {
+                'User' => \App\Models\User::class,
+                'Group' => \App\Models\Group::class,
+                'Guest' => \App\Models\Guest::class,
+                default => $type
+            };
+
+            $this->reservation_data->reserver_id = (int)$id;
+            $this->reservation_data->reserver_type = $type;
+        }
+
+        $this->searchReserver();
     }
 }

@@ -84,12 +84,25 @@ new class extends Component {
 
         if ($result->isSuccess()) {
             $this->resetValidation();
+            
+            if ($this->is_creating) {
+                // Completely reset the reserver state on the form data
+                // so that setDefaults() will re-apply the correct defaults
+                $this->reservation_data->reserver_id = null;
+                $this->reservation_data->reserver_type = null;
+                $this->reserver = '';
+                
+                // Refresh shared options so setDefaults has access to available reservers
+                $this->initSharedOptions();
+            }
         }
+        
         if ($result->isSuccess() && (!$this->is_modal || !$this->is_creating)) {
              $this->redirect($this->referer ?? route('home'), navigate: true);
         }
 
         $this->reservation_data->setDefaults($this->options, $this->reservation, $this->default_values);
+        $this->initReserver($this->reservation_data);
     }
 }
 ?>

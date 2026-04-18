@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\ReserverSearchService;
 use Livewire\Volt\Component;
 use App\Models\User;
 use App\Models\Group;
@@ -38,135 +39,14 @@ new class extends Component {
 
     public function search(string $value = ''): void
     {
-        $user = auth()->user();
-        $selectedIds = collect($this->value);
-        $results = collect();
-
-        // If not logged in, we only search for public groups
-        if (!$user) {
-            $types = ['Group' => Group::class];
-        } else {
-            $canManageGlobal = $user->canPerform('manage', 'reservation');
-            if ($canManageGlobal) {
-                $types = [
-                    'User' => User::class,
-                    'Group' => Group::class,
-                    'Guest' => Guest::class
-                ];
-            } else {
-                $types = [
-                    'User' => User::class,
-                    'Group' => Group::class
-                ];
-            }
-        }
-
-        foreach ($types as $short => $class) {
-            $typeSelectedIds = $selectedIds
-                ->filter(fn($id) => is_string($id) && str_starts_with($id, "$short:"))
-                ->map(fn($id) => explode(':', $id)[1])
-                ->toArray();
-
-            $query = $class::query()->where(function ($q) use ($value, $short) {
-                $q->where('name', 'like', "%$value%");
-                if ($short === 'User' || $short === 'Guest') {
-                    $q->orWhere('email', 'like', "%$value%");
-                }
-            });
-
-            // Anonymous user can only see public groups
-            if (!$user) {
-                if ($short === 'Group') {
-                    $query->where('is_public', true);
-                } else {
-                    continue; // Skip User/Guest for anonymous
-                }
-            } else {
-                $canManageGlobal = $user->canPerform('manage', 'reservation');
-                
-                if ($short === 'User' && !$canManageGlobal) {
-                    $query->where('users.id', $user->id);
-                }
-
-                if ($short === 'Group' && !$canManageGlobal) {
-                    $query->where(function ($q) use ($user) {
-                        // Show groups I'm a member of with required permissions
-                        $q->whereHas('roles', function ($rq) use ($user) {
-                            $rq->whereHas('users', fn($uq) => $uq->where('users.id', $user->id));
-                            if (!empty($this->permissions)) {
-                                $rq->whereHas('permissions', fn($pq) => $pq->whereIn('code', $this->permissions));
-                            }
-                        });
-                        
-                        // OR show public groups if Discovery mode is on
-                        if ($this->showPublic) {
-                            $q->orWhere('is_public', true);
-                        }
-                    });
-                }
-            }
-
-            $query->take(5);
-
-            if (!empty($typeSelectedIds)) {
-                $selectedItemsQuery = $class::withTrashed()->whereIn('id', $typeSelectedIds);
-                
-                // Re-apply same logic for selected items to ensure privacy
-                if (!$user) {
-                    if ($short === 'Group') {
-                        $selectedItemsQuery->where('is_public', true);
-                    } else {
-                        continue;
-                    }
-                } else {
-                    $canManageGlobal = $user->canPerform('manage', 'reservation');
-                    if ($short === 'User' && !$canManageGlobal) {
-                        $selectedItemsQuery->where('users.id', $user->id);
-                    }
-                    if ($short === 'Group' && !$canManageGlobal) {
-                        $selectedItemsQuery->where(function($q) use ($user) {
-                            $q->whereHas('roles', function($rq) use ($user) {
-                                $rq->whereHas('users', fn($uq) => $uq->where('users.id', $user->id));
-                                if (!empty($this->permissions)) {
-                                    $rq->whereHas('permissions', fn($pq) => $pq->whereIn('code', $this->permissions));
-                                }
-                            });
-                            if ($this->showPublic) {
-                                $q->orWhere('is_public', true);
-                            }
-                        });
-                    }
-                }
-                
-                $results = $results->merge($selectedItemsQuery->get()->map(fn($i) => [
-                    'id' => "$short:{$i->id}",
-                    'name' => $i->name,
-                    'email' => $short !== 'Group' ? $i->email : null,
-                    'type' => __($short),
-                    'icon' => $this->getIcon($short)
-                ]));
-            }
-
-            $results = $results->merge($query->get()->map(fn($i) => [
-                'id' => "$short:{$i->id}",
-                'name' => $i->name,
-                'email' => $short !== 'Group' ? $i->email : null,
-                'type' => __($short),
-                'icon' => $this->getIcon($short)
-            ]));
-        }
-
-        $this->options = $results->unique('id')->values();
-    }
-
-    private function getIcon(string $type): string
-    {
-        return match ($type) {
-            'User' => 'o-user',
-            'Group' => 'o-user-group',
-            'Guest' => 'o-user-plus',
-            default => 'o-user'
-        };
+        $this->options = app(ReserverSearchService::class)->search(
+            user: auth()->user(),
+            value: $value,
+            permissions: $this->permissions,
+            globalAction: 'reservation',
+            showPublic: $this->showPublic,
+            selectedIds: $this->value
+        );
     }
 }; ?>
 

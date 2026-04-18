@@ -20,6 +20,8 @@ class ReservationFormDefaults
         $form->type_data = [];
         $form->start_time = null;
         $form->end_time = null;
+        $form->reserver_id = null;
+        $form->reserver_type = null;
 
         //fill default values
         $form->fill($default_values);
@@ -42,9 +44,7 @@ class ReservationFormDefaults
                 $reservation->expansion?->except(['id', 'reservation_id', 'reservation_template_id']) ?? [];
 
             $form->fill($reservation_arr);
-        }
-
-        if (!isset($form->reserver_id, $form->reserver_type) && count($options['reservers']) > 0) {
+        } else if (!isset($form->reserver_id, $form->reserver_type) && count($options['reservers']) > 0) {
             $reserver_option = ReserverOption::decode($options['reservers'][0]['id']);
 
             $form->reserver_id = $reserver_option['id'];

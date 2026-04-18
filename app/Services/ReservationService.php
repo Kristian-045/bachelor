@@ -178,7 +178,6 @@ class ReservationService extends BaseService
         $options = [
             ReserverOption::fromUser($user)
         ];
-
         $groups = $user->can('manage_reservation_global')
             ? app(GroupService::class)->getAll()
             : app(GroupService::class)->getGroupsByIds($user->getGroupsWithPermission('manage_reservation_group'));

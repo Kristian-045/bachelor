@@ -46,7 +46,19 @@ class ReserverOption
 
         [$id, $type] = explode(':', $encoded, 2);
 
-        if (!is_numeric($id) || !class_exists($type)) {
+        if (!is_numeric($id)) {
+            return null;
+        }
+
+        // Map short names to FQCNs if necessary
+        $type = match($type) {
+            'User' => \App\Models\User::class,
+            'Group' => \App\Models\Group::class,
+            'Guest' => \App\Models\Guest::class,
+            default => $type
+        };
+
+        if (!class_exists($type)) {
             return null;
         }
 

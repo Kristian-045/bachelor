@@ -37,6 +37,8 @@ class ReservationTemplateForm extends Form
         $this->from_date = null;
         $this->until_date = null;
         $this->title = null;
+        $this->reserver_id = null;
+        $this->reserver_type = null;
 
         ReservationFormDefaults::apply($this, $options, $reservation, $default_values);
     }
