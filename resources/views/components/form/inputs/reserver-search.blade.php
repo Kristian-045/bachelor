@@ -6,7 +6,7 @@
 
 <div class="reserver-search-container">
     @if($field->isWithLabel())
-        <flux:text class="pb-1.5 text-white font-medium">{{ $field->getLabel() }}</flux:text>
+        <flux:label class="pb-1.5">{{ $field->getLabel() }}</flux:label>
     @endif
     
     <x-mary-choices

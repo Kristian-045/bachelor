@@ -93,6 +93,10 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
+[data-flux-control] {
+    @apply dark:bg-zinc-800;
+}
+
 @layer utilities{
     .box-padding {
         @apply md:px-5 px-3
@@ -103,13 +107,25 @@ select:focus[data-flux-control] {
     .mary-select-container .select{
         /*@apply bg-red-500;*/
         @apply dark:border-white/9 shadow-xs border-zinc-200 border-b-zinc-300/80 disabled:border-b-zinc-200
-        bg-white dark:bg-zinc-700;
+        bg-white dark:bg-zinc-800;
     }
     .text-error{
         @apply  text-sm font-medium text-red-500 dark:text-red-400;
     }
     .\!select-error{
         @apply !border-red-500 dark:border-red-400;
+    }
+    input::placeholder,
+    textarea::placeholder,
+    .mary-choices-container input::placeholder {
+        @apply text-zinc-400 dark:text-zinc-500 !opacity-100;
+    }
+
+    .dark input,
+    .dark textarea,
+    .dark select,
+    .dark .mary-choices-container {
+        @apply bg-zinc-800;
     }
 }
 
