@@ -63,11 +63,7 @@ class ReserverSearchService extends BaseService
 
             // Apply privacy/permission filters
             if (!$user) {
-                if ($short === 'Group') {
-                    $query->where('is_public', true);
-                } else {
-                    continue;
-                }
+                $query->where('is_public', true);
             } else {
                 $canManageGlobal = $user->canPerform('manage', $globalAction);
                 
@@ -99,11 +95,7 @@ class ReserverSearchService extends BaseService
                 
                 // Apply same logic for selected items to ensure privacy
                 if (!$user) {
-                    if ($short === 'Group') {
-                        $selectedItemsQuery->where('is_public', true);
-                    } else {
-                        $selectedItemsQuery->whereRaw('1 = 0');
-                    }
+                    $selectedItemsQuery->where('is_public', true);
                 } else {
                     $canManageGlobal = $user->canPerform('manage', $globalAction);
                     if ($short === 'User' && !$canManageGlobal) {
