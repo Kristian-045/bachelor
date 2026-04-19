@@ -23,7 +23,7 @@ describe('ReservationService - VerifyGuest', function () {
         $result = $this->service->verifyGuest($reservation);
 
         expect($result->isSuccess())->toBeTrue()
-            ->and($result->message)->toBe(__('Reservation successfully verified!'))
+            ->and($result->message)->toBe(__('toast.reservation_successfully_verified'))
             ->and($result->data)->toBeString();
 
         $reservation->refresh();
@@ -46,6 +46,6 @@ describe('ReservationService - VerifyGuest', function () {
         $result = $this->service->verifyGuest($reservation);
 
         expect($result->isWarning())->toBeTrue()
-            ->and($result->message)->toBe(__('Reservation already verified.'));
+            ->and($result->message)->toBe(__('toast.reservation_already_verified'));
     });
 });

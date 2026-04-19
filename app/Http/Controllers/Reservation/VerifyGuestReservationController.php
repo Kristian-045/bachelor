@@ -18,6 +18,6 @@ class VerifyGuestReservationController extends Controller
         return redirect()->route('reservation.view', [
             'reservation' => $reservation,
             'token' => $result->isSuccess() ? $result->data : null
-        ])->with($result->status, $result->message);
+        ])->with('toast-' . $result->status, $result->message);
     }
 }

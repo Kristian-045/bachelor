@@ -63,6 +63,12 @@ class ReservationService extends BaseService
                 if ($data['type'] !== ReservationType::Unavailability) {
                     event(new ReservationCreated($reservation, $plain_token));
                 }
+
+                $requireVerification = app(SettingService::class)->get('guest_email_verification_enabled', true);
+                if ($data['reserver_type'] === Guest::class && $requireVerification && $reservation->verified_at === null) {
+                    return ActionResult::warning(__('toast.reservation_created_successfully_needs_verification'), $reservation);
+                }
+
                 return $reservation;
             },
             __('toast.reservation_created_successfully'),
@@ -98,7 +104,7 @@ class ReservationService extends BaseService
     public function verifyGuest(Reservation $reservation): ActionResult
     {
         if ($reservation->verified_at !== null) {
-            return ActionResult::warning(__('Reservation already verified.'));
+            return ActionResult::warning(__('toast.reservation_already_verified'));
         }
 
         return self::tryAction(
@@ -114,8 +120,8 @@ class ReservationService extends BaseService
 
                 return $plain_token;
             },
-            __('Reservation successfully verified!'),
-            __('failed_to_verify_reservation')
+            __('toast.reservation_successfully_verified'),
+            __('toast.failed_to_verify_reservation')
         );
     }
 

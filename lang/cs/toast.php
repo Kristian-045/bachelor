@@ -35,11 +35,15 @@ return [
 
     // ReservationService
     'reservation_created_successfully' => 'Rezervace byla úspěšně vytvořena',
+    'reservation_created_successfully_needs_verification' => 'Rezervace byla vytvořena, ale vyžaduje ověření. Zkontrolujte prosím svůj e-mail.',
     'failed_to_create_reservation' => 'Nepodařilo se vytvořit rezervaci',
     'reservation_updated_successfully' => 'Rezervace byla úspěšně aktualizována',
     'failed_to_update_reservation' => 'Nepodařilo se aktualizovat rezervaci',
     'reservation_deleted_successfully' => 'Rezervace byla úspěšně odstraněna',
     'failed_to_delete_reservation' => 'Nepodařilo se odstranit rezervaci',
+    'reservation_successfully_verified' => 'Rezervace byla úspěšně ověřena!',
+    'reservation_already_verified' => 'Rezervace již byla ověřena.',
+    'failed_to_verify_reservation' => 'Nepodařilo se ověřit rezervaci',
 
     // ReservationTemplateService
     'reservation_template_created_successfully' => 'Opakovaná rezervace byla úspěšně vytvořena.',

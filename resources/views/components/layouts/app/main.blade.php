@@ -88,5 +88,14 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
 @endpersist
 
 @fluxScripts
+@if (session()->has('toast-success'))
+    <div x-data x-init="$flux.toast({ text: '{{ addslashes((string) session('toast-success')) }}', variant: 'success' })"></div>
+@endif
+@if (session()->has('toast-error'))
+    <div x-data x-init="$flux.toast({ text: '{{ addslashes((string) session('toast-error')) }}', variant: 'danger' })"></div>
+@endif
+@if (session()->has('toast-warning'))
+    <div x-data x-init="$flux.toast({ text: '{{ addslashes((string) session('toast-warning')) }}', variant: 'warning' })"></div>
+@endif
 </body>
 </html>

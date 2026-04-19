@@ -32,6 +32,7 @@ describe('VerifyGuestReservationController', function () {
             ->and($reservation->verified_at)->not->toBeNull()
             ->and($reservation->token)->not->toBeNull();
 
+        $response->assertSessionHas('toast-success', __('toast.reservation_successfully_verified'));
         Event::assertDispatched(ReservationCreated::class);
     });
 
@@ -52,7 +53,7 @@ describe('VerifyGuestReservationController', function () {
         $response = $this->get($verifyUrl);
 
         $response->assertRedirect(route('reservation.view', ['reservation' => $reservation]));
-        $response->assertSessionHas('warning', __('Reservation already verified.'));
+        $response->assertSessionHas('toast-warning', __('toast.reservation_already_verified'));
     });
 
     it('fails with 403 status on invalid signature', function () {

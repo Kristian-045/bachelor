@@ -35,11 +35,15 @@ return [
 
     // ReservationService
     'reservation_created_successfully' => 'Reservation created successfully',
+    'reservation_created_successfully_needs_verification' => 'Reservation created, but needs verification. Check your email.',
     'failed_to_create_reservation' => 'Failed to create reservation',
     'reservation_updated_successfully' => 'Reservation updated successfully',
     'failed_to_update_reservation' => 'Failed to update reservation',
     'reservation_deleted_successfully' => 'Reservation deleted successfully',
     'failed_to_delete_reservation' => 'Failed to delete reservation',
+    'reservation_successfully_verified' => 'Reservation successfully verified!',
+    'reservation_already_verified' => 'Reservation already verified.',
+    'failed_to_verify_reservation' => 'Failed to verify reservation',
 
     // ReservationTemplateService
     'reservation_template_created_successfully' => 'Recurring reservation created successfully.',
