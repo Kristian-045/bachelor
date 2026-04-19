@@ -67,7 +67,8 @@ class ReservationPolicy
         }
 
         // for guests
-        $resolvedToken = $token ?? request()->query('token');
+        $resolvedToken = $this->resolveToken($token);
+
         if ($reservation->type === ReservationType::Normal &&
             $resolvedToken !== null &&
             Hash::check($resolvedToken, $reservation->token)) {
@@ -97,7 +98,8 @@ class ReservationPolicy
             return false;
         }
         // for guests
-        $resolvedToken = $token ?? request()->query('token');
+        $resolvedToken = $this->resolveToken($token);
+
         if ($new_type === ReservationType::Normal &&
             $old_reservation->type === ReservationType::Normal &&
             $resolvedToken !== null &&
@@ -124,7 +126,8 @@ class ReservationPolicy
         }
 
         // for guests
-        $resolvedToken = $token ?? request()->query('token');
+        $resolvedToken = $this->resolveToken($token);
+
         if ($reservation->type === ReservationType::Normal &&
             $resolvedToken !== null &&
             Hash::check($resolvedToken, $reservation->token)) {
@@ -140,6 +143,23 @@ class ReservationPolicy
         }
 
         return $this->checkTypePolicy('delete', $user, $reservation);
+    }
+
+    /**
+     * Resolves the guest token from the request or Referer header for Livewire requests.
+     * During Livewire AJAX updates, the original URL query string (containing the token)
+     * is lost in the POST request but remains accessible via the Referer header.
+     */
+    private function resolveToken(?string $token): ?string
+    {
+        $resolvedToken = $token ?? request()->query('token');
+
+        if (!$resolvedToken && request()->hasHeader('x-livewire') && request()->header('referer')) {
+            parse_str(parse_url(request()->header('referer'), PHP_URL_QUERY) ?? '', $query);
+            $resolvedToken = $query['token'] ?? null;
+        }
+
+        return $resolvedToken;
     }
 
     /**
