@@ -82,6 +82,12 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
 {{ $slot }}
 
 <x-mary-toast position="toast-bottom toast-end" class="fixed z-[9999]"/>
+
+{{--todo decide if should replace or remove--}}
+{{--@persist('toast')--}}
+<flux:toast/>
+{{--@endpersist--}}
+
 @fluxScripts
 </body>
 </html>

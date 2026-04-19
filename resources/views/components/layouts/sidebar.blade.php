@@ -11,4 +11,5 @@
             </div>
         </div>
     </div>
+    {{ $slot }}
 </x-layouts.app.main>

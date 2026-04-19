@@ -9,15 +9,20 @@ use App\Services\GroupService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Computed;
 use Livewire\Volt\Component;
+use Mary\Traits\Toast;
+use Flux\Flux;
 
 new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
+    use Toast;
+
     public array $filter_reservers = [];
     public array $template_filter = [];
 
     public function mount(): void
     {
+
         $user = auth()->user();
         $groups = app(GroupService::class)->getGroupsForUser($user);
 
@@ -100,3 +105,22 @@ class extends Component {
         </div>
     </x-slot:content>
 </div>
+
+@script
+<script>
+    document.addEventListener('alpine:initialized', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('verified') === '1') {
+            Flux.toast({
+                heading: '{{ __("Váš e-mail byl úspěšně ověřen!") }}',
+                variant: 'success',
+            });
+
+            // Remove the 'verified' parameter from the URL without refreshing
+            const url = new URL(window.location.href);
+            url.searchParams.delete('verified');
+            window.history.replaceState({}, document.title, url.toString());
+        }
+    })
+</script>
+@endscript
