@@ -13,25 +13,14 @@ use App\Services\ReservationTemplateService;
 use App\Services\RoleService;
 use App\Services\SettingService;
 use App\Services\SportFieldService;
-use App\Models\Group;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Blaze\Blaze;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
     /**
      * All of the container singletons that should be registered.
      *
@@ -52,55 +41,59 @@ class AppServiceProvider extends ServiceProvider
     ];
 
     /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
      * Bootstrap any application services.
      */
     public function boot(): void
     {
-        Gate::before(function (User $user, string $ability, $arguments) {
-            // Check if email verification is required and user is unverified
-            if (!$user->hasVerifiedEmail()) {
-                $requireVerification = app(SettingService::class)->get('email_verification_enabled', true);
+        $this->configureAppUrl();
+        $this->configureLocalization();
+        $this->configureModels();
+        $this->optimizeBladeComponents();
+    }
 
-                if ($requireVerification === true) {
-                    // Allow view-related actions to fall back to policies (read-only access)
-                    $viewAbilities = ['view', 'viewAny', 'view_hidden_group_global'];
-                    if (!in_array($ability, $viewAbilities)) {
-                        return false; // Strictly deny all other actions
-                    }
-                }
-            }
+    /**
+     * Force HTTPS in production environments.
+     */
+    private function configureAppUrl(): void
+    {
+        URL::forceHttps($this->app->isProduction());
+    }
 
-            // Priority 1: Check Global database permissions
-            if ($user->getGlobalPermissions()->contains($ability)) {
-                return true;
-            }
+    /**
+     * Set the application locale.
+     */
+    private function configureLocalization(): void
+    {
+        App::setLocale('cs');
+    }
 
-            // Priority 2: Check Group-specific database permissions
-            $groupOrId = $arguments[0] ?? null;
-            $groupId = $groupOrId instanceof Group ? $groupOrId->id : (is_numeric($groupOrId) ? (int)$groupOrId : null);
+    /**
+     * Configure Eloquent models to be strict in local development.
+     */
+    private function configureModels(): void
+    {
+        Model::shouldBeStrict($this->app->isLocal());
+    }
 
-            if ($groupId !== null) {
-                if ($user->getGroupPermission($groupId)?->contains($ability)) {
-                    return true;
-                }
-            }
-
-            // Priority 3: Fallback (return null to check Policies)
-            return null;
-        });
-
+    /**
+     * Optimize specific Blade component paths using Livewire Blaze.
+     */
+    private function optimizeBladeComponents(): void
+    {
         Blaze::optimize()
-            //components
             ->in(resource_path('views/components/calendar'))
             ->in(resource_path('views/components/form'))
             ->in(resource_path('views/components/profile'))
             ->in(resource_path('views/components/reservation'))
             ->in(resource_path('views/components/settings'))
             ->in(resource_path('views/components/skeleton'));
-
-        URL::forceHttps($this->app->isProduction());
-        App::setLocale('cs');
-
-        Model::shouldBeStrict($this->app->isLocal());
     }
 }
