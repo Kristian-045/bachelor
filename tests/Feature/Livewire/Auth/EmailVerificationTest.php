@@ -1,9 +1,25 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\Auth\VerifyEmail;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Livewire\Volt\Volt;
+
+test('email verification notification can be sent', function () {
+    Notification::fake();
+
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user);
+
+    Volt::test('auth.verify-email')
+        ->call('sendVerification');
+
+    Notification::assertSentTo($user, VerifyEmail::class);
+});
 
 test('email verification screen can be rendered', function () {
     $user = User::factory()->unverified()->create();
