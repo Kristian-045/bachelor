@@ -67,11 +67,9 @@ new class extends Component {
             />
 
             <div class="flex items-center gap-4">
-                <div class="flex items-center justify-end">
-                    <flux:button variant="primary" type="submit" class="w-full" data-test="update-password-button">
-                        {{ __('Save') }}
-                    </flux:button>
-                </div>
+                <flux:button variant="primary" type="submit" class="w-full" data-test="update-password-button">
+                    {{ __('Save') }}
+                </flux:button>
 
                 <x-action-message class="me-3" on="password-updated">
                     {{ __('Saved.') }}
@@ -79,7 +77,7 @@ new class extends Component {
             </div>
         </form>
     </x-mary-modal>
-    <x-mary-button @click="$wire.modal=true">
+    <x-mary-button class="w-full" @click="$wire.modal=true">
         {{__('Change password')}}
     </x-mary-button>
 </div>
