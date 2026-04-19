@@ -9,13 +9,12 @@ use App\Services\GroupService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Computed;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 use Flux\Flux;
 
 new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
-    use Toast;
+
 
     public array $filter_reservers = [];
     public array $template_filter = [];

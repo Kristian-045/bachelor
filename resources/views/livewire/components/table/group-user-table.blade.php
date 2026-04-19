@@ -10,10 +10,9 @@ use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination, Toast;
+    use WithPagination;
 
     public array $filter = [];
     public array $headers = [];
@@ -52,7 +51,7 @@ new class extends Component {
     public function delete(GroupUser $group_user, GroupUserService $service): void
     {
         $result = $service->destroyUserGroup($group_user);
-        $result->dispatch($this);
+        $result->dispatch();
     }
 }
 ?>

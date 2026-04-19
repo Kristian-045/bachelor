@@ -4,14 +4,13 @@ use App\Data\ReservationType;
 use App\Models\CapacityReservation;
 use App\Models\Reservation;
 use App\Services\ReservationService;
-use Mary\Traits\Toast;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
-    use Toast;
+
 
     public Reservation $reservation;
     public array $filters = [];

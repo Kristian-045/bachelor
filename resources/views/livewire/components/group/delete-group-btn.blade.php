@@ -4,10 +4,9 @@ use App\Models\Group;
 use App\Services\GroupService;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     public Group $group;
 
@@ -15,7 +14,7 @@ new class extends Component {
     public function delete(GroupService $service): void
     {
         $result = $service->destroy($this->group);
-        $result->dispatch($this);
+        $result->dispatch();
         $this->redirect(route('group.view-all'), navigate: true);
     }
 }

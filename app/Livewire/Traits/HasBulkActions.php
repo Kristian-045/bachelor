@@ -3,6 +3,7 @@
 namespace App\Livewire\Traits;
 
 use App\Data\ActionResult;
+use Flux\Flux;
 
 trait HasBulkActions
 {
@@ -26,7 +27,7 @@ trait HasBulkActions
      */
     protected function getSortString(): string
     {
-        if (!isset($this->sortBy['column']) || !isset($this->sortBy['direction'])) {
+        if (!isset($this->sortBy['column'], $this->sortBy['direction'])) {
             return '';
         }
 
@@ -110,30 +111,33 @@ trait HasBulkActions
 
         if ($successCount > 0) {
             $successMessage = trans_choice($successKey, $successCount, ['count' => $successCount]);
-            
+
             if ($successCount < $totalCount) {
                 // Partial success
                 $failedCount = $totalCount - $successCount;
                 $failedMessage = trans_choice('bulk.failed_count', $failedCount, ['count' => $failedCount]);
-                
-                $this->warning(
-                    title: __('bulk.partial_success'),
-                    description: $successMessage . '. ' . $failedMessage . '.',
+
+                Flux::toast(
+                    text: $successMessage . '. ' . $failedMessage . '.',
+                    heading: __('bulk.partial_success'),
+                    variant: 'warning',
                 );
             } else {
                 // Full success
-                $this->success(
-                    title: __('Success'),
-                    description: $successMessage,
+                Flux::toast(
+                    text: $successMessage,
+                    heading: __('Success'),
+                    variant: 'success',
                 );
             }
             $this->selected = [];
         } else {
             // Full failure
             $uniqueErrors = array_unique($errors);
-            $this->error(
-                title: __('bulk.action_failed'),
-                description: !empty($uniqueErrors) ? implode('. ', $uniqueErrors) : __('bulk.none_processed'),
+            Flux::toast(
+                text: !empty($uniqueErrors) ? implode('. ', $uniqueErrors) : __('bulk.none_processed'),
+                heading: __('bulk.action_failed'),
+                variant: 'danger',
             );
         }
     }

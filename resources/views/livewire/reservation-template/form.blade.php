@@ -12,10 +12,9 @@ use App\Models\ReservationTemplate;
 use App\Services\ReservationGeneratorService;
 use App\Services\ReservationTemplateService;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast, HasForm, HasReservationForm;
+    use HasForm, HasReservationForm;
 
     // Mark this as a template form for HasReservationForm
     protected bool $is_template = true;
@@ -88,13 +87,13 @@ new class extends Component {
             ? $this->reservation_data->store()
             : $this->reservation_data->update($this->reservation_template);
 
-        $result->dispatch($this);
+        $result->dispatch();
 
         //generate reservation from template
         if ($result->data instanceof ReservationTemplate) {
             $service = app(ReservationGeneratorService::class);
             $generation_result = $service->generate($result->data);
-            $generation_result->dispatch($this);
+            $generation_result->dispatch();
         }
 
         if ($result->isSuccess()) {

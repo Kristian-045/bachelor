@@ -4,10 +4,9 @@ use App\Models\SportField;
 use App\Services\SportFieldService;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     public SportField $sportField;
 
@@ -19,7 +18,7 @@ new class extends Component {
     public function delete(SportFieldService $service): void
     {
         $result = $service->destroy($this->sportField);
-        $result->dispatch($this);
+        $result->dispatch();
         $this->redirect(route('sport-field.view-all'), navigate: true);
     }
 }

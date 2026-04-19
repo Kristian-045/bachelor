@@ -6,10 +6,9 @@ use App\Models\User;
 use App\Services\GroupUserService;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     // Selected option
     public ?array $user_searchable_ids = [];
@@ -48,7 +47,7 @@ new class extends Component {
         $this->user_searchable_ids = [];
         $this->dispatch('user-group-refresh');
         // calling toast
-        $result->dispatch($this);
+        $result->dispatch();
 
         $this->search();
     }

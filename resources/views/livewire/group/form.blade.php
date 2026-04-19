@@ -15,10 +15,9 @@ use App\Services\GroupService;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithFileUploads, Toast, HasForm;
+    use WithFileUploads, HasForm;
 
     public ?Group $group;
     public GroupForm $form_data;
@@ -42,7 +41,7 @@ new class extends Component {
             ? $this->form_data->store()
             : $this->form_data->update($this->group);
 
-        $result->dispatch($this);
+        $result->dispatch();
         $this->redirect(route('group.view', $result->data->id), navigate: true);
     }
 

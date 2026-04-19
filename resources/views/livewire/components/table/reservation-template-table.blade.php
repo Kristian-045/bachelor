@@ -10,10 +10,9 @@ use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination, Toast, HasBulkActions;
+    use WithPagination, HasBulkActions;
 
     public array $filter = [];
     public array $headers = [];
@@ -83,7 +82,7 @@ new class extends Component {
             : $service->destroy($template);
 
         $this->dispatch('calendar-refresh');
-        $result->dispatch($this);
+        $result->dispatch();
     }
 
     protected function bulkActionService(): object

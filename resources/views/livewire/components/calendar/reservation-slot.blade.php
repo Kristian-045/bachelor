@@ -14,10 +14,9 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Reactive;
 use Livewire\Attributes\Url;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     public int $hourSlotHeight;
 
@@ -44,7 +43,7 @@ new class extends Component {
     {
         $service = app(ReservationService::class);
         $result = $service->destroy($this->reservation);
-        $result->dispatch($this);
+        $result->dispatch();
         $this->dispatch('calendar-refresh');
         $this->skipRender();
     }

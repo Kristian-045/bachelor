@@ -4,10 +4,9 @@ use App\Models\User;
 use App\Services\UserService;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     public User $user;
 
@@ -17,7 +16,7 @@ new class extends Component {
         $isSelf = $this->user->id === auth()->id();
 
         $result = app(UserService::class)->destroy($this->user);
-        $result->dispatch($this);
+        $result->dispatch();
 
         if ($result->isSuccess()) {
             if ($isSelf) {

@@ -6,10 +6,9 @@ use App\Models\User;
 use App\Services\CapacityReservationService;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     // Selected user
     public ?int $user_searchable_id = null;
@@ -43,7 +42,7 @@ new class extends Component {
     {
         if (!$this->user_searchable_id) {
             $result = ActionResult::warning(__('toast.attendee_no_user_selected'));
-            $result->dispatch($this);
+            $result->dispatch();
             return;
         }
 
@@ -51,7 +50,7 @@ new class extends Component {
 
         if (!$user) {
             $result = ActionResult::error(__('toast.attendee_user_not_found'));
-            $result->dispatch($this);
+            $result->dispatch();
             return;
         }
 
@@ -62,7 +61,7 @@ new class extends Component {
 
         $this->dispatch('attendees-refresh');
 
-        $result->dispatch($this);
+        $result->dispatch();
 
         $this->search();
     }

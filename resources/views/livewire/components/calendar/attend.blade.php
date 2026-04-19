@@ -8,10 +8,9 @@ use App\Models\ReservationAttendee;
 use App\Models\User;
 use App\Services\CapacityReservationService;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     public CapacityReservation $capacityReservation;
     public Reservation $reservation;
@@ -42,7 +41,7 @@ new class extends Component {
         if ($result->status === 'success') {
             $this->setData();
         }
-        $result->dispatch($this);
+        $result->dispatch();
         $this->dispatch("reservation-slot-refresh-{$this->reservation->id}");
     }
 
@@ -50,14 +49,14 @@ new class extends Component {
     {
         if (!$this->isAttending) {
             $result = ActionResult::warning(__('toast.not_attending_self'));
-            $result->dispatch($this);
+            $result->dispatch();
             return;
         }
         $result = $service->cancelAttendance($this->attendeePivot);
         if ($result->status === 'success') {
             $this->setData();
         }
-        $result->dispatch($this);
+        $result->dispatch();
         $this->dispatch("reservation-slot-refresh-{$this->reservation->id}");
 
         //refresh whole calendar so it can be removed if needed

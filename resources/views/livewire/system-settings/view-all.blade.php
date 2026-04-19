@@ -5,10 +5,9 @@ use App\Services\SettingService;
 use Illuminate\Support\Collection;
 use JetBrains\PhpStorm\NoReturn;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends component {
-    use Toast;
+
 
     public array $settings;
 
@@ -27,7 +26,7 @@ new class extends component {
     public function update(string $key): void
     {
         $result = app(SettingService::class)->update($key, $this->settings[$key]['value']);
-        $result->dispatch($this);
+        $result->dispatch();
     }
 }
 ?>

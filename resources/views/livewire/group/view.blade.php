@@ -7,12 +7,11 @@ use App\Models\ReservationTemplate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Computed;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
-    use Toast;
+
 
     public Group $group;
 

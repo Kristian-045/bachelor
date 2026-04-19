@@ -4,10 +4,9 @@ use App\Models\Guest;
 use App\Services\GuestService;
 use App\Services\UserService;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     public Guest $guest;
 
@@ -19,7 +18,7 @@ new class extends Component {
     {
         $service = app(GuestService::class);
         $result = $service->destroy($this->guest);
-        $result->dispatch($this);
+        $result->dispatch();
         $this->redirect(route('guest.view', $this->guest), navigate: true);
     }
 }

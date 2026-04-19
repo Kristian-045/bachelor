@@ -16,10 +16,9 @@ use App\Services\SportFieldService;
 use App\Services\TimeService;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast, WithFileUploads, HasForm;
+    use WithFileUploads, HasForm;
 
     public SportField $sport_field;
 
@@ -111,7 +110,7 @@ new class extends Component {
             return;
         }
 
-        $result->dispatch($this);
+        $result->dispatch();
 
         if ($result->isSuccess()) {
             $this->redirect(route('sport-field.view', $result->data->id), navigate: true);
@@ -123,7 +122,7 @@ new class extends Component {
         $result = $this->form_data->update($this->sport_field, force: true);
         $this->confirm_update_modal = false;
 
-        $result->dispatch($this);
+        $result->dispatch();
 
         if ($result->isSuccess()) {
             $this->redirect(route('sport-field.view', $result->data->id), navigate: true);

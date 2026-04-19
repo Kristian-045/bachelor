@@ -2,12 +2,11 @@
 
 use App\Models\Reservation;
 use App\Services\ReservationService;
-use Mary\Traits\Toast;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new class extends Component {
-    use Toast;
+
 
     public Reservation $reservation;
 
@@ -21,7 +20,7 @@ new class extends Component {
     {
         $service = app(ReservationService::class);
         $result = $service->destroy($this->reservation, $this->token);
-        $result->dispatch($this);
+        $result->dispatch();
         $this->redirect(route($this->redirect_url ?? 'home'));
     }
 }

@@ -7,10 +7,9 @@ use App\Livewire\Traits\HasBulkActions;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination, Toast, HasBulkActions;
+    use WithPagination, HasBulkActions;
 
     public array $filter = [];
     public array $headers = [];
@@ -64,7 +63,7 @@ new class extends Component {
     {
         $service = app(UserService::class);
         $result = $service->destroy($user);
-        $result->dispatch($this);
+        $result->dispatch();
     }
 
     public function restore(int $id): void
@@ -72,7 +71,7 @@ new class extends Component {
         $user = User::withTrashed()->findOrFail($id);
         $service = app(UserService::class);
         $result = $service->restore($user);
-        $result->dispatch($this);
+        $result->dispatch();
     }
 
     protected function bulkActionService(): object

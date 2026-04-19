@@ -12,7 +12,6 @@ use App\Services\GuestService;
 use App\Services\ReservationService;
 use Carbon\Carbon;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
     public array $form_data = [

@@ -8,11 +8,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
-use Mary\Traits\Toast;
 
 new class extends Component {
 
-    use WithPagination, Toast;
+    use WithPagination;
 
     public array $filter = [];
     public array $headers = [];
@@ -53,7 +52,7 @@ new class extends Component {
         $service = app(CapacityReservationService::class);
         $result = $service->cancelAttendance($attendee);
 
-        $result->dispatch($this);
+        $result->dispatch();
     }
 };
 ?>

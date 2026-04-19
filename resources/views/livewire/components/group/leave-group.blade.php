@@ -6,10 +6,9 @@ use App\Services\GroupUserService;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     public Group $group;
 
@@ -30,7 +29,7 @@ new class extends Component {
     public function leave(GroupUserService $service): void
     {
         $result = $service->destroyUserGroup($this->groupUser);
-        $result->dispatch($this);
+        $result->dispatch();
         $this->redirect(route('group.view', $this->group), navigate: true);
     }
 }

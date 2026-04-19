@@ -10,10 +10,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use WithPagination, WithSorting, Toast;
+    use WithPagination, WithSorting;
 
     public Group $group;
     public array $headers;
@@ -63,7 +62,7 @@ new class extends Component {
         $groupUser = GroupUser::findOrFail($groupUserId);
         $result = $service->destroyUserGroup($groupUser);
         $this->dispatch('user-group-refresh');
-        $result->dispatch($this);
+        $result->dispatch();
     }
 };
 ?>

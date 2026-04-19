@@ -6,10 +6,9 @@ use App\Models\Guest;
 use App\Services\GuestService;
 use Illuminate\Validation\Rule;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use HasForm, Toast;
+    use HasForm;
 
     public Guest $guest;
     public array $form_data = [];
@@ -75,7 +74,7 @@ new class extends Component {
         $service = app(GuestService::class);
         $result = $service->update($this->guest, $validated_data);
 
-        $result->dispatch($this);
+        $result->dispatch();
         $this->redirect(route('guest.view', $this->guest->id), navigate: true);
     }
 

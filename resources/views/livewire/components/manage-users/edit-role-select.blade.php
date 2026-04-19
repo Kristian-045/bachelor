@@ -6,10 +6,9 @@ use App\Models\Role;
 use App\Services\GroupUserService;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast;
+
 
     public GroupUser $groupUser;
     public Collection $roles;
@@ -25,7 +24,7 @@ new class extends Component {
     {
         $service = app(GroupUserService::class);
         $result = $service->updateRole($this->groupUser, $role_id);
-        $result->dispatch($this);
+        $result->dispatch();
     }
 };
 ?>

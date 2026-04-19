@@ -2,6 +2,8 @@
 
 namespace App\Data;
 
+use Flux\Flux;
+
 class ActionResult
 {
     public const SUCCESS = 'success';
@@ -77,14 +79,18 @@ class ActionResult
 
     /* ---------- Presentation ---------- */
 
-    public function dispatch(object $component): void
+    public function dispatch(): void
     {
-        $status = $this->status;
-        if (method_exists($component, $status)) {
-            $component->$status($this->message);
-        } elseif (method_exists($component, 'toast')) {
-            $component->toast(...$this->toToast());
-        }
+        $variant = match ($this->status) {
+            self::WARNING => 'warning',
+            self::ERROR => 'danger',
+            default => 'success',
+        };
+
+        Flux::toast(
+            text: $this->message ?? '',
+            variant: $variant
+        );
     }
 
     public function toToast(): array

@@ -7,11 +7,10 @@ use App\Models\Role;
 use App\Services\RoleService;
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 use function Livewire\Volt\{layout, state};
 
 new class extends Component {
-    use Toast;
+
 
     public Group $group;
     public ?Role $role;
@@ -42,7 +41,7 @@ new class extends Component {
             ? $this->form_data->store()
             : $this->form_data->update($this->role);
 
-        $result->dispatch($this);
+        $result->dispatch();
 
         if ($result->isSuccess()) {
             $this->redirect(route('group.view', $result->data['group_id']), navigate: true);
@@ -56,7 +55,7 @@ new class extends Component {
 
             $result = app(RoleService::class)->destroy($this->role);
 
-            $result->dispatch($this);
+            $result->dispatch();
             if ($result->isSuccess()) {
                 $this->redirect(route('group.view', $this->group), navigate: true);
             }

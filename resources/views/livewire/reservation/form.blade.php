@@ -10,10 +10,9 @@ use App\Livewire\Traits\HasReservationForm;
 use App\Models\Guest;
 use App\Models\Reservation;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use Toast, HasForm, HasReservationForm;
+    use HasForm, HasReservationForm;
 
     public bool $is_creating = true;
     public bool $is_modal = false;
@@ -87,7 +86,7 @@ new class extends Component {
             $result = $this->reservation_data->update($this->reservation);
         }
 
-        $result->dispatch($this);
+        $result->dispatch();
         $this->dispatch('close-create-reservation');
 
         if ($result->isSuccess()) {

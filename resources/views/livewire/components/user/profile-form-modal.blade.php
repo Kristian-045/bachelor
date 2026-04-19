@@ -7,10 +7,9 @@ use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Validation\Rule;
 use Livewire\Volt\Component;
-use Mary\Traits\Toast;
 
 new class extends Component {
-    use HasForm, Toast;
+    use HasForm;
 
     public User $user;
     public UserForm $form_data;
@@ -40,7 +39,7 @@ new class extends Component {
     public function save(): void
     {
         $result = $this->form_data->update($this->user);
-        $result->dispatch($this);
+        $result->dispatch();
 
         if ($result->isSuccess()) {
             $this->redirect(route('user.view', $this->user->id), navigate: true);
