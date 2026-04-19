@@ -114,9 +114,9 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <flux:checkbox wire:model="gdpr_agreement" class="cursor-pointer mt-0.5" />
             <flux:label class="cursor-pointer !block leading-relaxed">
                 {{ __('legal.i_agree_to_the') }}
-                <a href="{{ route('privacy-policy') }}" target="_blank" class="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors duration-200">{{ __('legal.privacy_policy_agreement') }}</a>
+                <a href="{{ route('privacy-policy') }}" target="_blank" class="text-zinc-900 dark:text-white underline underline-offset-4 decoration-zinc-900/30 dark:decoration-white/30 hover:decoration-zinc-900 dark:hover:decoration-white transition-colors duration-200">{{ __('legal.privacy_policy_agreement') }}</a>
                 {{ __('legal.and') }}
-                <a href="{{ route('terms') }}" target="_blank" class="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors duration-200">{{ __('legal.terms_and_conditions_agreement') }}</a>.
+                <a href="{{ route('terms') }}" target="_blank" class="text-zinc-900 dark:text-white underline underline-offset-4 decoration-zinc-900/30 dark:decoration-white/30 hover:decoration-zinc-900 dark:hover:decoration-white transition-colors duration-200">{{ __('legal.terms_and_conditions_agreement') }}</a>.
             </flux:label>
             <flux:error name="gdpr_agreement" />
         </flux:field>
