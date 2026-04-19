@@ -416,5 +416,11 @@
     "Don't have an account?": "Nemáte účet?",
     "login using a recovery code": "přihlásit se pomocí kódu pro obnovu",
     "login using an authentication code": "přihlásit se pomocí ověřovacího kódu",
-    "or you can": "nebo můžete"
+    "or you can": "nebo můžete",
+    "Verified": "Ověřeno",
+    "Yes": "Ano",
+    "No": "Ne",
+    "All": "Vše",
+    "Ověřeno": "Ověřeno",
+    "Váš e-mail byl úspěšně ověřen!": "Váš e-mail byl úspěšně ověřen!"
 }

@@ -32,6 +32,14 @@ class UserQuery extends BaseQuery
                 if (blank($value)) return;
                 $query->whereDate('created_at', '<=', $value);
             }),
+            AllowedFilter::callback('verified', function ($query, $value) {
+                if (blank($value)) return;
+                if ($value === 'yes') {
+                    $query->whereNotNull('email_verified_at');
+                } elseif ($value === 'no') {
+                    $query->whereNull('email_verified_at');
+                }
+            }),
         ];
     }
 

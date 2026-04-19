@@ -2,11 +2,18 @@
 
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
+use App\Services\SettingService;
 
 new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
 
+    public function with(): array
+    {
+        return [
+            'emailVerificationEnabled' => app(SettingService::class)->get('email_verification_enabled', true)
+        ];
+    }
 }
  ?>
 
@@ -45,6 +52,18 @@ class extends Component {
                             filter-key-to="created_at_to"
                             :label="__('Joined at')"
                         />
+
+                        @if($emailVerificationEnabled)
+                            <livewire:components.filters.select-filter
+                                target="update-filter-user-table"
+                                filter-key="verified"
+                                :label="__('Verified')"
+                                :options="[
+                                    ['id' => 'yes', 'name' => __('Yes')],
+                                    ['id' => 'no', 'name' => __('No')]
+                                ]"
+                            />
+                        @endif
 
                         <div class="md:col-span-2 lg:col-span-1">
                             <livewire:components.filters.boolean-filter

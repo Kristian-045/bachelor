@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Queries\UserQuery;
 use App\Services\UserService;
+use App\Services\SettingService;
 use App\Livewire\Traits\HasBulkActions;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
@@ -16,12 +17,14 @@ new class extends Component {
     public array $sortBy = ['column' => 'name', 'direction' => 'asc'];
     public bool $useUrlParams = false;
     public int $perPage = 7;
+    public bool $emailVerificationEnabled = true;
 
     public function mount(array $filter = [], bool $useUrlParams = false, int $perPage = 7): void
     {
         $this->filter = $filter;
         $this->useUrlParams = $useUrlParams;
         $this->perPage = $perPage;
+        $this->emailVerificationEnabled = app(SettingService::class)->get('email_verification_enabled', true);
 
         if ($this->useUrlParams) {
             $this->filter['filter'] = request()->query();
@@ -36,6 +39,12 @@ new class extends Component {
             ['key' => 'name', 'label' => __('Name')],
             ['key' => 'email', 'label' => __('Email Address')],
             ['key' => 'phone', 'label' => __('Phone number'), 'sortable' => false],
+            [
+                'key' => 'verified',
+                'label' => __('Verified'),
+                'sortable' => false,
+                'hidden' => !$this->emailVerificationEnabled
+            ],
             [
                 'key' => 'status',
                 'label' => __('Status'),
@@ -143,6 +152,14 @@ new class extends Component {
 
             @scope('cell_created_at', $user)
             {{ $user->created_at->format('d.m.Y') }}
+            @endscope
+
+            @scope('cell_verified', $user)
+            @if($user->hasVerifiedEmail())
+                <flux:icon name="check-circle" class="text-green-500" variant="mini"/>
+            @else
+                <flux:icon name="x-circle" class="text-red-500" variant="mini"/>
+            @endif
             @endscope
 
             @scope('cell_status', $user)
