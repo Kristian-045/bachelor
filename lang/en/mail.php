@@ -27,4 +27,43 @@ return [
     'view_reservation' => 'View Reservation',
     'link_expires_30_days' => 'This link will expire in 30 days.',
     'thanks' => 'Thanks',
+
+    // Group titles
+    'group_reservation_created' => 'New Group Reservation',
+    'group_reservation_updated' => 'Updated Group Reservation',
+    'group_reservation_deleted' => 'Cancelled Group Reservation',
+
+    // Group messages
+    'group_reservation_created_message' => 'A new reservation has been created for your group :group.',
+    'group_reservation_updated_message' => 'Your group :group reservation has been updated.',
+    'group_reservation_deleted_message' => 'Your group :group reservation has been cancelled.',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Group Member Notifications
+    |--------------------------------------------------------------------------
+    */
+
+    // Email subjects
+    'group_member_added_subject' => 'You have been added to a group',
+    'group_member_updated_subject' => 'Your role in the group has been changed',
+    'group_member_deleted_subject' => 'You have been removed from a group',
+
+    // Titles
+    'group_member_added' => 'Added to Group',
+    'group_member_updated' => 'Group Role Updated',
+    'group_member_deleted' => 'Removed from Group',
+
+    // Messages
+    'group_member_added_message' => 'You have been added as a member to the following group.',
+    'group_member_updated_message' => 'Your group membership has been updated.',
+    'group_member_deleted_message' => 'You are no longer a member of the following group.',
+
+    // Details panel
+    'group_details' => 'Group Details',
+    'group' => 'Group',
+    'role' => 'Role',
+    'changed_at' => 'Changed At',
+    'view_group' => 'View Group',
+    'no_role' => 'No role',
 ];

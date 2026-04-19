@@ -395,5 +395,21 @@
     "items failed": "položek selhalo",
     "Failed to process item": "Nepodařilo se zpracovat položku",
     "Item not found": "Položka nebyla nalezena",
-    "None of the selected items could be processed.": "Žádnou z vybraných položek se nepodařilo zpracovat."
+    "None of the selected items could be processed.": "Žádnou z vybraných položek se nepodařilo zpracovat.",
+    "Verify Email Address": "Ověření e-mailové adresy",
+    "Please click the button below to verify your email address.": "Kliknutím na tlačítko níže ověříte svou e-mailovou adresu.",
+    "If you did not create an account, no further action is required.": "Pokud jste si účet nevytvořili, není vyžadována žádná další akce.",
+    "Hello!": "Dobrý den!",
+    "Regards": "S pozdravem",
+    "Regards,": "S pozdravem,",
+    "All rights reserved.": "Všechna práva vyhrazena.",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Pokud máte potíže s kliknutím na tlačítko \":actionText\", zkopírujte a vložte níže uvedenou URL adresu do svého prohlížeče:",
+    "A reset link will be sent if the account exists.": "Pokud účet existuje, bude zaslán odkaz na obnovení hesla.",
+    "Enter the authentication code provided by your authenticator application.": "Zadejte ověřovací kód z vaší autentizační aplikace.",
+    "Please confirm access to your account by entering one of your emergency recovery codes.": "Potvrďte prosím přístup k účtu zadáním jednoho z vašich nouzových kódů pro obnovení.",
+    "This is a secure area of the application. Please confirm your password before continuing.": "Toto je zabezpečená oblast aplikace. Před pokračováním prosím potvrďte své heslo.",
+    "Don't have an account?": "Nemáte účet?",
+    "login using a recovery code": "přihlásit se pomocí kódu pro obnovu",
+    "login using an authentication code": "přihlásit se pomocí ověřovacího kódu",
+    "or you can": "nebo můžete"
 }
