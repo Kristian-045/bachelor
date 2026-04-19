@@ -66,4 +66,11 @@ return [
     'changed_at' => 'Změněno',
     'view_group' => 'Zobrazit skupinu',
     'no_role' => 'Bez role',
+
+    // Guest verification
+    'verify_guest_reservation_subject' => 'Potvrďte prosím svou rezervaci',
+    'verify_guest_reservation_title' => 'Ověření rezervace',
+    'verify_guest_reservation_message' => 'Děkujeme za vaši rezervaci. Aby byla platná, musíte ji potvrdit kliknutím na tlačítko níže.',
+    'verify_guest_reservation_expiry_notice' => 'Tento odkaz vyprší za :count minut. Pokud rezervaci nepotvrdíte, bude automaticky zrušena a slot bude uvolněn pro ostatní.',
+    'accept_reservation' => 'Potvrdit rezervaci',
 ];

@@ -9,4 +9,5 @@ return [
     'reservation_gen_days' => 'Generovat rezervace do budoucna (dny)',
     'reservation_user_days' => 'Uživatelé mohou vytvářet rezervace do budoucna (dny)',
     'email_verification_enabled' => 'Vyžadovat ověření e-mailu',
+    'guest_email_verification_enabled' => 'Vyžadovat ověření e-mailu pro hosty',
 ];

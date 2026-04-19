@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 Schedule::job(GenerateTemplateReservationsJob::class)
     ->dailyAt('00:00');
+
+Schedule::command('app:cleanup-unverified-reservations')
+    ->everyMinute();

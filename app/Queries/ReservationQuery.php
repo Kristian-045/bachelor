@@ -91,6 +91,14 @@ class ReservationQuery extends BaseQuery
             }),
             AllowedFilter::operator('end_time', FilterOperator::DYNAMIC),
             AllowedFilter::operator('start_time', FilterOperator::DYNAMIC),
+            AllowedFilter::callback('verified', function (Builder $query, $value) {
+                if (blank($value)) return;
+                if ($value === 'yes') {
+                    $query->whereNotNull('verified_at');
+                } elseif ($value === 'no') {
+                    $query->whereNull('verified_at');
+                }
+            }),
         ];
     }
 

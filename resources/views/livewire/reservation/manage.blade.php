@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Reservation;
+use App\Services\SettingService;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 
@@ -8,6 +9,12 @@ new
 #[Layout('components.layouts.sidebar')]
 class extends Component {
 
+    public function with(): array
+    {
+        return [
+            'guestVerificationEnabled' => app(SettingService::class)->get('guest_email_verification_enabled', true)
+        ];
+    }
 }
 ?>
 
@@ -53,6 +60,18 @@ class extends Component {
                             filter-key="type"
                             :label="__('Reservation type')"
                         />
+
+                        @if($guestVerificationEnabled)
+                            <livewire:components.filters.select-filter
+                                target="update-filter-reservation-table"
+                                filter-key="verified"
+                                :label="__('Verified')"
+                                :options="[
+                                    ['id' => 'yes', 'name' => __('Yes')],
+                                    ['id' => 'no', 'name' => __('No')]
+                                ]"
+                            />
+                        @endif
 
                         <flux:button
                             variant="ghost"

@@ -32,6 +32,12 @@ class SettingSeeder extends Seeder
                 'value_type' => SettingType::BOOL,
                 'description' => 'Zda je vyžadováno ověření e-mailu pro přístup k funkcím aplikace',
             ],
+            [
+                'key' => 'guest_email_verification_enabled',
+                'value' => '1',
+                'value_type' => SettingType::BOOL,
+                'description' => 'Zda musí hosté potvrdit rezervaci e-mailem do 10 minut',
+            ],
         ];
 
         foreach ($settings as $setting) {

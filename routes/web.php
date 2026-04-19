@@ -54,6 +54,9 @@ Route::prefix('sport-field')->name('sport-field.')->group(function () {
 });
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
+    Route::get('/verify-guest/{reservation}', \App\Http\Controllers\Reservation\VerifyGuestReservationController::class)
+        ->name('verify-guest');
+
     Volt::route('manage', 'reservation.manage')->name('manage')
         ->can('manageAny', Reservation::class)
         ->middleware('auth');

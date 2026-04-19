@@ -14,6 +14,7 @@ use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\SportField;
+use App\Services\SettingService;
 use Auth;
 use Carbon\Carbon;
 use DB;
@@ -34,7 +35,7 @@ class ReservationService extends BaseService
         $request = new ReservationRequest();
         $data = self::validateWithRequest($data, $request);
 
-        [$data, $plain_token] = $this->prepareDataForSave($data);
+        [$data, $plain_token] = $this->prepareDataForSave($data, false);
 
         // validate type data
         $type_request = $data['type']->requestInstance();
@@ -104,7 +105,7 @@ class ReservationService extends BaseService
         $request->setUpdatingId($reservation->id);
         self::validateWithRequest($data, $request);
 
-        [$data, $plain_token] = $this->prepareDataForSave($data);
+        [$data, $plain_token] = $this->prepareDataForSave($data, true);
 
         // validate type data
         $type_request = $data['type']->requestInstance();
@@ -188,7 +189,7 @@ class ReservationService extends BaseService
         return array_map(fn($option) => $option->toSelectArray(), array_merge($options, $groupOptions->all()));
     }
 
-    private function prepareDataForSave(array $data): array
+    private function prepareDataForSave(array $data, bool $isUpdating = false): array
     {
         $data['status'] ??= ReservationStatus::Confirmed;
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
@@ -203,10 +204,20 @@ class ReservationService extends BaseService
         $data['type'] = ReservationType::from($data['type']);
         unset($data['date'], $data['token']);
 
-        if ($data['reserver_type'] === Guest::class) {
-            $plain_token = Str::random(64);
-            $data['token'] = Hash::make($plain_token);
+        if (!$isUpdating) {
+            if ($data['reserver_type'] === Guest::class) {
+                $plain_token = Str::random(64);
+                $data['token'] = Hash::make($plain_token);
+
+                $requireVerification = app(SettingService::class)->get('guest_email_verification_enabled', true);
+                if (!$requireVerification) {
+                    $data['verified_at'] = now();
+                }
+            } else {
+                $data['verified_at'] = now();
+            }
         }
+
         return [$data, $plain_token ?? null];
     }
 

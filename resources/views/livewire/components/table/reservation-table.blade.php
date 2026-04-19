@@ -5,6 +5,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use App\Queries\ReservationQuery;
 use App\Services\ReservationService;
+use App\Services\SettingService;
 use App\Livewire\Traits\HasBulkActions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,12 +21,14 @@ new class extends Component {
     public array $sortBy = ['column' => 'start_time', 'direction' => 'desc'];
     public bool $useUrlParams = false;
     public int $perPage = 7;
+    public bool $guestVerificationEnabled = true;
 
     public function mount(array $filter = [], bool $useUrlParams = false, int $perPage = 7): void
     {
         $this->filter = $filter;
         $this->useUrlParams = $useUrlParams;
         $this->perPage = $perPage;
+        $this->guestVerificationEnabled = app(SettingService::class)->get('guest_email_verification_enabled', true);
 
         if ($this->useUrlParams) {
             $this->filter['filter'] = request()->query();
@@ -41,6 +44,12 @@ new class extends Component {
             ['key' => 'sport_field_name', 'label' => __('Sport field'), 'disableLink' => true],
             ['key' => 'reserver_name', 'label' => __('Reserver'), 'disableLink' => true],
             ['key' => 'type', 'label' => __('Type'), 'class' => 'hidden xl:table-cell'],
+            [
+                'key' => 'verified',
+                'label' => __('Verified'),
+                'sortable' => false,
+                'hidden' => !$this->guestVerificationEnabled
+            ],
             ['key' => 'date', 'label' => __('Date'), 'sortBy' => 'start_time'],
             ['key' => 'time', 'label' => __('Time'), 'sortable' => false],
             ['key' => 'total_cost', 'label' => __('Cost'), 'class' => 'hidden xl:table-cell'],
@@ -148,6 +157,14 @@ new class extends Component {
 
             @scope('cell_type', $reservation)
             {{ __("reservation_{$reservation->type->name}") }}
+            @endscope
+
+            @scope('cell_verified', $reservation)
+            @if($reservation->verified_at)
+                <flux:icon name="check-circle" class="text-green-500" variant="mini"/>
+            @else
+                <flux:icon name="x-circle" class="text-red-500" variant="mini"/>
+            @endif
             @endscope
 
             @scope('cell_time', $reservation)

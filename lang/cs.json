@@ -422,5 +422,8 @@
     "No": "Ne",
     "All": "Vše",
     "Ověřeno": "Ověřeno",
-    "Váš e-mail byl úspěšně ověřen!": "Váš e-mail byl úspěšně ověřen!"
+    "Váš e-mail byl úspěšně ověřen!": "Váš e-mail byl úspěšně ověřen!",
+    "Reservation successfully verified!": "Rezervace byla úspěšně ověřena!",
+    "Reservation already verified.": "Rezervace již byla ověřena.",
+    "Verification link expired or invalid.": "Odkaz pro ověření vypršel nebo je neplatný."
 }

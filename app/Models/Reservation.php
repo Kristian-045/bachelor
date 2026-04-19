@@ -20,6 +20,7 @@ class Reservation extends BaseReservation
         return array_merge(parent::casts(), [
             'start_time' => 'datetime',
             'end_time' => 'datetime',
+            'verified_at' => 'datetime',
             'status' => ReservationStatus::class,
             'token' => 'hashed',
             'total_cost' => 'decimal:2',

@@ -66,4 +66,11 @@ return [
     'changed_at' => 'Changed At',
     'view_group' => 'View Group',
     'no_role' => 'No role',
+
+    // Guest verification
+    'verify_guest_reservation_subject' => 'Please confirm your reservation',
+    'verify_guest_reservation_title' => 'Reservation Verification',
+    'verify_guest_reservation_message' => 'Thank you for your reservation. To make it valid, you must confirm it by clicking the button below.',
+    'verify_guest_reservation_expiry_notice' => 'This link will expire in :count minutes. If you do not confirm the reservation, it will be automatically cancelled and the slot will be released for others.',
+    'accept_reservation' => 'Confirm Reservation',
 ];
