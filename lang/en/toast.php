@@ -44,6 +44,7 @@ return [
     'reservation_successfully_verified' => 'Reservation successfully verified!',
     'reservation_already_verified' => 'Reservation already verified.',
     'failed_to_verify_reservation' => 'Failed to verify reservation',
+    'email_verified' => 'Your email has been successfully verified!',
 
     // ReservationTemplateService
     'reservation_template_created_successfully' => 'Recurring reservation created successfully.',

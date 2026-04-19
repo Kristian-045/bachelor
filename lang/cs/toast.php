@@ -44,6 +44,7 @@ return [
     'reservation_successfully_verified' => 'Rezervace byla úspěšně ověřena!',
     'reservation_already_verified' => 'Rezervace již byla ověřena.',
     'failed_to_verify_reservation' => 'Nepodařilo se ověřit rezervaci',
+    'email_verified' => 'Váš e-mail byl úspěšně ověřen!',
 
     // ReservationTemplateService
     'reservation_template_created_successfully' => 'Opakovaná rezervace byla úspěšně vytvořena.',

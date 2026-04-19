@@ -46,7 +46,8 @@ describe('Email Verification', function () {
         Event::assertDispatched(Verified::class);
 
         expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
-        $response->assertRedirect(route(config('project.home_route'), absolute: false) . '?verified=1');
+        $response->assertRedirect(route(config('project.home_route'), absolute: false));
+        $response->assertSessionHas('toast-success', __('toast.email_verified'));
     });
 
     it('does not verify email with invalid hash', function () {
@@ -77,7 +78,8 @@ describe('Email Verification', function () {
         );
 
         $this->actingAs($user)->get($verificationUrl)
-            ->assertRedirect(route(config('project.home_route'), absolute: false) . '?verified=1');
+            ->assertRedirect(route(config('project.home_route'), absolute: false))
+            ->assertSessionHas('toast-success', __('toast.email_verified'));
 
         expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
         Event::assertNotDispatched(Verified::class);

@@ -413,18 +413,7 @@
     "Enter the authentication code provided by your authenticator application.": "Zadejte ověřovací kód z vaší autentizační aplikace.",
     "Please confirm access to your account by entering one of your emergency recovery codes.": "Potvrďte prosím přístup k účtu zadáním jednoho z vašich nouzových kódů pro obnovení.",
     "This is a secure area of the application. Please confirm your password before continuing.": "Toto je zabezpečená oblast aplikace. Před pokračováním prosím potvrďte své heslo.",
-    "Don't have an account?": "Nemáte účet?",
-    "login using a recovery code": "přihlásit se pomocí kódu pro obnovu",
-    "login using an authentication code": "přihlásit se pomocí ověřovacího kódu",
-    "or you can": "nebo můžete",
-    "Verified": "Ověřeno",
     "Yes": "Ano",
     "No": "Ne",
-    "All": "Vše",
-    "Ověřeno": "Ověřeno",
-    "Váš e-mail byl úspěšně ověřen!": "Váš e-mail byl úspěšně ověřen!",
-    "Reservation successfully verified!": "Rezervace byla úspěšně ověřena!",
-    "Reservation already verified.": "Rezervace již byla ověřena.",
-    "Verification link expired or invalid.": "Odkaz pro ověření vypršel nebo je neplatný.",
-    "failed_to_verify_reservation": "Nepodařilo se ověřit rezervaci."
+    "All": "Vše"
 }
