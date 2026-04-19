@@ -27,10 +27,10 @@ class SettingSeeder extends Seeder
                 'description' => 'Kolik dní do budoucna mohou uživatelé vytvářet rezervace',
             ],
             [
-                'key' => 'require_email_verification',
+                'key' => 'email_verification_enabled',
                 'value' => '1',
                 'value_type' => SettingType::BOOL,
-                'description' => 'Vyžadovat ověření e-mailu pro provádění akcí',
+                'description' => 'Zda je vyžadováno ověření e-mailu pro přístup k funkcím aplikace',
             ],
         ];
 

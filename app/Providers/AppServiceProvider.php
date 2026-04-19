@@ -59,7 +59,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function (User $user, string $ability, $arguments) {
             // Check if email verification is required and user is unverified
             if (!$user->hasVerifiedEmail()) {
-                $requireVerification = app(SettingService::class)->get('require_email_verification', true);
+                $requireVerification = app(SettingService::class)->get('email_verification_enabled', true);
 
                 if ($requireVerification === true) {
                     // Allow view-related actions to fall back to policies (read-only access)

@@ -8,5 +8,5 @@
 return [
     'reservation_gen_days' => 'Generate reservations into the future (days)',
     'reservation_user_days' => 'Users can create reservations into the future (days)',
-
+    'email_verification_enabled' => 'Require email verification',
 ];
