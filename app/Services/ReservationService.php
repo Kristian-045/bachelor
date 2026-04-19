@@ -95,6 +95,30 @@ class ReservationService extends BaseService
         });
     }
 
+    public function verifyGuest(Reservation $reservation): ActionResult
+    {
+        if ($reservation->verified_at !== null) {
+            return ActionResult::warning(__('Reservation already verified.'));
+        }
+
+        return self::tryAction(
+            function () use ($reservation) {
+                $plain_token = Str::random(64);
+                $reservation->update([
+                    'verified_at' => now(),
+                    'token' => Hash::make($plain_token),
+                ]);
+
+                // Dispatch standard events (which sends the manage link)
+                event(new ReservationCreated($reservation, $plain_token));
+
+                return $plain_token;
+            },
+            __('Reservation successfully verified!'),
+            __('failed_to_verify_reservation')
+        );
+    }
+
     public function update(Reservation $reservation, $data, ?string $auth_token = null): ActionResult
     {
         if (Gate::denies('update', [Reservation::class, $data, $reservation, $auth_token])) {

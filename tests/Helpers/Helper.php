@@ -7,12 +7,17 @@ use App\Services\SettingService;
 
 function setDayLimit(int $days): void
 {
+    setSetting('reservation_user_days', $days, SettingType::INT);
+}
+
+function setSetting(string $key, mixed $value, SettingType $type = SettingType::STRING): void
+{
     Setting::updateOrCreate(
-        ['key' => 'reservation_user_days'],
+        ['key' => $key],
         [
-            'key' => 'reservation_user_days',
-            'value' => $days,
-            'value_type' => SettingType::INT,
+            'key' => $key,
+            'value' => $value,
+            'value_type' => $type,
         ]
     );
     app(SettingService::class)->forgetCache();

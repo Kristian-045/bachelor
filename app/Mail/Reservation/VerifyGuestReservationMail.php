@@ -11,7 +11,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\URL;
 
-class VerifyGuestReservationMail extends Mailable implements ShouldQueue
+class VerifyGuestReservationMail extends Mailable
 {
     use Queueable, SerializesModels;
 

@@ -2,6 +2,8 @@
 
 use App\Events\Reservation\ReservationCreated;
 use App\Data\ReservationType;
+use App\Mail\Reservation\ReservationCreatedMail;
+use App\Mail\Reservation\VerifyGuestReservationMail;
 use App\Models\Group;
 use App\Models\Reservation;
 use App\Models\SportField;
@@ -186,6 +188,16 @@ describe('ReservationService - Store', function () {
         $this->service->store(validReservationData());
 
         Event::assertDispatched(ReservationCreated::class);
+    });
+
+    it('queues ReservationCreatedMail for authenticated users', function () {
+        Mail::fake();
+        actingAs($this->user);
+
+        $this->service->store(validReservationData());
+
+        Mail::assertSent(ReservationCreatedMail::class);
+        Mail::assertNotSent(VerifyGuestReservationMail::class);
     });
 
     it('does not fire ReservationCreated when store fails', function () {

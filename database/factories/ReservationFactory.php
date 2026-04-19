@@ -55,7 +55,15 @@ class ReservationFactory extends Factory
             'start_time' => $start,
             'end_time' => $end,
             'total_cost' => random_int(6, 15),
+            'verified_at' => now(),
         ];
+    }
+
+    public function unverified(): static
+    {
+        return $this->state([
+            'verified_at' => null,
+        ]);
     }
 
     private function getStartTime($sportFieldId): Carbon

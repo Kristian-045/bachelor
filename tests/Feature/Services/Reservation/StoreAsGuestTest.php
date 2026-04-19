@@ -1,8 +1,11 @@
 <?php
 
 use App\Data\ActionResult;
+use App\Data\SettingType;
 use App\Events\Reservation\ReservationCreated;
 use App\Data\ReservationType;
+use App\Mail\Reservation\ReservationCreatedMail;
+use App\Mail\Reservation\VerifyGuestReservationMail;
 use App\Models\Guest;
 use App\Models\SportField;
 use App\Services\GuestService;
@@ -56,6 +59,26 @@ describe('ReservationService - StoreAsGuest', function () {
         Event::assertDispatched(ReservationCreated::class, function ($event) {
             return $event->plain_token !== null;
         });
+    });
+
+    it('queues VerifyGuestReservationMail when guest verification is enabled', function () {
+        Mail::fake();
+        setSetting('guest_email_verification_enabled', '1', SettingType::BOOL);
+
+        $this->service->storeAsGuest(validGuestReservationData(), validGuestData());
+
+        Mail::assertSent(VerifyGuestReservationMail::class);
+        Mail::assertNotSent(ReservationCreatedMail::class);
+    });
+
+    it('queues ReservationCreatedMail when guest verification is disabled', function () {
+        Mail::fake();
+        setSetting('guest_email_verification_enabled', '0', SettingType::BOOL);
+
+        $this->service->storeAsGuest(validGuestReservationData(), validGuestData());
+
+        Mail::assertSent(ReservationCreatedMail::class);
+        Mail::assertNotSent(VerifyGuestReservationMail::class);
     });
 
     it('stores a hashed token on the reservation', function () {
