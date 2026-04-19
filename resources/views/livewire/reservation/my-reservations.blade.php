@@ -112,7 +112,7 @@ class extends Component {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('verified') === '1') {
             Flux.toast({
-                heading: '{{ __("Váš e-mail byl úspěšně ověřen!") }}',
+                text: '{{ __("Váš e-mail byl úspěšně ověřen!") }}',
                 variant: 'success',
             });
 
