@@ -22,7 +22,7 @@
             </div>
         @endif
 
-        <fieldset wire:loading.attr="disabled" class="contents">
+        <fieldset wire:loading.attr="disabled" wire:target="save, confirmSave" class="contents">
             <div @class([
                 $section->getLayoutStyle(),
                 'grid md:grid-cols-2 items-start gap-6' => $section->getType() === FormSectionEnum::Main || $section->getLayout() === \App\Data\FormSectionLayoutEnum::Grid ,
