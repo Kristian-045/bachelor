@@ -28,7 +28,7 @@ class SportFieldFactory extends Factory
      */
     public function definition(): array
     {
-        $name = array_shift(self::$names) ?? $this->faker->word();
+        $name = array_shift(self::$names) ?? $this->faker->unique()->word();
 
         return [
             'name' => $name,
