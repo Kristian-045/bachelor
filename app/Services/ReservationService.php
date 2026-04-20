@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
-use App\Data\ReservationStatus;
 use App\Data\ReservationType;
 use App\Events\Reservation\ReservationCreated;
 use App\Events\Reservation\ReservationDeleted;
@@ -221,7 +220,6 @@ class ReservationService extends BaseService
 
     private function prepareDataForSave(array $data, bool $isUpdating = false): array
     {
-        $data['status'] ??= ReservationStatus::Confirmed;
         $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
         $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
 

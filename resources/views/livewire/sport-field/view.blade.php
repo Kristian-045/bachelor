@@ -89,6 +89,10 @@ class extends Component {
                 <x-universal.accordion.item :title="__('Information')" open>
                     <livewire:components.sport-field.sport-field-information :sport-field="$sport_field"/>
                 </x-universal.accordion.item>
+
+                <x-universal.accordion.item :title="__('Additional information')">
+                    <flux:text class="whitespace-pre-line">{{ $sport_field->description }}</flux:text>
+                </x-universal.accordion.item>
             </x-universal.accordion>
         </div>
 

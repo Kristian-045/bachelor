@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Data\ReservationStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +20,6 @@ class Reservation extends BaseReservation
             'start_time' => 'datetime',
             'end_time' => 'datetime',
             'verified_at' => 'datetime',
-            'status' => ReservationStatus::class,
             'token' => 'hashed',
             'total_cost' => 'decimal:2',
         ]);

@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
-use App\Data\ReservationStatus;
 use App\Models\Reservation;
 use App\Models\ReservationTemplate;
 use App\Models\SportField;
@@ -71,7 +70,6 @@ class ReservationGeneratorService
                         'type' => $template->type,
                         'start_time' => Carbon::parse("$date {$template->start_time->format('H:i:s')}"),
                         'end_time' => Carbon::parse("$date {$template->end_time->format('H:i:s')}"),
-                        'status' => ReservationStatus::Confirmed,
                         'total_cost' => $cost,
                         'verified_at' => $insertTimestamp,
                         'created_at' => $insertTimestamp,

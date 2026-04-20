@@ -24,7 +24,6 @@ class GroupFactory extends Factory
                 'phone' => $this->faker->phoneNumber(),
                 'email' => $this->faker->email(),
             ],
-            'rules' => $this->faker->text(),
             'created_by' => null,
             'is_public' => true,
             'created_at' => now(),

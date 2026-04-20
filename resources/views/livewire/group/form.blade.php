@@ -55,10 +55,10 @@ new class extends Component {
                 FileUpload::make('form_data.image', __('Image'))->style('truncate'),
                 SwitchInput::make('form_data.is_public', __('Public'))
             ])->layout(FormSectionLayoutEnum::Flex),
-            TextArea::make('form_data.description', __('Description'))
-                ->placeholder(__('Description')),
-            TextArea::make('form_data.rules', __('Rules'))
-                ->placeholder(__('Rules')),
+            FormSection::make([
+                TextArea::make('form_data.description', __('Description'))
+                    ->placeholder(__('Description')),
+            ])->style('md:col-span-2')->layout(FormSectionLayoutEnum::None),
             TextInput::make('form_data.contact_information.name',
                 __('Contact person') . ' - ' . __('Name'))
                 ->placeholder(__('John Doe')),

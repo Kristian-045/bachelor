@@ -14,7 +14,6 @@ class ReservationAttendee extends Pivot
     protected $fillable = [
         'capacity_reservation_id',
         'user_id',
-        'status',
     ];
 
     public function capacityReservation(): BelongsTo

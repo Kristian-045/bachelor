@@ -19,7 +19,6 @@ return new class extends Migration {
             $table->string('type')->index();
             $table->dateTime('start_time')->index();
             $table->dateTime('end_time')->index();
-            $table->string('status')->index();
             $table->decimal('total_cost', 8, 2)->default(0);
             $table->string('token', 100)->unique()->nullable();
             $table->timestamp('verified_at')->nullable();

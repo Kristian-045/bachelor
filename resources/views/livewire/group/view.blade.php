@@ -98,6 +98,10 @@ class extends Component {
                 <x-universal.accordion.item :title="__('Information')" open>
                     <livewire:components.universal.contact-information :model="$group"/>
                 </x-universal.accordion.item>
+
+                <x-universal.accordion.item :title="__('Additional information')">
+                    <flux:text class="whitespace-pre-line">{{ $group->description }}</flux:text>
+                </x-universal.accordion.item>
             </x-universal.accordion>
         </div>
     </x-slot:sidebar>

@@ -17,7 +17,6 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('image_url')->nullable();
             $table->json('contact_information')->nullable();
-            $table->text('rules')->nullable();
             $table->boolean('is_public')->default(true)->index();
             $table->foreignId('created_by')->nullable()->constrained('users', 'id')->nullOnDelete();
             $table->softDeletes()->index();

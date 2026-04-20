@@ -16,7 +16,6 @@ class GroupForm extends Form
     public ?string $name = null;
     public $image = null;
     public ?string $description = null;
-    public ?string $rules = null;
     public bool $is_public = true;
     public array $contact_information = [];
 

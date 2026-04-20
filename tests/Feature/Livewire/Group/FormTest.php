@@ -87,7 +87,6 @@ it('creates group and redirects on valid submit', function () {
         ->set('form_data.name', $group->name)
         ->set('form_data.is_public', $group->is_public)
         ->set('form_data.description', $group->description)
-        ->set('form_data.rules', $group->rules)
         ->set('form_data.contact_information', $group->contact_information)
         ->call('save');
 

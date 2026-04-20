@@ -17,7 +17,6 @@ class ReservationAttendeeQuery extends BaseQuery
         return [
             AllowedFilter::exact('user_id'),
             AllowedFilter::exact('capacity_reservation_id'),
-            AllowedFilter::exact('status'),
         ];
     }
 

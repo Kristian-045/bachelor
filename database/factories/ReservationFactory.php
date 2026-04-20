@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Data\ReservationStatus;
 use App\Data\ReservationType;
 use App\Models\Group;
 use App\Models\Reservation;
@@ -51,7 +50,6 @@ class ReservationFactory extends Factory
             'reserver_type' => User::class,
             'reserver_id' => fn() => User::factory(),
             'type' => ReservationType::Normal,
-            'status' => ReservationStatus::Confirmed,
             'start_time' => $start,
             'end_time' => $end,
             'total_cost' => random_int(6, 15),

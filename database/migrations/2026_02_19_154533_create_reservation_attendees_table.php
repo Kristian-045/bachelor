@@ -14,7 +14,6 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('capacity_reservation_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('status')->default('confirmed');
             $table->timestamps();
 
             $table->unique(['capacity_reservation_id', 'user_id']);
