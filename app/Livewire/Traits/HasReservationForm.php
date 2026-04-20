@@ -37,7 +37,7 @@ trait HasReservationForm
                 ReserverSearchInput::make('reserver', __('Reserver'))
                     ->options($this->options['reservers']),
 
-            ])->visible(fn() => auth()->check() && $this->is_creating)
+            ])->visible(fn() => auth()->check() && ($this->is_creating || (!$this->isTemplate() && $this->canManageReservers())))
                 ->style('md:col-span-2'),
 
             // Date field (only for reservations, not templates)
@@ -77,6 +77,12 @@ trait HasReservationForm
                 ])
                 ->visible(fn() => count($this->options['types']) > 1),
         ];
+    }
+
+    protected function canManageReservers(): bool
+    {
+        $action = $this->isTemplate() ? 'reservation_template' : 'reservation';
+        return auth()->user()?->canPerformOnAnyGroup('manage', $action) ?? false;
     }
 
     /**
@@ -155,7 +161,7 @@ trait HasReservationForm
             $this->reserver = '';
         } else {
             [$type, $id] = explode(':', $value);
-            
+
             // Map short names to FQCNs
             $type = match($type) {
                 'User' => \App\Models\User::class,

@@ -16,6 +16,7 @@ Route::model('group', Group::class);
 Route::model('user', User::class);
 Route::model('sport_field', SportField::class);
 Route::model('reservation', Reservation::class);
+Route::model('reservation_template', ReservationTemplate::class);
 Route::model('guest', Guest::class);
 Route::model('setting', Setting::class);
 

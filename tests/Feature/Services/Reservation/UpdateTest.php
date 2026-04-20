@@ -274,6 +274,38 @@ describe('ReservationService - Update', function () {
         ]);
     });
 
+    it('allows admin to change the reserver', function () {
+        actingAs($this->admin);
+
+        $otherUser = User::factory()->create();
+
+        $result = $this->service->update($this->reservation, validUpdateReservationData([
+            'reserver_id' => $otherUser->id,
+            'reserver_type' => User::class,
+        ]));
+
+        expect($result->isSuccess())->toBeTrue();
+        assertDatabaseHas('reservations', [
+            'id' => $this->reservation->id,
+            'reserver_id' => $otherUser->id,
+            'reserver_type' => User::class,
+        ]);
+    });
+
+    it('prevents owner from changing the reserver to someone else', function () {
+        actingAs($this->user);
+
+        $otherUser = User::factory()->create();
+
+        $result = $this->service->update($this->reservation, validUpdateReservationData([
+            'reserver_id' => $otherUser->id,
+            'reserver_type' => User::class,
+        ]));
+
+        expect($result->isError())->toBeTrue();
+        expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+    });
+
     // Events
     it('fires ReservationUpdated event', function () {
         Event::fake();
