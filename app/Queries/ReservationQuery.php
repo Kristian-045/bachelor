@@ -145,4 +145,11 @@ class ReservationQuery extends BaseQuery
     {
         return ['reserver', 'sportField'];
     }
+
+    protected function appendExtraPermissionScopes(Builder $query, $user): void
+    {
+        $query->orWhereHas('attendees', function ($aq) use ($user) {
+            $aq->where('user_id', $user->id);
+        });
+    }
 }

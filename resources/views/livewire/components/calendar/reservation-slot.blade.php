@@ -21,10 +21,14 @@ new class extends Component {
     public int $hourSlotHeight;
 
     public Reservation $reservation;
+    public int $column_index = 0;
+    public int $column_count = 1;
 
-    public function mount($reservation = null): void
+    public function mount(Reservation $reservation): void
     {
         $this->hourSlotHeight = config('reservation.hour_slot_height');
+        $this->column_index = $reservation->column_index ?? 0;
+        $this->column_count = $reservation->column_count ?? 1;
     }
 
     #[On('reservation-slot-refresh-{reservation.id}')]
@@ -37,6 +41,9 @@ new class extends Component {
                 'capacity',
                 'unavailability',
             ])->findOrFail($this->reservation->id);
+
+        $this->reservation->column_index = $this->column_index;
+        $this->reservation->column_count = $this->column_count;
     }
 
     public function delete(): void
