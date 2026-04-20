@@ -9,18 +9,23 @@ use Cache;
 use Carbon\Carbon;
 use DateTimeInterface;
 use Gate;
+use App\Services\Traits\HasServiceCache;
 use Illuminate\Support\Collection;
 
 class SettingService extends BaseService
 {
+    use HasServiceCache;
+
     private const CACHE_KEY = 'settings.all';
 
     public function all(): Collection
     {
-        return Cache::rememberForever(self::CACHE_KEY, function () {
-            return Setting::query()
-                ->get(['key', 'value', 'value_type'])
-                ->keyBy('key');
+        return $this->remember('all', function () {
+            return Cache::rememberForever(self::CACHE_KEY, function () {
+                return Setting::query()
+                    ->get(['key', 'value', 'value_type'])
+                    ->keyBy('key');
+            });
         });
     }
 
@@ -46,6 +51,7 @@ class SettingService extends BaseService
 
     public function forgetCache(): void
     {
+        $this->forgetAll();
         Cache::forget(self::CACHE_KEY);
     }
 
