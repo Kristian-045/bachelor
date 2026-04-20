@@ -21,6 +21,29 @@ class ReservationPolicy
             $user->canPerformOnAnyGroup('manage', 'reservation');
     }
 
+    public function view(?User $user, Reservation $reservation, ?string $token = null): bool
+    {
+        if ($reservation->type === ReservationType::Capacity ||
+            $reservation->type === ReservationType::Unavailability) {
+            return true;
+        }
+
+        // for guests
+        $resolvedToken = $this->resolveToken($token);
+
+        if ($reservation->type === ReservationType::Normal &&
+            $resolvedToken !== null &&
+            Hash::check($resolvedToken, $reservation->token)) {
+            return true;
+        }
+
+        if ($user === null) {
+            return false;
+        }
+
+        return $this->canManageReservation($user, $reservation->toArray());
+    }
+
     public function create(?User $user, array $reservation = []): bool
     {
 

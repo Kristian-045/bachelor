@@ -61,7 +61,8 @@ Route::prefix('reservation')->name('reservation.')->group(function () {
     Volt::route('manage', 'reservation.manage')->name('manage')
         ->can('manageAny', Reservation::class)
         ->middleware('auth');
-    Volt::route('{reservation}/show', 'reservation.view')->name('view');
+    Volt::route('{reservation}/show', 'reservation.view')->name('view')
+        ->can('view', 'reservation');
     Volt::route('create', 'reservation.form')->name('create');
     Volt::route('{reservation}/edit', 'reservation.form')->name('edit')
         ->can('edit', 'reservation');
