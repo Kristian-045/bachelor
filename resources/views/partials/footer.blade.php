@@ -27,9 +27,9 @@
 
     </div>
 
-    <flux:text>
+    <flux:text class="[&:has(a:hover)_svg]:text-red-500">
         {{ __('footer.made_with') }}
-        <flux:icon.heart class="inline" variant="micro"/>
+        <flux:icon.heart class="inline transition-colors duration-300" variant="micro"/>
         @if( __('footer.by') !== "\u{A0}")
             {{ __('footer.by') }}
         @endif
