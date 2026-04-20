@@ -62,6 +62,17 @@ describe('ReservationGenerator', function () {
             ->and($reservation->end_time->format('H:i'))->toBe('11:00');
     });
 
+    it('sets verified_at for generated reservations', function () {
+        $template = makeTemplate();
+
+        $this->service->generate($template);
+
+        $reservation = Reservation::first();
+
+        expect($reservation->verified_at)->not->toBeNull()
+            ->and($reservation->verified_at->toDateTimeString())->toBe(now()->toDateTimeString());
+    });
+
     it('returns error action result when exception occurs', function () {
 
         $template = makeTemplate();

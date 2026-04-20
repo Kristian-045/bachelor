@@ -73,6 +73,7 @@ class ReservationGeneratorService
                         'end_time' => Carbon::parse("$date {$template->end_time->format('H:i:s')}"),
                         'status' => ReservationStatus::Confirmed,
                         'total_cost' => $cost,
+                        'verified_at' => $insertTimestamp,
                         'created_at' => $insertTimestamp,
                         'updated_at' => $insertTimestamp,
                     ];
