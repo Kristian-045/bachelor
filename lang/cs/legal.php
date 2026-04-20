@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'privacy_policy' => 'Zásady ochrany osobních údajů',
+    'privacy_policy' => 'Ochrana soukromí',
     'terms_and_conditions' => 'Obchodní podmínky',
     'privacy_policy_agreement' => 'ochranou osobních údajů',
     'terms_and_conditions_agreement' => 'obchodními podmínkami',

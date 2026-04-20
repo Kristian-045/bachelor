@@ -79,7 +79,11 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
 
 </flux:navbar>
 
-{{ $slot }}
+<main class="flex-grow">
+    {{ $slot }}
+</main>
+
+@include('partials.footer', ['links' => $links])
 
 @persist('toast')
 <flux:toast.group>
