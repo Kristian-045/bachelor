@@ -22,6 +22,12 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, Notifiable, TwoFactorAuthenticatable, HasPermissions, SoftDeletes;
 
     /**
+     * Whether to temporarily skip privacy masking for this instance.
+     * Useful for showing the reserver's name in specific contexts.
+     */
+    public bool $force_unmask = false;
+
+    /**
      * Send the email verification notification.
      *
      * @return void
@@ -60,6 +66,57 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Determine if the user's sensitive data should be masked for the current viewer.
+     */
+    public function shouldMask(): bool
+    {
+        if ($this->force_unmask) {
+            return false;
+        }
+
+        if (app()->runningInConsole()) {
+            return false;
+        }
+
+        $viewer = auth()->user();
+
+        if (! $viewer) {
+            return true;
+        }
+
+        if ($viewer->is($this)) {
+            return false;
+        }
+
+        // Managers of users or normal reservations can see real data
+        return ! (
+            $viewer->canPerformOnAnyGroup('manage', 'user') ||
+            $viewer->canPerformOnAnyGroup('manage', 'reservation')
+        );
+    }
+
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            get: fn($value) => $this->shouldMask() ? __('User') : $value
+        );
+    }
+
+    protected function email(): Attribute
+    {
+        return Attribute::make(
+            get: fn($value) => $this->shouldMask() ? '-' : $value
+        );
+    }
+
+    protected function phone(): Attribute
+    {
+        return Attribute::make(
+            get: fn($value) => $this->shouldMask() ? '-' : $value
+        );
     }
 
     public function initials(): string

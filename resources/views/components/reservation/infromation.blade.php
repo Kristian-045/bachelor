@@ -1,4 +1,10 @@
 {{-- Basic reservation info --}}
+@php
+    use App\Data\ReservationType;
+    if($reservation->type === ReservationType::Capacity && $reservation->reserver instanceof \App\Models\User) {
+        $reservation->reserver->force_unmask = true;
+    }
+@endphp
 <div>
     <flux:heading size="sm" class="opacity-75">{{ __('Reserver') }}</flux:heading>
     <p class="text-base font-medium">{{ $reservation->reserverName }}</p>

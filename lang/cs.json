@@ -421,5 +421,7 @@
     "Yes": "Ano",
     "No": "Ne",
     "All": "Vše",
-    "auth.deactivated": "Tento účet je deaktivován. Kontaktujte prosím administrátora."
+    "auth.deactivated": "Tento účet je deaktivován. Kontaktujte prosím administrátora.",
+    "User": "Uživatel",
+    "Guest": "Host"
 }

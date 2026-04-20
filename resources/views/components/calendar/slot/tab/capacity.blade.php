@@ -1,3 +1,9 @@
+@php
+    use App\Models\User;
+    if($reservation->reserver instanceof User) {
+        $reservation->reserver->force_unmask = true;
+    }
+@endphp
 <flux:menu class="min-w-[170px] max-w-[270px]">
     @if($reservation->capacity->title)
         <flux:menu.group>
@@ -70,3 +76,9 @@
         </flux:menu.group>
     @endcanany
 </flux:menu>
+
+@php
+    if($reservation->reserver instanceof User) {
+        $reservation->reserver->force_unmask = false;
+    }
+@endphp

@@ -421,5 +421,7 @@
     "Yes": "Yes",
     "No": "No",
     "All": "All",
-    "auth.deactivated": "This account is deactivated. Please contact an administrator."
+    "auth.deactivated": "This account is deactivated. Please contact an administrator.",
+    "User": "User",
+    "Guest": "Guest"
 }
