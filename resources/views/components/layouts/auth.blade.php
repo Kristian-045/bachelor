@@ -1,9 +1,13 @@
-<x-layouts.app :title="$title ?? null">
-    <div class="flex flex-col items-center justify-center min-h-[calc(100vh-80px)] px-4 pb-10">
-        <div class="w-full max-w-md flex flex-col gap-6">
-            <x-card class="md:p-6">
-                {{ $slot }}
-            </x-card>
+<x-layouts.app :title="$title ?? null" :showFooter="false">
+    <div class="flex flex-col min-h-[calc(100vh-80px)]">
+        <div class="flex-grow flex flex-col items-center justify-center p-6 md:p-10">
+            <div class="w-full max-w-md flex flex-col gap-6">
+                <x-card>
+                    {{ $slot }}
+                </x-card>
+            </div>
         </div>
+
+        @include('partials.footer')
     </div>
 </x-layouts.app>

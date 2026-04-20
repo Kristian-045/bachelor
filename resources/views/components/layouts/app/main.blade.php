@@ -1,3 +1,4 @@
+@props(['title' => null, 'showFooter' => true])
 @php use App\Models\Group;use App\Models\Guest;use App\Models\Reservation;use App\Models\ReservationTemplate;use App\Models\Setting;use App\Models\SportField;use App\Models\User; @endphp
     <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
@@ -83,7 +84,9 @@ shadow-sm dark:shadow-md/20 dark:border-b border-b-zinc-600 py-auto h-[64px]"
     {{ $slot }}
 </main>
 
-@include('partials.footer', ['links' => $links])
+@if($showFooter)
+    @include('partials.footer', ['links' => $links])
+@endif
 
 @persist('toast')
 <flux:toast.group>
