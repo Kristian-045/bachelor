@@ -38,6 +38,21 @@ test('users can not authenticate with invalid password', function () {
     $this->assertGuest();
 });
 
+test('deactivated users can not authenticate', function () {
+    $user = User::factory()->create([
+        'deleted_at' => now(),
+    ]);
+
+    $response = LivewireVolt::test('auth.login')
+        ->set('email', $user->email)
+        ->set('password', 'password')
+        ->call('login');
+
+    $response->assertHasErrors(['email' => __('auth.deactivated')]);
+
+    $this->assertGuest();
+});
+
 test('users with two factor enabled are redirected to two factor challenge', function () {
     if (! Features::canManageTwoFactorAuthentication()) {
         $this->markTestSkipped('Two-factor authentication is not enabled.');

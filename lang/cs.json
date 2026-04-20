@@ -420,5 +420,6 @@
     "This is a secure area of the application. Please confirm your password before continuing.": "Toto je zabezpečená oblast aplikace. Před pokračováním prosím potvrďte své heslo.",
     "Yes": "Ano",
     "No": "Ne",
-    "All": "Vše"
+    "All": "Vše",
+    "auth.deactivated": "Tento účet je deaktivován. Kontaktujte prosím administrátora."
 }

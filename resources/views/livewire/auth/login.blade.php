@@ -57,7 +57,13 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     protected function validateCredentials(): User
     {
-        $user = Auth::getProvider()->retrieveByCredentials(['email' => $this->email, 'password' => $this->password]);
+        $user = User::withTrashed()->where('email', $this->email)->first();
+
+        if ($user && $user->trashed()) {
+            throw ValidationException::withMessages([
+                'email' => __('auth.deactivated'),
+            ]);
+        }
 
         if (! $user || ! Auth::getProvider()->validateCredentials($user, ['password' => $this->password])) {
             RateLimiter::hit($this->throttleKey());

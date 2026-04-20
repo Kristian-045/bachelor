@@ -71,19 +71,6 @@ class User extends Authenticatable implements MustVerifyEmail
             ->implode('');
     }
 
-    protected function email(): Attribute
-    {
-        return Attribute::make(
-            get: function ($value) {
-                if ($this->trashed()) {
-                    $deleted_prefix_end_index = strpos($value, ' ');
-                    return substr($value, $deleted_prefix_end_index + 1);
-                }
-                return $value;
-            }
-        );
-    }
-
     public function reservations(): MorphMany
     {
         return $this->morphMany(Reservation::class, 'reserver');

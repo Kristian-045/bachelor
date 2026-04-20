@@ -420,5 +420,6 @@
     "This is a secure area of the application. Please confirm your password before continuing.": "This is a secure area of the application. Please confirm your password before continuing.",
     "Yes": "Yes",
     "No": "No",
-    "All": "All"
+    "All": "All",
+    "auth.deactivated": "This account is deactivated. Please contact an administrator."
 }

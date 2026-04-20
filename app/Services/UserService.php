@@ -60,7 +60,6 @@ class UserService extends BaseService
                     auth()->logout();
                 }
 
-                $user->update(['email' => 'deactivate-' . $user->id . ' ' . $user->email]);
                 $user->reservations()->upcoming()->delete();
                 $user->reservationTemplates()->delete();
                 $user->groups()->detach();
@@ -83,9 +82,6 @@ class UserService extends BaseService
         return self::tryTransactionalAction(
             static function () use ($user) {
                 $user->restore();
-                $user->update([
-                    'email' => explode(' ', $user->email)[1],
-                ]);
             },
             __('toast.user_restored_successfully'),
             __('toast.failed_to_restore_user')

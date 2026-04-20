@@ -9,7 +9,7 @@ beforeEach(function () {
     $this->service = app(UserService::class);
     $this->admin = $this->userWithPermissions('manage_user_global');
     $this->deletedUser = User::factory()->create([
-        'email' => 'deactivate-1 original@example.com',
+        'email' => 'original@example.com',
         'deleted_at' => now(),
     ]);
 });
@@ -55,7 +55,7 @@ describe('UserService - restore', function () {
         ]);
     });
 
-    it('restores the original email after restore', function () {
+    it('keeps email unchanged after restore', function () {
         actingAs($this->admin);
 
         $this->service->restore($this->deletedUser);

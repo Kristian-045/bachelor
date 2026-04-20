@@ -57,14 +57,15 @@ describe('UserService - destroy', function () {
         assertSoftDeleted('users', ['id' => $this->user->id]);
     });
 
-    it('obfuscates email on deletion', function () {
+    it('keeps email unchanged on deletion', function () {
         actingAs($this->user);
+        $originalEmail = $this->user->email;
 
         $this->service->destroy($this->user);
 
         assertDatabaseHas('users', [
             'id' => $this->user->id,
-            'email' => 'deactivate-' . $this->user->id . ' ' . $this->user->email,
+            'email' => $originalEmail,
         ]);
     });
 
