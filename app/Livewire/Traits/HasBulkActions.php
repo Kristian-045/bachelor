@@ -4,6 +4,7 @@ namespace App\Livewire\Traits;
 
 use App\Data\ActionResult;
 use Flux\Flux;
+use Illuminate\Support\Facades\Gate;
 
 trait HasBulkActions
 {
@@ -21,6 +22,35 @@ trait HasBulkActions
      * Resolve the model class.
      */
     abstract protected function bulkActionModel(): string;
+
+    /**
+     * Determine if a row is selectable based on permissions.
+     */
+    public function isSelectable(mixed $item): bool
+    {
+        if (method_exists($item, 'trashed') && $item->trashed()) {
+            return Gate::allows('restore', $item);
+        }
+
+        return Gate::allows('delete', $item);
+    }
+
+    /**
+     * Hook to filter selection when updated.
+     */
+    public function updatedSelected(array $value): void
+    {
+        $modelClass = $this->bulkActionModel();
+        $isSoftDeletable = in_array('Illuminate\Database\Eloquent\SoftDeletes', class_uses_recursive($modelClass));
+
+        $query = $isSoftDeletable ? $modelClass::withTrashed() : $modelClass::query();
+        $models = $query->whereIn('id', $value)->get();
+
+        $this->selected = $models->filter(fn($m) => $this->isSelectable($m))
+            ->pluck('id')
+            ->map(fn($id) => (string)$id)
+            ->toArray();
+    }
 
     /**
      * Helper to get the Spatie-compatible sort string.

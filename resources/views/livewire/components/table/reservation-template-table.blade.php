@@ -124,6 +124,7 @@ new class extends Component {
         :rows="$query"
         selectable
         wire:model="selected"
+        :row-decoration="['unselectable' => fn($template) => !$this->isSelectable($template)]"
         show-empty-text
         :empty-text="__('No records found').'.'"
         with-pagination>

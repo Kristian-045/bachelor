@@ -145,6 +145,7 @@ new class extends Component {
             :link="route('group.view', ['group' => '[id]'])"
             selectable
             wire:model="selected"
+            :row-decoration="['unselectable' => fn($group) => !$this->isSelectable($group)]"
             show-empty-text
             :empty-text="__('No records found').'.'"
             with-pagination>

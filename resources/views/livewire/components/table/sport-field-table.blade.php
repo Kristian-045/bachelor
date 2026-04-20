@@ -107,6 +107,7 @@ new class extends Component {
             :link="route('sport-field.view', ['sport_field' => '[id]'])"
             selectable
             wire:model="selected"
+            :row-decoration="['unselectable' => fn($sportField) => !$this->isSelectable($sportField)]"
             show-empty-text
             :empty-text="__('No records found').'.'"
             with-pagination>

@@ -219,3 +219,8 @@ td {
 .fieldset-legend{
     @apply pt-0;
 }
+
+/* Hide selection checkbox for unselectable rows */
+tr.unselectable .checkbox {
+    display: none;
+}

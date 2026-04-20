@@ -122,6 +122,7 @@ new class extends Component {
             :link="route('reservation.view', ['reservation' => '[id]'])"
             selectable
             wire:model="selected"
+            :row-decoration="['unselectable' => fn($reservation) => !$this->isSelectable($reservation)]"
             show-empty-text
             :empty-text="__('No records found').'.'"
             with-pagination>
