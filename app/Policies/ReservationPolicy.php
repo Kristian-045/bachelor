@@ -7,6 +7,7 @@ use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Services\SettingService;
 use Illuminate\Support\Facades\Hash;
 
 class ReservationPolicy
@@ -89,6 +90,10 @@ class ReservationPolicy
             return false;
         }
 
+        if (!$this->checkWindow($user, $reservation)) {
+            return false;
+        }
+
         // for guests
         $resolvedToken = $this->resolveToken($token);
 
@@ -113,6 +118,10 @@ class ReservationPolicy
     {
         if ($old_reservation->start_time->isPast() &&
             !$user?->canPerform('manage_old', 'reservation')) {
+            return false;
+        }
+
+        if (!$this->checkWindow($user, $old_reservation)) {
             return false;
         }
 
@@ -148,6 +157,10 @@ class ReservationPolicy
             return false;
         }
 
+        if (!$this->checkWindow($user, $reservation)) {
+            return false;
+        }
+
         // for guests
         $resolvedToken = $this->resolveToken($token);
 
@@ -166,6 +179,23 @@ class ReservationPolicy
         }
 
         return $this->checkTypePolicy('delete', $user, $reservation);
+    }
+
+    private function checkWindow(?User $user, Reservation $reservation): bool
+    {
+        // Managers can always bypass the window check
+        if ($user?->canPerform('manage', 'reservation') ||
+            $user?->canPerform('manage_old', 'reservation')) {
+            return true;
+        }
+
+        $window = app(SettingService::class)->get('reservation_cancel_window', 30);
+
+        if ($reservation->start_time->isBefore(now()->addMinutes($window))) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

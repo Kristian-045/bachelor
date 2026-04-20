@@ -422,6 +422,7 @@
     "No": "Ne",
     "All": "Vše",
     "auth.deactivated": "Tento účet je deaktivován. Kontaktujte prosím administrátora.",
+    "settings.reservation_cancel_window": "Časové okno pro zrušení (minuty)",
     "User": "Uživatel",
     "Guest": "Host"
 }

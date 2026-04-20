@@ -38,6 +38,12 @@ class SettingSeeder extends Seeder
                 'value_type' => SettingType::BOOL,
                 'description' => 'Zda musí hosté potvrdit rezervaci e-mailem do 10 minut',
             ],
+            [
+                'key' => 'reservation_cancel_window',
+                'value' => 30,
+                'value_type' => SettingType::INT,
+                'description' => 'Čas v minutách, kdy uživatelé a hosté již nemohou upravovat nebo smazat rezervaci před jejím začátkem',
+            ],
         ];
 
         foreach ($settings as $setting) {
