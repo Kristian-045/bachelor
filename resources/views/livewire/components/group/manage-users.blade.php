@@ -79,6 +79,18 @@ new class extends Component {
             <livewire:components.manage-users.create-user-group :group="$group"/>
 
             <x-mary-table :headers="$headers" :rows="$groupUsers" :sort-by="$sortBy" with-pagination>
+                @scope('cell_user.name', $row)
+                <flux:link href="{{ route('user.view', $row->user) }}" wire:navigate>
+                    {{ $row->user->name }}
+                </flux:link>
+                @endscope
+
+                @scope('cell_user.email', $row)
+                <flux:link href="{{ route('user.view', $row->user) }}" wire:navigate>
+                    {{ $row->user->email }}
+                </flux:link>
+                @endscope
+
                 @scope('cell_role.name', $row, $roles)
                 <livewire:components.manage-users.edit-role-select
                     :groupUser="$row"

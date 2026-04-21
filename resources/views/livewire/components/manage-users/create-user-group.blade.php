@@ -68,7 +68,7 @@ new class extends Component {
             :no-autofocus="true"
         >
             <x-slot:append>
-                <x-mary-button wire:click="attachUsers()"
+                <x-mary-button wire:click="attachUsers()" @click="focused = false"
                                :label="__('Append')" icon="o-plus" class="join-item "/>
             </x-slot:append>
         </x-mary-choices>
