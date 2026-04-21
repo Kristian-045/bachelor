@@ -28,18 +28,16 @@ class ReserverSearchService extends BaseService
             $types = ['Group' => Group::class];
         } else {
             $canManageGlobal = $user->canPerform('manage', $globalAction);
-            $canViewUser = $user->canPerform('view', 'user') || $user->canPerform('manage', 'user');
             $canViewGuest = $user->canPerform('view', 'guest') || $user->canPerform('manage', 'guest');
 
-            $types=[];
+            $types = [];
 
-            if ($globalAction !== 'reservation_template') {
+            if ($globalAction !== 'reservation_template' || $canManageGlobal) {
                 $types['User'] = User::class;
-                if ($canViewGuest || $canManageGlobal) {
-                    $types['Guest'] = Guest::class;
-                }
-            } elseif ($canManageGlobal) {
-                $types['User'] = User::class;
+            }
+
+            if ($globalAction !== 'reservation_template' && ($canViewGuest || $canManageGlobal)) {
+                $types['Guest'] = Guest::class;
             }
 
             $types['Group'] = Group::class;
@@ -103,9 +101,6 @@ class ReserverSearchService extends BaseService
                     $canManageGlobal = $user->canPerform('manage', $globalAction);
                     if ($short === 'User' && !$canManageGlobal && !$user->canPerform('view', 'user')) {
                         $selectedItemsQuery->where('users.id', $user->id);
-                    }
-                    if ($short === 'Guest' && !$canManageGlobal && !$user->canPerform('view', 'guest')) {
-                        $selectedItemsQuery->where('guests.id', 0); // Hide if not manager/viewer
                     }
                     if ($short === 'Group' && !$canManageGlobal) {
                         $selectedItemsQuery->where(function($q) use ($user, $permissions, $showPublic) {

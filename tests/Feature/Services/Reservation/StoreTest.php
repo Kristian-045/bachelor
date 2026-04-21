@@ -2,9 +2,11 @@
 
 use App\Events\Reservation\ReservationCreated;
 use App\Data\ReservationType;
+use App\Data\SettingType;
 use App\Mail\Reservation\ReservationCreatedMail;
 use App\Mail\Reservation\VerifyGuestReservationMail;
 use App\Models\Group;
+use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\SportField;
 use App\Models\User;
@@ -78,6 +80,26 @@ describe('ReservationService - Store', function () {
         ]));
 
         expect($result->isSuccess())->toBeTrue();
+    });
+
+    it('auto-verifies guest reservation when creator is verified', function () {
+        $guest = Guest::factory()->create();
+        actingAs($this->admin); // admin is verified in beforeEach
+
+        setSetting('guest_email_verification_enabled', '1', SettingType::BOOL);
+
+        $data = validReservationData([
+            'reserver_id' => $guest->id,
+            'reserver_type' => Guest::class,
+        ]);
+
+        $result = $this->service->store($data);
+
+        expect($result->isSuccess())->toBeTrue();
+        assertDatabaseHas('reservations', [
+            'id' => $result->data->id,
+            'verified_at' => now(),
+        ]);
     });
 
     // Validation

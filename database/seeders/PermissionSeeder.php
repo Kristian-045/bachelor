@@ -14,16 +14,16 @@ class PermissionSeeder extends Seeder
     // Permissions structure: name, code (action_model_scope), action, model, scope
     public static array $user_permissions = [
         [
-            'name' => 'Manažovať iného uživateľa',
-            'code' => 'manage_user_global',
-            'action' => 'manage',
+            'name' => 'Vidieť uživateľov',
+            'code' => 'view_user_global',
+            'action' => 'view',
             'model' => 'user',
             'scope' => 'global',
         ],
         [
-            'name' => 'Vidieť informácie o užívateľoch',
-            'code' => 'view_user_global',
-            'action' => 'view',
+            'name' => 'Manažovať iného uživateľa',
+            'code' => 'manage_user_global',
+            'action' => 'manage',
             'model' => 'user',
             'scope' => 'global',
         ],
@@ -221,17 +221,17 @@ class PermissionSeeder extends Seeder
     ];
 
     public static array $guest_permissions = [
-        [
-            'name' => 'Manažovať hostí globálne',
-            'code' => 'manage_guest_global',
-            'action' => 'manage',
+         [
+            'name' => 'Vidieť hostí',
+            'code' => 'view_guest_global',
+            'action' => 'view',
             'model' => 'guest',
             'scope' => 'global',
         ],
         [
-            'name' => 'Vidieť hostí',
-            'code' => 'view_guest_global',
-            'action' => 'view',
+            'name' => 'Manažovať hostí globálne',
+            'code' => 'manage_guest_global',
+            'action' => 'manage',
             'model' => 'guest',
             'scope' => 'global',
         ],

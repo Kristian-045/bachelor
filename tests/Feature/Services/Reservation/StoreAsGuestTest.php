@@ -7,12 +7,10 @@ use App\Data\ReservationType;
 use App\Mail\Reservation\ReservationCreatedMail;
 use App\Mail\Reservation\VerifyGuestReservationMail;
 use App\Models\Guest;
-use App\Models\SportField;
 use App\Services\GuestService;
 use App\Services\ReservationService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
@@ -83,7 +81,7 @@ describe('ReservationService - StoreAsGuest', function () {
         expect($result->data->token)->not->toBeNull();
     });
 
-// Reservation validation failure — guest cleanup
+    // Reservation validation failure — guest cleanup
     it('deletes guest when reservation fails', function () {
         $reservationData = validGuestReservationData(['sport_field_id' => 99999]);
         $guestData = validGuestData();
