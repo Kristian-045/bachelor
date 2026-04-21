@@ -37,6 +37,8 @@ new class extends Component {
     }
 }">
     <x-mary-input
+        id="{{ $filterKey }}"
+        name="{{ $filterKey }}"
         x-init="$el.value = $wire.value"
         @input.debounce.300ms="update('{{ $filterKey }}', $event.target.value)"
         :label="$label"
@@ -44,5 +46,6 @@ new class extends Component {
         :icon="$icon"
         clearable
         @clear="update('{{ $filterKey }}', '')"
+        autocomplete="off"
     />
 </div>

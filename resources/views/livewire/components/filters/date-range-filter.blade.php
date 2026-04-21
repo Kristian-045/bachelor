@@ -41,10 +41,13 @@ new class extends Component {
             <flux:label class="min-w-5 text-[12px]">{{ __('From') }}</flux:label>
             <div class="flex-1">
                 <x-mary-input
+                    id="{{ $filterKeyFrom }}"
+                    name="{{ $filterKeyFrom }}"
                     type="date"
                     x-init="$el.value = $wire.fromValue"
                     @change="update('{{ $filterKeyFrom }}', $event.target.value)"
                     @clear="update('{{ $filterKeyFrom }}', '')"
+                    autocomplete="off"
                 />
             </div>
         </div>
@@ -53,10 +56,13 @@ new class extends Component {
             <flux:label class="min-w-5 text-[12px]">{{ __('To') }}</flux:label>
             <div class="flex-1">
                 <x-mary-input
+                    id="{{ $filterKeyTo }}"
+                    name="{{ $filterKeyTo }}"
                     type="date"
                     x-init="$el.value = $wire.toValue"
                     @change="update('{{ $filterKeyTo }}', $event.target.value)"
                     @clear="update('{{ $filterKeyTo }}', '')"
+                    autocomplete="off"
                 />
             </div>
         </div>

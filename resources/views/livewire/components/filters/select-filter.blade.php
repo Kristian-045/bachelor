@@ -36,6 +36,8 @@ new class extends Component {
     }
 }">
     <x-mary-select
+        id="{{ $filterKey }}"
+        name="{{ $filterKey }}"
         :label="$label"
         wire:model="value"
         :options="array_merge([['id' => '', 'name' => __('All')]], $options)"

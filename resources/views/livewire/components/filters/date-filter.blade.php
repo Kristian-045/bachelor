@@ -33,10 +33,13 @@ new class extends Component {
     }
 }">
     <x-mary-input
+        id="{{ $filterKey }}"
+        name="{{ $filterKey }}"
         type="date"
         x-init="$el.value = $wire.value"
         @change="update('{{ $filterKey }}', $event.target.value)"
         :label="$label"
         icon="o-calendar"
+        autocomplete="off"
     />
 </div>
