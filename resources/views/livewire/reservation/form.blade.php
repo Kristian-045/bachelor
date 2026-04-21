@@ -61,9 +61,9 @@ new class extends Component {
                 ->required(),
             CheckboxInput::make('guest_data.gdpr_agreement',
                 __('legal.i_agree_to_the') . ' ' .
-                '<a class="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors duration-200" href="' . route('privacy-policy') . '" target="_blank">' . __('legal.privacy_policy_agreement') . '</a>' . ' ' .
+                '<a class="text-zinc-900 dark:text-white underline underline-offset-4 decoration-zinc-900/30 dark:decoration-white/30 hover:decoration-zinc-900 dark:hover:decoration-white transition-colors duration-200" href="' . route('privacy-policy') . '" target="_blank">' . __('legal.privacy_policy_agreement') . '</a>' . ' ' .
                 __('legal.and') . ' ' .
-                '<a class="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors duration-200" href="' . route('terms') . '" target="_blank">' . __('legal.terms_and_conditions_agreement') . '</a>.')
+                '<a class="text-zinc-900 dark:text-white underline underline-offset-4 decoration-zinc-900/30 dark:decoration-white/30 hover:decoration-zinc-900 dark:hover:decoration-white transition-colors duration-200" href="' . route('terms') . '" target="_blank">' . __('legal.terms_and_conditions_agreement') . '</a>.')
                 ->required()
                 ->style('md:col-span-2'),
         ])->visible(fn() => !auth()->check() && $this->is_creating)
