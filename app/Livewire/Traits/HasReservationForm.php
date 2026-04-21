@@ -109,6 +109,8 @@ trait HasReservationForm
         } else {
             $this->reserver = '';
         }
+
+        $this->searchReserver();
     }
 
     protected function setTimeOptions(): void
