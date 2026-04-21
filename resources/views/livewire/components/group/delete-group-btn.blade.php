@@ -22,8 +22,8 @@ new class extends Component {
 <div>
     <x-universal.confirm-action
             event="delete-group"
-            :title="__('Delete group')"
-            :text="__('Do you really want to delete this group?')"
-            :buttonLabel="__('Delete group')"
+            :title="__('Deactivate group')"
+            :text="__('Do you really want to deactivate this group?')"
+            :buttonLabel="__('Deactivate group')"
     />
 </div>

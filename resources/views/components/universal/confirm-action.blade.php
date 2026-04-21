@@ -8,7 +8,7 @@
     'payload' => [],
     // Fallback button props
     'icon' => null,
-    'buttonLabel' => __('Delete'),
+    'buttonLabel' => __('Confirm'),
     'buttonClass' => 'btn-error btn-soft',
 ])
 

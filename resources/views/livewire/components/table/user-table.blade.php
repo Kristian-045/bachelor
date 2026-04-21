@@ -132,6 +132,8 @@ new class extends Component {
         :confirm-text="__('Are you sure you want to deactivate selected users?')"
         :restore-title="__('Restore users')"
         :restore-text="__('Are you sure you want to restore selected users?')"
+        :button-label="__('Deactivate')"
+        button-icon="o-x-mark"
     />
 
     <div class="relative">
@@ -190,7 +192,7 @@ new class extends Component {
                                 :text="__('Are you sure you want to deactivate this user?')"
                             >
                                 <x-slot:button>
-                                    <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
+                                    <flux:menu.item icon="x-mark" icon:variant="outline" variant="danger">{{__('Deactivate')}}</flux:menu.item>
                                 </x-slot:button>
                             </x-universal.confirm-action>
                         @endcan

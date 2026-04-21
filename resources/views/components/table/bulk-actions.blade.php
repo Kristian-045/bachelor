@@ -6,6 +6,8 @@
     'confirmText' => null,
     'restoreTitle' => null,
     'restoreText' => null,
+    'buttonLabel' => __('Delete'),
+    'buttonIcon' => 'o-trash',
 ])
 
 @php
@@ -58,8 +60,8 @@
                     :title="$confirmTitle"
                     :text="$confirmText"
                     button-class="btn-error btn-soft btn-sm"
-                    icon="o-trash"
-                    :button-label="__('Delete')"
+                    :icon="$buttonIcon"
+                    :button-label="$buttonLabel"
                 />
             </div>
         </div>

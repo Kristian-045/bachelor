@@ -105,7 +105,7 @@ new class extends Component {
                         :payload="[$row->id]"
                         :title="__('Remove user from group')"
                         :text="__('Are you sure you want to remove this user from the group?')"
-                        icon="o-trash"
+                        icon="o-user-minus"
                         button-class="btn-error btn-soft btn-sm"
                         button-label=""
                     />

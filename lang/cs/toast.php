@@ -9,8 +9,8 @@ return [
     'failed_to_create_group' => 'Nepodařilo se vytvořit skupinu',
     'group_updated_successfully' => 'Skupina byla úspěšně aktualizována',
     'failed_to_update_group' => 'Nepodařilo se aktualizovat skupinu',
-    'group_deleted_successfully' => 'Skupina byla úspěšně odstraněna',
-    'failed_to_delete_group' => 'Nepodařilo se odstranit skupinu',
+    'group_deleted_successfully' => 'Skupina byla úspěšně deaktivována',
+    'failed_to_delete_group' => 'Nepodařilo se deaktivovat skupinu',
     'group_restored_successfully' => 'Skupina byla úspěšně obnovena',
     'failed_to_restore_group' => 'Nepodařilo se obnovit skupinu',
 
@@ -71,8 +71,8 @@ return [
     'failed_to_update_profile' => 'Nepodařilo se aktualizovat profil',
 
     // UserService
-    'user_deleted_successfully' => 'Uživatel byl úspěšně odstraněn',
-    'failed_to_delete_user' => 'Nepodařilo se odstranit uživatele',
+    'user_deleted_successfully' => 'Uživatel byl úspěšně deaktivován',
+    'failed_to_delete_user' => 'Nepodařilo se deaktivovat uživatele',
     'user_not_deactivated' => 'Uživatel není deaktivován',
     'user_restored_successfully' => 'Uživatel byl úspěšně obnoven',
     'failed_to_restore_user' => 'Nepodařilo se obnovit uživatele',
@@ -90,8 +90,8 @@ return [
     'failed_to_create_guest' => 'Nepodařilo se vytvořit hosta',
     'guest_updated_successfully' => 'Host byl úspěšně upraven',
     'failed_to_update_guest' => 'Nepodařilo se upravit hosta',
-    'guest_deleted_successfully' => 'Host byl úspěšně odstraněn',
-    'failed_to_delete_guest' => 'Nepodařilo se odstranit hosta',
+    'guest_deleted_successfully' => 'Host byl úspěšně deaktivován',
+    'failed_to_delete_guest' => 'Nepodařilo se deaktivovat hosta',
     'guest_restored_successfully' => 'Host byl úspěšně obnoven',
     'failed_to_restore_guest' => 'Nepodařilo se obnovit hosta',
 

@@ -93,7 +93,7 @@ new class extends Component {
                         :text="__('Are you sure you want to remove this member from the group?')"
                     >
                         <x-slot:button>
-                            <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{__('Remove member')}}</flux:menu.item>
+                            <flux:menu.item icon="user-minus" icon:variant="outline" variant="danger">{{__('Remove member')}}</flux:menu.item>
                         </x-slot:button>
                     </x-universal.confirm-action>
                 @endcan

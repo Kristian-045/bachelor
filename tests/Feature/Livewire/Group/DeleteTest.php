@@ -17,14 +17,14 @@ it('does not show delete button for unauthorized user', function () {
     actingAs(User::factory()->create());
 
     $this->get(route('group.view', $this->group))
-        ->assertDontSee(__('Delete group'));
+        ->assertDontSee(__('Deactivate group'));
 });
 
 it('shows delete button for authorized user', function () {
     actingAs($this->admin);
 
     $this->get(route('group.view', $this->group))
-        ->assertSee(__('Delete group'));
+        ->assertSee(__('Deactivate group'));
 });
 
 // --- Delete component ---

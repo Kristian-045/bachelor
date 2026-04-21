@@ -127,10 +127,12 @@ new class extends Component {
         event="bulk-delete-groups"
         restore-event="bulk-restore-groups"
         :label="__('Selected groups')"
-        :confirm-title="__('Delete groups')"
-        :confirm-text="__('Are you sure you want to delete selected groups?')"
+        :confirm-title="__('Deactivate groups')"
+        :confirm-text="__('Are you sure you want to deactivate selected groups?')"
         :restore-title="__('Restore groups')"
         :restore-text="__('Are you sure you want to restore selected groups?')"
+        :button-label="__('Deactivate')"
+        button-icon="o-x-mark"
     />
 
     <div class="relative">
@@ -203,11 +205,11 @@ new class extends Component {
                             <x-universal.confirm-action
                                 event="confirm-delete-group"
                                 :payload="[$group->id]"
-                                :title="__('Delete group')"
-                                :text="__('Are you sure you want to delete this group?')"
+                                :title="__('Deactivate group')"
+                                :text="__('Are you sure you want to deactivate this group?')"
                             >
                                 <x-slot:button>
-                                    <flux:menu.item icon="trash" variant="danger">{{__('Delete')}}</flux:menu.item>
+                                    <flux:menu.item icon="x-mark" icon:variant="outline" variant="danger">{{__('Deactivate')}}</flux:menu.item>
                                 </x-slot:button>
                             </x-universal.confirm-action>
                         @endcan

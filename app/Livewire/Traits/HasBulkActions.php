@@ -36,23 +36,6 @@ trait HasBulkActions
     }
 
     /**
-     * Hook to filter selection when updated.
-     */
-    public function updatedSelected(array $value): void
-    {
-        $modelClass = $this->bulkActionModel();
-        $isSoftDeletable = in_array('Illuminate\Database\Eloquent\SoftDeletes', class_uses_recursive($modelClass));
-
-        $query = $isSoftDeletable ? $modelClass::withTrashed() : $modelClass::query();
-        $models = $query->whereIn('id', $value)->get();
-
-        $this->selected = $models->filter(fn($m) => $this->isSelectable($m))
-            ->pluck('id')
-            ->map(fn($id) => (string)$id)
-            ->toArray();
-    }
-
-    /**
      * Helper to get the Spatie-compatible sort string.
      */
     protected function getSortString(): string
@@ -103,23 +86,33 @@ trait HasBulkActions
      */
     protected function performBulkAction(string $method, string $successKey): void
     {
+        // Filter out non-selectable IDs before starting
+        $modelClass = $this->bulkActionModel();
+        $isSoftDeletable = in_array('Illuminate\Database\Eloquent\SoftDeletes', class_uses_recursive($modelClass));
+
+        $query = $isSoftDeletable ? $modelClass::withTrashed() : $modelClass::query();
+        $models = $query->whereIn('id', $this->selected)->get();
+
+        $validIds = $models->filter(fn($m) => $this->isSelectable($m))
+            ->pluck('id')
+            ->map(fn($id) => (string)$id)
+            ->toArray();
+
+        $this->selected = array_values(array_intersect($this->selected, $validIds));
+
         $totalCount = count($this->selected);
         if ($totalCount === 0) {
             return;
         }
 
         $service = $this->bulkActionService();
-        $modelClass = $this->bulkActionModel();
         $successCount = 0;
         $errors = [];
 
         foreach ($this->selected as $id) {
-            $isSoftDeletable = in_array('Illuminate\Database\Eloquent\SoftDeletes', class_uses_recursive($modelClass));
-            $query = $isSoftDeletable
-                ? $modelClass::withTrashed()
-                : $modelClass::query();
-
-            $model = $query->find($id);
+            $model = $isSoftDeletable
+                ? $modelClass::withTrashed()->find($id)
+                : $modelClass::find($id);
 
             if ($model && method_exists($service, $method)) {
                 $result = $service->$method($model);

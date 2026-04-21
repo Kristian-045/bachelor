@@ -120,10 +120,12 @@ new class extends Component {
         event="bulk-delete-guests"
         restore-event="bulk-restore-guests"
         :label="__('Selected guests')"
-        :confirm-title="__('Delete guests')"
-        :confirm-text="__('Are you sure you want to delete selected guests?')"
+        :confirm-title="__('Deactivate guests')"
+        :confirm-text="__('Are you sure you want to deactivate selected guests?')"
         :restore-title="__('Restore guests')"
         :restore-text="__('Are you sure you want to restore selected guests?')"
+        :button-label="__('Deactivate')"
+        button-icon="o-x-mark"
     />
 
     <div class="relative">
@@ -173,11 +175,11 @@ new class extends Component {
                             <x-universal.confirm-action
                                 event="confirm-delete-guest"
                                 :payload="[$guest->id]"
-                                :title="__('Delete guest')"
-                                :text="__('Are you sure you want to delete this guest?')"
+                                :title="__('Deactivate guest')"
+                                :text="__('Are you sure you want to deactivate this guest?')"
                             >
                                 <x-slot:button>
-                                    <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{__('Delete')}}</flux:menu.item>
+                                    <flux:menu.item icon="x-mark" icon:variant="outline" variant="danger">{{__('Deactivate')}}</flux:menu.item>
                                 </x-slot:button>
                             </x-universal.confirm-action>
                         @endcan

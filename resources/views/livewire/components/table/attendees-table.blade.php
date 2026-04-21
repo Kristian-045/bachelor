@@ -81,11 +81,11 @@ new class extends Component {
             <x-universal.confirm-action
                 event="remove-attendee"
                 :payload="[$attendee->id]"
-                :title="__('Delete attendee')"
+                :title="__('Remove attendee')"
                 :text="__('Do you really want to remove this attendee?')"
                 button-label=""
                 button-class="btn-error btn-soft sm:text-nowrap"
-                icon="o-trash"
+                icon="o-user-minus"
             />
         @endcan
         @endscope
