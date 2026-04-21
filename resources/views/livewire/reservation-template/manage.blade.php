@@ -38,6 +38,7 @@ class extends Component {
                             filter-key="reservers"
                             :label="__('Reservers')"
                             :permissions="['manage_reservation_template_group']"
+                            global-action="reservation_template"
                         />
 
                         <livewire:components.filters.sport-field-filter

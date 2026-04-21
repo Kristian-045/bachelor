@@ -11,17 +11,19 @@ new class extends Component {
     public string $filterKey;
     public string $target;
     public string $label;
+    public string $globalAction = 'reservation';
     public array $permissions = [];
     public bool $showPublic = false;
     public Collection $options;
     public array $value = [];
 
-    public function mount(string $filterKey, string $target = 'reservation-table', string $label = '', ?array $permissions = null, bool $showPublic = false): void
+    public function mount(string $filterKey, string $target = 'reservation-table', string $label = '', ?array $permissions = null, bool $showPublic = false, string $globalAction = 'reservation'): void
     {
         $this->filterKey = $filterKey;
         $this->target = $target;
         $this->label = $label ?: __('Filter by reserver');
         $this->showPublic = $showPublic;
+        $this->globalAction = $globalAction;
         
         if ($permissions !== null) {
             $this->permissions = $permissions;
@@ -40,7 +42,7 @@ new class extends Component {
             user: auth()->user(),
             value: $value,
             permissions: $this->permissions,
-            globalAction: 'reservation',
+            globalAction: $this->globalAction,
             showPublic: $this->showPublic,
             selectedIds: $this->value
         );
