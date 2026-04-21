@@ -32,19 +32,13 @@ describe('SettingService - update', function () {
     it('prevents unauthenticated user from updating setting', function () {
         makeSetting('some_key', 'value', SettingType::STRING);
 
-        $result = $this->service->update('some_key', 'new_value');
-
-        expect($result->isError())->toBeTrue();
+        $this->assertGuestDenied(fn() => $this->service->update('some_key', 'new_value'));
     });
 
     it('prevents user without permission from updating setting', function () {
-        $user = User::factory()->create();
-        actingAs($user);
         makeSetting('some_key', 'value', SettingType::STRING);
 
-        $result = $this->service->update('some_key', 'new_value');
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->update('some_key', 'new_value'));
     });
 
     it('returns error when setting key does not exist', function () {

@@ -11,13 +11,7 @@ use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {
     $this->service = app(ReservationTemplateService::class);
-    $this->sportField = SportField::factory()->create([
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
+    $this->sportField = makeStandardSportField();
     $this->user = $this->userWithPermissions('manage_reservation_template_group');
     $this->group = $this->user->groups()->sole();
     $this->admin = $this->userWithPermissions('manage_reservation_template_global');
@@ -29,19 +23,14 @@ beforeEach(function () {
 
 describe('ReservationTemplate - deleteWithReservations', function () {
     it('prevents unauthenticated user from deleting template with reservations', function () {
-        $result = $this->service->destroyWithReservations($this->template);
+        $this->assertGuestDenied(fn() => $this->service->destroyWithReservations($this->template));
 
-        expect($result->isError())->toBeTrue();
         assertDatabaseHas('reservation_templates', ['id' => $this->template->id]);
     });
 
     it('prevents user from deleting template belonging to another group', function () {
-        $otherUser = User::factory()->create();
-        actingAs($otherUser);
+        $this->assertUserDenied(fn() => $this->service->destroyWithReservations($this->template));
 
-        $result = $this->service->destroyWithReservations($this->template);
-
-        expect($result->isError())->toBeTrue();
         assertDatabaseHas('reservation_templates', ['id' => $this->template->id]);
     });
 

@@ -79,8 +79,12 @@ describe('BaseService - validateWithRequest', function () {
             }
         };
 
-        expect(fn() => ConcreteService::callValidateWithRequest([], $request))
-            ->toThrow(ValidationException::class);
+        try {
+            ConcreteService::callValidateWithRequest([], $request);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('email');
+        }
     });
 
     it('throws a ValidationException when a field fails its rule', function () {
@@ -101,10 +105,12 @@ describe('BaseService - validateWithRequest', function () {
             }
         };
 
-        expect(fn() => ConcreteService::callValidateWithRequest(
-            ['email' => 'not-an-email'],
-            $request,
-        ))->toThrow(ValidationException::class);
+        try {
+            ConcreteService::callValidateWithRequest(['email' => 'not-an-email'], $request);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('email');
+        }
     });
 
     it('uses custom messages from the request', function () {

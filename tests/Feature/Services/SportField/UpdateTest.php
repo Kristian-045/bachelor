@@ -29,7 +29,12 @@ describe('SportFieldService - update', function () {
         $data = defaultSportFieldData();
         unset($data[$field]);
 
-        expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
+        try {
+            $this->service->update($data, $this->sportField);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+        }
     })->with('sport-field required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
@@ -37,7 +42,12 @@ describe('SportFieldService - update', function () {
 
         $data = defaultSportFieldData($overrides());
 
-        expect(fn() => $this->service->update($data, $this->sportField))->toThrow(ValidationException::class);
+        try {
+            $this->service->update($data, $this->sportField);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->not->toBeEmpty();
+        }
     })->with('sport-field invalid values');
 
     it('updates sport field with valid data and permission', function () {

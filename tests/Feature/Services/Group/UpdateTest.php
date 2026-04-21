@@ -19,19 +19,11 @@ beforeEach(function () {
 describe('GroupService - update', function () {
 
     it('prevents guest from updating group', function () {
-        Auth::logout();
-        $result = $this->service->update($this->group, defaultGroupData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertGuestDenied(fn() => $this->service->update($this->group, defaultGroupData()));
     });
 
     it('prevents user without permission from updating group', function () {
-        actingAs(User::factory()->create());
-        $result = $this->service->update($this->group, defaultGroupData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->update($this->group, defaultGroupData()));
     });
 
     it('fails validation when required field is missing', function (string $field) {
@@ -111,7 +103,12 @@ describe('GroupService - update', function () {
         $otherGroup = Group::factory()->create();
         $data = defaultGroupData(['name' => $otherGroup->name]);
 
-        expect(fn() => $this->service->update($this->group, $data))->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->group, $data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('name');
+        }
     });
 
     it('invalidates the cache after updating a group', function () {

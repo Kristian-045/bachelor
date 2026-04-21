@@ -24,13 +24,7 @@ beforeEach(function () {
 describe('UnavailabilityReservation - store', function () {
     // Auth & Permission
     it('denies user without unavailability permission', function () {
-        $userWithoutPermission = User::factory()->create();
-        actingAs($userWithoutPermission);
-
-        $result = $this->service->store(validUnavailabilityData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->store(validUnavailabilityData()));
     });
 
     it('creates reservation and unavailability extension correctly', function () {

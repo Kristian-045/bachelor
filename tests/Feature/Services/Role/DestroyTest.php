@@ -23,19 +23,14 @@ beforeEach(function () {
 
 describe('RoleService - destroy', function () {
     it('prevents unauthenticated user from deleting role', function () {
-        $result = $this->service->destroy($this->role);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertGuestDenied(fn() => $this->service->destroy($this->role));
         assertDatabaseHas('roles', ['id' => $this->role->id]);
     });
 
     it('prevents user without manage_role permission from deleting role', function () {
         $user = User::factory()->create();
-        actingAs($user);
 
-        $result = $this->service->destroy($this->role);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->destroy($this->role), $user);
         assertDatabaseHas('roles', ['id' => $this->role->id]);
     });
 

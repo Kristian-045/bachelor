@@ -18,9 +18,7 @@ beforeEach(function () {
 describe('UserService - destroy', function () {
     // Auth
     it('prevents unauthenticated user from deleting account', function () {
-        $result = $this->service->destroy($this->user);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertGuestDenied(fn() => $this->service->destroy($this->user));
     });
 
     it('allows user to delete their own account', function () {
@@ -33,11 +31,8 @@ describe('UserService - destroy', function () {
 
     it('prevents user from deleting another users account', function () {
         $otherUser = User::factory()->create();
-        actingAs($otherUser);
 
-        $result = $this->service->destroy($this->user);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->destroy($this->user), $otherUser);
     });
 
     it('allows admin to delete any user', function () {

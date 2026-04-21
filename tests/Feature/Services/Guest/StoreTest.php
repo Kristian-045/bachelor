@@ -14,12 +14,28 @@ describe('GuestService - store', function () {
     it('fails validation when required guest field is missing', function (string $field) {
         $data = defaultGuestData();
         unset($data[$field]);
-        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+
+        try {
+            $this->service->store($data);
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     })->with('guest required fields');
 
     it('fails validation with invalid guest data', function (callable $overrides) {
         $data = defaultGuestData($overrides());
-        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+
+        try {
+            $this->service->store($data);
+        } catch (ValidationException $e) {
+            expect($e->errors())->not->toBeEmpty();
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     })->with('guest invalid values');
 
     it('creates guest with valid data', function () {

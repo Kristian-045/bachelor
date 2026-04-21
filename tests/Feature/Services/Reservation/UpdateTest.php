@@ -55,10 +55,7 @@ function validUpdateReservationData(array $overrides = []): array
 describe('ReservationService - Update', function () {
     // Auth
     it('prevents unauthenticated user from updating reservation', function () {
-        $result = $this->service->update($this->reservation, validUpdateReservationData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertGuestDenied(fn() => $this->service->update($this->reservation, validUpdateReservationData()));
     });
 
     it('allows owner to update their own reservation', function () {
@@ -70,13 +67,7 @@ describe('ReservationService - Update', function () {
     });
 
     it('prevents user from updating another users reservation', function () {
-        $otherUser = User::factory()->create();
-        actingAs($otherUser);
-
-        $result = $this->service->update($this->reservation, validUpdateReservationData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->update($this->reservation, validUpdateReservationData()));
     });
 
     it('allows admin to update any reservation', function () {
@@ -118,18 +109,13 @@ describe('ReservationService - Update', function () {
             'end_time' => $this->end,
         ]);
 
-        $result = $this->service->update($guestReservation, validUpdateReservationData([
+        $this->assertGuestDenied(fn() => $this->service->update($guestReservation, validUpdateReservationData([
             'reserver_type' => Guest::class,
             'reserver_id' => $guestReservation->reserver_id,
-        ]), 'wrong-token');
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        ]), 'wrong-token'));
     });
 
     it('prevents updating a past reservation without manage_old permission', function () {
-        actingAs($this->user);
-
         $pastReservation = Reservation::factory()->create([
             'sport_field_id' => $this->sportField->id,
             'reserver_id' => $this->user->id,
@@ -139,10 +125,7 @@ describe('ReservationService - Update', function () {
             'end_time' => Carbon::now()->subDays(2)->setTime(11, 30),
         ]);
 
-        $result = $this->service->update($pastReservation, validUpdateReservationData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->update($pastReservation, validUpdateReservationData()), $this->user);
     });
 
     it('allows updating a past reservation with manage_old permission', function () {

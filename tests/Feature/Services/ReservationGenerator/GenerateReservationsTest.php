@@ -9,7 +9,7 @@ use Carbon\Carbon;
 
 beforeEach(function () {
     $this->service = app(ReservationGeneratorService::class);
-    $this->sportField = SportField::factory()->create();
+    $this->sportField = makeStandardSportField();
     $this->user = User::factory()->create();
 
     //set time to hit add day inside service

@@ -58,10 +58,7 @@ describe('GuestService - restore', function () {
     it('fails to restore guest when not authorized', function () {
         $guest = Guest::factory()->create();
         $guest->delete();
-        
-        // No user acting
-        $result = $this->service->restore($guest);
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+
+        $this->assertGuestDenied(fn() => $this->service->restore($guest));
     });
 });

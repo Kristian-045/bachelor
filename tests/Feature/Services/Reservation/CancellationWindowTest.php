@@ -14,13 +14,7 @@ use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
     $this->service = app(ReservationService::class);
-    $this->sportField = SportField::factory()->create([
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
+    $this->sportField = makeStandardSportField();
     
     // Ensure we have a clean settings state
     Setting::updateOrCreate(['key' => 'reservation_cancel_window'], [
@@ -35,8 +29,6 @@ beforeEach(function () {
 describe('Reservation Cancellation Window', function () {
 
     it('prevents user from deleting reservation inside the cancellation window', function () {
-        actingAs($this->user);
-        
         // Start time is 15 minutes from now (inside 30min window)
         $startTime = Carbon::now()->addMinutes(15);
         
@@ -49,9 +41,7 @@ describe('Reservation Cancellation Window', function () {
             'end_time' => $startTime->copy()->addHour(),
         ]);
 
-        $result = $this->service->destroy($reservation);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->destroy($reservation), $this->user);
     });
 
     it('allows user to delete reservation outside the cancellation window', function () {
@@ -88,9 +78,7 @@ describe('Reservation Cancellation Window', function () {
             'end_time' => $startTime->copy()->addHour(),
         ]);
 
-        $result = $this->service->destroy($guestReservation, $plainToken);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertGuestDenied(fn() => $this->service->destroy($guestReservation, $plainToken));
     });
 
     it('allows manager to delete reservation inside the cancellation window', function () {
@@ -116,8 +104,6 @@ describe('Reservation Cancellation Window', function () {
         // Change window to 60 minutes
         Setting::updateOrCreate(['key' => 'reservation_cancel_window'], ['value' => 60]);
         
-        actingAs($this->user);
-        
         // Start time is 45 minutes from now (now inside the new 60min window)
         $startTime = Carbon::now()->addMinutes(45);
         
@@ -130,14 +116,10 @@ describe('Reservation Cancellation Window', function () {
             'end_time' => $startTime->copy()->addHour(),
         ]);
 
-        $result = $this->service->destroy($reservation);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->destroy($reservation), $this->user);
     });
 
     it('prevents user from updating reservation inside the cancellation window', function () {
-        actingAs($this->user);
-        
         $startTime = Carbon::now()->addMinutes(15);
         
         $reservation = Reservation::factory()->create([
@@ -155,9 +137,7 @@ describe('Reservation Cancellation Window', function () {
         $data['end_time'] = $startTime->copy()->addMinutes(90)->format('H:i');
         $data['type'] = $reservation->type->value;
 
-        $result = $this->service->update($reservation, $data);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->update($reservation, $data), $this->user);
     });
 
     it('prevents user from editing reservation inside the cancellation window (policy check)', function () {

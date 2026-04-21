@@ -34,12 +34,7 @@ describe('GroupUserService - destroyUser', function () {
 
     it('prevents user without permission from removing another user from group', function () {
         $otherUser = User::factory()->create();
-        actingAs($otherUser);
-
-        $result = $this->service->destroyUserGroup($this->groupUser);
-
-        expect($result->isSuccess())->toBeFalse()
-            ->and($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->destroyUserGroup($this->groupUser), $otherUser);
     });
 
     it('allows admin to remove another user from group', function () {

@@ -28,7 +28,12 @@ describe('SportFieldService - store', function () {
         $data = defaultSportFieldData();
         unset($data[$field]);
 
-        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+        try {
+            $this->service->store($data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+        }
     })->with('sport-field required fields');
 
 
@@ -37,7 +42,12 @@ describe('SportFieldService - store', function () {
 
         $data = defaultSportFieldData($overrides());
 
-        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+        try {
+            $this->service->store($data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->not->toBeEmpty();
+        }
     })->with('sport-field invalid values');
 
     it('creates sport field with valid data and permission', function () {

@@ -27,13 +27,29 @@ describe('GroupService - store', function () {
         actingAs($this->admin);
         $data = defaultGroupData();
         unset($data[$field]);
-        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+
+        try {
+            $this->service->store($data);
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     })->with('group required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
         $data = defaultGroupData($overrides());
-        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+
+        try {
+            $this->service->store($data);
+        } catch (ValidationException $e) {
+            expect($e->errors())->not->toBeEmpty();
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     })->with('group invalid values');
 
     it('creates group with valid data and permission', function () {

@@ -18,16 +18,8 @@ use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {
     $this->service = app(ReservationService::class);
-    $this->sportField = SportField::factory()->create([
-        'min_booking_duration' => 60,
-        'max_booking_duration' => 120,
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
-    $this->start = Carbon::now()->addDay()->setTime(10, 0);
+    $this->sportField = makeStandardSportField();
+    $this->start = Carbon::tomorrow()->setTime(10, 0);
     $this->end = $this->start->copy()->addMinutes(90);
 
     setDayLimit(30);
@@ -98,8 +90,9 @@ describe('ReservationService - StoreAsGuest', function () {
 
         try {
             $this->service->storeAsGuest($reservationData, $guestData);
+            $this->fail('ValidationException was not thrown');
         } catch (ValidationException $e) {
-            // Expected — validation fails, but we continue to check cleanup
+            expect($e->errors())->toHaveKey('sport_field_id');
         }
 
         assertDatabaseMissing('guests', ['email' => 'john@example.com']);
@@ -107,12 +100,10 @@ describe('ReservationService - StoreAsGuest', function () {
 
 // Only Normal type allowed for guests
     it('denies guest reservation for non-Normal type', function () {
-        $result = $this->service->storeAsGuest(
+        $this->assertGuestDenied(fn() => $this->service->storeAsGuest(
             validGuestReservationData(['type' => ReservationType::Capacity->value]),
             validGuestData()
-        );
-
-        expect($result->isError())->toBeTrue();
+        ));
     });
 
     it('returns guest error when guest creation fails', function () {

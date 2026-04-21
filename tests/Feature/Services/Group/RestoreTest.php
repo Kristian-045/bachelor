@@ -17,18 +17,13 @@ beforeEach(function () {
 describe('GroupService - restore', function () {
     // Auth
     it('prevents unauthenticated user from restoring group', function () {
-        $result = $this->service->restore($this->deletedGroup);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertGuestDenied(fn() => $this->service->restore($this->deletedGroup));
     });
 
     it('prevents user without permission from restoring group', function () {
         $user = User::factory()->create();
-        actingAs($user);
 
-        $result = $this->service->restore($this->deletedGroup);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->restore($this->deletedGroup), $user);
     });
 
     // Persistence

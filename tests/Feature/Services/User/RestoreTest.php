@@ -17,18 +17,13 @@ beforeEach(function () {
 describe('UserService - restore', function () {
     // Auth
     it('prevents unauthenticated user from restoring account', function () {
-        $result = $this->service->restore($this->deletedUser);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertGuestDenied(fn() => $this->service->restore($this->deletedUser));
     });
 
     it('prevents user without permission from restoring account', function () {
         $user = User::factory()->create();
-        actingAs($user);
 
-        $result = $this->service->restore($this->deletedUser);
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->restore($this->deletedUser), $user);
     });
 
     // Warning for non-deleted user

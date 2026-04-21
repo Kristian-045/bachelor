@@ -26,18 +26,13 @@ beforeEach(function () {
 describe('RoleService - update', function () {
     // Auth
     it('prevents unauthenticated user from updating role', function () {
-        $result = $this->service->update($this->role, validRoleData());
-
-        expect($result->isError())->toBeTrue();
+        $this->assertGuestDenied(fn() => $this->service->update($this->role, validRoleData()));
     });
 
     it('prevents user without permission from updating role', function () {
         $user = User::factory()->create();
-        actingAs($user);
 
-        $result = $this->service->update($this->role, validRoleData());
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->update($this->role, validRoleData()), $user);
     });
 
     it('allows authorized user to update role', function () {
@@ -58,17 +53,26 @@ describe('RoleService - update', function () {
         $data = validRoleData();
         unset($data[$field]);
 
-        expect(fn() => $this->service->update($this->role, $data))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->role, $data);
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+            return;
+        }
 
+        $this->fail('ValidationException was not thrown');
     })->with(['group_id', 'name']);
 
     it('fails validation with invalid permission data', function (array $data) {
         actingAs($this->admin);
 
-        expect(fn() => $this->service->update($this->role, validRoleData($data)))
-            ->toThrow(ValidationException::class);
-
+        try {
+            $this->service->update($this->role, validRoleData($data));
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            expect(isset($errors['permission_ids']) || isset($errors['permission_ids.0']))->toBeTrue();
+        }
     })->with([
         'permission not array' => [['permission_ids' => 'invalid']],
         'invalid permission id' => [['permission_ids' => [999999]]],
@@ -78,8 +82,14 @@ describe('RoleService - update', function () {
         actingAs($this->admin);
         Role::factory()->create(['group_id' => $this->group->id, 'name' => 'Other Role']);
 
-        expect(fn() => $this->service->update($this->role, validRoleData(['name' => 'Other Role'])))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->role, validRoleData(['name' => 'Other Role']));
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('name');
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     });
 
     it('allows update when name remains the same', function () {
@@ -94,8 +104,14 @@ describe('RoleService - update', function () {
         actingAs($this->admin);
         $otherGroup = Group::factory()->create();
 
-        expect(fn() => $this->service->update($this->role, validRoleData(['group_id' => $otherGroup->id])))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->role, validRoleData(['group_id' => $otherGroup->id]));
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('group_id');
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     });
 
     it('fails when submitting conflicting permissions', function () {
@@ -107,13 +123,20 @@ describe('RoleService - update', function () {
             ->pluck('id')
             ->toArray();
 
-        expect(fn() => $this->service->update($this->role, [
-            'group_id' => $this->group->id,
-            'name' => $this->role->name,
-            'description' => $this->role->description,
-            'default' => $this->role->default,
-            'permission_ids' => $conflictingPermissions,
-        ]))->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->role, [
+                'group_id' => $this->group->id,
+                'name' => $this->role->name,
+                'description' => $this->role->description,
+                'default' => $this->role->default,
+                'permission_ids' => $conflictingPermissions,
+            ]);
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('permission_ids');
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     });
 
     // Global permission protection

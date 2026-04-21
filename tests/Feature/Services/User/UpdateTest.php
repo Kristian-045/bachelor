@@ -15,9 +15,7 @@ beforeEach(function () {
 describe('UserService - update', function () {
     // Auth
     it('prevents unauthenticated user from updating profile', function () {
-        $result = $this->service->update($this->user, validUserData());
-
-        expect($result->isError())->toBeTrue();
+        $this->assertGuestDenied(fn() => $this->service->update($this->user, validUserData()));
     });
 
     it('allows user to update their own profile', function () {
@@ -30,11 +28,8 @@ describe('UserService - update', function () {
 
     it('prevents user from updating another users profile', function () {
         $otherUser = User::factory()->create();
-        actingAs($otherUser);
 
-        $result = $this->service->update($this->user, validUserData());
-
-        expect($result->isError())->toBeTrue();
+        $this->assertUserDenied(fn() => $this->service->update($this->user, validUserData()), $otherUser);
     });
 
     // Validation
@@ -43,15 +38,27 @@ describe('UserService - update', function () {
         $data = validUserData();
         unset($data[$field]);
 
-        expect(fn() => $this->service->update($this->user, $data))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->user, $data);
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     })->with(['name', 'email']);
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
 
-        expect(fn() => $this->service->update($this->admin, validUserData($overrides())))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->admin, validUserData($overrides()));
+        } catch (ValidationException $e) {
+            expect($e->errors())->not->toBeEmpty();
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     })->with('user invalid values');
 
     it('allows update with the same email as the user being updated', function () {
@@ -68,9 +75,16 @@ describe('UserService - update', function () {
         $otherUser = User::factory()->create();
         actingAs($this->user);
 
-        expect(fn() => $this->service->update($this->user, validUserData([
-            'email' => $otherUser->email,
-        ])))->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->user, validUserData([
+                'email' => $otherUser->email,
+            ]));
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('email');
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     });
 
     // Persistence

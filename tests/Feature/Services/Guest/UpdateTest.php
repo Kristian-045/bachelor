@@ -27,7 +27,15 @@ describe('GuestService - store', function () {
         $guest = Guest::factory()->create();
         $data = defaultGuestData();
         unset($data[$field]);
-        expect(fn() => $this->service->update($guest, $data))->toThrow(ValidationException::class);
+
+        try {
+            $this->service->update($guest, $data);
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+            return;
+        }
+
+        $this->fail('ValidationException was not thrown');
     })->with('guest required fields');
 
     it('updates guest with valid data', function () {

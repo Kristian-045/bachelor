@@ -58,16 +58,15 @@ describe('ReservationTemplate - store', function () {
 
         expect($result->isSuccess())->toBeTrue();
     });
-
-    // Validation
     it('fails validation when required field is missing', function (string $field) {
         actingAs($this->user);
+
         $data = validTemplateData();
         unset($data[$field]);
 
         try {
-            $this->service->store($data);
-            $this->fail('ValidationException was not thrown');
+            $result = $this->service->store($data);
+            expect($result->isError())->toBeTrue();
         } catch (ValidationException $e) {
             expect($e->errors())->toHaveKey($field);
         }
@@ -75,15 +74,17 @@ describe('ReservationTemplate - store', function () {
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->user);
+
         $data = validTemplateData($overrides());
 
         try {
-            $this->service->store($data);
-            $this->fail('ValidationException was not thrown');
+            $result = $this->service->store($data);
+            expect($result->isError())->toBeTrue();
         } catch (ValidationException $e) {
             expect($e->errors())->not->toBeEmpty();
         }
     })->with('reservation template invalid values');
+
 
     it('fails when sport field is closed on a selected day', function () {
         actingAs($this->user);

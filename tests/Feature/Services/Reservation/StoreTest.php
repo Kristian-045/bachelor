@@ -40,10 +40,7 @@ beforeEach(function () {
 describe('ReservationService - Store', function () {
     // Auth
     it('prevents unauthenticated user from creating reservation for themselves', function () {
-        $result = $this->service->store(validReservationData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertGuestDenied(fn() => $this->service->store(validReservationData()));
     });
 
     it('allows authenticated user to create reservation for themselves', function () {
@@ -55,29 +52,18 @@ describe('ReservationService - Store', function () {
     });
 
     it('prevents user from creating reservation on behalf of another user', function () {
-        $otherUser = User::factory()->create();
-        actingAs($otherUser);
-
-        $result = $this->service->store(validReservationData([
+        $this->assertUserDenied(fn() => $this->service->store(validReservationData([
             'reserver_id' => $this->user->id,
             'reserver_type' => User::class,
-        ]));
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        ])));
     });
 
     it('prevents user from creating reservation on behalf of a group they do not belong to', function () {
         $otherGroup = Group::factory()->create();
-        actingAs($this->user);
-
-        $result = $this->service->store(validReservationData([
+        $this->assertUserDenied(fn() => $this->service->store(validReservationData([
             'reserver_id' => $otherGroup->id,
             'reserver_type' => Group::class,
-        ]));
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        ])), $this->user);
     });
 
     it('allows admin to create reservation on behalf of another user', function () {
@@ -255,8 +241,12 @@ describe('ReservationService - Store', function () {
             'end_time' => $this->end,
         ]);
 
-        expect(fn() => $this->service->store(validReservationData()))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->store(validReservationData());
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('start_time');
+        }
 
         Event::assertNotDispatched(ReservationCreated::class);
     });
