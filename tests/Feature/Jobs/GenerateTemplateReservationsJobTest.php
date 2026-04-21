@@ -85,4 +85,16 @@ describe('GenerateTemplateReservationsJob', function () {
         expect($scheduledJob)->not->toBeNull()
             ->and($scheduledJob->expression)->toBe('0 0 * * *');
     });
+
+    it('logs error when failed is called', function () {
+        $exception = new \Exception('Unexpected error');
+
+        Log::shouldReceive('error')
+            ->once()
+            ->withArgs(fn($message, $context) => $message === 'Template reservation generation job failed' &&
+                $context['error'] === 'Unexpected error'
+            );
+
+        (new GenerateTemplateReservationsJob())->failed($exception);
+    });
 });

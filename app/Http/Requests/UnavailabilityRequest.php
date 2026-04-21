@@ -19,10 +19,4 @@ class UnavailabilityRequest extends FormRequest
             'reason'=>__('reason'),
         ];
     }
-
-    public function after(): array
-    {
-        return [
-        ];
-    }
 }
