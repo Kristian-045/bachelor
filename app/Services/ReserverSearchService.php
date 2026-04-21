@@ -28,17 +28,16 @@ class ReserverSearchService extends BaseService
             $types = ['Group' => Group::class];
         } else {
             $canManageGlobal = $user->canPerform('manage', $globalAction);
-            if ($canManageGlobal) {
-                $types = [
-                    'User' => User::class,
-                    'Group' => Group::class,
-                    'Guest' => Guest::class
-                ];
-            } else {
-                $types = [
-                    'User' => User::class,
-                    'Group' => Group::class
-                ];
+            
+            $types = ['Group' => Group::class];
+
+            if ($globalAction !== 'reservation_template') {
+                $types['User'] = User::class;
+                if ($canManageGlobal) {
+                    $types['Guest'] = Guest::class;
+                }
+            } elseif ($canManageGlobal) {
+                $types['User'] = User::class;
             }
         }
 
