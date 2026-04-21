@@ -233,12 +233,16 @@ class ReservationService extends BaseService
         unset($data['date'], $data['token']);
 
         if (!$isUpdating) {
-            if ($data['reserver_type'] === Guest::class) {
+            $isGuest = $data['reserver_type'] === Guest::class;
+
+            if ($isGuest) {
                 $plain_token = Str::random(64);
                 $data['token'] = Hash::make($plain_token);
 
                 $requireVerification = app(SettingService::class)->get('guest_email_verification_enabled', true);
-                if (!$requireVerification) {
+                $isCreatorVerified = auth()->check() && auth()->user()->hasVerifiedEmail();
+
+                if (!$requireVerification || $isCreatorVerified) {
                     $data['verified_at'] = now();
                 }
             } else {
@@ -277,5 +281,4 @@ class ReservationService extends BaseService
             'label' => __('reservation_' . $type->name),
         ], $this->allowedTypes());
     }
-
 }
