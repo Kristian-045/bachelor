@@ -1,6 +1,6 @@
 <footer
     class="box-padding flex flex-col md:flex-row items-center justify-between
-    gap-4 w-full py-5 bg-zinc-50 dark:bg-zinc-800 text-sm
+    gap-4 w-full py-5  dark:bg-zinc-800 text-sm
     border-t border-zinc-200 dark:border-zinc-700 mt-6 ">
 
     <div class="flex flex-wrap items-center justify-center text-zinc-700 dark:text-zinc-300 ">
