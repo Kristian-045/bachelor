@@ -42,7 +42,10 @@ new class extends Component {
             : $this->form_data->update($this->group);
 
         $result->dispatch();
-        $this->redirect(route('group.view', $result->data->id), navigate: true);
+
+        if ($result->isSuccess()) {
+            $this->redirect(route('group.view', $result->data->id), navigate: true);
+        }
     }
 
     public function fields(): array

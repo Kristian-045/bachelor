@@ -28,7 +28,7 @@ beforeEach(function () {
     ]);
     // Fixed future time that satisfies StartTimeAfterNow, opening hours,
     // min/max duration and future limit all at once
-    $this->start = Carbon::now()->addDay()->setTime(10, 0);
+    $this->start = Carbon::tomorrow()->setTime(10, 0);
     $this->end = $this->start->copy()->addMinutes(90);
     $this->user = User::factory()->create();
 
@@ -42,7 +42,8 @@ describe('ReservationService - Store', function () {
     it('prevents unauthenticated user from creating reservation for themselves', function () {
         $result = $this->service->store(validReservationData());
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows authenticated user to create reservation for themselves', function () {
@@ -62,7 +63,21 @@ describe('ReservationService - Store', function () {
             'reserver_type' => User::class,
         ]));
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+    });
+
+    it('prevents user from creating reservation on behalf of a group they do not belong to', function () {
+        $otherGroup = Group::factory()->create();
+        actingAs($this->user);
+
+        $result = $this->service->store(validReservationData([
+            'reserver_id' => $otherGroup->id,
+            'reserver_type' => Group::class,
+        ]));
+
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows admin to create reservation on behalf of another user', function () {
@@ -94,7 +109,12 @@ describe('ReservationService - Store', function () {
         $data = validReservationData();
         unset($data[$field]);
 
-        expect(fn() => $this->service->store($data))->toThrow(ValidationException::class);
+        try {
+            $this->service->store($data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+        }
     })->with('reservation required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
@@ -103,10 +123,10 @@ describe('ReservationService - Store', function () {
 
         try {
             $result = $this->service->store($data);
-            // denied access
-            expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+            expect($result->isError())->toBeTrue()
+                ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
         } catch (ValidationException $e) {
-            expect($e)->toBeInstanceOf(ValidationException::class);
+            expect($e->errors())->not->toBeEmpty();
         }
     })->with('reservation invalid values');
 
@@ -120,8 +140,12 @@ describe('ReservationService - Store', function () {
             'end_time' => $this->end,
         ]);
 
-        expect(fn() => $this->service->store(validReservationData()))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->store(validReservationData());
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('start_time');
+        }
     });
 
     it('fails when reservation is outside opening hours', function () {
@@ -132,8 +156,12 @@ describe('ReservationService - Store', function () {
             'end_time' => '08:00',
         ]);
 
-        expect(fn() => $this->service->store($data))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->store($data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('start_time');
+        }
     });
 
     it('fails when reservation duration is shorter than minimum', function () {
@@ -143,8 +171,12 @@ describe('ReservationService - Store', function () {
             'end_time' => $this->start->copy()->addMinutes(30)->format('H:i'), // < min 60
         ]);
 
-        expect(fn() => $this->service->store($data))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->store($data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('end_time');
+        }
     });
 
     it('fails when reservation is too far in the future', function () {
@@ -152,7 +184,7 @@ describe('ReservationService - Store', function () {
 
         setDayLimit(5);
 
-        $start = Carbon::now()->addDays(10)->setTime(10, 0);
+        $start = Carbon::tomorrow()->addDays(10)->setTime(10, 0);
         $end = $start->copy()->addMinutes(90);
 
         $data = validReservationData([
@@ -161,12 +193,16 @@ describe('ReservationService - Store', function () {
             'end_time' => $end->format('H:i'),
         ]);
 
-        expect(fn() => $this->service->store($data))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->store($data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('date');
+        }
     });
 
     // Persistence
-    it('persists reservation to the database', function () {
+    it('persists reservation to the database with correct times', function () {
         actingAs($this->user);
 
         $this->service->store(validReservationData());
@@ -176,27 +212,35 @@ describe('ReservationService - Store', function () {
             'reserver_id' => $this->user->id,
             'reserver_type' => User::class,
             'type' => ReservationType::Normal->value,
+            'start_time' => $this->start->toDateTimeString(),
+            'end_time' => $this->end->toDateTimeString(),
         ]);
     });
 
 
     // Events
-    it('fires ReservationCreated event for normal reservation', function () {
+    it('fires ReservationCreated event with correct reservation', function () {
         Event::fake();
         actingAs($this->user);
 
-        $this->service->store(validReservationData());
+        $result = $this->service->store(validReservationData());
+        $reservation = $result->data;
 
-        Event::assertDispatched(ReservationCreated::class);
+        Event::assertDispatched(ReservationCreated::class, fn (ReservationCreated $event) => 
+            $event->reservation->id === $reservation->id
+        );
     });
 
-    it('queues ReservationCreatedMail for authenticated users', function () {
+    it('queues ReservationCreatedMail with correct reservation', function () {
         Mail::fake();
         actingAs($this->user);
 
-        $this->service->store(validReservationData());
+        $result = $this->service->store(validReservationData());
+        $reservation = $result->data;
 
-        Mail::assertSent(ReservationCreatedMail::class);
+        Mail::assertSent(ReservationCreatedMail::class, fn (ReservationCreatedMail $mail) => 
+            $mail->reservation->id === $reservation->id
+        );
         Mail::assertNotSent(VerifyGuestReservationMail::class);
     });
 
