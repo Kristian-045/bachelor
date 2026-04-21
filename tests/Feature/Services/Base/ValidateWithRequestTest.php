@@ -79,12 +79,7 @@ describe('BaseService - validateWithRequest', function () {
             }
         };
 
-        try {
-            ConcreteService::callValidateWithRequest([], $request);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('email');
-        }
+        assertValidationFails(fn() => ConcreteService::callValidateWithRequest([], $request), 'email');
     });
 
     it('throws a ValidationException when a field fails its rule', function () {
@@ -105,12 +100,7 @@ describe('BaseService - validateWithRequest', function () {
             }
         };
 
-        try {
-            ConcreteService::callValidateWithRequest(['email' => 'not-an-email'], $request);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('email');
-        }
+        assertValidationFails(fn() => ConcreteService::callValidateWithRequest(['email' => 'not-an-email'], $request), 'email');
     });
 
     it('uses custom messages from the request', function () {
@@ -184,11 +174,6 @@ describe('BaseService - validateWithRequest', function () {
             }
         };
 
-        try {
-            ConcreteService::callValidateWithRequest([], $request);
-            $this->fail('Expected ValidationException');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKeys(['first', 'last']);
-        }
+        assertValidationFails(fn() => ConcreteService::callValidateWithRequest([], $request), ['first', 'last']);
     });
 });

@@ -38,27 +38,13 @@ describe('UserService - update', function () {
         $data = validUserData();
         unset($data[$field]);
 
-        try {
-            $this->service->update($this->user, $data);
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey($field);
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->update($this->user, $data), $field);
     })->with(['name', 'email']);
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
 
-        try {
-            $this->service->update($this->admin, validUserData($overrides()));
-        } catch (ValidationException $e) {
-            expect($e->errors())->not->toBeEmpty();
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->update($this->admin, validUserData($overrides())));
     })->with('user invalid values');
 
     it('allows update with the same email as the user being updated', function () {
@@ -75,16 +61,9 @@ describe('UserService - update', function () {
         $otherUser = User::factory()->create();
         actingAs($this->user);
 
-        try {
-            $this->service->update($this->user, validUserData([
-                'email' => $otherUser->email,
-            ]));
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('email');
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->update($this->user, validUserData([
+            'email' => $otherUser->email,
+        ])), 'email');
     });
 
     // Persistence

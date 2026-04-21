@@ -8,7 +8,6 @@ use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationService;
 use Carbon\Carbon;
-use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
@@ -84,12 +83,7 @@ describe('CapacityReservation - update', function () {
         $data = validCapacityUpdateData(['type_data' => $typeData]);
 
         if ($expectedErrorField) {
-            try {
-                $this->service->update($this->reservation, $data);
-                $this->fail('ValidationException was not thrown for field: ' . $expectedErrorField);
-            } catch (ValidationException $e) {
-                expect($e->errors())->toHaveKey('type_data.' . $expectedErrorField);
-            }
+            assertValidationFails(fn() => $this->service->update($this->reservation, $data), 'type_data.' . $expectedErrorField);
         } else {
             $result = $this->service->update($this->reservation, $data);
             expect($result->isSuccess())->toBeTrue();

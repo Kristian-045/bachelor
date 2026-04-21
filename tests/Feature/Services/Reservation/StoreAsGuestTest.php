@@ -88,12 +88,7 @@ describe('ReservationService - StoreAsGuest', function () {
         $reservationData = validGuestReservationData(['sport_field_id' => 99999]);
         $guestData = validGuestData();
 
-        try {
-            $this->service->storeAsGuest($reservationData, $guestData);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('sport_field_id');
-        }
+        assertValidationFails(fn() => $this->service->storeAsGuest($reservationData, $guestData), 'sport_field_id');
 
         assertDatabaseMissing('guests', ['email' => 'john@example.com']);
     });

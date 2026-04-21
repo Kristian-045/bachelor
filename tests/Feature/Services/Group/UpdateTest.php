@@ -6,7 +6,6 @@ use App\Services\GroupService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -31,24 +30,14 @@ describe('GroupService - update', function () {
         $data = defaultGroupData();
         unset($data[$field]);
 
-        try {
-            $this->service->update($this->group, $data);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey($field);
-        }
+        assertValidationFails(fn() => $this->service->update($this->group, $data), $field);
     })->with('group required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
         $data = defaultGroupData($overrides());
 
-        try {
-            $this->service->update($this->group, $data);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->not->toBeEmpty();
-        }
+        assertValidationFails(fn() => $this->service->update($this->group, $data));
     })->with('group invalid values');
 
     it('updates group with valid data and permission', function () {
@@ -103,12 +92,7 @@ describe('GroupService - update', function () {
         $otherGroup = Group::factory()->create();
         $data = defaultGroupData(['name' => $otherGroup->name]);
 
-        try {
-            $this->service->update($this->group, $data);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('name');
-        }
+        assertValidationFails(fn() => $this->service->update($this->group, $data), 'name');
     });
 
     it('invalidates the cache after updating a group', function () {

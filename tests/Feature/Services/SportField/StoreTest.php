@@ -3,7 +3,6 @@
 use App\Models\SportField;
 use App\Services\SportFieldService;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -28,12 +27,7 @@ describe('SportFieldService - store', function () {
         $data = defaultSportFieldData();
         unset($data[$field]);
 
-        try {
-            $this->service->store($data);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey($field);
-        }
+        assertValidationFails(fn() => $this->service->store($data), $field);
     })->with('sport-field required fields');
 
 
@@ -42,12 +36,7 @@ describe('SportFieldService - store', function () {
 
         $data = defaultSportFieldData($overrides());
 
-        try {
-            $this->service->store($data);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->not->toBeEmpty();
-        }
+        assertValidationFails(fn() => $this->service->store($data));
     })->with('sport-field invalid values');
 
     it('creates sport field with valid data and permission', function () {

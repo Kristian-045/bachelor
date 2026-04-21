@@ -11,7 +11,6 @@ use App\Models\User;
 use App\Services\ReservationService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -95,25 +94,14 @@ describe('ReservationService - Store', function () {
         $data = validReservationData();
         unset($data[$field]);
 
-        try {
-            $this->service->store($data);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey($field);
-        }
+        assertValidationFails(fn() => $this->service->store($data), $field);
     })->with('reservation required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->user);
         $data = validReservationData($overrides());
 
-        try {
-            $result = $this->service->store($data);
-            expect($result->isError())->toBeTrue()
-                ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
-        } catch (ValidationException $e) {
-            expect($e->errors())->not->toBeEmpty();
-        }
+        assertValidationFails(fn() => $this->service->store($data));
     })->with('reservation invalid values');
 
     // Validators
@@ -126,12 +114,7 @@ describe('ReservationService - Store', function () {
             'end_time' => $this->end,
         ]);
 
-        try {
-            $this->service->store(validReservationData());
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('start_time');
-        }
+        assertValidationFails(fn() => $this->service->store(validReservationData()), 'start_time');
     });
 
     it('fails when reservation is outside opening hours', function () {
@@ -142,12 +125,7 @@ describe('ReservationService - Store', function () {
             'end_time' => '08:00',
         ]);
 
-        try {
-            $this->service->store($data);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('start_time');
-        }
+        assertValidationFails(fn() => $this->service->store($data), 'start_time');
     });
 
     it('fails when reservation duration is shorter than minimum', function () {
@@ -157,12 +135,7 @@ describe('ReservationService - Store', function () {
             'end_time' => $this->start->copy()->addMinutes(30)->format('H:i'), // < min 60
         ]);
 
-        try {
-            $this->service->store($data);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('end_time');
-        }
+        assertValidationFails(fn() => $this->service->store($data), 'end_time');
     });
 
     it('fails when reservation is too far in the future', function () {
@@ -179,12 +152,7 @@ describe('ReservationService - Store', function () {
             'end_time' => $end->format('H:i'),
         ]);
 
-        try {
-            $this->service->store($data);
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('date');
-        }
+        assertValidationFails(fn() => $this->service->store($data), 'date');
     });
 
     // Persistence
@@ -241,12 +209,7 @@ describe('ReservationService - Store', function () {
             'end_time' => $this->end,
         ]);
 
-        try {
-            $this->service->store(validReservationData());
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('start_time');
-        }
+        assertValidationFails(fn() => $this->service->store(validReservationData()), 'start_time');
 
         Event::assertNotDispatched(ReservationCreated::class);
     });

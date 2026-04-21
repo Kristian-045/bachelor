@@ -4,7 +4,6 @@ use App\Models\Group;
 use App\Services\GroupService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -28,28 +27,14 @@ describe('GroupService - store', function () {
         $data = defaultGroupData();
         unset($data[$field]);
 
-        try {
-            $this->service->store($data);
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey($field);
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->store($data), $field);
     })->with('group required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
         $data = defaultGroupData($overrides());
 
-        try {
-            $this->service->store($data);
-        } catch (ValidationException $e) {
-            expect($e->errors())->not->toBeEmpty();
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->store($data));
     })->with('group invalid values');
 
     it('creates group with valid data and permission', function () {

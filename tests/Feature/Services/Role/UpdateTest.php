@@ -5,7 +5,6 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\RoleService;
-use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -53,43 +52,23 @@ describe('RoleService - update', function () {
         $data = validRoleData();
         unset($data[$field]);
 
-        try {
-            $this->service->update($this->role, $data);
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey($field);
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->update($this->role, $data), $field);
     })->with(['group_id', 'name']);
 
-    it('fails validation with invalid permission data', function (array $data) {
+    it('fails validation with invalid permission data', function (array $data, string $expectedField) {
         actingAs($this->admin);
 
-        try {
-            $this->service->update($this->role, validRoleData($data));
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            $errors = $e->errors();
-            expect(isset($errors['permission_ids']) || isset($errors['permission_ids.0']))->toBeTrue();
-        }
+        assertValidationFails(fn() => $this->service->update($this->role, validRoleData($data)), $expectedField);
     })->with([
-        'permission not array' => [['permission_ids' => 'invalid']],
-        'invalid permission id' => [['permission_ids' => [999999]]],
+        'permission not array' => [['permission_ids' => 'invalid'], 'permission_ids'],
+        'invalid permission id' => [['permission_ids' => [999999]], 'permission_ids.0'],
     ]);
 
     it('fails validation when role name is taken in same group during update', function () {
         actingAs($this->admin);
         Role::factory()->create(['group_id' => $this->group->id, 'name' => 'Other Role']);
 
-        try {
-            $this->service->update($this->role, validRoleData(['name' => 'Other Role']));
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('name');
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->update($this->role, validRoleData(['name' => 'Other Role'])), 'name');
     });
 
     it('allows update when name remains the same', function () {
@@ -104,14 +83,7 @@ describe('RoleService - update', function () {
         actingAs($this->admin);
         $otherGroup = Group::factory()->create();
 
-        try {
-            $this->service->update($this->role, validRoleData(['group_id' => $otherGroup->id]));
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('group_id');
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->update($this->role, validRoleData(['group_id' => $otherGroup->id])), 'group_id');
     });
 
     it('fails when submitting conflicting permissions', function () {
@@ -123,20 +95,13 @@ describe('RoleService - update', function () {
             ->pluck('id')
             ->toArray();
 
-        try {
-            $this->service->update($this->role, [
-                'group_id' => $this->group->id,
-                'name' => $this->role->name,
-                'description' => $this->role->description,
-                'default' => $this->role->default,
-                'permission_ids' => $conflictingPermissions,
-            ]);
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('permission_ids');
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->update($this->role, [
+            'group_id' => $this->group->id,
+            'name' => $this->role->name,
+            'description' => $this->role->description,
+            'default' => $this->role->default,
+            'permission_ids' => $conflictingPermissions,
+        ]), 'permission_ids');
     });
 
     // Global permission protection

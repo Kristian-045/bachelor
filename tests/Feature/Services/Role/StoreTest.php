@@ -5,7 +5,6 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\RoleService;
-use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
@@ -72,27 +71,13 @@ describe('RoleService - store', function () {
         $data = validRoleData();
         unset($data[$field]);
 
-        try {
-            $this->service->store($data);
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey($field);
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->store($data), $field);
     })->with(['group_id', 'name']);
 
     it('fails validation with invalid foreign keys', function (array $data) {
         actingAs($this->admin);
 
-        try {
-            $this->service->store(validRoleData($data));
-        } catch (ValidationException $e) {
-            expect($e->errors())->not->toBeEmpty();
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->store(validRoleData($data)));
     })->with([
         'invalid group' => [['group_id' => 9999]],
         'invalid permission' => [['permission_ids' => [999999]]],
@@ -102,14 +87,7 @@ describe('RoleService - store', function () {
         actingAs($this->admin);
         Role::factory()->create(['group_id' => $this->group->id, 'name' => 'Existing Role']);
 
-        try {
-            $this->service->store(validRoleData(['name' => 'Existing Role']));
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('name');
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->store(validRoleData(['name' => 'Existing Role'])), 'name');
     });
 
     it('allows same role name in different groups', function () {
@@ -132,16 +110,9 @@ describe('RoleService - store', function () {
             ->pluck('id')
             ->toArray();
 
-        try {
-            $this->service->store(validRoleData([
-                'permission_ids' => $conflictingPermissions,
-            ]));
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('permission_ids');
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->store(validRoleData([
+            'permission_ids' => $conflictingPermissions,
+        ])), 'permission_ids');
     });
 
     // Default role behavior

@@ -2,7 +2,6 @@
 
 use App\Models\Guest;
 use App\Services\GuestService;
-use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
@@ -15,27 +14,13 @@ describe('GuestService - store', function () {
         $data = defaultGuestData();
         unset($data[$field]);
 
-        try {
-            $this->service->store($data);
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey($field);
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->store($data), $field);
     })->with('guest required fields');
 
     it('fails validation with invalid guest data', function (callable $overrides) {
         $data = defaultGuestData($overrides());
 
-        try {
-            $this->service->store($data);
-        } catch (ValidationException $e) {
-            expect($e->errors())->not->toBeEmpty();
-            return;
-        }
-
-        $this->fail('ValidationException was not thrown');
+        assertValidationFails(fn() => $this->service->store($data));
     })->with('guest invalid values');
 
     it('creates guest with valid data', function () {

@@ -62,12 +62,7 @@ describe('ReservationTemplate - update', function () {
         $data = validTemplateData();
         unset($data[$field]);
 
-        try {
-            $result = $this->service->update($this->template, $data);
-            expect($result->isError())->toBeTrue();
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey($field);
-        }
+        assertValidationFails(fn() => $this->service->update($this->template, $data), $field);
     })->with('reservation template required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
@@ -75,12 +70,7 @@ describe('ReservationTemplate - update', function () {
 
         $data = validTemplateData($overrides());
 
-        try {
-            $result = $this->service->update($this->template, $data);
-            expect($result->isError())->toBeTrue();
-        } catch (ValidationException $e) {
-            expect($e->errors())->not->toBeEmpty();
-        }
+        assertValidationFails(fn() => $this->service->update($this->template, $data));
     })->with('reservation template invalid values');
 
 
@@ -95,15 +85,10 @@ describe('ReservationTemplate - update', function () {
             ),
         ]);
 
-        try {
-            $this->service->update($this->template, validTemplateData([
-                'sport_field_id' => $sportField->id,
-                'days_of_week' => [$mondayIndex],
-            ]));
-            $this->fail('ValidationException was not thrown');
-        } catch (ValidationException $e) {
-            expect($e->errors())->toHaveKey('days_of_week');
-        }
+        assertValidationFails(fn() => $this->service->update($this->template, validTemplateData([
+            'sport_field_id' => $sportField->id,
+            'days_of_week' => [$mondayIndex],
+        ])), 'days_of_week');
     });
 
     // Persistence — only Arr::only fields are updated
