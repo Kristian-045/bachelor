@@ -8,6 +8,7 @@ dataset('reservation template required fields', [
     'start_time',
     'end_time',
     'sport_field_id',
+    'reserver_id',
     'reserver_type',
     'type',
 ]);

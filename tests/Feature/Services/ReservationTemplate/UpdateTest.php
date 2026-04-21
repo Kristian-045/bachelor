@@ -25,10 +25,7 @@ beforeEach(function () {
 describe('ReservationTemplate - update', function () {
     // Auth
     it('prevents unauthenticated user from updating template', function () {
-        $result = $this->service->update($this->template, validTemplateData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertGuestDenied(fn() => $this->service->update($this->template, validTemplateData()));
     });
 
     it('allows user to update template belonging to their group', function () {
@@ -39,14 +36,9 @@ describe('ReservationTemplate - update', function () {
         expect($result->isSuccess())->toBeTrue();
     });
 
-    it('prevents user from updating template belonging to another group', function () {
+    it('denies user from updating template belonging to another group', function () {
         $otherUser = User::factory()->create();
-        actingAs($otherUser);
-
-        $result = $this->service->update($this->template, validTemplateData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->update($this->template, validTemplateData()), $otherUser);
     });
 
     it('allows admin to update any template', function () {
@@ -56,8 +48,9 @@ describe('ReservationTemplate - update', function () {
 
         expect($result->isSuccess())->toBeTrue();
     });
+
     it('fails validation when required field is missing', function (string $field) {
-        actingAs($this->user);
+        actingAs($this->admin);
 
         $data = validTemplateData();
         unset($data[$field]);
@@ -66,7 +59,7 @@ describe('ReservationTemplate - update', function () {
     })->with('reservation template required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
-        actingAs($this->user);
+        actingAs($this->admin);
 
         $data = validTemplateData($overrides());
 

@@ -41,16 +41,11 @@ describe('UnavailabilityReservation - update', function () {
     // Auth & Permission
     it('denies user without unavailability permission from updating', function () {
         $userWithoutPermission = User::factory()->create();
-        actingAs($userWithoutPermission);
-
-        $result = $this->service->update($this->reservation, validUnavailabilityData([
+        $this->assertUserDenied(fn() => $this->service->update($this->reservation, validUnavailabilityData([
             'date' => $this->start->copy()->addDays(2)->toDateString(),
             'start_time' => $this->start->copy()->addDays(2)->setTime(10, 0)->format('H:i'),
             'end_time' => $this->start->copy()->addDays(2)->setTime(11, 30)->format('H:i'),
-        ]));
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        ])), $userWithoutPermission);
     });
 
 

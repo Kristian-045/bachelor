@@ -37,12 +37,7 @@ describe('CapacityReservation - destroy', function () {
     // Auth & Permission
     it('denies user without permission from deleting capacity reservation', function () {
         $userWithoutPermission = $this->userWithPermissions(['manage_reservation_global']);
-        actingAs($userWithoutPermission);
-
-        $result = $this->service->destroy($this->reservation);
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->destroy($this->reservation), $userWithoutPermission);
     });
 
     it('allows user with permission to delete capacity reservation', function () {

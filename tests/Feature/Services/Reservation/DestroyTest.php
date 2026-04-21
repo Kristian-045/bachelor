@@ -36,10 +36,7 @@ beforeEach(function () {
 describe('ReservationService - destroy', function () {
 // Auth
     it('prevents unauthenticated user from deleting reservation', function () {
-        $result = $this->service->destroy($this->reservation);
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertGuestDenied(fn() => $this->service->destroy($this->reservation));
     });
 
     it('allows owner to delete their own reservation', function () {
@@ -53,13 +50,7 @@ describe('ReservationService - destroy', function () {
     });
 
     it('prevents user from deleting another users reservation', function () {
-        $otherUser = User::factory()->create();
-        actingAs($otherUser);
-
-        $result = $this->service->destroy($this->reservation);
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->destroy($this->reservation));
     });
 
     it('allows admin to delete any reservation', function () {
@@ -100,15 +91,10 @@ describe('ReservationService - destroy', function () {
             'end_time' => $this->end,
         ]);
 
-        $result = $this->service->destroy($guestReservation, 'wrong-token');
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertGuestDenied(fn() => $this->service->destroy($guestReservation, 'wrong-token'));
     });
 
     it('prevents deleting a past reservation without manage_old permission', function () {
-        actingAs($this->user);
-
         $pastReservation = Reservation::factory()->create([
             'sport_field_id' => $this->sportField->id,
             'reserver_id' => $this->user->id,
@@ -118,10 +104,7 @@ describe('ReservationService - destroy', function () {
             'end_time' => Carbon::yesterday()->setTime(11, 30),
         ]);
 
-        $result = $this->service->destroy($pastReservation);
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->destroy($pastReservation), $this->user);
     });
 
     it('allows deleting a past reservation with manage_old permission', function () {

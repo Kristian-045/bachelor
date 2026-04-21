@@ -16,15 +16,7 @@ use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
     $this->service = app(ReservationService::class);
-    $this->sportField = SportField::factory()->create([
-        'min_booking_duration' => 60,
-        'max_booking_duration' => 120,
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
+    $this->sportField = makeStandardSportField();
     // Fixed future time that satisfies StartTimeAfterNow, opening hours,
     // min/max duration and future limit all at once
     $this->start = Carbon::tomorrow()->setTime(10, 0);
@@ -90,7 +82,7 @@ describe('ReservationService - Store', function () {
 
     // Validation
     it('fails validation when required field is missing', function (string $field) {
-        actingAs($this->user);
+        actingAs($this->admin);
         $data = validReservationData();
         unset($data[$field]);
 
@@ -98,7 +90,7 @@ describe('ReservationService - Store', function () {
     })->with('reservation required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
-        actingAs($this->user);
+        actingAs($this->admin);
         $data = validReservationData($overrides());
 
         assertValidationFails(fn() => $this->service->store($data));

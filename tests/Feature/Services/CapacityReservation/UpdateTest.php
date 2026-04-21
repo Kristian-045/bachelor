@@ -61,12 +61,7 @@ describe('CapacityReservation - update', function () {
     // Auth & Permission
     it('denies user without capacity permission from updating', function () {
         $userWithoutPermission = User::factory()->create();
-        actingAs($userWithoutPermission);
-
-        $result = $this->service->update($this->reservation, validCapacityUpdateData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->update($this->reservation, validCapacityUpdateData()), $userWithoutPermission);
     });
 
     it('allows user with capacity permission to update capacity reservation', function () {

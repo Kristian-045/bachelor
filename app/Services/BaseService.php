@@ -58,6 +58,8 @@ abstract class BaseService
 
     protected static function validateWithRequest(array $data, FormRequest $request): array
     {
+        $request->merge($data);
+
         return Validator::make(
             $data,
             $request->rules(),

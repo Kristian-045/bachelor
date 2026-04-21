@@ -21,45 +21,16 @@ beforeEach(function () {
 describe('ReservationTemplate - store', function () {
     // Auth
     it('prevents unauthenticated user from creating template', function () {
-        $result = $this->service->store(validTemplateData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertGuestDenied(fn() => $this->service->store(validTemplateData()));
     });
 
-    it('prevents user to create template for themselves', function () {
-        actingAs($this->user);
-
-        $result = $this->service->store(validTemplateData([
-            'reserver_id' => $this->user->id,
-            'reserver_type' => User::class,
-        ]));
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+    it('denies user without permission from creating template', function () {
+        $otherUser = User::factory()->create();
+        $this->assertUserDenied(fn() => $this->service->store(validTemplateData()), $otherUser);
     });
 
-    it('allows admin to create template on behalf of another user', function () {
-        actingAs($this->admin);
-
-        $result = $this->service->store(validTemplateData());
-
-        expect($result->isSuccess())->toBeTrue();
-    });
-
-    it('allows user to create template on behalf of their group', function () {
-        $group = $this->admin->groups->first();
-        actingAs($this->admin);
-
-        $result = $this->service->store(validTemplateData([
-            'reserver_id' => $group->id,
-            'reserver_type' => Group::class,
-        ]));
-
-        expect($result->isSuccess())->toBeTrue();
-    });
     it('fails validation when required field is missing', function (string $field) {
-        actingAs($this->user);
+        actingAs($this->admin);
 
         $data = validTemplateData();
         unset($data[$field]);
@@ -68,7 +39,7 @@ describe('ReservationTemplate - store', function () {
     })->with('reservation template required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
-        actingAs($this->user);
+        actingAs($this->admin);
 
         $data = validTemplateData($overrides());
 

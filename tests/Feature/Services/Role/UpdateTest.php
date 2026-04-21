@@ -106,13 +106,9 @@ describe('RoleService - update', function () {
 
     // Global permission protection
     it('prevents attaching global permissions without permission', function () {
-        actingAs($this->admin);
-
-        $result = $this->service->update($this->role, validRoleData([
+        $this->assertUserDenied(fn() => $this->service->update($this->role, validRoleData([
             'permission_ids' => globalPermissions(),
-        ]));
-
-        expect($result->isError())->toBeTrue();
+        ])), $this->admin);
     });
 
     it('allows attaching global permissions with permission', function () {

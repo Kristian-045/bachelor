@@ -28,12 +28,7 @@ describe('CapacityReservation - store', function () {
     // --- Auth & Permission ---
     it('denies users without capacity permission', function () {
         $userWithoutPermission = User::factory()->create();
-        actingAs($userWithoutPermission);
-
-        $result = $this->service->store(validCapacityReservationData());
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        $this->assertUserDenied(fn() => $this->service->store(validCapacityReservationData()), $userWithoutPermission);
     });
 
     it('allows users with capacity permission to create capacity reservation', function () {

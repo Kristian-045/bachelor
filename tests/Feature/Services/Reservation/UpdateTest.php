@@ -139,7 +139,7 @@ describe('ReservationService - Update', function () {
 
     // Validation
     it('fails validation when required field is missing', function (string $field) {
-        actingAs($this->user);
+        actingAs($this->admin);
         $data = validUpdateReservationData();
         unset($data[$field]);
 
@@ -147,7 +147,7 @@ describe('ReservationService - Update', function () {
     })->with('reservation required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
-        actingAs($this->user);
+        actingAs($this->admin);
         $data = validUpdateReservationData($overrides());
 
         assertValidationFails(fn() => $this->service->update($this->reservation, $data));
@@ -260,17 +260,12 @@ describe('ReservationService - Update', function () {
     });
 
     it('prevents owner from changing the reserver to someone else', function () {
-        actingAs($this->user);
-
         $otherUser = User::factory()->create();
 
-        $result = $this->service->update($this->reservation, validUpdateReservationData([
+        $this->assertUserDenied(fn() => $this->service->update($this->reservation, validUpdateReservationData([
             'reserver_id' => $otherUser->id,
             'reserver_type' => User::class,
-        ]));
-
-        expect($result->isError())->toBeTrue()
-            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
+        ])), $this->user);
     });
 
     // Events

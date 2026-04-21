@@ -42,13 +42,9 @@ describe('RoleService - store', function () {
     });
 
     it('prevents user from attaching global permissions without manage_global_permission', function () {
-        actingAs($this->admin);
-
-        $result = $this->service->store(validRoleData([
+        $this->assertUserDenied(fn() => $this->service->store(validRoleData([
             'permission_ids' => globalPermissions(),
-        ]));
-
-        expect($result->isError())->toBeTrue();
+        ])), $this->admin);
     });
 
     it('allows user with manage_global_permission to attach global permissions', function () {

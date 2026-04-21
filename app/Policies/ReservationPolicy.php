@@ -127,7 +127,7 @@ class ReservationPolicy
 
         $new_type = ReservationType::tryFrom($updated_reservation['type']);
         if (!$new_type) {
-            return false;
+            return true; // invalid type = allow (let validator handle it)
         }
         // for guests
         $resolvedToken = $this->resolveToken($token);
@@ -230,7 +230,7 @@ class ReservationPolicy
         if (!empty($reservationData['type'])) {
             $typeEnum = ReservationType::tryFrom($reservationData['type']);
             if (!$typeEnum) {
-                return false;
+                return true; // invalid type = allow (let validator handle it)
             }
             if ($policyClass = $typeEnum->policyClass()) {
                 $policy = app($policyClass);

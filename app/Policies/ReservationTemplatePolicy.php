@@ -103,7 +103,7 @@ class ReservationTemplatePolicy
 
         $typeEnum = ReservationType::tryFrom($templateData['type']);
         if (!$typeEnum) {
-            return false;
+            return true; // invalid type = allow (let validator handle it)
         }
 
         if (!$policyClass = $typeEnum->policyClass()) {
