@@ -32,6 +32,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('recurring_reservations');
+        Schema::dropIfExists('reservation_templates');
     }
 };

@@ -14,7 +14,7 @@ return [
     'guest' => 'Guest',
 
     'reservation' => 'Reservation',
-    'recurring_reservation' => 'Recurring reservation',
+    'reservation_template' => 'Recurring reservation',
     'capacity_reservation' => 'Capacity reservation',
     'unavailability' => 'Unavailability',
 

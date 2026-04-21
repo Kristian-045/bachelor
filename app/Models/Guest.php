@@ -30,8 +30,10 @@ class Guest extends Model
         }
 
         return ! (
+            $viewer->canPerform('view', 'guest') ||
             $viewer->canPerformOnAnyGroup('manage', 'guest') ||
-            $viewer->canPerformOnAnyGroup('manage', 'reservation')
+            $viewer->canPerformOnAnyGroup('manage', 'reservation') ||
+            $viewer->canPerformOnAnyGroup('manage', 'reservation_template')
         );
     }
 

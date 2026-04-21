@@ -9,12 +9,12 @@ class GuestPolicy
 {
     public function manageAny(User $user): bool
     {
-        return $user->canPerform('manage', 'guest');
+        return $user->canPerform('manage', 'guest') || $user->canPerform('view', 'guest');
     }
 
     public function view(User $user, Guest $guest): bool
     {
-        return $user->canPerform('manage', 'guest');
+        return $user->canPerform('manage', 'guest') || $user->canPerform('view', 'guest');
     }
 
     public function create(User $user): bool

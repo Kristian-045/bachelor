@@ -14,7 +14,7 @@ return [
     'guest' => 'Host',
 
     'reservation' => 'Rezervace',
-    'recurring_reservation' => 'Opakující se rezervace',
+    'reservation_template' => 'Opakující se rezervace',
     'capacity_reservation' => 'Kapacitní rezervace',
     'unavailability' => 'Nedostupnost',
 

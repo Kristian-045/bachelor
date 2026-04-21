@@ -8,7 +8,7 @@ class UserPolicy
 {
     public function manageAny(?User $user): bool
     {
-        return $user?->canPerform('manage', 'user') ?? false;
+        return $user?->canPerform('manage', 'user') || $user?->canPerform('view', 'user');
     }
 
     public function view(User $user, $detailUser): bool
@@ -16,7 +16,7 @@ class UserPolicy
         if ($detailUser->id === $user->id) {
             return true;
         }
-        return $user->canPerform('manage', 'user');
+        return $user->canPerform('manage', 'user') || $user->canPerform('view', 'user');
     }
 
     public function create(User $user): bool

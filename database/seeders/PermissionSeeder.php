@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Permission;
 use Illuminate\Database\Seeder;
-use function Laravel\Prompts\select;
 
 class PermissionSeeder extends Seeder
 {
@@ -18,6 +17,13 @@ class PermissionSeeder extends Seeder
             'name' => 'Manažovať iného uživateľa',
             'code' => 'manage_user_global',
             'action' => 'manage',
+            'model' => 'user',
+            'scope' => 'global',
+        ],
+        [
+            'name' => 'Vidieť informácie o užívateľoch',
+            'code' => 'view_user_global',
+            'action' => 'view',
             'model' => 'user',
             'scope' => 'global',
         ],
@@ -192,14 +198,14 @@ class PermissionSeeder extends Seeder
             'name' => 'Manažovanie opakujúcich rezervácií',
             'code' => 'manage_reservation_template_group',
             'action' => 'manage',
-            'model' => 'recurring_reservation',
+            'model' => 'reservation_template',
             'scope' => 'group',
         ],
         [
             'name' => 'Manažovanie opakujúcich rezervácií',
             'code' => 'manage_reservation_template_global',
             'action' => 'manage',
-            'model' => 'recurring_reservation',
+            'model' => 'reservation_template',
             'scope' => 'global',
         ],
     ];
@@ -222,6 +228,13 @@ class PermissionSeeder extends Seeder
             'model' => 'guest',
             'scope' => 'global',
         ],
+        [
+            'name' => 'Vidieť hostí',
+            'code' => 'view_guest_global',
+            'action' => 'view',
+            'model' => 'guest',
+            'scope' => 'global',
+        ],
     ];
 
     public function run(): void
@@ -234,9 +247,9 @@ class PermissionSeeder extends Seeder
             self::$capacity_reservation_permissions,
             self::$unavailability_permissions,
             self::$reservation_template_permissions,
+            self::$sport_field_permissions,
             self::$user_permissions,
             self::$guest_permissions,
-            self::$sport_field_permissions,
             self::$permissions_permissions,
             self::$setting_permissions,
         );

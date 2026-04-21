@@ -91,10 +91,13 @@ class User extends Authenticatable implements MustVerifyEmail
             return false;
         }
 
-        // Managers of users or normal reservations can see real data
+        // Managers of users, normal reservations or templates can see real data
+        // Or users with explicit view_user_global permission
         return ! (
+            $viewer->canPerform('view', 'user') ||
             $viewer->canPerformOnAnyGroup('manage', 'user') ||
-            $viewer->canPerformOnAnyGroup('manage', 'reservation')
+            $viewer->canPerformOnAnyGroup('manage', 'reservation') ||
+            $viewer->canPerformOnAnyGroup('manage', 'reservation_template')
         );
     }
 
