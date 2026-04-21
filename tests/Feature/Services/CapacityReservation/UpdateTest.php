@@ -15,16 +15,8 @@ use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {
     $this->service = app(ReservationService::class);
-    $this->sportField = SportField::factory()->create([
-        'min_booking_duration' => 60,
-        'max_booking_duration' => 120,
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
-    $this->start = Carbon::now()->addDay()->setTime(10, 0);
+    $this->sportField = makeStandardSportField();
+    $this->start = Carbon::tomorrow()->setTime(10, 0);
     $this->end = $this->start->copy()->addMinutes(90);
     $this->user = $this->userWithPermissions(['manage_reservation_group', 'manage_capacity_reservation_group']);
     $this->group = $this->user->groups()->sole();
@@ -74,7 +66,8 @@ describe('CapacityReservation - update', function () {
 
         $result = $this->service->update($this->reservation, validCapacityUpdateData());
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows user with capacity permission to update capacity reservation', function () {
@@ -91,8 +84,12 @@ describe('CapacityReservation - update', function () {
         $data = validCapacityUpdateData(['type_data' => $typeData]);
 
         if ($expectedErrorField) {
-            expect(fn() => $this->service->update($this->reservation, $data))
-                ->toThrow(ValidationException::class);
+            try {
+                $this->service->update($this->reservation, $data);
+                $this->fail('ValidationException was not thrown for field: ' . $expectedErrorField);
+            } catch (ValidationException $e) {
+                expect($e->errors())->toHaveKey('type_data.' . $expectedErrorField);
+            }
         } else {
             $result = $this->service->update($this->reservation, $data);
             expect($result->isSuccess())->toBeTrue();

@@ -16,16 +16,8 @@ use Illuminate\Support\Facades\Event;
 
 beforeEach(function () {
     $this->service = app(ReservationService::class);
-    $this->sportField = SportField::factory()->create([
-        'min_booking_duration' => 60,
-        'max_booking_duration' => 120,
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
-    $this->start = Carbon::now()->addDay()->setTime(10, 0);
+    $this->sportField = makeStandardSportField();
+    $this->start = Carbon::tomorrow()->setTime(10, 0);
     $this->end = $this->start->copy()->addMinutes(90);
     $this->user = $this->userWithPermissions(['manage_reservation_group', 'manage_unavailability_global']);
     $this->group = $this->user->groups()->sole();
@@ -57,7 +49,8 @@ describe('UnavailabilityReservation - update', function () {
             'end_time' => $this->start->copy()->addDays(2)->setTime(11, 30)->format('H:i'),
         ]));
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
 

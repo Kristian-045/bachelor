@@ -12,15 +12,7 @@ use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
     $this->service = app(ReservationTemplateService::class);
-    $this->sportField = SportField::factory()->create([
-        'min_booking_duration' => 60,
-        'max_booking_duration' => 120,
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
+    $this->sportField = makeStandardSportField();
     $this->user = $this->userWithPermissions('manage_reservation_template_group');
     $this->group = $this->user->groups()->sole();
     $this->admin = $this->userWithPermissions('manage_reservation_template_global');
@@ -35,7 +27,8 @@ describe('ReservationTemplate - update', function () {
     it('prevents unauthenticated user from updating template', function () {
         $result = $this->service->update($this->template, validTemplateData());
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows user to update template belonging to their group', function () {
@@ -52,7 +45,8 @@ describe('ReservationTemplate - update', function () {
 
         $result = $this->service->update($this->template, validTemplateData());
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows admin to update any template', function () {
@@ -70,10 +64,10 @@ describe('ReservationTemplate - update', function () {
         unset($data[$field]);
 
         try {
-            $result = $this->service->update($this->template, $data);
-            expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+            $this->service->update($this->template, $data);
+            $this->fail('ValidationException was not thrown');
         } catch (ValidationException $e) {
-            expect($e)->toBeInstanceOf(ValidationException::class);
+            expect($e->errors())->toHaveKey($field);
         }
     })->with('reservation template required fields');
 
@@ -82,10 +76,10 @@ describe('ReservationTemplate - update', function () {
         $data = validTemplateData($overrides());
 
         try {
-            $result = $this->service->update($this->template, $data);
-            expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+            $this->service->update($this->template, $data);
+            $this->fail('ValidationException was not thrown');
         } catch (ValidationException $e) {
-            expect($e)->toBeInstanceOf(ValidationException::class);
+            expect($e->errors())->not->toBeEmpty();
         }
     })->with('reservation template invalid values');
 
@@ -93,17 +87,22 @@ describe('ReservationTemplate - update', function () {
         actingAs($this->user);
 
         $mondayIndex = Carbon::MONDAY;
-        $sportField = SportField::factory()->create([
+        $sportField = makeStandardSportField([
             'opening_hours' => array_replace(
                 array_fill(0, 7, ['open' => '08:00', 'close' => '22:00', 'closed' => false]),
                 [$mondayIndex => ['open' => '08:00', 'close' => '22:00', 'closed' => true]]
             ),
         ]);
 
-        expect(fn() => $this->service->update($this->template, validTemplateData([
-            'sport_field_id' => $sportField->id,
-            'days_of_week' => [$mondayIndex],
-        ])))->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->template, validTemplateData([
+                'sport_field_id' => $sportField->id,
+                'days_of_week' => [$mondayIndex],
+            ]));
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('days_of_week');
+        }
     });
 
     // Persistence — only Arr::only fields are updated
@@ -131,9 +130,7 @@ describe('ReservationTemplate - update', function () {
     it('does not update protected fields like sport_field_id or type', function () {
         actingAs($this->user);
 
-        $otherField = SportField::factory()->create([
-            'opening_hours' => array_fill(0, 7, ['open' => '08:00', 'close' => '22:00', 'closed' => false]),
-        ]);
+        $otherField = makeStandardSportField();
 
         $this->service->update($this->template, validTemplateData([
             'sport_field_id' => $otherField->id,

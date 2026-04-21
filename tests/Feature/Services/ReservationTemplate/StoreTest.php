@@ -12,15 +12,7 @@ use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
     $this->service = app(ReservationTemplateService::class);
-    $this->sportField = SportField::factory()->create([
-        'min_booking_duration' => 60,
-        'max_booking_duration' => 120,
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
+    $this->sportField = makeStandardSportField();
     $this->user = $this->userWithPermissions('manage_reservation_template_group');
     $this->group = $this->user->groups()->sole();
     $this->admin = $this->userWithPermissions('manage_reservation_template_global');
@@ -31,7 +23,8 @@ describe('ReservationTemplate - store', function () {
     it('prevents unauthenticated user from creating template', function () {
         $result = $this->service->store(validTemplateData());
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('prevents user to create template for themselves', function () {
@@ -42,7 +35,8 @@ describe('ReservationTemplate - store', function () {
             'reserver_type' => User::class,
         ]));
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows admin to create template on behalf of another user', function () {
@@ -72,11 +66,10 @@ describe('ReservationTemplate - store', function () {
         unset($data[$field]);
 
         try {
-            $result = $this->service->store($data);
-            // denied access
-            expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+            $this->service->store($data);
+            $this->fail('ValidationException was not thrown');
         } catch (ValidationException $e) {
-            expect($e)->toBeInstanceOf(ValidationException::class);
+            expect($e->errors())->toHaveKey($field);
         }
     })->with('reservation template required fields');
 
@@ -85,11 +78,10 @@ describe('ReservationTemplate - store', function () {
         $data = validTemplateData($overrides());
 
         try {
-            $result = $this->service->store($data);
-            // denied access
-            expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+            $this->service->store($data);
+            $this->fail('ValidationException was not thrown');
         } catch (ValidationException $e) {
-            expect($e)->toBeInstanceOf(ValidationException::class);
+            expect($e->errors())->not->toBeEmpty();
         }
     })->with('reservation template invalid values');
 
@@ -97,17 +89,22 @@ describe('ReservationTemplate - store', function () {
         actingAs($this->user);
 
         $mondayIndex = Carbon::MONDAY;
-        $sportField = SportField::factory()->create([
+        $sportField = makeStandardSportField([
             'opening_hours' => array_replace(
                 array_fill(0, 7, ['open' => '08:00', 'close' => '22:00', 'closed' => false]),
                 [$mondayIndex => ['open' => '08:00', 'close' => '22:00', 'closed' => true]]
             ),
         ]);
 
-        expect(fn() => $this->service->store(validTemplateData([
-            'sport_field_id' => $sportField->id,
-            'days_of_week' => [$mondayIndex],
-        ])))->toThrow(ValidationException::class);
+        try {
+            $this->service->store(validTemplateData([
+                'sport_field_id' => $sportField->id,
+                'days_of_week' => [$mondayIndex],
+            ]));
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('days_of_week');
+        }
     });
 
     // Persistence

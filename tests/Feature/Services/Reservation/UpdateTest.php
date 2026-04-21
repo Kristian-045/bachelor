@@ -24,7 +24,7 @@ beforeEach(function () {
             'closed' => false,
         ]),
     ]);
-    $this->start = Carbon::now()->addDay()->setTime(10, 0);
+    $this->start = Carbon::tomorrow()->setTime(10, 0);
     $this->end = $this->start->copy()->addMinutes(90);
     $this->user = User::factory()->create();
     $this->admin = $this->userWithPermissions('manage_reservation_global');
@@ -57,7 +57,8 @@ describe('ReservationService - Update', function () {
     it('prevents unauthenticated user from updating reservation', function () {
         $result = $this->service->update($this->reservation, validUpdateReservationData());
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows owner to update their own reservation', function () {
@@ -74,7 +75,8 @@ describe('ReservationService - Update', function () {
 
         $result = $this->service->update($this->reservation, validUpdateReservationData());
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows admin to update any reservation', function () {
@@ -121,7 +123,8 @@ describe('ReservationService - Update', function () {
             'reserver_id' => $guestReservation->reserver_id,
         ]), 'wrong-token');
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('prevents updating a past reservation without manage_old permission', function () {
@@ -138,7 +141,8 @@ describe('ReservationService - Update', function () {
 
         $result = $this->service->update($pastReservation, validUpdateReservationData());
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows updating a past reservation with manage_old permission', function () {
@@ -165,8 +169,12 @@ describe('ReservationService - Update', function () {
         $data = validUpdateReservationData();
         unset($data[$field]);
 
-        expect(fn() => $this->service->update($this->reservation, $data))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->reservation, $data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+        }
     })->with('reservation required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
@@ -175,10 +183,10 @@ describe('ReservationService - Update', function () {
 
         try {
             $result = $this->service->update($this->reservation, $data);
-            // denied access
-            expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+            expect($result->isError())->toBeTrue()
+                ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
         } catch (ValidationException $e) {
-            expect($e)->toBeInstanceOf(ValidationException::class);
+            expect($e->errors())->not->toBeEmpty();
         }
     })->with('reservation invalid values');
 
@@ -204,59 +212,75 @@ describe('ReservationService - Update', function () {
             'end_time' => $this->end,
         ]);
 
-        expect(fn() => $this->service->update(
-            $this->reservation,
-            validUpdateReservationData([
-                'date' => $this->start->toDateString(),
-                'start_time' => $this->start->format('H:i'),
-                'end_time' => $this->end->format('H:i'),
-            ])
-        )
-        )->toThrow(ValidationException::class);
+        try {
+            $this->service->update(
+                $this->reservation,
+                validUpdateReservationData([
+                    'date' => $this->start->toDateString(),
+                    'start_time' => $this->start->format('H:i'),
+                    'end_time' => $this->end->format('H:i'),
+                ])
+            );
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('start_time');
+        }
     });
 
     it('prevents reservation outside opening hours', function () {
         actingAs($this->user);
 
-        expect(fn() => $this->service->update(
-            $this->reservation,
-            validUpdateReservationData([
-                'start_time' => '07:00',
-                'end_time' => '08:00',
-            ])
-        )
-        )->toThrow(ValidationException::class);
+        try {
+            $this->service->update(
+                $this->reservation,
+                validUpdateReservationData([
+                    'start_time' => '07:00',
+                    'end_time' => '08:00',
+                ])
+            );
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('start_time');
+        }
     });
 
     it('prevents reservation shorter than minimum duration', function () {
         actingAs($this->user);
 
-        expect(fn() => $this->service->update(
-            $this->reservation,
-            validUpdateReservationData([
-                'start_time' => '10:00',
-                'end_time' => '10:30',
-            ])
-        )
-        )->toThrow(ValidationException::class);
+        try {
+            $this->service->update(
+                $this->reservation,
+                validUpdateReservationData([
+                    'start_time' => '10:00',
+                    'end_time' => '10:30',
+                ])
+            );
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('end_time');
+        }
     });
 
     it('prevents reservation beyond future limit', function () {
         actingAs($this->user);
 
-        $future = Carbon::now()->addDays(31);
+        $future = Carbon::tomorrow()->addDays(31);
 
-        expect(fn() => $this->service->update(
-            $this->reservation,
-            validUpdateReservationData([
-                'date' => $future->toDateString(),
-            ])
-        )
-        )->toThrow(ValidationException::class);
+        try {
+            $this->service->update(
+                $this->reservation,
+                validUpdateReservationData([
+                    'date' => $future->toDateString(),
+                ])
+            );
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey('date');
+        }
     });
 
     // Persistence
-    it('updates the reservation in the database', function () {
+    it('updates the reservation in the database with correct times', function () {
         actingAs($this->user);
         $newStart = $this->start->copy()->addDays(2)->setTime(14, 0);
         $newEnd = $newStart->copy()->addMinutes(90);
@@ -269,8 +293,8 @@ describe('ReservationService - Update', function () {
 
         assertDatabaseHas('reservations', [
             'id' => $this->reservation->id,
-            'start_time' => $newStart,
-            'end_time' => $newEnd,
+            'start_time' => $newStart->toDateTimeString(),
+            'end_time' => $newEnd->toDateTimeString(),
         ]);
     });
 
@@ -302,18 +326,20 @@ describe('ReservationService - Update', function () {
             'reserver_type' => User::class,
         ]));
 
-        expect($result->isError())->toBeTrue();
-        expect($result->message)->toBe(__('toast.you-dont-have-permission'));
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     // Events
-    it('fires ReservationUpdated event', function () {
+    it('fires ReservationUpdated event with correct reservation', function () {
         Event::fake();
         actingAs($this->user);
 
         $this->service->update($this->reservation, validUpdateReservationData());
 
-        Event::assertDispatched(ReservationUpdated::class);
+        Event::assertDispatched(ReservationUpdated::class, fn ($event) => 
+            $event->reservation->id === $this->reservation->id
+        );
     });
 
     it('does not fire ReservationUpdated when update fails', function () {
@@ -326,8 +352,9 @@ describe('ReservationService - Update', function () {
             'end_time' => $this->start->copy()->addDays(2)->setTime(11, 30),
         ]);
 
-        expect(fn() => $this->service->update($this->reservation, validUpdateReservationData()))
-            ->toThrow(ValidationException::class);
+        try {
+            $this->service->update($this->reservation, validUpdateReservationData());
+        } catch (ValidationException $e) {}
 
         Event::assertNotDispatched(ReservationUpdated::class);
     });

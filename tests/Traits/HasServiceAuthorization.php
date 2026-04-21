@@ -15,7 +15,8 @@ trait HasServiceAuthorization
         $result = $serviceCall();
 
         expect($result)->toBeInstanceOf(ActionResult::class)
-            ->and($result->isError())->toBeTrue();
+            ->and($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     }
 
     protected function assertUserDenied(
@@ -28,6 +29,7 @@ trait HasServiceAuthorization
 
         $result = $serviceCall();
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     }
 }

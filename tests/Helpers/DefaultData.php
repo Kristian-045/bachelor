@@ -21,6 +21,19 @@ function defaultSportFieldData(array $overrides = []): array
     return array_merge(SportField::factory()->make()->toArray(), $overrides);
 }
 
+function makeStandardSportField(array $overrides = []): SportField
+{
+    return SportField::factory()->create(array_merge([
+        'min_booking_duration' => 60,
+        'max_booking_duration' => 120,
+        'opening_hours' => array_fill(0, 7, [
+            'open' => '08:00',
+            'close' => '22:00',
+            'closed' => false,
+        ]),
+    ], $overrides));
+}
+
 function defaultGroupData(array $overrides = []): array
 {
     return array_merge(Group::factory()->make()->toArray(), $overrides);

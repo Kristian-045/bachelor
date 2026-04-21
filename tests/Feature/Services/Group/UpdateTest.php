@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Group;
+use App\Models\User;
 use App\Services\GroupService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\actingAs;
@@ -17,24 +19,44 @@ beforeEach(function () {
 describe('GroupService - update', function () {
 
     it('prevents guest from updating group', function () {
-        $this->assertGuestDenied(fn() => $this->service->update($this->group, defaultGroupData()));
+        Auth::logout();
+        $result = $this->service->update($this->group, defaultGroupData());
+
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('prevents user without permission from updating group', function () {
-        $this->assertUserDenied(fn() => $this->service->update($this->group, defaultGroupData()));
+        actingAs(User::factory()->create());
+        $result = $this->service->update($this->group, defaultGroupData());
+
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('fails validation when required field is missing', function (string $field) {
         actingAs($this->admin);
         $data = defaultGroupData();
         unset($data[$field]);
-        expect(fn() => $this->service->update($this->group, $data))->toThrow(ValidationException::class);
+
+        try {
+            $this->service->update($this->group, $data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($field);
+        }
     })->with('group required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
         $data = defaultGroupData($overrides());
-        expect(fn() => $this->service->update($this->group, $data))->toThrow(ValidationException::class);
+
+        try {
+            $this->service->update($this->group, $data);
+            $this->fail('ValidationException was not thrown');
+        } catch (ValidationException $e) {
+            expect($e->errors())->not->toBeEmpty();
+        }
     })->with('group invalid values');
 
     it('updates group with valid data and permission', function () {

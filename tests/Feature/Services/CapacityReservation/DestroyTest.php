@@ -13,14 +13,8 @@ use function Pest\Laravel\assertSoftDeleted;
 
 beforeEach(function () {
     $this->service = app(ReservationService::class);
-    $this->sportField = SportField::factory()->create([
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
-    $this->start = Carbon::now()->addDay()->setTime(10, 0);
+    $this->sportField = makeStandardSportField();
+    $this->start = Carbon::tomorrow()->setTime(10, 0);
     $this->end = $this->start->copy()->addMinutes(90);
     $this->user = $this->userWithPermissions(['manage_reservation_group', 'manage_capacity_reservation_group']);
     $this->group = $this->user->groups()->sole();
@@ -47,7 +41,8 @@ describe('CapacityReservation - destroy', function () {
 
         $result = $this->service->destroy($this->reservation);
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows user with permission to delete capacity reservation', function () {

@@ -40,6 +40,7 @@ it('filters selection based on permissions', function () {
 it('hides checkbox for unselectable rows visually', function () {
      $admin = $this->userWithPermissions('manage_guest_global');
      $user = User::factory()->create();
+     Guest::factory()->create();
 
      actingAs($admin);
      Volt::test('components.table.guest-table')

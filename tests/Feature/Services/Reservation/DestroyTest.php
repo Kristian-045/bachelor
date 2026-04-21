@@ -18,14 +18,8 @@ use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {
     $this->service = app(ReservationService::class);
-    $this->sportField = SportField::factory()->create([
-        'opening_hours' => array_fill(0, 7, [
-            'open' => '08:00',
-            'close' => '22:00',
-            'closed' => false,
-        ]),
-    ]);
-    $this->start = Carbon::now()->addDay()->setTime(10, 0);
+    $this->sportField = makeStandardSportField();
+    $this->start = Carbon::tomorrow()->setTime(10, 0);
     $this->end = $this->start->copy()->addMinutes(90);
     $this->user = User::factory()->create();
     $this->admin = $this->userWithPermissions('manage_reservation_global');
@@ -44,7 +38,8 @@ describe('ReservationService - destroy', function () {
     it('prevents unauthenticated user from deleting reservation', function () {
         $result = $this->service->destroy($this->reservation);
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows owner to delete their own reservation', function () {
@@ -63,7 +58,8 @@ describe('ReservationService - destroy', function () {
 
         $result = $this->service->destroy($this->reservation);
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows admin to delete any reservation', function () {
@@ -106,7 +102,8 @@ describe('ReservationService - destroy', function () {
 
         $result = $this->service->destroy($guestReservation, 'wrong-token');
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('prevents deleting a past reservation without manage_old permission', function () {
@@ -117,13 +114,14 @@ describe('ReservationService - destroy', function () {
             'reserver_id' => $this->user->id,
             'reserver_type' => User::class,
             'type' => ReservationType::Normal,
-            'start_time' => Carbon::now()->subDays(2)->setTime(10, 0),
-            'end_time' => Carbon::now()->subDays(2)->setTime(11, 30),
+            'start_time' => Carbon::yesterday()->setTime(10, 0),
+            'end_time' => Carbon::yesterday()->setTime(11, 30),
         ]);
 
         $result = $this->service->destroy($pastReservation);
 
-        expect($result->isError())->toBeTrue();
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.you-dont-have-permission'));
     });
 
     it('allows deleting a past reservation with manage_old permission', function () {
