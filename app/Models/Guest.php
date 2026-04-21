@@ -29,11 +29,14 @@ class Guest extends Model
             return true;
         }
 
+        // Managers of guests can see real data
+        // Managers of reservations or templates must have global permission to see unmasked guest data
+        // Or users with explicit view_guest_global permission
         return ! (
             $viewer->canPerform('view', 'guest') ||
             $viewer->canPerformOnAnyGroup('manage', 'guest') ||
-            $viewer->canPerformOnAnyGroup('manage', 'reservation') ||
-            $viewer->canPerformOnAnyGroup('manage', 'reservation_template')
+            $viewer->canPerform('manage', 'reservation') ||
+            $viewer->canPerform('manage', 'reservation_template')
         );
     }
 
