@@ -57,7 +57,7 @@ new class extends Component {
 };
 ?>
 
-<div class="reservation-slot absolute w-full mt-[1px] "
+<div class="reservation-slot absolute w-full "
      style="top: calc({{$hourSlotHeight}}px*{{$reservation->time_slot_minutes}}/60 );
             left: calc({{ $reservation->column_index }} * (100% / {{ $reservation->column_count }}));
             width: calc(100% / {{ $reservation->column_count }});"
