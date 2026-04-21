@@ -107,8 +107,8 @@ it('handles partial success in bulk actions', function () {
         ->set('selected', [(string)$guest1->id, (string)$guest2->id])
         ->call('bulkDelete')
         ->assertSet('selected', []) // It clears selection even on partial success
-        ->assertHasNoErrors();
-
+        ->assertHasNoErrors()
+        ->assertDispatched('toast-show');
 });
 
 it('handles total failure in bulk actions', function () {
@@ -126,7 +126,8 @@ it('handles total failure in bulk actions', function () {
         ->set('selected', [(string)$guest->id])
         ->call('bulkDelete')
         ->assertSet('selected', [(string)$guest->id]) // It DOES NOT clear selection on total failure
-        ->assertHasNoErrors();
+        ->assertHasNoErrors()
+        ->assertDispatched('toast-show');
 });
 
 it('performs bulk delete with reservations successfully', function () {
