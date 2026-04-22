@@ -108,6 +108,14 @@ class ReservationFactory extends Factory
         ]);
     }
 
+    public function forUser(User $user): static
+    {
+        return $this->state([
+            'reserver_type' => User::class,
+            'reserver_id' => $user->id,
+        ]);
+    }
+
     public function forSportFields(array $ids): static
     {
         self::$sportFieldIds = $ids;

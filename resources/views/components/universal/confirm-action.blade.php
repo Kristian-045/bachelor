@@ -7,6 +7,7 @@
     'modalButtonClass' => 'btn-error btn-soft',
     'payload' => [],
     'confirmDataTest' => 'confirm-button',
+    'buttonDataTest' => null,
     // Fallback button props
     'icon' => null,
     'buttonLabel' => __('Confirm'),
@@ -19,15 +20,16 @@
 
 <div {{ $attributes->merge(['class' => 'contents']) }} wire:key="trigger-{{ $name }}">
     @if(isset($button) && $button->hasActualContent())
-        <div x-on:click.stop="$flux.modal('{{ $name }}').show()" class="cursor-pointer contents">
+        <div data-test="{{ $buttonDataTest }}" x-on:click.stop="$flux.modal('{{ $name }}').show()" class="cursor-pointer contents">
             {{ $button }}
         </div>
     @elseif(isset($slot) && $slot->hasActualContent())
-        <div x-on:click.stop="$flux.modal('{{ $name }}').show()" class="cursor-pointer contents">
+        <div data-test="{{ $buttonDataTest }}" x-on:click.stop="$flux.modal('{{ $name }}').show()" class="cursor-pointer contents">
             {{ $slot }}
         </div>
     @else
         <x-mary-button
+            data-test="{{ $buttonDataTest }}"
             :icon="$icon"
             :label="$buttonLabel"
             class="{{ $buttonClass }} w-full"

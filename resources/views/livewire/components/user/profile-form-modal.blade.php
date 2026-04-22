@@ -60,5 +60,5 @@ new class extends Component {
         </form>
     </x-mary-modal>
 
-    <x-mary-button :label="__('Edit profile')" @click="$wire.is_modal_opened = true"/>
+    <x-mary-button data-test="edit-profile-button" :label="__('Edit profile')" @click="$wire.is_modal_opened = true"/>
 </div>

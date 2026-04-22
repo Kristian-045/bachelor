@@ -45,6 +45,7 @@ new class extends Component {
 
         <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">
             <flux:input
+                data-test="current-password"
                 wire:model="current_password"
                 :label="__('Current password')"
                 type="password"
@@ -52,6 +53,7 @@ new class extends Component {
                 autocomplete="current-password"
             />
             <flux:input
+                data-test="password"
                 wire:model="password"
                 :label="__('New password')"
                 type="password"
@@ -59,6 +61,7 @@ new class extends Component {
                 autocomplete="new-password"
             />
             <flux:input
+                data-test="password-confirmation"
                 wire:model="password_confirmation"
                 :label="__('Confirm Password')"
                 type="password"
@@ -77,7 +80,7 @@ new class extends Component {
             </div>
         </form>
     </x-mary-modal>
-    <x-mary-button class="w-full" @click="$wire.modal=true">
+    <x-mary-button data-test="change-password-button" class="w-full" @click="$wire.modal=true">
         {{__('Change password')}}
     </x-mary-button>
 </div>

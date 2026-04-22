@@ -35,5 +35,6 @@ new class extends Component {
         :title="__('Deactivate account')"
         :text="__('Do you really want to deactivate this account?')"
         :buttonLabel="__('Deactivate account')"
+        buttonDataTest="deactivate-account-button"
     />
 </div>
