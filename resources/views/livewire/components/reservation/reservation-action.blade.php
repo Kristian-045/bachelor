@@ -21,20 +21,21 @@ new class extends Component {
         $service = app(ReservationService::class);
         $result = $service->destroy($this->reservation, $this->token);
         $result->dispatch();
-        $this->redirect(route($this->redirect_url ?? 'home'));
+        $this->redirect(route($this->redirect_url ?? 'home'), navigate: true);
     }
 }
 ?>
 <div class="mt-4 grid gap-2">
     @can('edit', [Reservation::class, $reservation])
         <x-mary-button
+                data-test="edit-reservation-button"
                 :link="route('reservation.edit', ['reservation' => $reservation, 'token' => $token])">
             {{ __('Edit') }}
         </x-mary-button>
     @endcan
 
     @can('delete', [Reservation::class, $reservation])
-        <x-mary-button wire:click="delete" class="btn-error btn-soft">
+        <x-mary-button data-test="delete-reservation-button" wire:click="delete" class="btn-error btn-soft">
             {{ __('Delete') }}
         </x-mary-button>
     @endcan

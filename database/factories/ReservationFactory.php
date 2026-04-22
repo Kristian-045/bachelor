@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Data\ReservationType;
 use App\Models\Group;
+use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\SportField;
 use App\Models\User;
@@ -113,6 +114,14 @@ class ReservationFactory extends Factory
         return $this->state([
             'reserver_type' => User::class,
             'reserver_id' => $user->id,
+        ]);
+    }
+
+    public function forGuest(Guest $guest): static
+    {
+        return $this->state([
+            'reserver_type' => Guest::class,
+            'reserver_id' => $guest->id,
         ]);
     }
 

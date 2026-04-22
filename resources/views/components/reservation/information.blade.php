@@ -7,12 +7,12 @@
 @endphp
 <div>
     <flux:heading size="sm" class="opacity-75">{{ __('Reserver') }}</flux:heading>
-    <p class="text-base font-medium">{{ $reservation->reserverName }}</p>
+    <flux:link :href="$reservation->reserverLink" wire:navigate class="text-base font-medium">{{ $reservation->reserverName }}</flux:link>
 </div>
 
 <div>
     <flux:heading size="sm" class="opacity-75">{{ __('Sport field') }}</flux:heading>
-    <p class="text-base font-medium">{{ $reservation->sportField->name}}</p>
+    <flux:link :href="route('sport-field.view', $reservation->sportField)" wire:navigate class="text-base font-medium">{{ $reservation->sportField->name}}</flux:link>
 </div>
 
 <div>

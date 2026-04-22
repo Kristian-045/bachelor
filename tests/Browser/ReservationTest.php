@@ -1,0 +1,141 @@
+<?php
+
+use App\Models\Guest;
+use App\Models\Reservation;
+use App\Models\SportField;
+use App\Models\User;
+use Carbon\Carbon;
+use Database\Seeders\SettingSeeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\assertDatabaseMissing;
+
+describe('Browser test - Reservation', function () {
+
+    beforeEach(function () {
+        $this->seed(SettingSeeder::class);
+    });
+
+    it('can create a reservation as a user', function () {
+        $user = User::factory()->create();
+        $sportField = SportField::factory()->create();
+
+        auth()->login($user);
+
+        $date = Carbon::now()->addDays(2)->format('Y-m-d');
+
+        $this->visit(route('reservation.create'))
+            ->select('@reservation_data-sport_field_id', (string)$sportField->id)
+            ->fill('@reservation_data-date', $date)
+            ->select('@reservation_data-start_time', '10:00')
+            ->select('@reservation_data-end_time', '11:00')
+            ->click('@create-reservation-button')
+            ->assertSee(__('toast.reservation_created_successfully'));
+
+        assertDatabaseHas('reservations', [
+            'reserver_id' => $user->id,
+            'reserver_type' => User::class,
+            'sport_field_id' => $sportField->id,
+            'start_time' => $date . ' 10:00:00',
+            'end_time' => $date . ' 11:00:00',
+        ]);
+    });
+
+    it('can delete a reservation as a user', function () {
+        $user = User::factory()->create();
+        $reservation = Reservation::factory()->upcoming()->forUser($user)->create();
+
+        auth()->login($user);
+
+        $this->visit(route('reservation.view', $reservation))
+            ->click('@delete-reservation-button')
+            ->assertPathIs(route('home', absolute: false))
+            ->assertSee(__('toast.reservation_deleted_successfully'));
+
+        assertDatabaseMissing('reservations', [
+            'id' => $reservation->id,
+        ]);
+    });
+
+    it('can create a reservation as a guest', function () {
+        $sportField = SportField::factory()->create();
+        $date = Carbon::now()->addDays(3)->format('Y-m-d');
+
+        $this->visit(route('reservation.create'))
+            ->fill('@guest_data-name', 'Guest User')
+            ->fill('@guest_data-email', 'guest@example.com')
+            ->fill('@guest_data-phone', '0987654321')
+            ->check('@guest_data-gdpr_agreement')
+            ->select('@reservation_data-sport_field_id', (string)$sportField->id)
+            ->fill('@reservation_data-date', $date)
+            ->select('@reservation_data-start_time', '14:00')
+            ->select('@reservation_data-end_time', '15:00')
+            ->click('@create-reservation-button')
+            ->assertSee(__('toast.reservation_created_successfully_needs_verification'));
+
+        assertDatabaseHas('guests', [
+            'name' => 'Guest User',
+            'email' => 'guest@example.com',
+        ]);
+
+        $guest = Guest::where('email', 'guest@example.com')->first();
+
+        assertDatabaseHas('reservations', [
+            'reserver_id' => $guest->id,
+            'reserver_type' => Guest::class,
+            'sport_field_id' => $sportField->id,
+            'start_time' => $date . ' 14:00:00',
+            'end_time' => $date . ' 15:00:00',
+        ]);
+    });
+
+    it('can update a reservation as a guest', function () {
+        $guest = Guest::factory()->create();
+        $plain_token = Str::random(64);
+
+        $start = Carbon::now()->addDays(2)->setTime(10, 0);
+        $end = $start->copy()->addHour();
+
+        $reservation = Reservation::factory()
+            ->upcoming()
+            ->forGuest($guest)
+            ->create([
+                'start_time' => $start,
+                'end_time' => $end,
+                'token' => Hash::make($plain_token),
+            ]);
+
+        $newDate = Carbon::now()->addDays(5)->format('Y-m-d');
+
+        $this->visit(route('reservation.edit', ['reservation' => $reservation, 'token' => $plain_token]))
+            ->fill('@reservation_data-date', $newDate)
+            ->click('@create-reservation-button')
+            ->assertSee(__('toast.reservation_updated_successfully'));
+
+        assertDatabaseHas('reservations', [
+            'id' => $reservation->id,
+            'start_time' => $newDate . ' 10:00:00',
+        ]);
+    });
+
+    it('can delete a reservation as a guest', function () {
+        $guest = Guest::factory()->create();
+        $plain_token = Str::random(64);
+        $reservation = Reservation::factory()
+            ->upcoming()
+            ->forGuest($guest)
+            ->create([
+                'token' => Hash::make($plain_token),
+            ]);
+
+        $this->visit(route('reservation.view', ['reservation' => $reservation, 'token' => $plain_token]))
+            ->click('@delete-reservation-button')
+            ->assertPathIs(route('home', absolute: false))
+            ->assertSee(__('toast.reservation_deleted_successfully'));
+
+        assertDatabaseMissing('reservations', [
+            'id' => $reservation->id,
+        ]);
+    });
+});

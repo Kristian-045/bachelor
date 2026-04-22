@@ -33,7 +33,7 @@ class extends Component {
         <div class="mt-3 space-y-2">
             <flux:heading size="lg" class=""> {{ __('Reservation details') }} </flux:heading>
 
-            <x-reservation.infromation :reservation="$reservation"/>
+            <x-reservation.information :reservation="$reservation"/>
 
             <flux:separator class="my-4"/>
 

@@ -12,6 +12,7 @@
             :required="$field->isRequired()"
             :readonly="$field->isReadonly()"
             :step="$field->getStep()"
+            {{ $attributes->merge($field->getAttributes()) }}
         />
     @elseif($field->component() === 'file-upload')
         <flux:input
@@ -22,6 +23,7 @@
             :required="$field->isRequired()"
             :readonly="$field->isReadonly()"
             :class="$field->getStyle()"
+            {{ $attributes->merge($field->getAttributes()) }}
         />
     @elseif($field->component() === 'flux:switch')
         <flux:field :class="$field->getStyle() . ' cursor-pointer'">
@@ -34,6 +36,7 @@
                 :required="$field->isRequired()"
                 :readonly="$field->isReadonly()"
                 class="cursor-pointer"
+                {{ $attributes->merge($field->getAttributes()) }}
             />
             <flux:error name="{{$field->getName()}}"/>
         </flux:field>
@@ -45,6 +48,7 @@
                 :required="$field->isRequired()"
                 :readonly="$field->isReadonly()"
                 class="cursor-pointer mt-0.5"
+                {{ $attributes->merge($field->getAttributes()) }}
             />
             @if($field->isWithLabel())
                 <flux:label data-test="{{ $field->getTestName() }}-label" class="cursor-pointer !block leading-relaxed">{!! $field->getLabel() !!}</flux:label>
@@ -60,6 +64,7 @@
             :required="$field->isRequired()"
             :readonly="$field->isReadonly()"
             :class="$field->getStyle()"
+            {{ $attributes->merge($field->getAttributes()) }}
         />
     @elseif($field->component() === 'mary-select')
 
@@ -84,6 +89,7 @@
                     :icon="$field->getIcon()"
                     :required="$field->isRequired()"
                     :readonly="$field->isReadonly()"
+                    {{ $attributes->merge($field->getAttributes()) }}
                 />
             </div>
             @foreach($field->getAllConditionalFields() as $expectedValue => $childFields)
