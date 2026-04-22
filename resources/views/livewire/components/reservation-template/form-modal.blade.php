@@ -48,7 +48,7 @@ new class extends Component {
                       box-class="md:w-[1000px] max-w-200! max-h-[90vh]">
             <livewire:reservation-template.form :default_values="$templates_filter" :is_modal="true"/>
         </x-mary-modal>
-        <flux:button @click="$wire.modal=true">
+        <flux:button data-test="open-create-template-modal-button" @click="$wire.modal=true">
             {{__('Create reservation template')}}
         </flux:button>
     @endcan

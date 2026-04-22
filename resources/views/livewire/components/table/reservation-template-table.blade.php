@@ -166,7 +166,7 @@ new class extends Component {
         @scope('actions', $template)
         @canany(['edit', 'delete'], $template)
             <flux:dropdown>
-                <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+                <x-mary-button data-test="template-actions-button-{{$template->id}}" icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
                 <flux:menu>
                     @can('edit', $template)
                         <flux:menu.item :href="route('reservation-template.edit', $template->id)"
@@ -178,9 +178,10 @@ new class extends Component {
                             :payload="[$template->id]"
                             :title="__('Delete template')"
                             :text="__('Are you sure you want to delete this template?')"
+                            confirmDataTest="confirm-delete-template-{{$template->id}}"
                         >
                             <x-slot:button>
-                                <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{ __('Delete') }}</flux:menu.item>
+                                <flux:menu.item data-test="delete-template-button-{{$template->id}}" icon="trash" icon:variant="outline" variant="danger">{{ __('Delete') }}</flux:menu.item>
                             </x-slot:button>
                         </x-universal.confirm-action>
 
@@ -189,9 +190,10 @@ new class extends Component {
                             :payload="[$template->id, true]"
                             :title="__('Delete template with reservations')"
                             :text="__('Are you sure you want to delete this template and ALL its reservations?')"
+                            confirmDataTest="confirm-delete-template-with-reservations-{{$template->id}}"
                         >
                             <x-slot:button>
-                                <flux:menu.item icon="trash" icon:variant="outline" variant="danger">{{ __('Delete with reservations') }}</flux:menu.item>
+                                <flux:menu.item data-test="delete-template-with-reservations-button-{{$template->id}}" icon="trash" icon:variant="outline" variant="danger">{{ __('Delete with reservations') }}</flux:menu.item>
                             </x-slot:button>
                         </x-universal.confirm-action>
                     @endcan

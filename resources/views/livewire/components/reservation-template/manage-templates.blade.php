@@ -34,7 +34,7 @@ new class extends Component {
             <livewire:components.table.reservation-template-table :filter="$filter" :showReserver="$showReserver"/>
         </x-mary-modal>
 
-        <flux:button @click="$wire.modal = true" class="w-full">
+        <flux:button data-test="open-manage-templates-modal-button" @click="$wire.modal = true" class="w-full">
             {{__('Manage reservation templates')}}
         </flux:button>
     @endcan
