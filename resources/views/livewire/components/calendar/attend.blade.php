@@ -29,7 +29,8 @@ new class extends Component {
         $this->isMyReservation = $this->reservation->reserver_type === User::class
             && $this->reservation->reserver_id === auth()->id();
 
-        $this->attendeePivot = $this->capacityReservation->attendees
+        $this->attendeePivot = $this->capacityReservation->attendees()
+            ->where('user_id', auth()->id())
             ->first()?->pivot;
 
         $this->isAttending = $this->attendeePivot !== null;

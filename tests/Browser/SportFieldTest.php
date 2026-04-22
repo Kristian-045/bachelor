@@ -13,6 +13,7 @@ describe('Browser test - Sport Field', function () {
 
         $page = $this->visit(route('sport-field.view-all'))
             ->click(__('Create new sport-field'))
+            ->assertSee(__('Create sport field'))
             ->fill('@form_data-name', 'My New Sport Field')
             ->fill('@form_data-hourly_rate', '500')
             ->fill('@form_data-capacity', '10')
@@ -46,7 +47,7 @@ describe('Browser test - Sport Field', function () {
 
         auth()->login($user);
 
-        $sportField = SportField::factory()->create();
+        $sportField = SportField::factory()->create(['name' => 'My New Sport Field']);
 
         $this->visit(route('sport-field.view', $sportField))
             ->click(__('Delete sport field'))

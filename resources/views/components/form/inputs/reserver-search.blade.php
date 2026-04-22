@@ -4,13 +4,12 @@
     $options = $field->getOptions();
 @endphp
 
-<div class="reserver-search-container">
+<div data-test="reserver-search">
     @if($field->isWithLabel())
         <flux:label class="pb-1.5">{{ $field->getLabel() }}</flux:label>
     @endif
-    
+
     <x-mary-choices
-        data-test="reserver-search"
         wire:model="{{ $field->getName() }}"
         :options="$options"
         placeholder="{{ __('Search') }} ..."
@@ -35,7 +34,7 @@
             </x-slot:sub-value>
         </x-mary-list-item>
         @endscope
-        
+
         @scope('selection', $item)
         <span>
             <x-mary-icon :name="$item['icon']" class="w-4 h-4 inline-block mr-1"/>
