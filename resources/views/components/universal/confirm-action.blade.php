@@ -6,6 +6,7 @@
     'cancelLabel' => __('Cancel'),
     'modalButtonClass' => 'btn-error btn-soft',
     'payload' => [],
+    'confirmDataTest' => 'confirm-button',
     // Fallback button props
     'icon' => null,
     'buttonLabel' => __('Confirm'),
@@ -52,6 +53,7 @@
                     </flux:modal.close>
 
                     <x-mary-button
+                        data-test="{{ $confirmDataTest }}"
                         :label="$confirmLabel"
                         class="{{ $modalButtonClass }}"
                         x-on:click="$wire.dispatch('{{ $event }}', {{ json_encode($payload) }}); $flux.modal('{{ $name }}').close()"

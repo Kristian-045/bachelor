@@ -13,14 +13,15 @@ describe('Browser test - Group', function () {
 
         $page = $this->visit(route('group.view-all'))
             ->click(__('Create new group'))
+            ->assertSee(__('Create group'))
             ->fill('@form_data-name', 'My Full Group')
             ->fill('@form_data-description', 'This is a complete description of the group.')
             ->fill('@form_data-contact_information-name', 'John Contact')
             ->fill('@form_data-contact_information-email', 'john@example.com')
             ->fill('@form_data-contact_information-phone', '+420777123456')
-            ->click('@create-reservation-button');
+            ->click('@create-reservation-button')
+            ->assertSee(__('toast.group_created_successfully'));
 
-        $page->waitForText(__('toast.group_created_successfully'));
 
         $group = Group::where('name', 'My Full Group')->firstOrFail();
 

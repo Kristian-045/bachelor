@@ -30,6 +30,7 @@ new class extends Component {
 ?>
 <div class="min-w-30">
     <flux:select
+        data-test="edit-role-select-{{$this->groupUser->user_id}}"
         wire:model.live="selectedRoleId"
         wire:loading.attr="disabled">
         @foreach($roles as $role)

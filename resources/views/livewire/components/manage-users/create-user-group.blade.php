@@ -41,7 +41,7 @@ new class extends Component {
     {
         $result = $service->attachUsers($this->group, $this->user_searchable_ids);
 
-        if (in_array(auth()->id(), $this->user_searchable_ids)){
+        if (in_array(auth()->id(), $this->user_searchable_ids)) {
             $this->dispatch('leave-group-refresh');
         }
         $this->user_searchable_ids = [];
@@ -56,22 +56,25 @@ new class extends Component {
 <div class="">
     @can('manage_users',$group)
         <flux:text class="pb-2"> {{__('Add users to group')}}</flux:text>
-        <x-mary-choices
-            class="w-full"
+        <div data-test="add-user-choices">
+            <x-mary-choices
+                class="w-full"
+                wire:model="user_searchable_ids"
+                :options="$usersSearchable"
+                option-label="name"
+                option-sub-label="email"
+                :placeholder="__('Search ...')"
+                searchable
+                :no-autofocus="true"
+            >
+                <x-slot:append>
+                    <x-mary-button wire:click="attachUsers()" @click="focused = false"
+                                   data-test="append-user-button"
+                                   :label="__('Append')" icon="o-plus" class="join-item "/>
+                </x-slot:append>
+            </x-mary-choices>
 
-            wire:model="user_searchable_ids"
-            :options="$usersSearchable"
-            option-label="name"
-            option-sub-label="email"
-            :placeholder="__('Search ...')"
-            searchable
-            :no-autofocus="true"
-        >
-            <x-slot:append>
-                <x-mary-button wire:click="attachUsers()" @click="focused = false"
-                               :label="__('Append')" icon="o-plus" class="join-item "/>
-            </x-slot:append>
-        </x-mary-choices>
+        </div>
     @endcan
 </div>
 

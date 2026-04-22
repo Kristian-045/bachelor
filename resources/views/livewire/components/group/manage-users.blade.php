@@ -108,6 +108,8 @@ new class extends Component {
                         icon="o-user-minus"
                         button-class="btn-error btn-soft btn-sm"
                         button-label=""
+                        data-test="remove-user-button-{{ $row->user_id }}"
+                        confirmDataTest="confirm-remove-user-{{ $row->user_id }}"
                     />
 
                 @endif
