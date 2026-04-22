@@ -26,7 +26,7 @@ pest()->extend(Tests\TestCase::class)
         ReservationFactory::resetState();
         $this->seed(PermissionSeeder::class);
     })
-    ->in('Feature');
+    ->in('Feature', 'Browser');
 
 //add to group livewire so i can exclude livewire tests
 pest()

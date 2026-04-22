@@ -34,7 +34,7 @@
 
                 @if($section->getType() === FormSectionEnum::Main && $section->getButtonText())
                     <div class="flex items-end h-full">
-                        <flux:button variant="primary" type="submit" class="w-full">
+                        <flux:button data-test="create-reservation-button" variant="primary" type="submit" class="w-full">
                             {{ $section->getButtonText() }}
                         </flux:button>
                     </div>

@@ -9,7 +9,7 @@ new
 class extends Component {
 
 }; ?>
-<div class="grid gap-6">
+<div class="grid gap-6" data-test="home-page">
     <div class="box-padding">
         <livewire:components.universal.show-cards
             :model="\App\Models\SportField::class"

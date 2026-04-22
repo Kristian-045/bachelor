@@ -4,6 +4,7 @@ use App\Models\Group;
 use App\Models\GroupUser;
 use App\Models\Reservation;
 use App\Models\ReservationTemplate;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Computed;
 use Livewire\Volt\Component;
@@ -20,13 +21,13 @@ class extends Component {
     {
         $reserver = ['reserver_id' => $this->group->id, 'reserver_type' => Group::class];
 
-        return auth()->user()?->can('create', [Reservation::class, $reserver])
-            || auth()->user()?->can('create', [ReservationTemplate::class, $reserver])
-            || auth()->user()?->can('showManage', [ReservationTemplate::class, $reserver])
-            || auth()->user()?->can('update', $this->group)
-            || auth()->user()?->can('delete', $this->group)
-            || auth()->user()?->can('manage_users', $this->group)
-            || auth()->user()?->can('manage_roles', $this->group)
+        return Gate::allows('create', [Reservation::class, $reserver])
+            || Gate::allows('create', [ReservationTemplate::class, $reserver])
+            || Gate::allows('showManage', [ReservationTemplate::class, $reserver])
+            || Gate::allows('update', $this->group)
+            || Gate::allows('delete', $this->group)
+            || Gate::allows('manage_users', $this->group)
+            || Gate::allows('manage_roles', $this->group)
             || GroupUser::whereGroupId($this->group->id)->whereUserId(auth()->id())->exists();
     }
 }; ?>

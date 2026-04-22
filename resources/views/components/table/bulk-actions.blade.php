@@ -18,7 +18,7 @@
     $restoreText = $restoreText ?? __('Are you sure you want to restore selected items?');
 @endphp
 
-<div x-data="{
+<div data-test="bulk-action-bar" x-data="{
     selected: @entangle($wireModel->value()),
     get selectedCount() { return this.selected.length }
 }" x-cloak>

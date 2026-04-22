@@ -4,6 +4,7 @@
 @if($field->isVisible())
     @if($field->component() === 'flux:input')
         <flux:input
+            data-test="{{ $field->getTestName() }}"
             wire:model="{{ $field->getName() }}"
             :type="$field->getType()"
             :label="$field->getLabel()"
@@ -14,6 +15,7 @@
         />
     @elseif($field->component() === 'file-upload')
         <flux:input
+            data-test="{{ $field->getTestName() }}"
             wire:model="{{ $field->getName() }}"
             type="file"
             :label="$field->getLabel()"
@@ -27,6 +29,7 @@
                 <flux:label class="pb-2 cursor-pointer">{{$field->getLabel()}}</flux:label>
             @endif
             <flux:switch
+                data-test="{{ $field->getTestName() }}"
                 wire:model="{{$field->getName()}}"
                 :required="$field->isRequired()"
                 :readonly="$field->isReadonly()"
@@ -37,18 +40,20 @@
     @elseif($field->component() === 'flux:checkbox')
         <flux:field variant="inline" :class="$field->getStyle() . ' cursor-pointer items-start'">
             <flux:checkbox
+                data-test="{{ $field->getTestName() }}"
                 wire:model="{{ $field->getName() }}"
                 :required="$field->isRequired()"
                 :readonly="$field->isReadonly()"
                 class="cursor-pointer mt-0.5"
             />
             @if($field->isWithLabel())
-                <flux:label class="cursor-pointer !block leading-relaxed">{!! $field->getLabel() !!}</flux:label>
+                <flux:label data-test="{{ $field->getTestName() }}-label" class="cursor-pointer !block leading-relaxed">{!! $field->getLabel() !!}</flux:label>
             @endif
             <flux:error name="{{ $field->getName() }}"/>
         </flux:field>
     @elseif($field->component() === 'flux:textarea')
         <flux:textarea
+            data-test="{{ $field->getTestName() }}"
             wire:model="{{ $field->getName() }}"
             :label="$field->getLabel()"
             :placeholder="$field->getPlaceholder()"
@@ -70,6 +75,7 @@
                     <flux:label class="pb-1.5">{{ $field->getLabel() }}</flux:label>
                 @endif
                 <x-mary-select
+                    data-test="{{ $field->getTestName() }}"
                     x-model="value"
                     wire:model="{{ $field->getName() }}"
                     :options="$field->getOptions()"

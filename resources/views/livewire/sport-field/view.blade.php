@@ -4,6 +4,7 @@ use App\Models\Group;
 use App\Models\SportField;
 use App\Models\Reservation;
 use App\Models\ReservationTemplate;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Computed;
 use Livewire\Volt\Component;
@@ -22,11 +23,11 @@ class extends Component {
     #[Computed]
     public function hasActions(): bool
     {
-        return auth()->user()?->can('create', Reservation::class)
-            || auth()->user()?->can('create', [ReservationTemplate::class, ['sport_field_id' => $this->sport_field->id]])
-            || auth()->user()?->can('showManage', [ReservationTemplate::class, ['sport_field_id' => $this->sport_field->id]])
-            || auth()->user()?->can('update', SportField::class)
-            || auth()->user()?->can('delete', SportField::class);
+        return Gate::allows('create', Reservation::class)
+            || Gate::allows('create', [ReservationTemplate::class, ['sport_field_id' => $this->sport_field->id]])
+            || Gate::allows('showManage', [ReservationTemplate::class, ['sport_field_id' => $this->sport_field->id]])
+            || Gate::allows('update', $this->sport_field)
+            || Gate::allows('delete', $this->sport_field);
     }
 
 }; ?>

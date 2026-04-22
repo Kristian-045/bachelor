@@ -17,6 +17,11 @@ abstract class BaseInput
         return $this->name;
     }
 
+    public function getTestName(): string
+    {
+        return str_replace('.', '-', $this->name);
+    }
+
     public function getLabel(): ?string
     {
         return $this->label;

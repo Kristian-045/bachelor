@@ -10,6 +10,7 @@
     @endif
     
     <x-mary-choices
+        data-test="reserver-search"
         wire:model="{{ $field->getName() }}"
         :options="$options"
         placeholder="{{ __('Search') }} ..."

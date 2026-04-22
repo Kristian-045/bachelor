@@ -1,6 +1,7 @@
 @if(auth()->user())
     <flux:dropdown position="top" align="end">
         <flux:profile
+            data-test="user-profile-button"
             class="cursor-pointer"
             :initials="auth()->user()->initials()"
             icon-trailing="chevron-down"

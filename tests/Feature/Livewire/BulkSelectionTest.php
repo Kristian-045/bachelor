@@ -11,7 +11,7 @@ use App\Services\GuestService;
 use Livewire\Volt\Volt;
 use function Pest\Laravel\actingAs;
 
-it('filters selection based on permissions', function () {
+it('filters selection based on permissions during action', function () {
     // Create an admin who can manage guests
     $admin = $this->userWithPermissions('manage_guest_global');
 
@@ -22,19 +22,29 @@ it('filters selection based on permissions', function () {
     $activeGuest = Guest::factory()->create();
     $trashedGuest = Guest::factory()->create(['deleted_at' => now()]);
 
-    // AS ADMIN: Should be able to select both
+    // AS ADMIN: Valid IDs are kept and processed
     actingAs($admin);
 
     Volt::test('components.table.guest-table')
         ->set('selected', [(string)$activeGuest->id, (string)$trashedGuest->id])
-        ->assertSet('selected', [(string)$activeGuest->id, (string)$trashedGuest->id]);
+        // Both are valid (active can be deleted, trashed can be restored - isSelectable returns true for both for admin)
+        ->assertSet('selected', [(string)$activeGuest->id, (string)$trashedGuest->id])
+        ->call('bulkDelete')
+        ->assertSet('selected', []); // Cleared on (partial) success
 
-    // AS REGULAR USER: Should NOT be able to select either
+    expect($activeGuest->fresh()->trashed())->toBeTrue();
+
+    // AS REGULAR USER: Should NOT be able to select or process either
     actingAs($user);
 
+    $activeGuest2 = Guest::factory()->create();
+
     Volt::test('components.table.guest-table')
-        ->set('selected', [(string)$activeGuest->id, (string)$trashedGuest->id])
-        ->assertSet('selected', []);
+        ->set('selected', [(string)$activeGuest2->id])
+        ->call('bulkDelete')
+        ->assertSet('selected', []); // Invalid IDs are filtered out during action
+
+    expect($activeGuest2->fresh()->trashed())->toBeFalse(); // Not deleted
 });
 
 it('hides checkbox for unselectable rows visually', function () {
