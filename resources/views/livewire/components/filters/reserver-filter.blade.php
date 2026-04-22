@@ -69,6 +69,7 @@ new class extends Component {
         wire:model.live="value"
         :options="$options"
         placeholder="{{ __('Search') }} ..."
+        :no-result-text="__('No results found.')"
         debounce="300ms"
         searchable
         clearable

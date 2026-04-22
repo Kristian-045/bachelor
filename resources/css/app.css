@@ -136,9 +136,14 @@ select:focus[data-flux-control] {
     [data-flux-radio-segmented][data-checked] {
         @apply !bg-zinc-100 dark:!bg-zinc-700/80 dark:!text-white;
     }
-    
+
     [data-flux-radio-segmented]:not([data-checked]) {
         @apply !bg-transparent;
+    }
+
+    /* Remove wavy yellow underline and heavy border from mary-choices 'No results found' */
+    .decoration-wavy.decoration-warning.underline {
+        @apply !no-underline;
     }
 }
 

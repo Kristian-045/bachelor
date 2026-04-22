@@ -46,6 +46,7 @@ new class extends Component {
         wire:model="value"
         :options="$options"
         placeholder="{{ __('Search') }} ..."
+        :no-result-text="__('No results found.')"
         searchable
         clearable
         @change-selection="update('{{ $filterKey }}', $event.detail.value)"

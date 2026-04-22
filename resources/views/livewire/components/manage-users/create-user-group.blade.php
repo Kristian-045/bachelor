@@ -64,6 +64,7 @@ new class extends Component {
                 option-label="name"
                 option-sub-label="email"
                 :placeholder="__('Search ...')"
+                :no-result-text="__('No results found.')"
                 searchable
                 :no-autofocus="true"
             >

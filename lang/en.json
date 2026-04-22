@@ -428,5 +428,6 @@
     "auth.deactivated": "This account is deactivated. Please contact an administrator.",
     "settings.reservation_cancel_window": "Cancellation window (minutes)",
     "User": "User",
-    "Guest": "Guest"
+    "Guest": "Guest",
+    "No results found.": "No results found."
 }

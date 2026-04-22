@@ -13,6 +13,7 @@
         wire:model="{{ $field->getName() }}"
         :options="$options"
         placeholder="{{ __('Search') }} ..."
+        :no-result-text="__('No results found.')"
         debounce="300ms"
         searchable
         search-function="searchReserver"
