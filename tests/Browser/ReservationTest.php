@@ -92,6 +92,21 @@ describe('Browser test - Reservation', function () {
         ]);
     });
 
+    it('can search for a reserver when creating a reservation', function () {
+        $admin = $this->userWithPermissions('manage_reservation_global');
+        $user1 = User::factory()->create(['name' => 'jan', 'email' => 'jan@gmail.com']);
+        $user2 = User::factory()->create(['name' => 'Ema', 'email' => 'ema@gmail.com']);
+
+        auth()->login($admin);
+
+        $this->visit(route('reservation.create'))
+            ->click('@reserver-search')
+            ->typeSlowly('[data-test="reserver-search"] input[x-ref="searchInput"]', 'Ema')
+            ->wait(0.5)
+            ->assertDontSee($user1->email)
+            ->assertSee($user2->email);
+    });
+
     it('can update a reservation as a guest', function () {
         $guest = Guest::factory()->create();
         $plain_token = Str::random(64);
