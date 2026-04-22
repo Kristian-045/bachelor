@@ -61,7 +61,7 @@ describe('Browser test - User profile', function () {
         $this->visit(route('user.view', $user))
             ->click('@deactivate-account-button')
             ->assertSee(__('Deactivate account'))
-            ->click('@confirm-button')
+            ->click("@confirm-deactivate-account-{$user->id}")
             ->assertSee(__('toast.user_deleted_successfully'))
             ->assertPathIs(route('home', absolute: false));
 

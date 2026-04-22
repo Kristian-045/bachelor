@@ -50,6 +50,8 @@ describe('Browser test - Reservation', function () {
 
         $this->visit(route('reservation.view', $reservation))
             ->click('@delete-reservation-button')
+            ->assertSee(__('Delete reservation'))
+            ->click("@confirm-delete-reservation-{$reservation->id}")
             ->assertPathIs(route('home', absolute: false))
             ->assertSee(__('toast.reservation_deleted_successfully'));
 
@@ -131,6 +133,8 @@ describe('Browser test - Reservation', function () {
 
         $this->visit(route('reservation.view', ['reservation' => $reservation, 'token' => $plain_token]))
             ->click('@delete-reservation-button')
+            ->assertSee(__('Delete reservation'))
+            ->click("@confirm-delete-reservation-{$reservation->id}")
             ->assertPathIs(route('home', absolute: false))
             ->assertSee(__('toast.reservation_deleted_successfully'));
 

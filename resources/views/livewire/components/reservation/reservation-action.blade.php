@@ -3,6 +3,7 @@
 use App\Models\Reservation;
 use App\Services\ReservationService;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 
 new class extends Component {
@@ -16,6 +17,7 @@ new class extends Component {
     #[\Livewire\Attributes\Url(as: 'return')]
     public ?string $redirect_url = null;
 
+    #[On('delete-reservation')]
     public function delete(): void
     {
         $service = app(ReservationService::class);
@@ -35,9 +37,14 @@ new class extends Component {
     @endcan
 
     @can('delete', [Reservation::class, $reservation])
-        <x-mary-button data-test="delete-reservation-button" wire:click="delete" class="btn-error btn-soft">
-            {{ __('Delete') }}
-        </x-mary-button>
+        <x-universal.confirm-action
+            event="delete-reservation"
+            :title="__('Delete reservation')"
+            :text="__('Do you really want to delete this reservation?')"
+            button-label="{{ __('Delete') }}"
+            button-class="btn-error btn-soft"
+            buttonDataTest="delete-reservation-button"
+            confirmDataTest="confirm-delete-reservation-{{ $reservation->id }}"
+        />
     @endcan
 </div>
-

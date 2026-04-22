@@ -59,8 +59,7 @@ test('user can delete their account', function () {
 
     $this->actingAs($user);
 
-    $response = Volt::test('components.user.delete-user-btn')
-        ->set('user', $user)
+    $response = Volt::test('components.user.delete-user-btn', ['user' => $user])
         ->call('delete');
 
     $response
