@@ -102,7 +102,7 @@ describe('Browser test - Reservation', function () {
         $this->visit(route('reservation.create'))
             ->click('@reserver-search')
             ->typeSlowly('[data-test="reserver-search"] input[x-ref="searchInput"]', 'Ema')
-            ->wait(0.5)
+            ->wait(0.3)
             ->assertDontSee($user1->email)
             ->assertSee($user2->email);
     });
@@ -156,5 +156,24 @@ describe('Browser test - Reservation', function () {
         assertDatabaseMissing('reservations', [
             'id' => $reservation->id,
         ]);
+    });
+
+    it('can verify a guest reservation via signed link', function () {
+        $guest = Guest::factory()->create();
+        $reservation = Reservation::factory()
+            ->unverified()
+            ->upcoming()
+            ->forGuest($guest)
+            ->create();
+
+        // Generate signed URL
+        $url = URL::signedRoute('reservation.verify-guest', ['reservation' => $reservation]);
+
+        $this->visit($url)
+            ->assertSee(__('toast.reservation_successfully_verified'))
+            ->assertPathIs(route('reservation.view', ['reservation' => $reservation], absolute: false))
+            ->assertSee($guest->name);
+
+        expect($reservation->fresh()->verified_at)->not->toBeNull();
     });
 });
