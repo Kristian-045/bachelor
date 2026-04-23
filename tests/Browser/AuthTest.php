@@ -97,7 +97,7 @@ describe('Browser test - Auth', function () {
         );
 
         $this->visit($verificationUrl)
-            ->waitForText(__('toast.email_verified'))
+            ->assertSee(__('toast.email_verified'))
             ->assertPathIs(route('reservation.my-reservation', absolute: false));
 
         expect($user->refresh()->hasVerifiedEmail())->toBeTrue()

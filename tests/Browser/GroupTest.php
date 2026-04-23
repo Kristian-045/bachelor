@@ -51,7 +51,7 @@ describe('Browser test - Group', function () {
         $this->visit(route('group.view', $group))
             ->click(__('Deactivate group'))
             ->click(__('Confirm'))
-            ->waitForText(__('toast.group_deleted_successfully'))
+            ->assertSee(__('toast.group_deleted_successfully'))
             ->assertPathIs(route('group.view-all', absolute: false))
             ->assertDontSee($group->name);
 

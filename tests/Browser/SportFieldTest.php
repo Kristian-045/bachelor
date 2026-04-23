@@ -21,9 +21,8 @@ describe('Browser test - Sport Field', function () {
             ->fill('@form_data-contact_information-name', 'John Sport')
             ->fill('@form_data-contact_information-email', 'john@sport.com')
             ->fill('@form_data-contact_information-phone', '+420123456789')
-            ->click('@create-reservation-button');
-
-        $page->waitForText(__('toast.sport_field_created_successfully'));
+            ->click('@create-reservation-button')
+            ->assertSee(__('toast.sport_field_created_successfully'));
 
         $sportField = SportField::where('name', 'My New Sport Field')->firstOrFail();
 
@@ -52,7 +51,7 @@ describe('Browser test - Sport Field', function () {
         $this->visit(route('sport-field.view', $sportField))
             ->click(__('Delete sport field'))
             ->click(__('Confirm'))
-            ->waitForText(__('toast.sport_field_deleted_successfully'))
+            ->assertSee(__('toast.sport_field_deleted_successfully'))
             ->assertPathIs(route('sport-field.view-all', absolute: false))
             ->assertDontSee($sportField->name);
 
