@@ -65,7 +65,7 @@ class extends Component {
                     </x-universal.accordion.item>
                 @endif
 
-                <x-universal.accordion.item :title="__('Filters')" class="">
+                <x-universal.accordion.item :title="__('Filters')" open class="" data-test="filter-accordion">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2.5">
 
                         <livewire:components.filters.reserver-filter
@@ -86,6 +86,7 @@ class extends Component {
                             :href="route('reservation.my-reservation')"
                             icon="x-mark"
                             wire:navigate
+                            data-test="clear-filters-button"
                         >
                             {{ __('Clear filters') }}
                         </flux:button>

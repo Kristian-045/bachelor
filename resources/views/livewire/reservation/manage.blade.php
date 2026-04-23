@@ -45,6 +45,7 @@ class extends Component {
                             filter-key="reservers"
                             :label="__('Reservers')"
                             :permissions="['manage_reservation_group']"
+                            data-test="reserver-filter"
                         />
 
                         <livewire:components.filters.sport-field-filter
@@ -52,6 +53,7 @@ class extends Component {
                             target="update-filter-reservation-table"
                             filter-key="sport_fields"
                             :label="__('Sport field')"
+                            data-test="sport-field-filter"
                         />
 
                         <livewire:components.filters.type-filter
@@ -79,6 +81,7 @@ class extends Component {
                             :href="route('reservation.manage')"
                             icon="x-mark"
                             wire:navigate
+                            data-test="clear-filters-button"
                         >
                             {{ __('Clear filters') }}
                         </flux:button>

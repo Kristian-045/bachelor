@@ -43,7 +43,53 @@ new class extends Component {
         $this->base_reservers = $reservers;
         $this->base_sport_fields = $sport_fields;
 
+        // Initialize reservers from URL if not locked (more than 1 base reserver)
+        $urlReservers = $this->parseReserversFromUrl();
+        if ($urlReservers && count($this->base_reservers ?? []) !== 1) {
+            $this->reservers = $urlReservers;
+        } else {
+            $this->reservers = $this->base_reservers;
+        }
+
+        // Initialize sport fields from URL if not locked (exactly 1 base field)
+        $urlSportFields = $this->parseSportFieldsFromUrl();
+        if ($urlSportFields && count($this->base_sport_fields ?? []) !== 1) {
+            $this->sport_fields = $urlSportFields;
+        } else {
+            $this->sport_fields = $this->base_sport_fields;
+        }
+
         $this->setTimeHours();
+    }
+
+    private function parseReserversFromUrl(): ?array
+    {
+        $urlValue = request()->query('reservers');
+        if (!$urlValue) return null;
+
+        $items = is_array($urlValue) ? $urlValue : explode(',', $urlValue);
+        $reservers = [];
+
+        foreach ($items as $item) {
+            if (is_string($item) && str_contains($item, ':')) {
+                [$type, $id] = explode(':', $item);
+                $reservers[] = [
+                    'reserver_id' => $id,
+                    'reserver_type' => str_contains($type, '\\') ? $type : "App\\Models\\$type"
+                ];
+            }
+        }
+
+        return !empty($reservers) ? $reservers : null;
+    }
+
+    private function parseSportFieldsFromUrl(): ?array
+    {
+        $urlValue = request()->query('sport_fields');
+        if (!$urlValue) return null;
+
+        $items = is_array($urlValue) ? $urlValue : explode(',', $urlValue);
+        return array_map('intval', array_filter($items));
     }
 
     public function with(): array
@@ -143,6 +189,7 @@ new class extends Component {
 
     <!-- CALENDAR -->
     <div
+        data-test="calendar"
         x-data="{ scrollX: 0 }"
         class="flex-1 flex flex-col border-x border-zinc-400"
     >

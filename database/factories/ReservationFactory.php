@@ -101,11 +101,11 @@ class ReservationFactory extends Factory
         return $start;
     }
 
-    public function forGroup(): static
+    public function forGroup(?Group $group = null): static
     {
         return $this->state([
             'reserver_type' => Group::class,
-            'reserver_id' => Group::factory(),
+            'reserver_id' => $group?->id ?? Group::factory(),
         ]);
     }
 
