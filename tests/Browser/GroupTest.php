@@ -11,8 +11,7 @@ describe('Browser test - Group', function () {
 
         auth()->login($user);
 
-        $page = $this->visit(route('group.view-all'))
-            ->click(__('Create new group'))
+        $page = $this->visit(route('group.create'))
             ->assertSee(__('Create group'))
             ->wait(0.05)
             ->fill('@form_data-name', 'My Full Group')
