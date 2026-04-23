@@ -83,6 +83,8 @@ new class extends Component {
                         :title="__('Delete role')"
                         :text="__('Do you really want to delete this role?')"
                         :buttonLabel="__('Delete role')"
+                        buttonDataTest="delete-role-button"
+                        confirmDataTest="confirm-delete-role-button"
                     />
                 </div>
             @endif
@@ -91,6 +93,7 @@ new class extends Component {
             <x-card class="grid md:grid-cols-2 gap-6 w-full">
                 <div class="flex gap-6 items-start">
                     <flux:input
+                        data-test="form_data-name"
                         wire:model="form_data.name"
                         :label="__('Name')"
                         type="text"
@@ -100,10 +103,11 @@ new class extends Component {
                     <flux:field
                         class="shrink w-[80px] cursor-pointer">
                         <flux:label class="cursor-pointer">{{__('Default')}}</flux:label>
-                        <flux:switch wire:model="form_data.default" :disabled="$role?->default" class="cursor-pointer"/>
+                        <flux:switch data-test="form_data-default" wire:model="form_data.default" :disabled="$role?->default" class="cursor-pointer"/>
                     </flux:field>
                 </div>
                 <flux:input
+                    data-test="form_data-description"
                     wire:model="form_data.description"
                     :label="__('Description')"
                     type="text"
@@ -135,6 +139,7 @@ new class extends Component {
                                             <flux:radio :label="__('role.none')" :value="0" class="cursor-pointer"/>
                                             @foreach($permissions as $permission)
                                                 <flux:radio :label="__('role.'.$permission['scope'])"
+                                                            data-test="radio-permission-{{$permission['id']}}"
                                                             :value="$permission['id']" class="cursor-pointer"/>
                                             @endforeach
 
@@ -147,7 +152,7 @@ new class extends Component {
                 @endforeach
 
                 <div class="md:col-span-2 flex justify-center">
-                    <flux:button variant="primary" type="submit" class="max-w-[500px]  w-full ">
+                    <flux:button variant="primary" type="submit" class="max-w-[500px]  w-full " data-test="submit">
                         @if($is_creating)
                             {{ __('Create') }}
                         @else

@@ -176,4 +176,38 @@ describe('Browser test - Reservation', function () {
 
         expect($reservation->fresh()->verified_at)->not->toBeNull();
     });
+
+    it('can create an unavailability reservation', function () {
+        $admin = $this->userWithPermissions('manage_unavailability_global');
+        $sportField = SportField::factory()->create();
+
+        auth()->login($admin);
+
+        $date = Carbon::now()->addDays(2)->format('Y-m-d');
+
+        $this->visit(route('reservation.create'))
+            ->select('@reservation_data-sport_field_id', (string)$sportField->id)
+            ->fill('@reservation_data-date', $date)
+            ->select('@reservation_data-start_time', '08:00')
+            ->select('@reservation_data-end_time', '12:00')
+            ->select('@reservation_data-type', \App\Data\ReservationType::Unavailability->value)
+            ->wait(0.5)
+            ->fill('@reservation_data-type_data-reason', 'Main Field Maintenance')
+            ->click('@create-reservation-button')
+            ->assertSee(__('toast.reservation_created_successfully'));
+
+        assertDatabaseHas('reservations', [
+            'reserver_id' => $admin->id,
+            'reserver_type' => User::class,
+            'type' => \App\Data\ReservationType::Unavailability->value,
+            'sport_field_id' => $sportField->id,
+        ]);
+
+        $reservation = Reservation::where('type', \App\Data\ReservationType::Unavailability->value)->first();
+
+        assertDatabaseHas('unavailabilities', [
+            'reservation_id' => $reservation->id,
+            'reason' => 'Main Field Maintenance',
+        ]);
+    });
 });
