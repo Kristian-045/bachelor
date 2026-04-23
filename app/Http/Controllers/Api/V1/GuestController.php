@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\GuestResource;
+use App\Models\Guest;
+use App\Services\GuestService;
+use Illuminate\Http\Request;
+use Spatie\QueryBuilder\QueryBuilder;
+
+/**
+ * @group Guest Management
+ * 
+ * APIs for managing guests.
+ */
+class GuestController extends Controller
+{
+    protected $guestService;
+
+    public function __construct(GuestService $guestService)
+    {
+        $this->guestService = $guestService;
+    }
+
+    /**
+     * List Guests
+     * 
+     * Get a list of guests.
+     * 
+     * @authenticated
+     */
+    public function index()
+    {
+        $this->authorize('viewAny', Guest::class);
+        $guests = QueryBuilder::for(Guest::class)
+            ->allowedFilters(['name', 'email'])
+            ->get();
+
+        return GuestResource::collection($guests);
+    }
+
+    /**
+     * View Guest
+     * 
+     * Get details of a specific guest.
+     * 
+     * @authenticated
+     */
+    public function show(Guest $guest)
+    {
+        $this->authorize('view', $guest);
+        return new GuestResource($guest);
+    }
+
+    /**
+     * Update Guest
+     * 
+     * Update an existing guest's information.
+     * 
+     * @authenticated
+     */
+    public function update(Request $request, Guest $guest)
+    {
+        $result = $this->guestService->update($guest, $request->all());
+
+        if ($result->isError()) {
+            return response()->json(['message' => $result->message], 422);
+        }
+
+        return new GuestResource($guest);
+    }
+
+    /**
+     * Delete Guest
+     * 
+     * Delete a guest record.
+     * 
+     * @authenticated
+     */
+    public function destroy(Guest $guest)
+    {
+        $result = $this->guestService->destroy($guest);
+
+        if ($result->isError()) {
+            return response()->json(['message' => $result->message], 422);
+        }
+
+        return response()->json(['message' => $result->message]);
+    }
+}
