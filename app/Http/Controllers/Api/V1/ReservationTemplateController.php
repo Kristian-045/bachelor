@@ -9,6 +9,9 @@ use App\Queries\ReservationTemplateQuery;
 use App\Services\ReservationTemplateService;
 use Illuminate\Http\Request;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
 /**
  * @group Reservation Templates
  * 
@@ -35,7 +38,7 @@ class ReservationTemplateController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', ReservationTemplate::class);
         
@@ -56,7 +59,7 @@ class ReservationTemplateController extends Controller
      *
      * @authenticated
      */
-    public function show(ReservationTemplate $template)
+    public function show(ReservationTemplate $template): ReservationTemplateResource
     {
         $this->authorize('view', $template);
 
@@ -70,7 +73,7 @@ class ReservationTemplateController extends Controller
      *
      * @authenticated
      */
-    public function store(Request $request)
+    public function store(Request $request): ReservationTemplateResource|JsonResponse
     {
         $result = $this->templateService->store($request->all());
 
@@ -88,7 +91,7 @@ class ReservationTemplateController extends Controller
      *
      * @authenticated
      */
-    public function update(Request $request, ReservationTemplate $template)
+    public function update(Request $request, ReservationTemplate $template): ReservationTemplateResource|JsonResponse
     {
         $result = $this->templateService->update($template, $request->all());
 
@@ -106,7 +109,7 @@ class ReservationTemplateController extends Controller
      *
      * @authenticated
      */
-    public function destroy(ReservationTemplate $template)
+    public function destroy(ReservationTemplate $template): JsonResponse
     {
         $result = $this->templateService->destroy($template);
 

@@ -9,6 +9,9 @@ use App\Queries\UserQuery;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
 /**
  * @group User Management
  * 
@@ -34,7 +37,7 @@ class UserController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', User::class);
         
@@ -54,7 +57,7 @@ class UserController extends Controller
      *
      * @authenticated
      */
-    public function show(User $user)
+    public function show(User $user): UserResource
     {
         $this->authorize('view', $user);
 
@@ -68,7 +71,7 @@ class UserController extends Controller
      *
      * @authenticated
      */
-    public function update(Request $request, User $user)
+    public function update(Request $request, User $user): UserResource|JsonResponse
     {
         $result = $this->userService->update($user, $request->all());
 
@@ -86,7 +89,7 @@ class UserController extends Controller
      *
      * @authenticated
      */
-    public function destroy(User $user)
+    public function destroy(User $user): JsonResponse
     {
         $result = $this->userService->destroy($user);
 

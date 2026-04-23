@@ -8,6 +8,9 @@ use App\Models\Setting;
 use App\Services\SettingService;
 use Illuminate\Http\Request;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
 /**
  * @group Settings
  *
@@ -29,7 +32,7 @@ class SettingController extends Controller
      *
      * @authenticated
      */
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Setting::class);
         $settings = Setting::all();
@@ -47,7 +50,7 @@ class SettingController extends Controller
      * @bodyParam key string required The setting key.
      * @bodyParam value mixed required The new value.
      */
-    public function update(Request $request)
+    public function update(Request $request): SettingResource|JsonResponse
     {
         $request->validate([
             'key' => 'required|string|exists:settings,key',

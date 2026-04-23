@@ -9,6 +9,9 @@ use App\Queries\GuestQuery;
 use App\Services\GuestService;
 use Illuminate\Http\Request;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
 /**
  * @group Guest Management
  * 
@@ -34,7 +37,7 @@ class GuestController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Guest::class);
         
@@ -54,7 +57,7 @@ class GuestController extends Controller
      *
      * @authenticated
      */
-    public function show(Guest $guest)
+    public function show(Guest $guest): GuestResource
     {
         $this->authorize('view', $guest);
 
@@ -68,7 +71,7 @@ class GuestController extends Controller
      *
      * @authenticated
      */
-    public function update(Request $request, Guest $guest)
+    public function update(Request $request, Guest $guest): GuestResource|JsonResponse
     {
         $result = $this->guestService->update($guest, $request->all());
 
@@ -86,7 +89,7 @@ class GuestController extends Controller
      *
      * @authenticated
      */
-    public function destroy(Guest $guest)
+    public function destroy(Guest $guest): JsonResponse
     {
         $result = $this->guestService->destroy($guest);
 
