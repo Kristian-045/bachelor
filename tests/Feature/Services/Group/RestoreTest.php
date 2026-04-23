@@ -3,6 +3,7 @@
 use App\Models\Group;
 use App\Models\User;
 use App\Services\GroupService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -17,13 +18,13 @@ beforeEach(function () {
 describe('GroupService - restore', function () {
     // Auth
     it('prevents unauthenticated user from restoring group', function () {
-        $this->assertGuestDenied(fn() => $this->service->restore($this->deletedGroup));
+        $this->assertGuestDenied(fn () => $this->service->restore($this->deletedGroup));
     });
 
     it('prevents user without permission from restoring group', function () {
         $user = User::factory()->create();
 
-        $this->assertUserDenied(fn() => $this->service->restore($this->deletedGroup), $user);
+        $this->assertUserDenied(fn () => $this->service->restore($this->deletedGroup), $user);
     });
 
     // Persistence

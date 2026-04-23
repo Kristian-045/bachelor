@@ -24,6 +24,7 @@ enum DayOfWeekEnum: int
             self::Saturday => 'Saturday',
         };
     }
+
     public static function fromShortLabel(string $short): ?self
     {
         return match (strtolower($short)) {

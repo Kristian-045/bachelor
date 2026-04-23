@@ -1,9 +1,9 @@
 <?php
 
 use App\Data\ActionResult;
+use App\Data\ReservationType;
 use App\Data\SettingType;
 use App\Events\Reservation\ReservationCreated;
-use App\Data\ReservationType;
 use App\Mail\Reservation\ReservationCreatedMail;
 use App\Mail\Reservation\VerifyGuestReservationMail;
 use App\Models\Guest;
@@ -11,6 +11,7 @@ use App\Services\GuestService;
 use App\Services\ReservationService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
+
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
@@ -24,7 +25,7 @@ beforeEach(function () {
 });
 
 describe('ReservationService - StoreAsGuest', function () {
-// Success
+    // Success
     it('creates guest and reservation successfully', function () {
         $result = $this->service->storeAsGuest(validGuestReservationData(), validGuestData());
 
@@ -86,14 +87,14 @@ describe('ReservationService - StoreAsGuest', function () {
         $reservationData = validGuestReservationData(['sport_field_id' => 99999]);
         $guestData = validGuestData();
 
-        assertValidationFails(fn() => $this->service->storeAsGuest($reservationData, $guestData), 'sport_field_id');
+        assertValidationFails(fn () => $this->service->storeAsGuest($reservationData, $guestData), 'sport_field_id');
 
         assertDatabaseMissing('guests', ['email' => 'john@example.com']);
     });
 
-// Only Normal type allowed for guests
+    // Only Normal type allowed for guests
     it('denies guest reservation for non-Normal type', function () {
-        $this->assertGuestDenied(fn() => $this->service->storeAsGuest(
+        $this->assertGuestDenied(fn () => $this->service->storeAsGuest(
             validGuestReservationData(['type' => ReservationType::Capacity->value]),
             validGuestData()
         ));

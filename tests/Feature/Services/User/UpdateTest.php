@@ -2,20 +2,20 @@
 
 use App\Models\User;
 use App\Services\UserService;
-use Illuminate\Validation\ValidationException;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
     $this->service = app(UserService::class);
-    $this->user = User::factory()->create(['email'=>'user@example.com']);
+    $this->user = User::factory()->create(['email' => 'user@example.com']);
     $this->admin = $this->userWithPermissions('manage_user_global');
 });
 
 describe('UserService - update', function () {
     // Auth
     it('prevents unauthenticated user from updating profile', function () {
-        $this->assertGuestDenied(fn() => $this->service->update($this->user, validUserData()));
+        $this->assertGuestDenied(fn () => $this->service->update($this->user, validUserData()));
     });
 
     it('allows user to update their own profile', function () {
@@ -29,7 +29,7 @@ describe('UserService - update', function () {
     it('prevents user from updating another users profile', function () {
         $otherUser = User::factory()->create();
 
-        $this->assertUserDenied(fn() => $this->service->update($this->user, validUserData()), $otherUser);
+        $this->assertUserDenied(fn () => $this->service->update($this->user, validUserData()), $otherUser);
     });
 
     // Validation
@@ -38,13 +38,13 @@ describe('UserService - update', function () {
         $data = validUserData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->update($this->user, $data), $field);
+        assertValidationFails(fn () => $this->service->update($this->user, $data), $field);
     })->with(['name', 'email']);
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
 
-        assertValidationFails(fn() => $this->service->update($this->admin, validUserData($overrides())));
+        assertValidationFails(fn () => $this->service->update($this->admin, validUserData($overrides())));
     })->with('user invalid values');
 
     it('allows update with the same email as the user being updated', function () {
@@ -61,7 +61,7 @@ describe('UserService - update', function () {
         $otherUser = User::factory()->create();
         actingAs($this->user);
 
-        assertValidationFails(fn() => $this->service->update($this->user, validUserData([
+        assertValidationFails(fn () => $this->service->update($this->user, validUserData([
             'email' => $otherUser->email,
         ])), 'email');
     });

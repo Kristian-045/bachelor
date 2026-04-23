@@ -1,5 +1,6 @@
 <?php
-return[
+
+return [
     'Mon' => 'po',
     'Tue' => 'út',
     'Wed' => 'st',

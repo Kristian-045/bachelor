@@ -3,7 +3,8 @@
 use App\Services\Traits\HasServiceCache;
 
 beforeEach(function () {
-    $this->service = new class {
+    $this->service = new class
+    {
         use HasServiceCache;
 
         public function getCacheContents(): array
@@ -35,13 +36,13 @@ describe('HasServiceCache', function () {
     });
 
     it('stores the result of the callback in cache', function () {
-        $this->service->rememberPublic('test.key', fn() => 'test-value');
+        $this->service->rememberPublic('test.key', fn () => 'test-value');
 
         expect($this->service->getCacheContents())->toHaveKey('test.key');
     });
 
     it('returns the value from the callback', function () {
-        $result = $this->service->rememberPublic('test.key', fn() => 'test-value');
+        $result = $this->service->rememberPublic('test.key', fn () => 'test-value');
 
         expect($result)->toBe('test-value');
     });
@@ -51,10 +52,12 @@ describe('HasServiceCache', function () {
 
         $this->service->rememberPublic('test.key', function () use (&$callCount) {
             $callCount++;
+
             return 'value';
         });
         $this->service->rememberPublic('test.key', function () use (&$callCount) {
             $callCount++;
+
             return 'value';
         });
 
@@ -66,10 +69,12 @@ describe('HasServiceCache', function () {
 
         $this->service->rememberPublic('test.key', function () use (&$callCount) {
             $callCount++;
+
             return null;
         });
         $result = $this->service->rememberPublic('test.key', function () use (&$callCount) {
             $callCount++;
+
             return 'not-null';
         });
 
@@ -78,8 +83,8 @@ describe('HasServiceCache', function () {
     });
 
     it('stores different keys independently', function () {
-        $this->service->rememberPublic('key.one', fn() => 'value-one');
-        $this->service->rememberPublic('key.two', fn() => 'value-two');
+        $this->service->rememberPublic('key.one', fn () => 'value-one');
+        $this->service->rememberPublic('key.two', fn () => 'value-two');
 
         expect($this->service->getCacheContents())
             ->toHaveKey('key.one')
@@ -87,8 +92,8 @@ describe('HasServiceCache', function () {
     });
 
     it('forgets a specific key', function () {
-        $this->service->rememberPublic('key.one', fn() => 'value-one');
-        $this->service->rememberPublic('key.two', fn() => 'value-two');
+        $this->service->rememberPublic('key.one', fn () => 'value-one');
+        $this->service->rememberPublic('key.two', fn () => 'value-two');
 
         $this->service->forgetPublic('key.one');
 
@@ -102,11 +107,13 @@ describe('HasServiceCache', function () {
 
         $this->service->rememberPublic('test.key', function () use (&$callCount) {
             $callCount++;
+
             return 'value';
         });
         $this->service->forgetPublic('test.key');
         $this->service->rememberPublic('test.key', function () use (&$callCount) {
             $callCount++;
+
             return 'value';
         });
 
@@ -114,9 +121,9 @@ describe('HasServiceCache', function () {
     });
 
     it('forgets all cached keys at once', function () {
-        $this->service->rememberPublic('key.one', fn() => 'value-one');
-        $this->service->rememberPublic('key.two', fn() => 'value-two');
-        $this->service->rememberPublic('key.three', fn() => 'value-three');
+        $this->service->rememberPublic('key.one', fn () => 'value-one');
+        $this->service->rememberPublic('key.two', fn () => 'value-two');
+        $this->service->rememberPublic('key.three', fn () => 'value-three');
 
         $this->service->forgetAllPublic();
 
@@ -124,6 +131,6 @@ describe('HasServiceCache', function () {
     });
 
     it('forgetting a non-existent key does not throw', function () {
-        expect(fn() => $this->service->forgetPublic('non.existent'))->not->toThrow(\Exception::class);
+        expect(fn () => $this->service->forgetPublic('non.existent'))->not->toThrow(\Exception::class);
     });
 });

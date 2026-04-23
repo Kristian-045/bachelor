@@ -9,7 +9,7 @@ use App\Models\User;
 use App\Policies\CapacityReservationPolicy;
 
 describe('CapacityReservationPolicy', function () {
-    beforeEach(fn() => $this->policy = new CapacityReservationPolicy());
+    beforeEach(fn () => $this->policy = new CapacityReservationPolicy);
 
     it('requires global permissions', function ($action, $args = []) {
         $res = Reservation::factory()->capacity()->create();
@@ -21,6 +21,7 @@ describe('CapacityReservationPolicy', function () {
             ->forAction('manageAttendees', function ($user) {
                 $group = $user?->groups?->first() ?? Group::factory()->create();
                 $res = Reservation::factory()->create(['reserver_type' => Group::class, 'reserver_id' => $group->id]);
+
                 return [$res];
             });
     });
@@ -29,14 +30,15 @@ describe('CapacityReservationPolicy', function () {
         $user = User::factory()->create();
         $res = Reservation::factory()->capacity()->create();
         $capRes = CapacityReservation::factory()->forReservation($res)->create();
-        
+
         expect($this->policy->$action($user, ...$args($user, $capRes)))->toBeTrue();
     })->with([
-        ['attend', fn($u, $cr) => [$cr, $u]],
-        ['removeAttend', function($u, $cr) {
-             $a = new ReservationAttendee(['user_id' => $u->id, 'capacity_reservation_id' => $cr->id]);
-             $a->save();
-             return [$a, $cr];
+        ['attend', fn ($u, $cr) => [$cr, $u]],
+        ['removeAttend', function ($u, $cr) {
+            $a = new ReservationAttendee(['user_id' => $u->id, 'capacity_reservation_id' => $cr->id]);
+            $a->save();
+
+            return [$a, $cr];
         }],
     ]);
 
@@ -45,8 +47,8 @@ describe('CapacityReservationPolicy', function () {
         $capRes = CapacityReservation::factory()->state($factoryState)->create();
         expect($this->policy->manageAttendees($user, $capRes))->toBeTrue();
     })->with([
-        ['reservation', fn() => ['reservation_id' => Reservation::factory()->capacity()->create()->id, 'reservation_template_id' => null]],
-        ['template', fn() => ['reservation_template_id' => ReservationTemplate::factory()->create()->id, 'reservation_id' => null]],
+        ['reservation', fn () => ['reservation_id' => Reservation::factory()->capacity()->create()->id, 'reservation_template_id' => null]],
+        ['template', fn () => ['reservation_template_id' => ReservationTemplate::factory()->create()->id, 'reservation_id' => null]],
     ]);
 
     it('allows view for everyone', function () {

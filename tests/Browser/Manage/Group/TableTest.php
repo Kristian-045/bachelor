@@ -2,7 +2,7 @@
 
 use App\Models\Group;
 use Database\Seeders\SettingSeeder;
-use function Pest\Laravel\assertDatabaseHas;
+
 use function Pest\Laravel\assertSoftDeleted;
 
 describe('Browser test - Group Management Table', function () {
@@ -14,7 +14,7 @@ describe('Browser test - Group Management Table', function () {
             'view_hidden_group_global',
             'update_group_global',
             'delete_group_global',
-            'restore_group_global'
+            'restore_group_global',
         ]);
         auth()->login($this->admin);
 
@@ -28,7 +28,7 @@ describe('Browser test - Group Management Table', function () {
             ->assertSee(__('View'))
             ->click("@view-group-button-{$this->group->id}")
             ->assertPathIs(route('group.view', $this->group->id, absolute: false));
-    })->skip(fn() => str_contains(getenv('XDEBUG_MODE') ?? '', 'coverage'), 'Skipped during coverage due to timing flakiness');;
+    })->skip(fn () => str_contains(getenv('XDEBUG_MODE') ?? '', 'coverage'), 'Skipped during coverage due to timing flakiness');
 
     it('can edit a group from row actions', function () {
         $this->visit(route('group.manage'))

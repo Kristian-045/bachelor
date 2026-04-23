@@ -2,7 +2,6 @@
 
 namespace App\Form\Inputs;
 
-
 use App\Services\TimeService;
 
 class OpeningHoursInput extends BaseInput
@@ -12,6 +11,7 @@ class OpeningHoursInput extends BaseInput
     public function dayIndex(int $day_index): static
     {
         $this->day_index = $day_index;
+
         return $this;
     }
 
@@ -26,21 +26,23 @@ class OpeningHoursInput extends BaseInput
             ->withoutLabel();
     }
 
-    public function getStartTimeInput(){
+    public function getStartTimeInput()
+    {
         return Select::make($this->name.'.open')
             ->options(TimeService::getTimeOptions())
             ->optionLabel('id')
             ->withoutLabel();
     }
 
-    public function getEndTimeInput(){
+    public function getEndTimeInput()
+    {
         return Select::make($this->name.'.close')
             ->options(TimeService::getTimeOptions())
             ->optionLabel('id')
             ->withoutLabel();
     }
 
-    function component(): string
+    public function component(): string
     {
         return 'opening-hours-input';
     }

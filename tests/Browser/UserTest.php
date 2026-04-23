@@ -5,6 +5,7 @@ use App\Models\Reservation;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertSoftDeleted;
 

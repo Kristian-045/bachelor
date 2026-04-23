@@ -13,14 +13,13 @@ use Gate;
 
 class ReservationTemplateService extends BaseService
 {
-
     public function store(array $data): ActionResult
     {
         if (Gate::denies('store', [ReservationTemplate::class, $data])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $request = new ReservationTemplateRequest();
+        $request = new ReservationTemplateRequest;
         $data = self::validateWithRequest($data, $request);
         $data['created_by'] = auth()->id();
 
@@ -33,6 +32,7 @@ class ReservationTemplateService extends BaseService
                 $template = ReservationTemplate::create($templateData);
                 $type = ReservationType::from($data['type']);
                 $type->service()?->store($template, $data['type_data'] ?? []);
+
                 return $template;
             },
             __('toast.reservation_template_created_successfully'),
@@ -46,7 +46,7 @@ class ReservationTemplateService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $request = new ReservationTemplateRequest();
+        $request = new ReservationTemplateRequest;
         $data = self::validateWithRequest($data, $request);
         self::validateAfterWithRequest($data, $request);
         $data = Arr::only($data, ['title', 'until_date', 'from_date', 'days_of_week']);
@@ -54,6 +54,7 @@ class ReservationTemplateService extends BaseService
         return self::tryTransactionalAction(
             static function () use ($data, $template) {
                 $template->update($data);
+
                 return $template;
             },
             __('toast.reservation_template_updated_successfully'),
@@ -68,7 +69,7 @@ class ReservationTemplateService extends BaseService
         }
 
         return self::tryTransactionalAction(
-            static fn() => $template->delete(),
+            static fn () => $template->delete(),
             __('toast.reservation_template_deleted_successfully'),
             __('toast.failed_to_delete_reservation_template')
         );
@@ -92,7 +93,7 @@ class ReservationTemplateService extends BaseService
 
     public function getReserverOptions(): array
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return [];
         }
 
@@ -101,8 +102,8 @@ class ReservationTemplateService extends BaseService
         $can_manage_global = $user->canPerform('manage', 'reservation_template');
         if ($can_manage_global) {
             $reservers[] = [
-                'id' => $user->id . ':' . User::class,
-                'name' => __('You') . ' - ' . $user->name
+                'id' => $user->id.':'.User::class,
+                'name' => __('You').' - '.$user->name,
             ];
         }
 
@@ -110,9 +111,9 @@ class ReservationTemplateService extends BaseService
             ? app(GroupService::class)->getAll()
             : app(GroupService::class)->getGroupsByIds($user->getGroupsWithPermission('manage_reservation_template_group'));
 
-        $groupOptions = $groups->map(fn($group) => [
-            'id' => $group->id . ':' . Group::class,
-            'name' => __('Group') . ' - ' . $group->name
+        $groupOptions = $groups->map(fn ($group) => [
+            'id' => $group->id.':'.Group::class,
+            'name' => __('Group').' - '.$group->name,
         ])->toArray();
 
         return array_merge($reservers, $groupOptions);

@@ -11,7 +11,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * @group Sport Fields
- * 
+ *
  * APIs for managing sport fields.
  */
 class SportFieldController extends Controller
@@ -25,9 +25,9 @@ class SportFieldController extends Controller
 
     /**
      * List Sport Fields
-     * 
+     *
      * Get a list of all sport fields with optional filtering and sorting.
-     * 
+     *
      * @queryParam filter[name] string Filter by name.
      * @queryParam sort string Sort by name, created_at, etc. Example: -created_at
      */
@@ -43,9 +43,9 @@ class SportFieldController extends Controller
 
     /**
      * View Sport Field
-     * 
+     *
      * Get detailed information about a specific sport field.
-     * 
+     *
      * @urlParam sport_field int required The ID of the sport field. Example: 1
      */
     public function show(SportField $sportField)
@@ -55,9 +55,9 @@ class SportFieldController extends Controller
 
     /**
      * Create Sport Field
-     * 
+     *
      * Create a new sport field.
-     * 
+     *
      * @authenticated
      */
     public function store(Request $request)
@@ -75,10 +75,11 @@ class SportFieldController extends Controller
 
     /**
      * Update Sport Field
-     * 
+     *
      * Update an existing sport field.
-     * 
+     *
      * @authenticated
+     *
      * @urlParam sport_field int required The ID of the sport field. Example: 1
      */
     public function update(Request $request, SportField $sportField)
@@ -94,7 +95,7 @@ class SportFieldController extends Controller
         if ($result->isWarning()) {
             return response()->json([
                 'message' => $result->message,
-                'conflicts' => $result->data
+                'conflicts' => $result->data,
             ], 409);
         }
 
@@ -103,10 +104,11 @@ class SportFieldController extends Controller
 
     /**
      * Delete Sport Field
-     * 
+     *
      * Delete a sport field.
-     * 
+     *
      * @authenticated
+     *
      * @urlParam sport_field int required The ID of the sport field. Example: 1
      */
     public function destroy(SportField $sportField)

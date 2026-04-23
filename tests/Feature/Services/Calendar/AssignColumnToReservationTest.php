@@ -15,7 +15,7 @@ afterEach(function () {
     Carbon::setTestNow();
 });
 
-describe('CalendarService - assignColumnToReservation', function (){
+describe('CalendarService - assignColumnToReservation', function () {
 
     it('assigns column index 0 to single reservation', function () {
         $reservations = collect([
@@ -25,7 +25,7 @@ describe('CalendarService - assignColumnToReservation', function (){
             ]),
         ]);
 
-        $service = new CalendarService();
+        $service = new CalendarService;
         $service->assignColumnToReservation($reservations);
 
         expect($reservations->first()->column_index)->toBe(0)
@@ -38,7 +38,7 @@ describe('CalendarService - assignColumnToReservation', function (){
             Reservation::factory()->make(['start_time' => '2024-01-01 10:30:00', 'end_time' => '2024-01-01 11:30:00']),
         ]);
 
-        $service = new CalendarService();
+        $service = new CalendarService;
         $service->assignColumnToReservation($reservations);
 
         expect($reservations->get(0)->column_index)->toBe(0)
@@ -51,7 +51,7 @@ describe('CalendarService - assignColumnToReservation', function (){
             Reservation::factory()->make(['start_time' => '2024-01-01 11:00:00', 'end_time' => '2024-01-01 12:00:00']),
         ]);
 
-        $service = new CalendarService();
+        $service = new CalendarService;
         $service->assignColumnToReservation($reservations);
 
         expect($reservations->get(0)->column_index)->toBe(0)
@@ -65,7 +65,7 @@ describe('CalendarService - assignColumnToReservation', function (){
             Reservation::factory()->make(['start_time' => '2024-01-01 10:45:00', 'end_time' => '2024-01-01 11:15:00']),
         ]);
 
-        $service = new CalendarService();
+        $service = new CalendarService;
         $service->assignColumnToReservation($reservations);
 
         expect($reservations->get(0)->column_count)->toBe(3)
@@ -80,7 +80,7 @@ describe('CalendarService - assignColumnToReservation', function (){
             Reservation::factory()->make(['start_time' => '2024-01-01 12:00:00', 'end_time' => '2024-01-01 13:00:00']),
         ]);
 
-        $service = new CalendarService();
+        $service = new CalendarService;
         $service->assignColumnToReservation($reservations);
 
         expect($reservations->get(0)->column_count)->toBe(2)

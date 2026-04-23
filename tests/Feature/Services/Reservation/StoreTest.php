@@ -1,18 +1,18 @@
 <?php
 
-use App\Events\Reservation\ReservationCreated;
 use App\Data\ReservationType;
 use App\Data\SettingType;
+use App\Events\Reservation\ReservationCreated;
 use App\Mail\Reservation\ReservationCreatedMail;
 use App\Mail\Reservation\VerifyGuestReservationMail;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
-use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -33,7 +33,7 @@ beforeEach(function () {
 describe('ReservationService - Store', function () {
     // Auth
     it('prevents unauthenticated user from creating reservation for themselves', function () {
-        $this->assertGuestDenied(fn() => $this->service->store(validReservationData()));
+        $this->assertGuestDenied(fn () => $this->service->store(validReservationData()));
     });
 
     it('allows authenticated user to create reservation for themselves', function () {
@@ -45,7 +45,7 @@ describe('ReservationService - Store', function () {
     });
 
     it('prevents user from creating reservation on behalf of another user', function () {
-        $this->assertUserDenied(fn() => $this->service->store(validReservationData([
+        $this->assertUserDenied(fn () => $this->service->store(validReservationData([
             'reserver_id' => $this->user->id,
             'reserver_type' => User::class,
         ])));
@@ -53,7 +53,7 @@ describe('ReservationService - Store', function () {
 
     it('prevents user from creating reservation on behalf of a group they do not belong to', function () {
         $otherGroup = Group::factory()->create();
-        $this->assertUserDenied(fn() => $this->service->store(validReservationData([
+        $this->assertUserDenied(fn () => $this->service->store(validReservationData([
             'reserver_id' => $otherGroup->id,
             'reserver_type' => Group::class,
         ])), $this->user);
@@ -108,14 +108,14 @@ describe('ReservationService - Store', function () {
         $data = validReservationData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->store($data), $field);
+        assertValidationFails(fn () => $this->service->store($data), $field);
     })->with('reservation required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
         $data = validReservationData($overrides());
 
-        assertValidationFails(fn() => $this->service->store($data));
+        assertValidationFails(fn () => $this->service->store($data));
     })->with('reservation invalid values');
 
     // Validators
@@ -128,7 +128,7 @@ describe('ReservationService - Store', function () {
             'end_time' => $this->end,
         ]);
 
-        assertValidationFails(fn() => $this->service->store(validReservationData()), 'start_time');
+        assertValidationFails(fn () => $this->service->store(validReservationData()), 'start_time');
     });
 
     it('fails when reservation is outside opening hours', function () {
@@ -139,7 +139,7 @@ describe('ReservationService - Store', function () {
             'end_time' => '08:00',
         ]);
 
-        assertValidationFails(fn() => $this->service->store($data), 'start_time');
+        assertValidationFails(fn () => $this->service->store($data), 'start_time');
     });
 
     it('fails when reservation duration is shorter than minimum', function () {
@@ -149,7 +149,7 @@ describe('ReservationService - Store', function () {
             'end_time' => $this->start->copy()->addMinutes(30)->format('H:i'), // < min 60
         ]);
 
-        assertValidationFails(fn() => $this->service->store($data), 'end_time');
+        assertValidationFails(fn () => $this->service->store($data), 'end_time');
     });
 
     it('fails when reservation is too far in the future', function () {
@@ -166,7 +166,7 @@ describe('ReservationService - Store', function () {
             'end_time' => $end->format('H:i'),
         ]);
 
-        assertValidationFails(fn() => $this->service->store($data), 'date');
+        assertValidationFails(fn () => $this->service->store($data), 'date');
     });
 
     // Persistence
@@ -185,7 +185,6 @@ describe('ReservationService - Store', function () {
         ]);
     });
 
-
     // Events
     it('fires ReservationCreated event with correct reservation', function () {
         Event::fake();
@@ -194,8 +193,7 @@ describe('ReservationService - Store', function () {
         $result = $this->service->store(validReservationData());
         $reservation = $result->data;
 
-        Event::assertDispatched(ReservationCreated::class, fn (ReservationCreated $event) => 
-            $event->reservation->id === $reservation->id
+        Event::assertDispatched(ReservationCreated::class, fn (ReservationCreated $event) => $event->reservation->id === $reservation->id
         );
     });
 
@@ -206,8 +204,7 @@ describe('ReservationService - Store', function () {
         $result = $this->service->store(validReservationData());
         $reservation = $result->data;
 
-        Mail::assertSent(ReservationCreatedMail::class, fn (ReservationCreatedMail $mail) => 
-            $mail->reservation->id === $reservation->id
+        Mail::assertSent(ReservationCreatedMail::class, fn (ReservationCreatedMail $mail) => $mail->reservation->id === $reservation->id
         );
         Mail::assertNotSent(VerifyGuestReservationMail::class);
     });
@@ -223,7 +220,7 @@ describe('ReservationService - Store', function () {
             'end_time' => $this->end,
         ]);
 
-        assertValidationFails(fn() => $this->service->store(validReservationData()), 'start_time');
+        assertValidationFails(fn () => $this->service->store(validReservationData()), 'start_time');
 
         Event::assertNotDispatched(ReservationCreated::class);
     });

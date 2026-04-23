@@ -19,6 +19,7 @@ class ValidateOpeningHours
             $validator->errors()->add('date', __('validation.sport_field_closed'));
             $validator->errors()->add('start_time', '');
             $validator->errors()->add('end_time', '');
+
             return;
         }
 

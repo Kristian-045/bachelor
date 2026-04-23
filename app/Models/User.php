@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPermissions;
 use App\Notifications\Auth\ResetPassword;
 use App\Notifications\Auth\VerifyEmail;
-use App\Models\Concerns\HasPermissions;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,12 +16,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable, HasPermissions, SoftDeletes;
+    use HasApiTokens, HasFactory, HasPermissions, Notifiable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
      * Whether to temporarily skip privacy masking for this instance.
@@ -107,21 +106,21 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function name(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $this->shouldMask() ? __('User') : $value
+            get: fn ($value) => $this->shouldMask() ? __('User') : $value
         );
     }
 
     protected function email(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $this->shouldMask() ? '-' : $value
+            get: fn ($value) => $this->shouldMask() ? '-' : $value
         );
     }
 
     protected function phone(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $this->shouldMask() ? '-' : $value
+            get: fn ($value) => $this->shouldMask() ? '-' : $value
         );
     }
 
@@ -130,7 +129,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return Str::of($this->name)
             ->explode(' ')
             ->take(2)
-            ->map(fn($word) => Str::substr($word, 0, 1))
+            ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
 

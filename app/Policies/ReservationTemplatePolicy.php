@@ -36,7 +36,7 @@ class ReservationTemplatePolicy
 
     public function store(User $user, array $data): bool
     {
-        if (!$this->canManageTemplate($user, $data)) {
+        if (! $this->canManageTemplate($user, $data)) {
             return false;
         }
 
@@ -45,7 +45,7 @@ class ReservationTemplatePolicy
 
     public function edit(User $user, ReservationTemplate $template): bool
     {
-        if (!$this->canManageExistingTemplate($user, $template)) {
+        if (! $this->canManageExistingTemplate($user, $template)) {
             return false;
         }
 
@@ -54,7 +54,7 @@ class ReservationTemplatePolicy
 
     public function update(User $user, array $data, ReservationTemplate $template): bool
     {
-        if (!$this->canManageExistingTemplate($user, $template, $data)) {
+        if (! $this->canManageExistingTemplate($user, $template, $data)) {
             return false;
         }
 
@@ -63,7 +63,7 @@ class ReservationTemplatePolicy
 
     public function delete(User $user, ReservationTemplate $template): bool
     {
-        if (!$this->canManageExistingTemplate($user, $template)) {
+        if (! $this->canManageExistingTemplate($user, $template)) {
             return false;
         }
 
@@ -87,12 +87,11 @@ class ReservationTemplatePolicy
      * Checks type-specific policy if template has a type.
      */
     private function checkTypePolicy(
-        string                    $action,
-        User                      $user,
+        string $action,
+        User $user,
         ReservationTemplate|array $template,
-        ?ReservationTemplate      $oldTemplate = null
-    ): bool
-    {
+        ?ReservationTemplate $oldTemplate = null
+    ): bool {
         $templateData = $template instanceof ReservationTemplate
             ? $template->toArray()
             : $template;
@@ -102,17 +101,17 @@ class ReservationTemplatePolicy
         }
 
         $typeEnum = ReservationType::tryFrom($templateData['type']);
-        if (!$typeEnum) {
+        if (! $typeEnum) {
             return true; // invalid type = allow (let validator handle it)
         }
 
-        if (!$policyClass = $typeEnum->policyClass()) {
+        if (! $policyClass = $typeEnum->policyClass()) {
             return true; // no policy = allow
         }
 
         $policy = app($policyClass);
 
-        if (!method_exists($policy, $action)) {
+        if (! method_exists($policy, $action)) {
             return true; // policy exists but doesn't restrict this action
         }
 
@@ -142,14 +141,13 @@ class ReservationTemplatePolicy
 
     // Check permission for an already existing template.
     private function canManageExistingTemplate(
-        User                $user,
+        User $user,
         ReservationTemplate $template,
-        ?array              $data = null
-    ): bool
-    {
+        ?array $data = null
+    ): bool {
 
         // First check permission for the current template
-        if (!$this->canManageTemplate($user, [
+        if (! $this->canManageTemplate($user, [
             'reserver_type' => $template->reserver_type,
             'reserver_id' => $template->reserver_id,
         ])) {

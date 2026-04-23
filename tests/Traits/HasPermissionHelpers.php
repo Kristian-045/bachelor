@@ -42,7 +42,7 @@ trait HasPermissionHelpers
 
         // Global role usually in 'system' group, but it can be any role as long as it has global permissions
         $system_group = Group::where('name', 'system')->first();
-        if (!$system_group) {
+        if (! $system_group) {
             $system_group = Group::factory()->create(['name' => 'system', 'is_public' => false]);
         }
 

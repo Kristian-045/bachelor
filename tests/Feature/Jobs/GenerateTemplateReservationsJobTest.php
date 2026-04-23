@@ -2,7 +2,6 @@
 
 use App\Data\ActionResult;
 use App\Jobs\GenerateTemplateReservationsJob;
-use App\Models\ReservationTemplate;
 use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationGeneratorService;
@@ -28,11 +27,11 @@ describe('GenerateTemplateReservationsJob', function () {
         $newTemplate = makeTemplate(['generated_until_date' => null]);
         $partialTemplate = makeTemplate([
             'until_date' => now()->addMonth(),
-            'generated_until_date' => now()->addWeek()
+            'generated_until_date' => now()->addWeek(),
         ]);
         $fullTemplate = makeTemplate([
             'until_date' => now()->addWeek(),
-            'generated_until_date' => now()->addWeek()
+            'generated_until_date' => now()->addWeek(),
         ]);
 
         $mock = $this->mock(ReservationGeneratorService::class);
@@ -41,7 +40,7 @@ describe('GenerateTemplateReservationsJob', function () {
             ->twice()
             ->andReturn(ActionResult::success('ok', ['generated' => 1, 'overlaps' => 0]));
 
-        (new GenerateTemplateReservationsJob())->handle();
+        (new GenerateTemplateReservationsJob)->handle();
     });
 
     it('continues processing if one template fails and logs the error', function () {
@@ -51,21 +50,20 @@ describe('GenerateTemplateReservationsJob', function () {
         Log::shouldReceive('info')->atLeast()->once();
         Log::shouldReceive('error')
             ->once()
-            ->withArgs(fn($message, $context) =>
-                str_contains($message, "Failed to generate reservations for template {$template1->id}")
+            ->withArgs(fn ($message, $context) => str_contains($message, "Failed to generate reservations for template {$template1->id}")
             );
 
         $this->mock(ReservationGeneratorService::class, function ($mock) use ($template1, $template2) {
             $mock->shouldReceive('generate')
-                ->withArgs(fn($t) => $t->id === $template1->id)
+                ->withArgs(fn ($t) => $t->id === $template1->id)
                 ->andThrow(new \Exception('Service Failure'));
 
             $mock->shouldReceive('generate')
-                ->withArgs(fn($t) => $t->id === $template2->id)
+                ->withArgs(fn ($t) => $t->id === $template2->id)
                 ->andReturn(ActionResult::success('ok', ['generated' => 1, 'overlaps' => 0]));
         });
 
-        (new GenerateTemplateReservationsJob())->handle();
+        (new GenerateTemplateReservationsJob)->handle();
 
         // Verification is done by the mock expectations and the fact that it doesn't crash
         expect(true)->toBeTrue();
@@ -91,10 +89,10 @@ describe('GenerateTemplateReservationsJob', function () {
 
         Log::shouldReceive('error')
             ->once()
-            ->withArgs(fn($message, $context) => $message === 'Template reservation generation job failed' &&
+            ->withArgs(fn ($message, $context) => $message === 'Template reservation generation job failed' &&
                 $context['error'] === 'Unexpected error'
             );
 
-        (new GenerateTemplateReservationsJob())->failed($exception);
+        (new GenerateTemplateReservationsJob)->failed($exception);
     });
 });

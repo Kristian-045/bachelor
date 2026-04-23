@@ -46,5 +46,4 @@ class UserRequest extends FormRequest
             'phone' => __('Phone'),
         ];
     }
-
 }

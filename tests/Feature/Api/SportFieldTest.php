@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\SportField;
-use App\Models\User;
 
 test('anyone can list sport fields', function () {
     SportField::factory()->count(3)->create();

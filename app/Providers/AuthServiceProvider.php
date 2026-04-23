@@ -25,13 +25,13 @@ class AuthServiceProvider extends ServiceProvider
     {
         Gate::before(function (User $user, string $ability, $arguments) {
             // Check if email verification is required and user is unverified
-            if (!$user->hasVerifiedEmail()) {
+            if (! $user->hasVerifiedEmail()) {
                 $requireVerification = app(SettingService::class)->get('email_verification_enabled', true);
 
                 if ($requireVerification === true) {
                     // Allow view-related actions to fall back to policies (read-only access)
                     $viewAbilities = ['view', 'viewAny', 'view_hidden_group_global'];
-                    if (!in_array($ability, $viewAbilities)) {
+                    if (! in_array($ability, $viewAbilities)) {
                         return false; // Strictly deny all other actions
                     }
                 }
@@ -47,7 +47,7 @@ class AuthServiceProvider extends ServiceProvider
 
             $groupId = match (true) {
                 $groupOrId instanceof Group => $groupOrId->id,
-                is_numeric($groupOrId) => (int)$groupOrId,
+                is_numeric($groupOrId) => (int) $groupOrId,
                 default => null,
             };
 

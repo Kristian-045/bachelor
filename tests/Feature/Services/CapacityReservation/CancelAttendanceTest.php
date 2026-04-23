@@ -5,6 +5,7 @@ use App\Models\Reservation;
 use App\Models\ReservationAttendee;
 use App\Models\User;
 use App\Services\CapacityReservationService;
+
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {

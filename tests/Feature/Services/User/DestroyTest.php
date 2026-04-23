@@ -4,6 +4,7 @@ use App\Models\Reservation;
 use App\Models\ReservationTemplate;
 use App\Models\User;
 use App\Services\UserService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
@@ -18,7 +19,7 @@ beforeEach(function () {
 describe('UserService - destroy', function () {
     // Auth
     it('prevents unauthenticated user from deleting account', function () {
-        $this->assertGuestDenied(fn() => $this->service->destroy($this->user));
+        $this->assertGuestDenied(fn () => $this->service->destroy($this->user));
     });
 
     it('allows user to delete their own account', function () {
@@ -32,7 +33,7 @@ describe('UserService - destroy', function () {
     it('prevents user from deleting another users account', function () {
         $otherUser = User::factory()->create();
 
-        $this->assertUserDenied(fn() => $this->service->destroy($this->user), $otherUser);
+        $this->assertUserDenied(fn () => $this->service->destroy($this->user), $otherUser);
     });
 
     it('allows admin to delete any user', function () {

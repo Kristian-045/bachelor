@@ -37,7 +37,7 @@ describe('ReservationGenerator', function () {
     it('continues generating after generated_until_date', function () {
 
         $template = makeTemplate([
-            'generated_until_date' => '2026-01-07'
+            'generated_until_date' => '2026-01-07',
         ]);
 
         $this->service->generate($template);

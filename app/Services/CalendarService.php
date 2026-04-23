@@ -2,21 +2,19 @@
 
 namespace App\Services;
 
-use App\Models\Reservation;
 use App\Data\ReservationType;
+use App\Models\Reservation;
 use App\Queries\ReservationQuery;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 
 class CalendarService
 {
-
     public function __construct(
         private readonly ?array $reservers = null,
         private readonly ?array $sport_fields = null,
-        private ?Carbon         $selected_date = null,
-    )
-    {
+        private ?Carbon $selected_date = null,
+    ) {
         $this->selected_date ??= Carbon::today();
     }
 
@@ -25,12 +23,12 @@ class CalendarService
         Carbon::setLocale('en');
         $start = $this->selected_date->copy()->startOfWeek(CarbonInterface::MONDAY);
         $end = $start->copy()->addDays(7);
-        $query = (new ReservationQuery())->query([
+        $query = (new ReservationQuery)->query([
             'filter' => [
                 'reservers' => $this->reservers,
                 'sport_fields' => $this->sport_fields,
-                'start_time' => '>' . $start,
-                'end_time' => '<' . $end,
+                'start_time' => '>'.$start,
+                'end_time' => '<'.$end,
             ],
         ])
             ->orderBy('start_time')
@@ -53,7 +51,7 @@ class CalendarService
         Reservation::eagerLoadReservers($allReservations);
 
         $reservations = $allReservations
-            ->groupBy(fn($r) => $r->start_time->format('j.n'));
+            ->groupBy(fn ($r) => $r->start_time->format('j.n'));
 
         $data = [];
         $date = $start->copy();
@@ -72,6 +70,7 @@ class CalendarService
         if ($resolve_overlapping) {
             $data = $this->resolveOverlappingWeekReservation($data);
         }
+
         return $data;
     }
 

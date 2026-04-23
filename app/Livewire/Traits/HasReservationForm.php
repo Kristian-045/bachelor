@@ -16,6 +16,7 @@ use App\Services\TimeService;
 trait HasReservationForm
 {
     public string $reserver = '';
+
     public array $options = [];
 
     /**
@@ -37,13 +38,13 @@ trait HasReservationForm
                 ReserverSearchInput::make('reserver', __('Reserver'))
                     ->options($this->options['reservers']),
 
-            ])->visible(fn() => auth()->check() && ($this->is_creating || (!$this->isTemplate() && $this->canManageReservers())))
+            ])->visible(fn () => auth()->check() && ($this->is_creating || (! $this->isTemplate() && $this->canManageReservers())))
                 ->style('md:col-span-2'),
 
             // Date field (only for reservations, not templates)
             TextInput::make('reservation_data.date', __('Date'))
                 ->type('date')
-                ->visible(fn() => !$this->isTemplate()),
+                ->visible(fn () => ! $this->isTemplate()),
 
             // Time fields
             FormSection::make([
@@ -73,15 +74,16 @@ trait HasReservationForm
                         ->type('number')
                         ->step('0.01'),
                     TextInput::make('reservation_data.type_data.max_people', __('Max people'))
-                        ->type('number')
+                        ->type('number'),
                 ])
-                ->visible(fn() => count($this->options['types']) > 1),
+                ->visible(fn () => count($this->options['types']) > 1),
         ];
     }
 
     protected function canManageReservers(): bool
     {
         $action = $this->isTemplate() ? 'reservation_template' : 'reservation';
+
         return auth()->user()?->canPerformOnAnyGroup('manage', $action) ?? false;
     }
 
@@ -99,13 +101,13 @@ trait HasReservationForm
     protected function initReserver($form): void
     {
         if ($form->reserver_id && $form->reserver_type) {
-            $type = match($form->reserver_type) {
+            $type = match ($form->reserver_type) {
                 \App\Models\User::class => 'User',
                 \App\Models\Group::class => 'Group',
                 \App\Models\Guest::class => 'Guest',
                 default => $form->reserver_type
             };
-            $this->reserver = $type . ':' . $form->reserver_id;
+            $this->reserver = $type.':'.$form->reserver_id;
         } else {
             $this->reserver = '';
         }
@@ -157,7 +159,7 @@ trait HasReservationForm
      */
     public function updatedReserver($value): void
     {
-        if (!$value || !str_contains($value, ':')) {
+        if (! $value || ! str_contains($value, ':')) {
             $this->reservation_data->reserver_id = null;
             $this->reservation_data->reserver_type = null;
             $this->reserver = '';
@@ -165,14 +167,14 @@ trait HasReservationForm
             [$type, $id] = explode(':', $value);
 
             // Map short names to FQCNs
-            $type = match($type) {
+            $type = match ($type) {
                 'User' => \App\Models\User::class,
                 'Group' => \App\Models\Group::class,
                 'Guest' => \App\Models\Guest::class,
                 default => $type
             };
 
-            $this->reservation_data->reserver_id = (int)$id;
+            $this->reservation_data->reserver_id = (int) $id;
             $this->reservation_data->reserver_type = $type;
         }
 

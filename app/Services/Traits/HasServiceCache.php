@@ -8,7 +8,7 @@ trait HasServiceCache
 
     protected function remember(string $key, callable $callback)
     {
-        if (!array_key_exists($key, $this->requestCache)) {
+        if (! array_key_exists($key, $this->requestCache)) {
             $this->requestCache[$key] = $callback();
         }
 
@@ -25,4 +25,3 @@ trait HasServiceCache
         $this->requestCache = [];
     }
 }
-

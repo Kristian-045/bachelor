@@ -26,9 +26,9 @@ class SendReservationDeletedEmail implements ShouldQueue
      */
     public function handle(ReservationDeleted $event): void
     {
-        $reservation = new Reservation();
+        $reservation = new Reservation;
         $reservation->setRawAttributes($event->reservation);
-        
+
         $reserverClass = $reservation->reserver_type;
         $query = $reserverClass::query();
         if (method_exists($reserverClass, 'withTrashed')) {

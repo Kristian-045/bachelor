@@ -6,6 +6,7 @@ use App\Models\ReservationTemplate;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\GroupService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
@@ -19,11 +20,11 @@ beforeEach(function () {
 
 describe('GroupService - destroy', function () {
     it('prevents guest from deleting group', function () {
-        $this->assertGuestDenied(fn() => $this->service->destroy($this->group));
+        $this->assertGuestDenied(fn () => $this->service->destroy($this->group));
     });
 
     it('prevents user without permission from deleting group', function () {
-        $this->assertUserDenied(fn() => $this->service->destroy($this->group));
+        $this->assertUserDenied(fn () => $this->service->destroy($this->group));
     });
 
     it('soft deletes the group', function () {
@@ -72,7 +73,7 @@ describe('GroupService - destroy', function () {
         $users = User::factory()->count(3)->create();
 
         $this->group->users()->attach(
-            $users->pluck('id')->mapWithKeys(fn($id) => [
+            $users->pluck('id')->mapWithKeys(fn ($id) => [
                 $id => ['role_id' => $role->id],
             ])->toArray()
         );
@@ -108,7 +109,7 @@ describe('GroupService - destroy', function () {
         $role = Role::factory()->for($this->group)->create();
         $users = User::factory()->count(3)->create();
         $this->group->users()->attach(
-            $users->pluck('id')->mapWithKeys(fn($id) => [
+            $users->pluck('id')->mapWithKeys(fn ($id) => [
                 $id => ['role_id' => $role->id],
             ])->toArray()
         );

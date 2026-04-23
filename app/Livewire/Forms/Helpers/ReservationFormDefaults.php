@@ -2,18 +2,18 @@
 
 namespace App\Livewire\Forms\Helpers;
 
+use App\Data\ReservationType;
 use App\Form\Helpers\ReserverOption;
 use App\Models\Reservation;
 use App\Models\ReservationTemplate;
-use App\Data\ReservationType;
 
 class ReservationFormDefaults
 {
     public static function apply(
-        object                               $form,
-        array                                $options,
+        object $form,
+        array $options,
         Reservation|ReservationTemplate|null $reservation,
-        array                                $default_values): void
+        array $default_values): void
     {
         // resets values
         $form->type = ReservationType::Normal->value;
@@ -23,10 +23,10 @@ class ReservationFormDefaults
         $form->reserver_id = null;
         $form->reserver_type = null;
 
-        //fill default values
+        // fill default values
         $form->fill($default_values);
 
-        //fill with reservation data
+        // fill with reservation data
         if ($reservation && $reservation->exists) {
             $reservation_arr = $reservation->toArray();
 
@@ -35,7 +35,7 @@ class ReservationFormDefaults
                 $reservation_arr['start_time'] = $reservation->start_time->format('H:i');
                 $reservation_arr['end_time'] = $reservation->end_time->format('H:i');
             } else {
-                //template
+                // template
                 $reservation_arr['from_date'] = $reservation->from_date?->format('Y-m-d');
                 $reservation_arr['until_date'] = $reservation->until_date?->format('Y-m-d');
             }
@@ -44,7 +44,7 @@ class ReservationFormDefaults
                 $reservation->expansion?->except(['id', 'reservation_id', 'reservation_template_id']) ?? [];
 
             $form->fill($reservation_arr);
-        } else if (!isset($form->reserver_id, $form->reserver_type) && count($options['reservers']) > 0) {
+        } elseif (! isset($form->reserver_id, $form->reserver_type) && count($options['reservers']) > 0) {
             $reserver_option = ReserverOption::decode($options['reservers'][0]['id']);
 
             $form->reserver_id = $reserver_option['id'];

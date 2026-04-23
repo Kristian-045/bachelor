@@ -1,9 +1,10 @@
 <?php
 
-use App\Models\User;
 use App\Models\Group;
+use App\Models\User;
 use App\Services\GroupUserService;
 use App\Services\RoleService;
+
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
@@ -30,7 +31,7 @@ describe('Browser test - Group Member Management', function () {
 
         // Add first user
         $page->click('@add-user-choices')
-            //this click works
+            // this click works
             ->typeSlowly('[data-test="add-user-choices"] input[x-ref="searchInput"]', $this->user1->name)
             ->wait(0.5)
             ->assertDontSee($this->user2->email)
@@ -46,8 +47,8 @@ describe('Browser test - Group Member Management', function () {
 
         // Add first user
         $page->click('@add-user-choices')
-            ->click('text=' . $this->user1->email)
-            ->click('text=' . $this->user2->email)
+            ->click('text='.$this->user1->email)
+            ->click('text='.$this->user2->email)
             ->click('@append-user-button')
             ->assertSee(__('toast.users_added_to_group'));
 
@@ -61,7 +62,6 @@ describe('Browser test - Group Member Management', function () {
             'user_id' => $this->user2->id,
         ]);
     });
-
 
     it('can delete user', function () {
         auth()->login($this->admin);
@@ -91,7 +91,7 @@ describe('Browser test - Group Member Management', function () {
             ->click(__('Manage users'))
             ->assertSee(__('Users in group'))
             ->click("@edit-role-select-{$this->user1->id}")
-            ->select("@edit-role-select-{$this->user1->id}",__('Administrator'))
+            ->select("@edit-role-select-{$this->user1->id}", __('Administrator'))
             ->assertSee(__('toast.role_updated'));
 
         assertDatabaseHas('group_user', [

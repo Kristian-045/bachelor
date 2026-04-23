@@ -3,6 +3,7 @@
 use App\Models\Group;
 use App\Models\User;
 use App\Services\ReservationTemplateService;
+
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
@@ -16,7 +17,7 @@ describe('ReservationTemplate - getReserverOptions', function () {
         expect($result)->toBeEmpty();
     });
 
-     it('includes group for user with manage_reservation_template_group permission', function () {
+    it('includes group for user with manage_reservation_template_group permission', function () {
         $user = $this->userWithPermissions('manage_reservation_template_group');
         $group = $user->groups()->sole();
         actingAs($user);
@@ -25,7 +26,7 @@ describe('ReservationTemplate - getReserverOptions', function () {
 
         expect(collect($result)->pluck('id'))
             ->toHaveCount(1)
-            ->toContain($group->id . ':' . Group::class);
+            ->toContain($group->id.':'.Group::class);
     });
 
     it('includes self and all groups for admin with global permission', function () {
@@ -36,9 +37,9 @@ describe('ReservationTemplate - getReserverOptions', function () {
         $result = $this->service->getReserverOptions();
         $ids = collect($result)->pluck('id');
 
-        expect($ids)->toContain($admin->id . ':' . User::class);
+        expect($ids)->toContain($admin->id.':'.User::class);
         foreach ($groups as $group) {
-            expect($ids)->toContain($group->id . ':' . Group::class);
+            expect($ids)->toContain($group->id.':'.Group::class);
         }
     });
 
@@ -50,7 +51,7 @@ describe('ReservationTemplate - getReserverOptions', function () {
         $result = $this->service->getReserverOptions();
 
         expect(collect($result)->pluck('id'))
-            ->not->toContain($otherGroup->id . ':' . Group::class);
+            ->not->toContain($otherGroup->id.':'.Group::class);
     });
 
 });

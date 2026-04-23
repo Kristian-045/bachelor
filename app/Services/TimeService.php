@@ -27,6 +27,7 @@ class TimeService
             $data[] = ['id' => $i * 60, 'name' => sprintf('%02d:00', $i)];
             $data[] = ['id' => $i * 60 + 30, 'name' => sprintf('%02d:30', $i)];
         }
+
         return $data;
     }
 }

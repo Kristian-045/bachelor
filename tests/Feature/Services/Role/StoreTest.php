@@ -5,16 +5,16 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\RoleService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
-use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {
     $this->service = app(RoleService::class);
     $this->group = Group::factory()->create();
     $this->admin = $this->userWithPermissions('manage_role_group');
     // attach admin to the group so canPerform('manage', 'role', $group) passes
-    $adminRole = $this->admin->roles()->whereHas('group', fn($q) => $q->where('groups.id', $this->admin->groups()->first()->id)
+    $adminRole = $this->admin->roles()->whereHas('group', fn ($q) => $q->where('groups.id', $this->admin->groups()->first()->id)
     )->first();
     $this->admin->groups()->attach($this->group->id, ['role_id' => $adminRole->id]);
     // remove cached data from relations
@@ -24,13 +24,13 @@ beforeEach(function () {
 describe('RoleService - store', function () {
     // Auth
     it('prevents unauthenticated user from creating role', function () {
-        $this->assertGuestDenied(fn() => $this->service->store(validRoleData()));
+        $this->assertGuestDenied(fn () => $this->service->store(validRoleData()));
     });
 
     it('prevents user without manage_role permission from creating role', function () {
         $user = User::factory()->create();
 
-        $this->assertUserDenied(fn() => $this->service->store(validRoleData()), $user);
+        $this->assertUserDenied(fn () => $this->service->store(validRoleData()), $user);
     });
 
     it('allows user with manage_role permission to create role', function () {
@@ -42,7 +42,7 @@ describe('RoleService - store', function () {
     });
 
     it('prevents user from attaching global permissions without manage_global_permission', function () {
-        $this->assertUserDenied(fn() => $this->service->store(validRoleData([
+        $this->assertUserDenied(fn () => $this->service->store(validRoleData([
             'permission_ids' => globalPermissions(),
         ])), $this->admin);
     });
@@ -67,13 +67,13 @@ describe('RoleService - store', function () {
         $data = validRoleData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->store($data), $field);
+        assertValidationFails(fn () => $this->service->store($data), $field);
     })->with(['group_id', 'name']);
 
     it('fails validation with invalid foreign keys', function (array $data) {
         actingAs($this->admin);
 
-        assertValidationFails(fn() => $this->service->store(validRoleData($data)));
+        assertValidationFails(fn () => $this->service->store(validRoleData($data)));
     })->with([
         'invalid group' => [['group_id' => 9999]],
         'invalid permission' => [['permission_ids' => [999999]]],
@@ -83,7 +83,7 @@ describe('RoleService - store', function () {
         actingAs($this->admin);
         Role::factory()->create(['group_id' => $this->group->id, 'name' => 'Existing Role']);
 
-        assertValidationFails(fn() => $this->service->store(validRoleData(['name' => 'Existing Role'])), 'name');
+        assertValidationFails(fn () => $this->service->store(validRoleData(['name' => 'Existing Role'])), 'name');
     });
 
     it('allows same role name in different groups', function () {
@@ -106,7 +106,7 @@ describe('RoleService - store', function () {
             ->pluck('id')
             ->toArray();
 
-        assertValidationFails(fn() => $this->service->store(validRoleData([
+        assertValidationFails(fn () => $this->service->store(validRoleData([
             'permission_ids' => $conflictingPermissions,
         ])), 'permission_ids');
     });

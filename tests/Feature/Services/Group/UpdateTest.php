@@ -1,11 +1,10 @@
 <?php
 
 use App\Models\Group;
-use App\Models\User;
 use App\Services\GroupService;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -18,11 +17,11 @@ beforeEach(function () {
 describe('GroupService - update', function () {
 
     it('prevents guest from updating group', function () {
-        $this->assertGuestDenied(fn() => $this->service->update($this->group, defaultGroupData()));
+        $this->assertGuestDenied(fn () => $this->service->update($this->group, defaultGroupData()));
     });
 
     it('prevents user without permission from updating group', function () {
-        $this->assertUserDenied(fn() => $this->service->update($this->group, defaultGroupData()));
+        $this->assertUserDenied(fn () => $this->service->update($this->group, defaultGroupData()));
     });
 
     it('fails validation when required field is missing', function (string $field) {
@@ -30,14 +29,14 @@ describe('GroupService - update', function () {
         $data = defaultGroupData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->update($this->group, $data), $field);
+        assertValidationFails(fn () => $this->service->update($this->group, $data), $field);
     })->with('group required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
         $data = defaultGroupData($overrides());
 
-        assertValidationFails(fn() => $this->service->update($this->group, $data));
+        assertValidationFails(fn () => $this->service->update($this->group, $data));
     })->with('group invalid values');
 
     it('updates group with valid data and permission', function () {
@@ -92,7 +91,7 @@ describe('GroupService - update', function () {
         $otherGroup = Group::factory()->create();
         $data = defaultGroupData(['name' => $otherGroup->name]);
 
-        assertValidationFails(fn() => $this->service->update($this->group, $data), 'name');
+        assertValidationFails(fn () => $this->service->update($this->group, $data), 'name');
     });
 
     it('invalidates the cache after updating a group', function () {

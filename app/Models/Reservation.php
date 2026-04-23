@@ -49,35 +49,35 @@ class Reservation extends BaseReservation
     protected function sportFieldName(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->sportField?->name
+            get: fn () => $this->sportField?->name
         );
     }
 
     protected function date(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->start_time?->format('d.m.Y')
+            get: fn () => $this->start_time?->format('d.m.Y')
         );
     }
 
     protected function startTimeOnly(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->start_time?->format('H:i')
+            get: fn () => $this->start_time?->format('H:i')
         );
     }
 
     protected function endTimeOnly(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->end_time?->format('H:i')
+            get: fn () => $this->end_time?->format('H:i')
         );
     }
 
     protected function timeSlotMinutes(): Attribute
     {
         return Attribute::make(
-            get: fn() => (
+            get: fn () => (
                 $this->start_time->hour * 60
                 + $this->start_time->minute
                 - config('reservation.start_time_hour') * 60
@@ -88,7 +88,7 @@ class Reservation extends BaseReservation
     protected function durationMinutes(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->start_time->diffInMinutes($this->end_time)
+            get: fn () => $this->start_time->diffInMinutes($this->end_time)
         );
     }
 
@@ -101,11 +101,12 @@ class Reservation extends BaseReservation
     public static function calculateCost(int $sportFieldId, Carbon $start, Carbon $end): float
     {
         $sportField = SportField::find($sportFieldId);
-        if (!$sportField || !$sportField->hourly_rate) {
+        if (! $sportField || ! $sportField->hourly_rate) {
             return 0;
         }
 
         $durationInMinutes = $start->diffInMinutes($end);
+
         return round(($durationInMinutes / 60) * $sportField->hourly_rate, 2);
     }
 }

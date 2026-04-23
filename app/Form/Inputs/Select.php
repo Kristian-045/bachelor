@@ -7,8 +7,11 @@ use Illuminate\Support\Collection;
 class Select extends BaseInput
 {
     private string $icon = '';
+
     private array|Collection $options = [];
+
     private ?string $optionValue = null;
+
     private ?string $optionLabel = null;
 
     private array $conditional_fields = [];
@@ -21,6 +24,7 @@ class Select extends BaseInput
     public function icon(string $icon): static
     {
         $this->icon = $icon;
+
         return $this;
     }
 
@@ -32,6 +36,7 @@ class Select extends BaseInput
     public function options(array|Collection $options): self
     {
         $this->options = $options;
+
         return $this;
     }
 
@@ -43,6 +48,7 @@ class Select extends BaseInput
     public function optionValue($optionValue = null): self
     {
         $this->optionValue = $optionValue;
+
         return $this;
     }
 
@@ -54,6 +60,7 @@ class Select extends BaseInput
     public function optionLabel($optionLabel = null): self
     {
         $this->optionLabel = $optionLabel;
+
         return $this;
     }
 
@@ -65,6 +72,7 @@ class Select extends BaseInput
     public function conditionalFields(string $value, array $fields): self
     {
         $this->conditional_fields[$value] = $fields;
+
         return $this;
     }
 
@@ -72,5 +80,4 @@ class Select extends BaseInput
     {
         return $this->conditional_fields;
     }
-
 }

@@ -15,10 +15,9 @@ abstract class BaseService
 
     protected static function tryAction(
         callable $callback,
-        string   $success_message,
-        string   $error_message
-    ): ActionResult
-    {
+        string $success_message,
+        string $error_message
+    ): ActionResult {
         try {
             $result = $callback();
 
@@ -31,22 +30,21 @@ abstract class BaseService
         } catch (ValidationException $e) {
             // Rethrow validation errors from validators
             throw $e;
-
         } catch (Throwable $e) {
-            if (app()->isLocal() && !app()->runningUnitTests()) {
+            if (app()->isLocal() && ! app()->runningUnitTests()) {
                 dd($e);
             }
             report($e);
+
             return ActionResult::error($error_message);
         }
     }
 
     protected static function tryTransactionalAction(
         callable $callback,
-        string   $success,
-        string   $error
-    ): ActionResult
-    {
+        string $success,
+        string $error
+    ): ActionResult {
         return self::tryAction(
             static function () use ($callback) {
                 return DB::transaction($callback);
@@ -83,5 +81,4 @@ abstract class BaseService
 
         $validator->validate();
     }
-
 }

@@ -9,17 +9,20 @@ use Illuminate\Validation\Rule;
 class RoleRequest extends FormRequest
 {
     protected ?int $roleId = null;
+
     protected ?int $groupId = null;
 
     public function setRoleId(?int $id): self
     {
         $this->roleId = $id;
+
         return $this;
     }
 
     public function setGroupId(?int $id): self
     {
         $this->groupId = $id;
+
         return $this;
     }
 
@@ -29,7 +32,7 @@ class RoleRequest extends FormRequest
             'group_id' => [
                 'required',
                 'exists:groups,id',
-                Rule::in([$this->groupId])
+                Rule::in([$this->groupId]),
             ],
             'name' => [
                 'required',
@@ -37,7 +40,7 @@ class RoleRequest extends FormRequest
                 'max:255',
                 Rule::unique('roles', 'name')
                     ->where('group_id', $this->groupId ?? $this->group_id)
-                    ->ignore($this->roleId ?? $this->route('role'))
+                    ->ignore($this->roleId ?? $this->route('role')),
             ],
             'description' => 'nullable|string|max:1000',
             'default' => 'boolean',
@@ -49,16 +52,16 @@ class RoleRequest extends FormRequest
     public function validationAttributes(): array
     {
         return [
-            'name'=>__('name'),
-            'description'=>__('description'),
-            'default'=>__('default'),
+            'name' => __('name'),
+            'description' => __('description'),
+            'default' => __('default'),
         ];
     }
 
     public function after(): array
     {
-         return [
-            new ValidatePermissionScope(),
+        return [
+            new ValidatePermissionScope,
         ];
     }
 }

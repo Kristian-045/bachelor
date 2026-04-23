@@ -40,11 +40,11 @@ trait HasBulkActions
      */
     protected function getSortString(): string
     {
-        if (!isset($this->sortBy['column'], $this->sortBy['direction'])) {
+        if (! isset($this->sortBy['column'], $this->sortBy['direction'])) {
             return '';
         }
 
-        return ($this->sortBy['direction'] === 'desc' ? '-' : '') . $this->sortBy['column'];
+        return ($this->sortBy['direction'] === 'desc' ? '-' : '').$this->sortBy['column'];
     }
 
     /**
@@ -54,6 +54,7 @@ trait HasBulkActions
     {
         $params = $this->filter;
         $params['sort'] = $this->getSortString();
+
         return $params;
     }
 
@@ -93,9 +94,9 @@ trait HasBulkActions
         $query = $isSoftDeletable ? $modelClass::withTrashed() : $modelClass::query();
         $models = $query->whereIn('id', $this->selected)->get();
 
-        $validIds = $models->filter(fn($m) => $this->isSelectable($m))
+        $validIds = $models->filter(fn ($m) => $this->isSelectable($m))
             ->pluck('id')
-            ->map(fn($id) => (string)$id)
+            ->map(fn ($id) => (string) $id)
             ->toArray();
 
         $this->selected = array_values(array_intersect($this->selected, $validIds));
@@ -125,10 +126,10 @@ trait HasBulkActions
                 } elseif ($result === true) {
                     $successCount++;
                 } else {
-                    $errors[] = __('Failed to process item') . ' #' . $id;
+                    $errors[] = __('Failed to process item').' #'.$id;
                 }
             } else {
-                $errors[] = __('Item not found') . ' #' . $id;
+                $errors[] = __('Item not found').' #'.$id;
             }
         }
 
@@ -141,7 +142,7 @@ trait HasBulkActions
                 $failedMessage = trans_choice('bulk.failed_count', $failedCount, ['count' => $failedCount]);
 
                 Flux::toast(
-                    text: $successMessage . '. ' . $failedMessage . '.',
+                    text: $successMessage.'. '.$failedMessage.'.',
                     heading: __('bulk.partial_success'),
                     variant: 'warning',
                 );
@@ -158,7 +159,7 @@ trait HasBulkActions
             // Full failure
             $uniqueErrors = array_unique($errors);
             Flux::toast(
-                text: !empty($uniqueErrors) ? implode('. ', $uniqueErrors) : __('bulk.none_processed'),
+                text: ! empty($uniqueErrors) ? implode('. ', $uniqueErrors) : __('bulk.none_processed'),
                 heading: __('bulk.action_failed'),
                 variant: 'danger',
             );

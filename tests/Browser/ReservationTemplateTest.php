@@ -5,10 +5,9 @@ use App\Models\Group;
 use App\Models\Reservation;
 use App\Models\ReservationTemplate;
 use App\Models\SportField;
-use App\Models\User;
 use Carbon\Carbon;
-use Database\Seeders\PermissionSeeder;
 use Database\Seeders\SettingSeeder;
+
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
@@ -45,7 +44,7 @@ describe('Browser test - Reservation Template', function () {
             ->fill('@reservation_data-title', 'Weekly Training')
             ->click(__('Mon'))
             ->click(__('Wed'))
-            ->select('@reservation_data-sport_field_id', (string)$this->sportField->id)
+            ->select('@reservation_data-sport_field_id', (string) $this->sportField->id)
             ->select('@reservation_data-start_time', '13:00')
             ->select('@reservation_data-end_time', '14:00')
             ->click('@create-reservation-button')
@@ -59,7 +58,7 @@ describe('Browser test - Reservation Template', function () {
         ]);
 
         $template = ReservationTemplate::where('title', 'Weekly Training')->first();
-        expect($template->days_of_week)->toContain("1", "3");
+        expect($template->days_of_week)->toContain('1', '3');
 
         // Verify reservations were generated for Mon and Wed
         // 2026-04-20 (Mon)
@@ -98,7 +97,7 @@ describe('Browser test - Reservation Template', function () {
             'sport_field_id' => $this->sportField->id,
             'created_by' => $this->user->id,
             'title' => 'Template to Delete',
-            'type' => ReservationType::Normal
+            'type' => ReservationType::Normal,
         ]);
 
         $this->visit(route('group.view', $this->group))
@@ -121,7 +120,7 @@ describe('Browser test - Reservation Template', function () {
             'sport_field_id' => $this->sportField->id,
             'created_by' => $this->user->id,
             'title' => 'Template with Reservations',
-            'type' => ReservationType::Normal
+            'type' => ReservationType::Normal,
         ]);
 
         // Create some reservations for this template

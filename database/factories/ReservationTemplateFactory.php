@@ -35,7 +35,7 @@ class ReservationTemplateFactory extends Factory
             'until_date' => $this->faker->dateTimeBetween('now', '+1 month')->format('Y-m-d'),
             'type' => $this->faker->randomElement(ReservationType::cases())->value,
             'days_of_week' => $this->faker->randomElements(['0', '1', '2', '3', '4', '5', '6'], random_int(1, 7)),
-            'generated_until_date' => null
+            'generated_until_date' => null,
         ];
     }
 

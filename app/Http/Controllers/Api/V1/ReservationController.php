@@ -15,7 +15,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * @group Reservations
- * 
+ *
  * APIs for managing reservations.
  */
 class ReservationController extends Controller
@@ -29,7 +29,7 @@ class ReservationController extends Controller
 
     /**
      * List Reservations
-     * 
+     *
      * Get a list of reservations with optional filtering and sorting.
      */
     public function index()
@@ -49,9 +49,9 @@ class ReservationController extends Controller
 
     /**
      * List My Reservations
-     * 
+     *
      * Get a list of the authenticated user's reservations.
-     * 
+     *
      * @authenticated
      */
     public function myReservations(Request $request)
@@ -67,20 +67,21 @@ class ReservationController extends Controller
 
     /**
      * View Reservation
-     * 
+     *
      * Get details of a specific reservation.
      */
     public function show(Reservation $reservation)
     {
         $this->authorize('view', $reservation);
+
         return new ReservationResource($reservation->load(['sportField', 'attendees.user']));
     }
 
     /**
      * Create Reservation
-     * 
+     *
      * Create a new reservation. Can be as an authenticated user or a guest.
-     * 
+     *
      * @bodyParam sport_field_id int required The sport field ID.
      * @bodyParam date string required The date (Y-m-d).
      * @bodyParam start_time string required The start time (H:i).
@@ -93,9 +94,9 @@ class ReservationController extends Controller
     public function store(Request $request)
     {
         if ($request->input('reserver_type') === 'App\Models\Guest') {
-             $result = $this->reservationService->storeAsGuest($request->all(), $request->input('guest_data', []));
+            $result = $this->reservationService->storeAsGuest($request->all(), $request->input('guest_data', []));
         } else {
-             $result = $this->reservationService->store($request->all());
+            $result = $this->reservationService->store($request->all());
         }
 
         if ($result->isError()) {
@@ -108,9 +109,9 @@ class ReservationController extends Controller
 
     /**
      * Update Reservation
-     * 
+     *
      * Update an existing reservation.
-     * 
+     *
      * @authenticated
      */
     public function update(Request $request, Reservation $reservation)
@@ -126,9 +127,9 @@ class ReservationController extends Controller
 
     /**
      * Delete Reservation
-     * 
+     *
      * Delete a reservation.
-     * 
+     *
      * @authenticated
      */
     public function destroy(Reservation $reservation)
@@ -144,9 +145,9 @@ class ReservationController extends Controller
 
     /**
      * Calendar Data
-     * 
+     *
      * Get calendar data for a sport field and date range.
-     * 
+     *
      * @queryParam sport_field_id int required.
      * @queryParam start string required date (Y-m-d).
      * @queryParam end string required date (Y-m-d).
@@ -171,24 +172,26 @@ class ReservationController extends Controller
 
     /**
      * Search Reservers
-     * 
+     *
      * Search for users or groups that can be used as reservers.
-     * 
+     *
      * @authenticated
+     *
      * @queryParam search string required.
      */
     public function searchReservers(Request $request, ReserverSearchService $searchService)
     {
         $request->validate(['search' => 'required|string|min:2']);
         $results = $searchService->search($request->search);
+
         return response()->json($results);
     }
 
     /**
      * Verify Guest Reservation
-     * 
+     *
      * Verify a guest reservation via email hash.
-     * 
+     *
      * @urlParam reservation int required.
      */
     public function verifyGuest(Reservation $reservation)
@@ -201,7 +204,7 @@ class ReservationController extends Controller
 
         return response()->json([
             'message' => $result->message,
-            'token' => $result->data
+            'token' => $result->data,
         ]);
     }
 }

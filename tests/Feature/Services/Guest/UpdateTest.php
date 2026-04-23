@@ -2,6 +2,7 @@
 
 use App\Models\Guest;
 use App\Services\GuestService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -13,12 +14,12 @@ beforeEach(function () {
 describe('GuestService - store', function () {
     it('prevents guest from updating', function () {
         $guest = Guest::factory()->create();
-        $this->assertGuestDenied(fn() => $this->service->update($guest, defaultGuestData()));
+        $this->assertGuestDenied(fn () => $this->service->update($guest, defaultGuestData()));
     });
 
     it('prevents user without permission from updating guest', function () {
         $guest = Guest::factory()->create();
-        $this->assertUserDenied(fn() => $this->service->update($guest, defaultGuestData()));
+        $this->assertUserDenied(fn () => $this->service->update($guest, defaultGuestData()));
     });
 
     it('fails validation when required field is missing on update', function (string $field) {
@@ -27,7 +28,7 @@ describe('GuestService - store', function () {
         $data = defaultGuestData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->update($guest, $data), $field);
+        assertValidationFails(fn () => $this->service->update($guest, $data), $field);
     })->with('guest required fields');
 
     it('updates guest with valid data', function () {

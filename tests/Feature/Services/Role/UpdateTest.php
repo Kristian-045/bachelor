@@ -5,6 +5,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\RoleService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -13,7 +14,7 @@ beforeEach(function () {
     $this->group = Group::factory()->create();
     $this->admin = $this->userWithPermissions('manage_role_group');
     // attach admin to the group so canPerform('manage', 'role', $group) passes
-    $adminRole = $this->admin->roles()->whereHas('group', fn($q) => $q->where('groups.id', $this->admin->groups()->first()->id)
+    $adminRole = $this->admin->roles()->whereHas('group', fn ($q) => $q->where('groups.id', $this->admin->groups()->first()->id)
     )->first();
     $this->admin->groups()->attach($this->group->id, ['role_id' => $adminRole->id]);
     // remove cached data from relations
@@ -25,13 +26,13 @@ beforeEach(function () {
 describe('RoleService - update', function () {
     // Auth
     it('prevents unauthenticated user from updating role', function () {
-        $this->assertGuestDenied(fn() => $this->service->update($this->role, validRoleData()));
+        $this->assertGuestDenied(fn () => $this->service->update($this->role, validRoleData()));
     });
 
     it('prevents user without permission from updating role', function () {
         $user = User::factory()->create();
 
-        $this->assertUserDenied(fn() => $this->service->update($this->role, validRoleData()), $user);
+        $this->assertUserDenied(fn () => $this->service->update($this->role, validRoleData()), $user);
     });
 
     it('allows authorized user to update role', function () {
@@ -52,13 +53,13 @@ describe('RoleService - update', function () {
         $data = validRoleData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->update($this->role, $data), $field);
+        assertValidationFails(fn () => $this->service->update($this->role, $data), $field);
     })->with(['group_id', 'name']);
 
     it('fails validation with invalid permission data', function (array $data, string $expectedField) {
         actingAs($this->admin);
 
-        assertValidationFails(fn() => $this->service->update($this->role, validRoleData($data)), $expectedField);
+        assertValidationFails(fn () => $this->service->update($this->role, validRoleData($data)), $expectedField);
     })->with([
         'permission not array' => [['permission_ids' => 'invalid'], 'permission_ids'],
         'invalid permission id' => [['permission_ids' => [999999]], 'permission_ids.0'],
@@ -68,7 +69,7 @@ describe('RoleService - update', function () {
         actingAs($this->admin);
         Role::factory()->create(['group_id' => $this->group->id, 'name' => 'Other Role']);
 
-        assertValidationFails(fn() => $this->service->update($this->role, validRoleData(['name' => 'Other Role'])), 'name');
+        assertValidationFails(fn () => $this->service->update($this->role, validRoleData(['name' => 'Other Role'])), 'name');
     });
 
     it('allows update when name remains the same', function () {
@@ -83,7 +84,7 @@ describe('RoleService - update', function () {
         actingAs($this->admin);
         $otherGroup = Group::factory()->create();
 
-        assertValidationFails(fn() => $this->service->update($this->role, validRoleData(['group_id' => $otherGroup->id])), 'group_id');
+        assertValidationFails(fn () => $this->service->update($this->role, validRoleData(['group_id' => $otherGroup->id])), 'group_id');
     });
 
     it('fails when submitting conflicting permissions', function () {
@@ -95,7 +96,7 @@ describe('RoleService - update', function () {
             ->pluck('id')
             ->toArray();
 
-        assertValidationFails(fn() => $this->service->update($this->role, [
+        assertValidationFails(fn () => $this->service->update($this->role, [
             'group_id' => $this->group->id,
             'name' => $this->role->name,
             'description' => $this->role->description,
@@ -106,7 +107,7 @@ describe('RoleService - update', function () {
 
     // Global permission protection
     it('prevents attaching global permissions without permission', function () {
-        $this->assertUserDenied(fn() => $this->service->update($this->role, validRoleData([
+        $this->assertUserDenied(fn () => $this->service->update($this->role, validRoleData([
             'permission_ids' => globalPermissions(),
         ])), $this->admin);
     });
@@ -114,7 +115,7 @@ describe('RoleService - update', function () {
     it('allows attaching global permissions with permission', function () {
         $superAdmin = $this->userWithPermissions('manage_global_permission_global');
         $superAdmin->groups()->attach($this->group->id, [
-            'role_id' => $superAdmin->roles()->first()->id
+            'role_id' => $superAdmin->roles()->first()->id,
         ]);
         $superAdmin->refresh();
 
@@ -138,7 +139,7 @@ describe('RoleService - update', function () {
             ->create();
 
         $this->service->update($this->role, validRoleData([
-            'default' => true
+            'default' => true,
         ]));
 
         expect($existingDefault->fresh()->default)->toBeFalse();
@@ -155,7 +156,7 @@ describe('RoleService - update', function () {
             ->create();
 
         $this->service->update($this->role, validRoleData([
-            'default' => true
+            'default' => true,
         ]));
 
         expect($otherDefault->fresh()->default)->toBeTrue();
@@ -170,7 +171,7 @@ describe('RoleService - update', function () {
             ->create();
 
         $this->service->update($defaultRole, validRoleData([
-            'default' => false
+            'default' => false,
         ]));
 
         expect($defaultRole->fresh()->default)->toBeTrue();
@@ -182,12 +183,12 @@ describe('RoleService - update', function () {
         actingAs($this->admin);
 
         $this->service->update($this->role, validRoleData([
-            'name' => 'Updated Name'
+            'name' => 'Updated Name',
         ]));
 
         assertDatabaseHas('roles', [
             'id' => $this->role->id,
-            'name' => 'Updated Name'
+            'name' => 'Updated Name',
         ]);
     });
 
@@ -197,7 +198,7 @@ describe('RoleService - update', function () {
         $permissions = groupPermissions();
 
         $result = $this->service->update($this->role, validRoleData([
-            'permission_ids' => $permissions
+            'permission_ids' => $permissions,
         ]));
 
         expect($result->data->permissions->pluck('id')->toArray())

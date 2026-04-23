@@ -2,8 +2,8 @@
 
 use App\Models\Group;
 use App\Models\GroupUser;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
 use Livewire\Volt\Volt;
 
 it('returns paginated group users and renders only the first 7', function () {

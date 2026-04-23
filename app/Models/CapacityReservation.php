@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CapacityReservation extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'reservation_id',
         'reservation_template_id',
@@ -40,15 +40,14 @@ class CapacityReservation extends Model
             'capacity_reservation_id',
             'user_id'
         )
-        ->using(ReservationAttendee::class)
-        ->withTimestamps();
+            ->using(ReservationAttendee::class)
+            ->withTimestamps();
     }
 
     protected function extensionAttributes(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->only(['max_people', 'cost'])
+            get: fn () => $this->only(['max_people', 'cost'])
         );
     }
-
 }

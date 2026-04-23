@@ -3,8 +3,8 @@
 use App\Models\SportField;
 use App\Models\User;
 use Livewire\Volt\Volt;
+
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {

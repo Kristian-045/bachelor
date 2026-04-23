@@ -11,10 +11,9 @@ use Gate;
 
 class RoleService extends BaseService
 {
-
     public function store(array $data): ActionResult
     {
-        $request = (new RoleRequest())->setGroupId($data['group_id'] ?? null);
+        $request = (new RoleRequest)->setGroupId($data['group_id'] ?? null);
         $data = self::validateWithRequest($data, $request);
         $permission_ids = $data['permission_ids'];
 
@@ -35,6 +34,7 @@ class RoleService extends BaseService
                 }
                 $role = Role::create($data);
                 $role->permissions()->sync($permission_ids);
+
                 return $role;
             },
             __('toast.role_created_successfully'),
@@ -44,7 +44,7 @@ class RoleService extends BaseService
 
     public function update(Role $role, array $data): ActionResult
     {
-        $request = (new RoleRequest())
+        $request = (new RoleRequest)
             ->setRoleId($role->id)
             ->setGroupId($role->group_id);
         $data = self::validateWithRequest($data, $request);
@@ -65,11 +65,12 @@ class RoleService extends BaseService
                         ->where('default', true)
                         ->update(['default' => false]);
                 }
-                if (!$data['default'] && $role['default']) {
+                if (! $data['default'] && $role['default']) {
                     $data['default'] = true; // default cannot be unset
                 }
                 $role->update($data);
                 $role->permissions()->sync($permission_ids);
+
                 return $role;
             },
             __('toast.role_updated_successfully'),
@@ -88,7 +89,7 @@ class RoleService extends BaseService
         }
 
         return self::tryAction(
-            static fn() => $role->delete(),
+            static fn () => $role->delete(),
             __('toast.role_deleted_successfully'),
             __('toast.failed_to_delete_role')
         );

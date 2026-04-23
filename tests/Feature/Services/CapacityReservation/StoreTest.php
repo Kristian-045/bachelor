@@ -3,10 +3,10 @@
 use App\Data\ReservationType;
 use App\Models\CapacityReservation;
 use App\Models\Group;
-use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationService;
 use Carbon\Carbon;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -19,7 +19,7 @@ beforeEach(function () {
     $this->group = $this->user->groups()->sole();
     $this->reservation_data = validCapacityReservationData([
         'reserver_id' => $this->group->id,
-        'reserver_type' => Group::class
+        'reserver_type' => Group::class,
     ]);
     setDayLimit(30);
 });
@@ -28,7 +28,7 @@ describe('CapacityReservation - store', function () {
     // --- Auth & Permission ---
     it('denies users without capacity permission', function () {
         $userWithoutPermission = User::factory()->create();
-        $this->assertUserDenied(fn() => $this->service->store(validCapacityReservationData()), $userWithoutPermission);
+        $this->assertUserDenied(fn () => $this->service->store(validCapacityReservationData()), $userWithoutPermission);
     });
 
     it('allows users with capacity permission to create capacity reservation', function () {
@@ -43,10 +43,10 @@ describe('CapacityReservation - store', function () {
     it('validates type_data fields', function (array $typeData, ?string $expectedErrorField) {
         actingAs($this->user);
 
-        $this->reservation_data ['type_data'] = $typeData;
+        $this->reservation_data['type_data'] = $typeData;
 
         if ($expectedErrorField) {
-            assertValidationFails(fn() => $this->service->store($this->reservation_data), 'type_data.' . $expectedErrorField);
+            assertValidationFails(fn () => $this->service->store($this->reservation_data), 'type_data.'.$expectedErrorField);
         } else {
             $result = $this->service->store($this->reservation_data);
             expect($result->isSuccess())->toBeTrue();
@@ -64,7 +64,7 @@ describe('CapacityReservation - store', function () {
 
         $typeData = ['max_people' => 15, 'title' => 'My Event', 'cost' => 10.00];
 
-        $this->reservation_data ['type_data'] = $typeData;
+        $this->reservation_data['type_data'] = $typeData;
         $result = $this->service->store($this->reservation_data);
 
         $reservation = $result->data;

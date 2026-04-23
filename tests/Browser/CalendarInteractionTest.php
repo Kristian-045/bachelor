@@ -2,9 +2,9 @@
 
 use App\Models\Reservation;
 use App\Models\SportField;
-use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\SettingSeeder;
+
 use function Pest\Laravel\assertDatabaseMissing;
 
 describe('Browser test - Calendar Interaction', function () {
@@ -24,8 +24,8 @@ describe('Browser test - Calendar Interaction', function () {
             ->forUser($this->admin)
             ->forSportFields([$this->sportField->id])
             ->create([
-                'start_time' => $this->date . ' 14:00:00',
-                'end_time' => $this->date . ' 15:00:00',
+                'start_time' => $this->date.' 14:00:00',
+                'end_time' => $this->date.' 15:00:00',
             ]);
     });
 

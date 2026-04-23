@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Models\ReservationTemplate;
 use App\Services\ReservationGeneratorService;
-use App\Services\ReservationTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -17,6 +16,7 @@ class GenerateTemplateReservationsJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $timeout = 300; // 5 minutes timeout
+
     public int $tries = 3; // Retry 3 times on failure
 
     /**
@@ -38,7 +38,7 @@ class GenerateTemplateReservationsJob implements ShouldQueue
         $templates = ReservationTemplate::query()
             ->where(function ($query) {
                 $query->whereNull('generated_until_date') // Never generated
-                ->orWhereColumn('generated_until_date', '<', 'until_date'); // Not fully generated
+                    ->orWhereColumn('generated_until_date', '<', 'until_date'); // Not fully generated
             })
             ->get();
 
@@ -48,7 +48,7 @@ class GenerateTemplateReservationsJob implements ShouldQueue
 
         foreach ($templates as $template) {
             try {
-                $service  = app(ReservationGeneratorService::class);
+                $service = app(ReservationGeneratorService::class);
                 $result = $service->generate($template);
 
                 $totalGenerated += $result->data['generated'] ?? 0;

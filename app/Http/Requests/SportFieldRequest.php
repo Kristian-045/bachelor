@@ -3,18 +3,19 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+
 class SportFieldRequest extends FormRequest
 {
     public function rules(): array
     {
         $opening_hours_rules = [];
         for ($i = 0; $i < 7; $i++) {
-            $opening_hours_rules['opening_hours.' . $i . '.open'] = [
-                'required_if:opening_hours.' . $i . '.closed,false',
+            $opening_hours_rules['opening_hours.'.$i.'.open'] = [
+                'required_if:opening_hours.'.$i.'.closed,false',
             ];
-            $opening_hours_rules['opening_hours.' . $i . '.close'] = [
-                'required_if:opening_hours.' . $i . '.closed,false',
-                'after:opening_hours.' . $i . '.open',
+            $opening_hours_rules['opening_hours.'.$i.'.close'] = [
+                'required_if:opening_hours.'.$i.'.closed,false',
+                'after:opening_hours.'.$i.'.open',
             ];
         }
 
@@ -55,5 +56,4 @@ class SportFieldRequest extends FormRequest
             'description' => __('description'),
         ];
     }
-
 }

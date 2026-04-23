@@ -11,7 +11,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * @group Groups
- * 
+ *
  * APIs for managing groups.
  */
 class GroupController extends Controller
@@ -25,9 +25,9 @@ class GroupController extends Controller
 
     /**
      * List Groups
-     * 
+     *
      * Get a list of all groups with optional filtering and sorting.
-     * 
+     *
      * @queryParam filter[name] string Filter by name.
      * @queryParam sort string Sort by name, created_at, etc. Example: -created_at
      */
@@ -43,22 +43,23 @@ class GroupController extends Controller
 
     /**
      * View Group
-     * 
+     *
      * Get detailed information about a specific group.
-     * 
+     *
      * @urlParam group int required The ID of the group. Example: 1
      */
     public function show(Group $group)
     {
         $this->authorize('view', $group);
+
         return new GroupResource($group->load(['users', 'roles']));
     }
 
     /**
      * Create Group
-     * 
+     *
      * Create a new group.
-     * 
+     *
      * @authenticated
      */
     public function store(Request $request)
@@ -76,10 +77,11 @@ class GroupController extends Controller
 
     /**
      * Update Group
-     * 
+     *
      * Update an existing group.
-     * 
+     *
      * @authenticated
+     *
      * @urlParam group int required The ID of the group. Example: 1
      */
     public function update(Request $request, Group $group)
@@ -97,10 +99,11 @@ class GroupController extends Controller
 
     /**
      * Delete Group
-     * 
+     *
      * Delete a group.
-     * 
+     *
      * @authenticated
+     *
      * @urlParam group int required The ID of the group. Example: 1
      */
     public function destroy(Group $group)

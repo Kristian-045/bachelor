@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
@@ -26,7 +27,7 @@ describe('Browser test - Reservation', function () {
         $date = Carbon::now()->addDays(2)->format('Y-m-d');
 
         $this->visit(route('reservation.create'))
-            ->select('@reservation_data-sport_field_id', (string)$sportField->id)
+            ->select('@reservation_data-sport_field_id', (string) $sportField->id)
             ->fill('@reservation_data-date', $date)
             ->select('@reservation_data-start_time', '10:00')
             ->select('@reservation_data-end_time', '11:00')
@@ -37,8 +38,8 @@ describe('Browser test - Reservation', function () {
             'reserver_id' => $user->id,
             'reserver_type' => User::class,
             'sport_field_id' => $sportField->id,
-            'start_time' => $date . ' 10:00:00',
-            'end_time' => $date . ' 11:00:00',
+            'start_time' => $date.' 10:00:00',
+            'end_time' => $date.' 11:00:00',
         ]);
     });
 
@@ -69,7 +70,7 @@ describe('Browser test - Reservation', function () {
             ->fill('@guest_data-email', 'guest@example.com')
             ->fill('@guest_data-phone', '0987654321')
             ->check('@guest_data-gdpr_agreement')
-            ->select('@reservation_data-sport_field_id', (string)$sportField->id)
+            ->select('@reservation_data-sport_field_id', (string) $sportField->id)
             ->fill('@reservation_data-date', $date)
             ->select('@reservation_data-start_time', '14:00')
             ->select('@reservation_data-end_time', '15:00')
@@ -87,8 +88,8 @@ describe('Browser test - Reservation', function () {
             'reserver_id' => $guest->id,
             'reserver_type' => Guest::class,
             'sport_field_id' => $sportField->id,
-            'start_time' => $date . ' 14:00:00',
-            'end_time' => $date . ' 15:00:00',
+            'start_time' => $date.' 14:00:00',
+            'end_time' => $date.' 15:00:00',
         ]);
     });
 
@@ -132,7 +133,7 @@ describe('Browser test - Reservation', function () {
 
         assertDatabaseHas('reservations', [
             'id' => $reservation->id,
-            'start_time' => $newDate . ' 10:00:00',
+            'start_time' => $newDate.' 10:00:00',
         ]);
     });
 
@@ -186,7 +187,7 @@ describe('Browser test - Reservation', function () {
         $date = Carbon::now()->addDays(2)->format('Y-m-d');
 
         $this->visit(route('reservation.create'))
-            ->select('@reservation_data-sport_field_id', (string)$sportField->id)
+            ->select('@reservation_data-sport_field_id', (string) $sportField->id)
             ->fill('@reservation_data-date', $date)
             ->select('@reservation_data-start_time', '08:00')
             ->select('@reservation_data-end_time', '12:00')

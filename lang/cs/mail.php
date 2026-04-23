@@ -1,4 +1,5 @@
 <?php
+
 return [
     'reservation_created_subject' => 'Rezervace potvrzena',
     'reservation_updated_subject' => 'Rezervace aktualizována',

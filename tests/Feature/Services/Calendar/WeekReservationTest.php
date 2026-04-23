@@ -45,7 +45,7 @@ describe('CalendarService - weekReservation', function () {
 
         collect($result)
             ->except($todayFormatted)
-            ->each(fn($day) => expect($day['active'])->toBeFalse());
+            ->each(fn ($day) => expect($day['active'])->toBeFalse());
     });
 
     it('includes reservations for the sport field in the correct day', function () {
@@ -83,7 +83,7 @@ describe('CalendarService - weekReservation', function () {
 
         $result = $service->getWeekReservations();
 
-        $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
+        $totalReservations = collect($result)->sum(fn ($day) => count($day['reservations']));
         expect($totalReservations)->toBe(0);
     });
 
@@ -104,7 +104,7 @@ describe('CalendarService - weekReservation', function () {
 
         $result = $service->getWeekReservations();
 
-        $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
+        $totalReservations = collect($result)->sum(fn ($day) => count($day['reservations']));
         expect($totalReservations)->toBe(0);
     });
 
@@ -124,7 +124,7 @@ describe('CalendarService - weekReservation', function () {
 
         $result = $service->getWeekReservations();
 
-        $totalReservations = collect($result)->sum(fn($day) => count($day['reservations']));
+        $totalReservations = collect($result)->sum(fn ($day) => count($day['reservations']));
         expect($totalReservations)->toBe(1);
     });
 
@@ -145,7 +145,6 @@ describe('CalendarService - weekReservation', function () {
         $capacity_reservation = CapacityReservation::factory()
             ->forReservation($reservation)
             ->create();
-
 
         // attach the authenticated user as attendee
         $capacity_reservation->attendees()->attach($user->id);

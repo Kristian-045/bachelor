@@ -14,12 +14,12 @@ use Spatie\QueryBuilder\Enums\FilterOperator;
 
 class ReservationQuery extends BaseQuery
 {
-    function model(): string
+    public function model(): string
     {
         return Reservation::class;
     }
 
-    function allowedFilters(): array
+    public function allowedFilters(): array
     {
         return [
             AllowedFilter::exact('id'),
@@ -36,7 +36,7 @@ class ReservationQuery extends BaseQuery
                     } elseif (is_string($item) && str_contains($item, ':')) {
                         [$type, $id] = explode(':', $item);
                         // Handle potential short names or full class names
-                        if (!str_contains($type, '\\')) {
+                        if (! str_contains($type, '\\')) {
                             $type = "App\\Models\\$type";
                         }
                         $pairs[] = ['reserver_id' => $id, 'reserver_type' => $type];
@@ -70,7 +70,7 @@ class ReservationQuery extends BaseQuery
                 if (is_string($ids)) {
                     $ids = explode(',', $ids);
                 }
-                $query->whereIn('sport_field_id', (array)$ids);
+                $query->whereIn('sport_field_id', (array) $ids);
             }),
             AllowedFilter::callback('type', function (Builder $query, $types) {
                 if (blank($types)) {
@@ -79,20 +79,26 @@ class ReservationQuery extends BaseQuery
                 if (is_string($types)) {
                     $types = explode(',', $types);
                 }
-                $query->whereIn('type', (array)$types);
+                $query->whereIn('type', (array) $types);
             }),
             AllowedFilter::callback('date_from', function (Builder $query, $date) {
-                if (blank($date)) return;
+                if (blank($date)) {
+                    return;
+                }
                 $query->whereDate('start_time', '>=', $date);
             }),
             AllowedFilter::callback('date_to', function (Builder $query, $date) {
-                if (blank($date)) return;
+                if (blank($date)) {
+                    return;
+                }
                 $query->whereDate('start_time', '<=', $date);
             }),
             AllowedFilter::operator('end_time', FilterOperator::DYNAMIC),
             AllowedFilter::operator('start_time', FilterOperator::DYNAMIC),
             AllowedFilter::callback('verified', function (Builder $query, $value) {
-                if (blank($value)) return;
+                if (blank($value)) {
+                    return;
+                }
                 if ($value === 'yes') {
                     $query->whereNotNull('verified_at');
                 } elseif ($value === 'no') {
@@ -102,7 +108,7 @@ class ReservationQuery extends BaseQuery
         ];
     }
 
-    function allowedSorts(): array
+    public function allowedSorts(): array
     {
         return [
             'start_time',
@@ -141,7 +147,7 @@ class ReservationQuery extends BaseQuery
         ];
     }
 
-    function allowedIncludes(): array
+    public function allowedIncludes(): array
     {
         return ['reserver', 'sportField'];
     }

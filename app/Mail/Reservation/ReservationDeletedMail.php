@@ -19,9 +19,7 @@ class ReservationDeletedMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public Reservation $reservation)
-    {
-    }
+    public function __construct(public Reservation $reservation) {}
 
     /**
      * Get the message envelope.
@@ -41,6 +39,7 @@ class ReservationDeletedMail extends Mailable
         $view = $this->reservation->reserver instanceof Group
             ? 'mail.reservation-group'
             : 'mail.reservation';
+
         return new Content(
             markdown: $view,
         );

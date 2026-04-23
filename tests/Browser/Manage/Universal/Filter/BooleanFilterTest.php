@@ -19,7 +19,7 @@ describe('Browser test - Universal Boolean Filter', function () {
         $this->visit(route('user.manage'))
             ->assertSee('jan_')
             ->assertDontSee('deact_')
-            ->check("@trashed-filter")
+            ->check('@trashed-filter')
             ->assertSee('deact_')
             ->assertSee('jan_');
     });

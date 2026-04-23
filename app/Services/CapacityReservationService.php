@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Gate;
 
 class CapacityReservationService extends BaseService implements ReservationTypeServiceContract
 {
-
     public function store(Reservation|ReservationTemplate $reservation, array $typeData): void
     {
         $reservation->capacity()->create($typeData);

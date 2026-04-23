@@ -4,6 +4,7 @@ use App\Models\Group;
 use App\Services\GroupService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -15,11 +16,11 @@ beforeEach(function () {
 describe('GroupService - store', function () {
 
     it('prevents guest from creating group', function () {
-        $this->assertGuestDenied(fn() => $this->service->store(defaultGroupData()));
+        $this->assertGuestDenied(fn () => $this->service->store(defaultGroupData()));
     });
 
     it('prevents user without permission from creating group', function () {
-        $this->assertUserDenied(fn() => $this->service->store(defaultGroupData()));
+        $this->assertUserDenied(fn () => $this->service->store(defaultGroupData()));
     });
 
     it('fails validation when required field is missing', function (string $field) {
@@ -27,14 +28,14 @@ describe('GroupService - store', function () {
         $data = defaultGroupData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->store($data), $field);
+        assertValidationFails(fn () => $this->service->store($data), $field);
     })->with('group required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
         $data = defaultGroupData($overrides());
 
-        assertValidationFails(fn() => $this->service->store($data));
+        assertValidationFails(fn () => $this->service->store($data));
     })->with('group invalid values');
 
     it('creates group with valid data and permission', function () {

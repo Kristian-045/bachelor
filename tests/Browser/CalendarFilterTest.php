@@ -3,7 +3,6 @@
 use App\Models\Group;
 use App\Models\Reservation;
 use App\Models\SportField;
-use App\Models\User;
 use App\Services\GroupUserService;
 use App\Services\RoleService;
 use Carbon\Carbon;
@@ -36,24 +35,24 @@ describe('Browser test - Calendar Filters', function () {
             ->forGroup($this->group1)
             ->forSportFields([$this->sportField1->id])
             ->create([
-                'start_time' => $date . ' 10:00:00',
-                'end_time' => $date . ' 11:00:00',
+                'start_time' => $date.' 10:00:00',
+                'end_time' => $date.' 11:00:00',
             ]);
 
         $this->reservation2 = Reservation::factory()
             ->forGroup($this->group2)
             ->forSportFields([$this->sportField2->id])
             ->create([
-                'start_time' => $date . ' 12:00:00',
-                'end_time' => $date . ' 13:00:00',
+                'start_time' => $date.' 12:00:00',
+                'end_time' => $date.' 13:00:00',
             ]);
 
         $this->reservationAdmin = Reservation::factory()
             ->forUser($this->admin)
             ->forGroup($this->group1)
             ->create([
-                'start_time' => $date . ' 14:00:00',
-                'end_time' => $date . ' 15:00:00',
+                'start_time' => $date.' 14:00:00',
+                'end_time' => $date.' 15:00:00',
             ]);
     });
 
@@ -61,8 +60,8 @@ describe('Browser test - Calendar Filters', function () {
         $this->visit(route('reservation.my-reservation'))
             ->click('@reserver-filter')
             ->click('Football')
-            ->assertQueryStringHas('reservers', 'Group:' . $this->group1->id)
-            //so filter is unfocused and dropdown will disappear
+            ->assertQueryStringHas('reservers', 'Group:'.$this->group1->id)
+            // so filter is unfocused and dropdown will disappear
             ->click(__('Select week to show'))
             ->assertSee('Pool')
             ->assertDontSee('Basketball');
@@ -72,8 +71,8 @@ describe('Browser test - Calendar Filters', function () {
         $this->visit(route('reservation.my-reservation'))
             ->assertSee('Pool')
             ->click('@sport-field-filter')
-            ->click('[data-test="sport-field-filter"] [wire\:key="option-' . $this->sportField1->id . '"]')
-            ->assertQueryStringHas('sport_fields', (string)$this->sportField1->id)
+            ->click('[data-test="sport-field-filter"] [wire\:key="option-'.$this->sportField1->id.'"]')
+            ->assertQueryStringHas('sport_fields', (string) $this->sportField1->id)
             ->click(__('Select week to show'))
             ->assertSee('Pool')
             ->assertDontSee('Basketball');
@@ -98,7 +97,7 @@ describe('Browser test - Calendar Filters', function () {
             ->assertDontSee('Basketball')
             ->refresh()
             ->assertSee('Pool')
-            ->assertQueryStringHas('sport_fields', (string)$this->sportField1->id)
+            ->assertQueryStringHas('sport_fields', (string) $this->sportField1->id)
             ->assertDontSee('Basketball');
     });
 });

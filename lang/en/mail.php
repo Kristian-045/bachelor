@@ -1,4 +1,5 @@
 <?php
+
 return [
     'reservation_created_subject' => 'Reservation Confirmed',
     'reservation_updated_subject' => 'Reservation Updated',

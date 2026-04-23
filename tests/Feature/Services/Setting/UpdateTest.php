@@ -2,9 +2,9 @@
 
 use App\Data\SettingType;
 use App\Models\Setting;
-use App\Models\User;
 use App\Services\SettingService;
 use Carbon\Carbon;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -32,13 +32,13 @@ describe('SettingService - update', function () {
     it('prevents unauthenticated user from updating setting', function () {
         makeSetting('some_key', 'value', SettingType::STRING);
 
-        $this->assertGuestDenied(fn() => $this->service->update('some_key', 'new_value'));
+        $this->assertGuestDenied(fn () => $this->service->update('some_key', 'new_value'));
     });
 
     it('prevents user without permission from updating setting', function () {
         makeSetting('some_key', 'value', SettingType::STRING);
 
-        $this->assertUserDenied(fn() => $this->service->update('some_key', 'new_value'));
+        $this->assertUserDenied(fn () => $this->service->update('some_key', 'new_value'));
     });
 
     it('returns error when setting key does not exist', function () {

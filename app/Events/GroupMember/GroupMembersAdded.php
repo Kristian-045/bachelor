@@ -14,7 +14,5 @@ class GroupMembersAdded
     /**
      * Create a new event instance.
      */
-    public function __construct(public Group $group, public array $users)
-    {
-    }
+    public function __construct(public Group $group, public array $users) {}
 }

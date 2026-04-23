@@ -7,13 +7,15 @@ use Illuminate\Support\Facades\Validator;
 function makeTemplateOpeningHoursValidator(array $data): \Illuminate\Validation\Validator
 {
     $validator = Validator::make($data, []);
-    $validator->after(new ValidateTemplateOpeningHours());
+    $validator->after(new ValidateTemplateOpeningHours);
+
     return $validator;
 }
 
 function sportFieldWithTemplateHours(array $overrides = []): SportField
 {
     $defaultHours = array_fill(0, 7, ['open' => '08:00', 'close' => '18:00', 'closed' => false]);
+
     return SportField::factory()->create([
         'opening_hours' => array_replace($defaultHours, $overrides),
     ]);
@@ -121,7 +123,7 @@ describe('ValidateTemplateOpeningHours', function () {
         $sportField = sportFieldWithTemplateHours([
             7 => ['open' => '08:00', 'close' => '18:00', 'closed' => false],
         ]);
-        
+
         $data = [
             'sport_field_id' => $sportField->id,
             'days_of_week' => [7], // 7 is not in DayOfWeekEnum (0-6)

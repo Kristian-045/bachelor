@@ -43,7 +43,7 @@ class GroupSeeder extends Seeder
             $reservations = Reservation::factory()->count(70)->forSportFields($sport_field_ids)->make([
                 'reserver_id' => $group->id,
                 'reserver_type' => Group::class,
-            ])->map(fn($r) => array_merge($r->getAttributes(), [
+            ])->map(fn ($r) => array_merge($r->getAttributes(), [
                 'start_time' => $r->start_time->format('Y-m-d H:i:s'),
                 'end_time' => $r->end_time->format('Y-m-d H:i:s'),
                 'created_at' => $now,

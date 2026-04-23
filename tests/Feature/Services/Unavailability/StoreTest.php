@@ -1,12 +1,9 @@
 <?php
 
 use App\Data\ReservationType;
-use App\Events\Reservation\ReservationCreated;
-use App\Models\Group;
-use App\Models\SportField;
-use App\Models\User;
 use App\Services\ReservationService;
 use Carbon\Carbon;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -24,7 +21,7 @@ beforeEach(function () {
 describe('UnavailabilityReservation - store', function () {
     // Auth & Permission
     it('denies user without unavailability permission', function () {
-        $this->assertUserDenied(fn() => $this->service->store(validUnavailabilityData()));
+        $this->assertUserDenied(fn () => $this->service->store(validUnavailabilityData()));
     });
 
     it('creates reservation and unavailability extension correctly', function () {

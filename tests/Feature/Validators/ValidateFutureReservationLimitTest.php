@@ -1,18 +1,19 @@
 <?php
 
-use App\Data\SettingType;
 use App\Http\Requests\Validators\ValidateFutureReservationLimit;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\SettingService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
+
 use function Pest\Laravel\actingAs;
 
 function makeFutureLimitValidator(array $data): \Illuminate\Validation\Validator
 {
     $validator = Validator::make($data, []);
-    $validator->after(new ValidateFutureReservationLimit());
+    $validator->after(new ValidateFutureReservationLimit);
+
     return $validator;
 }
 

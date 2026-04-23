@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Reservation;
-use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationGeneratorService;
 use App\Services\SettingService;
@@ -12,7 +11,7 @@ beforeEach(function () {
     $this->sportField = makeStandardSportField();
     $this->user = User::factory()->create();
 
-    //set time to hit add day inside service
+    // set time to hit add day inside service
     Carbon::setTestNow(Carbon::parse('2026-01-04 22:42:42'));
     setGenDays(15);
 });
@@ -21,7 +20,6 @@ afterEach(function () {
     Carbon::setTestNow();
     app(SettingService::class)->forgetCache();
 });
-
 
 describe('ReservationGenerator', function () {
 
@@ -51,7 +49,7 @@ describe('ReservationGenerator', function () {
     it('creates reservations with correct times', function () {
         $template = makeTemplate([
             'start_time' => '09:00:00',
-            'end_time' => '11:00:00'
+            'end_time' => '11:00:00',
         ]);
 
         $this->service->generate($template);
@@ -90,7 +88,7 @@ describe('ReservationGenerator', function () {
 
         $template = makeTemplate([
             'days_of_week' => [1, 2, 3, 4, 5, 6, 0], // every day
-            'until_date'=>null,
+            'until_date' => null,
         ]);
 
         $result = $this->service->generate($template);

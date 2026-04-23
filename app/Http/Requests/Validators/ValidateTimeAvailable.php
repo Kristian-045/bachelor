@@ -3,14 +3,11 @@
 namespace App\Http\Requests\Validators;
 
 use App\Models\Reservation;
-use Carbon\Carbon;
 use Illuminate\Validation\Validator;
 
 class ValidateTimeAvailable
 {
-    public function __construct(private ?int $updatingId = null)
-    {
-    }
+    public function __construct(private ?int $updatingId = null) {}
 
     public function __invoke(Validator $validator): void
     {
@@ -18,7 +15,6 @@ class ValidateTimeAvailable
 
         $start = $data['start_time'];
         $end = $data['end_time'];
-
 
         $conflict = Reservation::where('sport_field_id', $data['sport_field_id'])
             ->where('id', '!=', $this->updatingId)

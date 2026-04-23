@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Validator;
 function makePermissionScopeValidator(array $permissionIds): \Illuminate\Validation\Validator
 {
     $validator = Validator::make(['permission_ids' => $permissionIds], []);
-    $validator->after(new ValidatePermissionScope());
+    $validator->after(new ValidatePermissionScope);
+
     return $validator;
 }
 
@@ -15,7 +16,8 @@ function permissionsForAction(string $action, string $model): object
 {
     $global = Permission::where('action', $action)->where('model', $model)->where('scope', 'global')->first();
     $group = Permission::where('action', $action)->where('model', $model)->where('scope', 'group')->first();
-    return (object)compact('global', 'group');
+
+    return (object) compact('global', 'group');
 }
 
 describe('ValidatePermissionScope', function () {
@@ -27,7 +29,7 @@ describe('ValidatePermissionScope', function () {
 
     it('passes when permission_ids is missing', function () {
         $validator = Validator::make([], []);
-        $validator->after(new ValidatePermissionScope());
+        $validator->after(new ValidatePermissionScope);
 
         expect($validator->fails())->toBeFalse();
     });
@@ -63,7 +65,7 @@ describe('ValidatePermissionScope', function () {
     it('fails when permissions for the same action and model have both global and group scope', function () {
         $permissions = permissionsForAction('manage', 'role');
 
-        if (!$permissions->global || !$permissions->group) {
+        if (! $permissions->global || ! $permissions->group) {
             $this->markTestSkipped('No manage_role permission with both scopes seeded.');
         }
 
@@ -77,7 +79,7 @@ describe('ValidatePermissionScope', function () {
         $rolePerms = permissionsForAction('manage', 'role');
         $reservationPerms = permissionsForAction('manage', 'reservation');
 
-        if (!$rolePerms->global || !$rolePerms->group || !$reservationPerms->global || !$reservationPerms->group) {
+        if (! $rolePerms->global || ! $rolePerms->group || ! $reservationPerms->global || ! $reservationPerms->group) {
             $this->markTestSkipped('Required permissions with both scopes not seeded.');
         }
 

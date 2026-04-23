@@ -4,7 +4,7 @@ namespace App\Form\Inputs;
 
 class CheckboxInput extends BaseInput
 {
-    function component(): string
+    public function component(): string
     {
         return 'flux:checkbox';
     }

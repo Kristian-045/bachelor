@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Group;
+
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertSoftDeleted;
 
@@ -20,7 +21,6 @@ describe('Browser test - Group', function () {
             ->fill('@form_data-contact_information-phone', '+420777123456')
             ->click('@create-reservation-button')
             ->assertSee(__('toast.group_created_successfully'));
-
 
         $group = Group::where('name', 'My Full Group')->firstOrFail();
 

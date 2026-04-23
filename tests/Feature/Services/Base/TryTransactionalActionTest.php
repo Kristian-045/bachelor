@@ -13,10 +13,10 @@ describe('BaseService - tryTransactionalAction', function () {
     it('commits and returns a success result when the callback succeeds', function () {
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(fn(callable $cb) => $cb());
+            ->andReturnUsing(fn (callable $cb) => $cb());
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn() => ['saved' => true],
+            fn () => ['saved' => true],
             'toast.success',
             'toast.error',
         );
@@ -29,10 +29,10 @@ describe('BaseService - tryTransactionalAction', function () {
     it('uses the provided success message', function () {
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(fn(callable $cb) => $cb());
+            ->andReturnUsing(fn (callable $cb) => $cb());
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn() => null,
+            fn () => null,
             'toast.tx-success',
             'toast.tx-error',
         );
@@ -46,7 +46,7 @@ describe('BaseService - tryTransactionalAction', function () {
             ->andThrow(new RuntimeException('db error'));
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn() => null,
+            fn () => null,
             'toast.success',
             'toast.error',
         );
@@ -74,10 +74,10 @@ describe('BaseService - tryTransactionalAction', function () {
     it('uses the provided error message on failure', function () {
         DB::shouldReceive('transaction')
             ->once()
-            ->andThrow(new RuntimeException());
+            ->andThrow(new RuntimeException);
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn() => null,
+            fn () => null,
             'toast.tx-success',
             'toast.tx-error',
         );
@@ -90,10 +90,10 @@ describe('BaseService - tryTransactionalAction', function () {
 
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(fn(callable $cb) => $cb());
+            ->andReturnUsing(fn (callable $cb) => $cb());
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn() => $inner,
+            fn () => $inner,
             'toast.success',
             'toast.error',
         );
@@ -109,10 +109,10 @@ describe('BaseService - tryTransactionalAction', function () {
 
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(fn(callable $cb) => $cb());
+            ->andReturnUsing(fn (callable $cb) => $cb());
 
         $result = ConcreteService::callTryTransactionalAction(
-            fn() => $inner,
+            fn () => $inner,
             'toast.success',
             'toast.error',
         );

@@ -43,21 +43,21 @@ class Guest extends Model
     protected function name(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $this->shouldMask() ? __('Guest') : $value
+            get: fn ($value) => $this->shouldMask() ? __('Guest') : $value
         );
     }
 
     protected function email(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $this->shouldMask() ? '-' : $value
+            get: fn ($value) => $this->shouldMask() ? '-' : $value
         );
     }
 
     protected function phone(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $this->shouldMask() ? '-' : $value
+            get: fn ($value) => $this->shouldMask() ? '-' : $value
         );
     }
 

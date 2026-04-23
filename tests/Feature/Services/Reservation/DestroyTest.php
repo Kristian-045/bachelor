@@ -1,10 +1,9 @@
 <?php
 
-use App\Events\Reservation\ReservationDeleted;
 use App\Data\ReservationType;
+use App\Events\Reservation\ReservationDeleted;
 use App\Models\Guest;
 use App\Models\Reservation;
-use App\Models\SportField;
 use App\Models\User;
 use App\Services\CapacityReservationService;
 use App\Services\ReservationService;
@@ -12,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
@@ -34,9 +34,9 @@ beforeEach(function () {
 });
 
 describe('ReservationService - destroy', function () {
-// Auth
+    // Auth
     it('prevents unauthenticated user from deleting reservation', function () {
-        $this->assertGuestDenied(fn() => $this->service->destroy($this->reservation));
+        $this->assertGuestDenied(fn () => $this->service->destroy($this->reservation));
     });
 
     it('allows owner to delete their own reservation', function () {
@@ -50,7 +50,7 @@ describe('ReservationService - destroy', function () {
     });
 
     it('prevents user from deleting another users reservation', function () {
-        $this->assertUserDenied(fn() => $this->service->destroy($this->reservation));
+        $this->assertUserDenied(fn () => $this->service->destroy($this->reservation));
     });
 
     it('allows admin to delete any reservation', function () {
@@ -91,7 +91,7 @@ describe('ReservationService - destroy', function () {
             'end_time' => $this->end,
         ]);
 
-        $this->assertGuestDenied(fn() => $this->service->destroy($guestReservation, 'wrong-token'));
+        $this->assertGuestDenied(fn () => $this->service->destroy($guestReservation, 'wrong-token'));
     });
 
     it('prevents deleting a past reservation without manage_old permission', function () {
@@ -104,7 +104,7 @@ describe('ReservationService - destroy', function () {
             'end_time' => Carbon::yesterday()->setTime(11, 30),
         ]);
 
-        $this->assertUserDenied(fn() => $this->service->destroy($pastReservation), $this->user);
+        $this->assertUserDenied(fn () => $this->service->destroy($pastReservation), $this->user);
     });
 
     it('allows deleting a past reservation with manage_old permission', function () {
@@ -128,7 +128,7 @@ describe('ReservationService - destroy', function () {
         expect($result->isSuccess())->toBeTrue();
     });
 
-// Events
+    // Events
     it('fires ReservationDeleted event for normal reservation', function () {
         Event::fake();
         actingAs($this->user);

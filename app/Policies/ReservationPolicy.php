@@ -76,7 +76,7 @@ class ReservationPolicy
             }
         }
 
-        if (!$this->canManageReservation($user, $reservation)) {
+        if (! $this->canManageReservation($user, $reservation)) {
             return false;
         }
 
@@ -86,11 +86,11 @@ class ReservationPolicy
     public function edit(?User $user, Reservation $reservation, ?string $token = null): bool
     {
         if ($reservation->start_time->isPast() &&
-            !$user?->canPerform('manage_old', 'reservation')) {
+            ! $user?->canPerform('manage_old', 'reservation')) {
             return false;
         }
 
-        if (!$this->checkWindow($user, $reservation)) {
+        if (! $this->checkWindow($user, $reservation)) {
             return false;
         }
 
@@ -107,7 +107,7 @@ class ReservationPolicy
             return false;
         }
 
-        if (!$this->canManageReservation($user, $reservation->toarray())) {
+        if (! $this->canManageReservation($user, $reservation->toarray())) {
             return false;
         }
 
@@ -117,16 +117,16 @@ class ReservationPolicy
     public function update(?User $user, array $updated_reservation, Reservation $old_reservation, ?string $token = null): bool
     {
         if ($old_reservation->start_time->isPast() &&
-            !$user?->canPerform('manage_old', 'reservation')) {
+            ! $user?->canPerform('manage_old', 'reservation')) {
             return false;
         }
 
-        if (!$this->checkWindow($user, $old_reservation)) {
+        if (! $this->checkWindow($user, $old_reservation)) {
             return false;
         }
 
         $new_type = ReservationType::tryFrom($updated_reservation['type']);
-        if (!$new_type) {
+        if (! $new_type) {
             return true; // invalid type = allow (let validator handle it)
         }
         // for guests
@@ -143,21 +143,22 @@ class ReservationPolicy
             return false;
         }
 
-        if (!$this->canManageReservation($user, $updated_reservation) ||
-            !$this->canManageReservation($user, $old_reservation->toArray())) {
+        if (! $this->canManageReservation($user, $updated_reservation) ||
+            ! $this->canManageReservation($user, $old_reservation->toArray())) {
             return false;
         }
+
         return $this->checkTypePolicy('update', $user, $updated_reservation, $old_reservation);
     }
 
     public function delete(?User $user, Reservation $reservation, ?string $token = null): bool
     {
         if ($reservation->start_time->isPast() &&
-            !$user?->canPerform('manage_old', 'reservation')) {
+            ! $user?->canPerform('manage_old', 'reservation')) {
             return false;
         }
 
-        if (!$this->checkWindow($user, $reservation)) {
+        if (! $this->checkWindow($user, $reservation)) {
             return false;
         }
 
@@ -174,7 +175,7 @@ class ReservationPolicy
             return false;
         }
 
-        if (!$this->canManageReservation($user, $reservation->toArray())) {
+        if (! $this->canManageReservation($user, $reservation->toArray())) {
             return false;
         }
 
@@ -207,7 +208,7 @@ class ReservationPolicy
     {
         $resolvedToken = $token ?? request()->query('token');
 
-        if (!$resolvedToken && request()->hasHeader('x-livewire') && request()->header('referer')) {
+        if (! $resolvedToken && request()->hasHeader('x-livewire') && request()->header('referer')) {
             parse_str(parse_url(request()->header('referer'), PHP_URL_QUERY) ?? '', $query);
             $resolvedToken = $query['token'] ?? null;
         }
@@ -219,17 +220,17 @@ class ReservationPolicy
      * Checks type-specific policy if reservation has a type.
      */
     private function checkTypePolicy(
-        string            $action,
-        ?User             $user,
+        string $action,
+        ?User $user,
         Reservation|array $reservation,
-        ?Reservation      $oldReservation = null): bool
+        ?Reservation $oldReservation = null): bool
     {
         // Normalize to array if it's a model
         $reservationData = $reservation instanceof Reservation ? $reservation->toArray() : $reservation;
 
-        if (!empty($reservationData['type'])) {
+        if (! empty($reservationData['type'])) {
             $typeEnum = ReservationType::tryFrom($reservationData['type']);
-            if (!$typeEnum) {
+            if (! $typeEnum) {
                 return true; // invalid type = allow (let validator handle it)
             }
             if ($policyClass = $typeEnum->policyClass()) {
@@ -270,5 +271,4 @@ class ReservationPolicy
         return $reservation['reserver_type'] === User::class
             && $reservation['reserver_id'] === $user->id;
     }
-
 }

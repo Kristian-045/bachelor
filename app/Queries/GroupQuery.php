@@ -9,17 +9,19 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class GroupQuery extends BaseQuery
 {
-    function model(): string
+    public function model(): string
     {
         return Group::class;
     }
 
-    function allowedFilters(): array
+    public function allowedFilters(): array
     {
         return [
             AllowedFilter::partial('name'),
             AllowedFilter::callback('user', function (Builder $query, $value) {
-                if (blank($value)) return;
+                if (blank($value)) {
+                    return;
+                }
                 $query->whereHas('users', function ($q) use ($value) {
                     $q->where('users.id', $value);
                 });
@@ -27,27 +29,31 @@ class GroupQuery extends BaseQuery
             AllowedFilter::trashed(),
             AllowedFilter::exact('is_public'),
             AllowedFilter::callback('created_at_from', function ($query, $value) {
-                if (blank($value)) return;
+                if (blank($value)) {
+                    return;
+                }
                 $query->whereDate('created_at', '>=', $value);
             }),
             AllowedFilter::callback('created_at_to', function ($query, $value) {
-                if (blank($value)) return;
+                if (blank($value)) {
+                    return;
+                }
                 $query->whereDate('created_at', '<=', $value);
             }),
         ];
     }
 
-    function allowedSorts(): array
+    public function allowedSorts(): array
     {
         return [
             'name',
             'created_at',
             'is_public',
-            'users_count'
+            'users_count',
         ];
     }
 
-    function allowedIncludes(): array
+    public function allowedIncludes(): array
     {
         return ['creator'];
     }

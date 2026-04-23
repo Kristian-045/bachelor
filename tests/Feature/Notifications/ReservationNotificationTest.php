@@ -75,7 +75,7 @@ describe('Notifications - Reservation', function () {
         event(new ReservationCreated($groupReservation, null));
 
         foreach ($users as $member) {
-            Mail::assertSent(ReservationCreatedMail::class, fn($mail) => $mail->hasTo($member->email));
+            Mail::assertSent(ReservationCreatedMail::class, fn ($mail) => $mail->hasTo($member->email));
         }
     });
 });

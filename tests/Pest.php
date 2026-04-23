@@ -28,10 +28,9 @@ pest()->extend(Tests\TestCase::class)
     })
     ->in('Feature', 'Browser');
 
-//add to group livewire so i can exclude livewire tests
+// add to group livewire so i can exclude livewire tests
 pest()
-    ->beforeEach(function () {
-    })->group('livewire')
+    ->beforeEach(function () {})->group('livewire')
     ->in('Feature/Livewire');
 /*
 |--------------------------------------------------------------------------
@@ -48,6 +47,6 @@ expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
 
-require_once __DIR__ . '/Helpers/DefaultData.php';
-require_once __DIR__ . '/Helpers/Helper.php';
-require_once __DIR__ . '/Helpers/PolicyExpectations.php';
+require_once __DIR__.'/Helpers/DefaultData.php';
+require_once __DIR__.'/Helpers/Helper.php';
+require_once __DIR__.'/Helpers/PolicyExpectations.php';

@@ -102,10 +102,10 @@ enum ReservationType: string
     public function requestInstance(): ?FormRequest
     {
         $class = $this->requestClass();
-        if (!$class) {
+        if (! $class) {
             return null;
         }
-        return new $class();
-    }
 
+        return new $class;
+    }
 }

@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 /**
  * @group Group Roles
- * 
+ *
  * APIs for managing roles within a group.
  */
 class RoleController extends Controller
@@ -25,31 +25,33 @@ class RoleController extends Controller
 
     /**
      * List Roles in Group
-     * 
+     *
      * Get a list of all roles defined in a group.
-     * 
+     *
      * @urlParam group int required The ID of the group. Example: 1
      */
     public function index(Group $group)
     {
         $this->authorize('view', $group);
         $roles = $group->roles()->with('permissions')->get();
+
         return RoleResource::collection($roles);
     }
 
     /**
      * Create Role
-     * 
+     *
      * Create a new role within a group.
-     * 
+     *
      * @authenticated
+     *
      * @urlParam group int required The ID of the group. Example: 1
      */
     public function store(Request $request, Group $group)
     {
         $data = $request->all();
         $data['group_id'] = $group->id;
-        
+
         $result = $this->roleService->store($data);
 
         if ($result->isError()) {
@@ -61,10 +63,11 @@ class RoleController extends Controller
 
     /**
      * Update Role
-     * 
+     *
      * Update an existing role in a group.
-     * 
+     *
      * @authenticated
+     *
      * @urlParam group int required The ID of the group. Example: 1
      * @urlParam role int required The ID of the role. Example: 1
      */
@@ -85,10 +88,11 @@ class RoleController extends Controller
 
     /**
      * Delete Role
-     * 
+     *
      * Delete a role from a group.
-     * 
+     *
      * @authenticated
+     *
      * @urlParam group int required The ID of the group. Example: 1
      * @urlParam role int required The ID of the role. Example: 1
      */

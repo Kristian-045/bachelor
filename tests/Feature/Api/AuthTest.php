@@ -30,7 +30,7 @@ test('user can logout', function () {
     $user = User::factory()->create();
     $token = $user->createToken('test')->plainTextToken;
 
-    $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+    $response = $this->withHeader('Authorization', 'Bearer '.$token)
         ->postJson('/api/v1/auth/logout');
 
     $response->assertStatus(200);

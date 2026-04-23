@@ -2,7 +2,7 @@
 
 use App\Models\Guest;
 use Database\Seeders\SettingSeeder;
-use function Pest\Laravel\assertDatabaseMissing;
+
 use function Pest\Laravel\assertSoftDeleted;
 
 describe('Browser test - Guest Management Table', function () {

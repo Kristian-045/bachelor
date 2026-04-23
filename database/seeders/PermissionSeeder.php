@@ -217,11 +217,11 @@ class PermissionSeeder extends Seeder
             'action' => 'manage',
             'model' => 'setting',
             'scope' => 'global',
-        ]
+        ],
     ];
 
     public static array $guest_permissions = [
-         [
+        [
             'name' => 'Vidieť hostí',
             'code' => 'view_guest_global',
             'action' => 'view',

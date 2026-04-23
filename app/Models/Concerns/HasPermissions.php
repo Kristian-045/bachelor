@@ -9,15 +9,19 @@ use Illuminate\Support\Collection;
 trait HasPermissions
 {
     protected ?Collection $cachedGlobalPermissions = null;
+
     protected array $cachedGroupPermissions = [];
+
     protected bool $groupPermissionsPreloaded = false;
+
     protected array $cachedCanPerform = [];
+
     protected array $cachedCanPerformOnAnyGroup = [];
 
     public function canPerform(string $action, string $model_name, Group|int|null $group = null): bool
     {
         $groupId = $group instanceof Group ? $group->id : $group;
-        $key = "{$action}_{$model_name}_" . ($groupId ?? 'null');
+        $key = "{$action}_{$model_name}_".($groupId ?? 'null');
         if (isset($this->cachedCanPerform[$key])) {
             return $this->cachedCanPerform[$key];
         }
@@ -33,7 +37,7 @@ trait HasPermissions
         }
 
         $this->cachedGlobalPermissions = Permission::scope('global')
-            ->whereHas('roles.users', fn($q) => $q->where('users.id', $this->id))
+            ->whereHas('roles.users', fn ($q) => $q->where('users.id', $this->id))
             ->get()
             ->pluck('code');
 
@@ -96,7 +100,6 @@ trait HasPermissions
 
         return $groupIds;
     }
-
 
     public function canPerformOnAnyGroup(string $action, string $model_name): bool
     {

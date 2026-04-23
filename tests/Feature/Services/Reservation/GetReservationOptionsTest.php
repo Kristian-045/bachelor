@@ -3,6 +3,7 @@
 use App\Models\Group;
 use App\Models\User;
 use App\Services\ReservationService;
+
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
@@ -23,7 +24,7 @@ describe('ReservationService - GetReservationOptions', function () {
         $result = $this->service->getReserverOptions();
 
         expect($result)->not->toBeEmpty()
-            ->and($result[0]['id'])->toBe('User:' . $user->id)
+            ->and($result[0]['id'])->toBe('User:'.$user->id)
             ->and($result[0]['name'])->toContain($user->name);
     });
 
@@ -46,7 +47,7 @@ describe('ReservationService - GetReservationOptions', function () {
         $groupIds = collect($result)->pluck('id');
 
         foreach ($groups as $group) {
-            expect($groupIds)->toContain('Group:' . $group->id);
+            expect($groupIds)->toContain('Group:'.$group->id);
         }
     });
 
@@ -56,7 +57,7 @@ describe('ReservationService - GetReservationOptions', function () {
         $otherGroup = Group::factory()->create();
 
         // Attach user to allowed group with the correct role
-        $role = $allowedGroup->roles()->whereHas('permissions', fn($q) => $q->where('code', 'manage_reservation_group')
+        $role = $allowedGroup->roles()->whereHas('permissions', fn ($q) => $q->where('code', 'manage_reservation_group')
         )->first();
         $user->groups()->attach($allowedGroup->id, ['role_id' => $role->id]);
 
@@ -66,7 +67,7 @@ describe('ReservationService - GetReservationOptions', function () {
 
         $groupIds = collect($result)->pluck('id');
 
-        expect($groupIds)->toContain('Group:' . $allowedGroup->id)
-            ->and($groupIds)->not->toContain('Group:' . $otherGroup->id);
+        expect($groupIds)->toContain('Group:'.$allowedGroup->id)
+            ->and($groupIds)->not->toContain('Group:'.$otherGroup->id);
     });
 });

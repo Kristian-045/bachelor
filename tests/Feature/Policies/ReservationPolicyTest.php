@@ -1,24 +1,24 @@
 <?php
 
+use App\Data\ReservationType;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Policies\ReservationPolicy;
-use App\Data\ReservationType;
 use App\Services\SettingService;
 
 describe('ReservationPolicy', function () {
-    beforeEach(fn() => $this->policy = new ReservationPolicy());
+    beforeEach(fn () => $this->policy = new ReservationPolicy);
 
     it('authorizes global actions', function ($action, $permissions, $args = []) {
         expect($this->policy)->toRequirePermissions($permissions)->forAction($action, $args);
     })->with([
         ['manageAny', ['manage_reservation_global']],
-        ['store', ['manage_reservation_global'], [['type' => ReservationType::Normal->value, 'reserver_type' => User::class, 'reserver_id' => 1]] ],
-        ['edit', ['manage_reservation_global'], fn() => [Reservation::factory()->create(['start_time' => now()->addDay()])] ],
-        ['update', ['manage_reservation_global'], fn() => [['type' => ReservationType::Normal->value, 'reserver_type' => User::class, 'reserver_id' => 1], Reservation::factory()->create(['start_time' => now()->addDay()])] ],
-        ['delete', ['manage_reservation_global'], fn() => [Reservation::factory()->create(['start_time' => now()->addDay()])] ],
+        ['store', ['manage_reservation_global'], [['type' => ReservationType::Normal->value, 'reserver_type' => User::class, 'reserver_id' => 1]]],
+        ['edit', ['manage_reservation_global'], fn () => [Reservation::factory()->create(['start_time' => now()->addDay()])]],
+        ['update', ['manage_reservation_global'], fn () => [['type' => ReservationType::Normal->value, 'reserver_type' => User::class, 'reserver_id' => 1], Reservation::factory()->create(['start_time' => now()->addDay()])]],
+        ['delete', ['manage_reservation_global'], fn () => [Reservation::factory()->create(['start_time' => now()->addDay()])]],
     ]);
 
     it('authorizes group actions', function () {
@@ -32,16 +32,16 @@ describe('ReservationPolicy', function () {
         $user = User::factory()->create();
         expect($this->policy->$action($user, ...$args($user)))->toBeTrue();
     })->with([
-        ['create', fn($u) => [['reserver_id' => $u->id, 'reserver_type' => User::class]] ],
-        ['store', fn($u) => [['reserver_id' => $u->id, 'reserver_type' => User::class, 'type' => ReservationType::Normal->value]] ],
-        ['edit', fn($u) => [Reservation::factory()->create(['reserver_id' => $u->id, 'reserver_type' => User::class, 'start_time' => now()->addDay()])] ],
+        ['create', fn ($u) => [['reserver_id' => $u->id, 'reserver_type' => User::class]]],
+        ['store', fn ($u) => [['reserver_id' => $u->id, 'reserver_type' => User::class, 'type' => ReservationType::Normal->value]]],
+        ['edit', fn ($u) => [Reservation::factory()->create(['reserver_id' => $u->id, 'reserver_type' => User::class, 'start_time' => now()->addDay()])]],
     ]);
 
     describe('Guest & Visibility', function () {
         it('allows guest access', function ($action, $args) {
-             expect($this->policy)->toAllowGuest($action, $args);
+            expect($this->policy)->toAllowGuest($action, $args);
         })->with([
-            ['view', fn() => [Reservation::factory()->make(['type' => ReservationType::Capacity])]],
+            ['view', fn () => [Reservation::factory()->make(['type' => ReservationType::Capacity])]],
             ['store', [['type' => ReservationType::Normal->value, 'reserver_type' => Guest::class], true]],
         ]);
 
@@ -54,10 +54,10 @@ describe('ReservationPolicy', function () {
     it('respects restrictions', function () {
         $user = User::factory()->create();
         $pastRes = Reservation::factory()->create(['reserver_id' => $user->id, 'reserver_type' => User::class, 'start_time' => now()->subDay()]);
-        
+
         // Past
         expect($this->policy->edit($user, $pastRes))->toBeFalse();
-        
+
         // Window
         $service = mock(SettingService::class);
         $service->shouldReceive('get')->andReturn(30);

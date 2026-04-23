@@ -4,7 +4,6 @@ namespace App\Livewire\Traits;
 
 use App\Data\FormSectionEnum;
 use App\Form\FormSection;
-use Illuminate\Validation\ValidationException;
 
 trait HasForm
 {
@@ -14,6 +13,4 @@ trait HasForm
             ->heading($heading)
             ->buttonText($button_text);
     }
-
-
 }

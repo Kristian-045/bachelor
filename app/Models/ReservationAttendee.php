@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
@@ -26,7 +25,7 @@ class ReservationAttendee extends Pivot
     public function parentReservation(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->capacityReservation->reservation ?? $this->capacityReservation->reservationTemplate
+            get: fn () => $this->capacityReservation->reservation ?? $this->capacityReservation->reservationTemplate
         );
     }
 

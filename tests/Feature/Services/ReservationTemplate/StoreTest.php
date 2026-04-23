@@ -2,11 +2,10 @@
 
 use App\Data\ReservationType;
 use App\Models\Group;
-use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationTemplateService;
 use Carbon\Carbon;
-use Illuminate\Validation\ValidationException;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -21,12 +20,12 @@ beforeEach(function () {
 describe('ReservationTemplate - store', function () {
     // Auth
     it('prevents unauthenticated user from creating template', function () {
-        $this->assertGuestDenied(fn() => $this->service->store(validTemplateData()));
+        $this->assertGuestDenied(fn () => $this->service->store(validTemplateData()));
     });
 
     it('denies user without permission from creating template', function () {
         $otherUser = User::factory()->create();
-        $this->assertUserDenied(fn() => $this->service->store(validTemplateData()), $otherUser);
+        $this->assertUserDenied(fn () => $this->service->store(validTemplateData()), $otherUser);
     });
 
     it('fails validation when required field is missing', function (string $field) {
@@ -35,7 +34,7 @@ describe('ReservationTemplate - store', function () {
         $data = validTemplateData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->store($data), $field);
+        assertValidationFails(fn () => $this->service->store($data), $field);
     })->with('reservation template required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
@@ -43,9 +42,8 @@ describe('ReservationTemplate - store', function () {
 
         $data = validTemplateData($overrides());
 
-        assertValidationFails(fn() => $this->service->store($data));
+        assertValidationFails(fn () => $this->service->store($data));
     })->with('reservation template invalid values');
-
 
     it('fails when sport field is closed on a selected day', function () {
         actingAs($this->user);
@@ -58,7 +56,7 @@ describe('ReservationTemplate - store', function () {
             ),
         ]);
 
-        assertValidationFails(fn() => $this->service->store(validTemplateData([
+        assertValidationFails(fn () => $this->service->store(validTemplateData([
             'sport_field_id' => $sportField->id,
             'days_of_week' => [$mondayIndex],
         ])), 'days_of_week');

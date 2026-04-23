@@ -6,8 +6,8 @@ use App\Data\ActionResult;
 use App\Http\Requests\GuestRequest;
 use App\Models\Guest;
 use App\Services\Traits\HasServiceCache;
-use Illuminate\Database\Eloquent\Collection;
 use Gate;
+use Illuminate\Database\Eloquent\Collection;
 
 class GuestService extends BaseService
 {
@@ -17,17 +17,18 @@ class GuestService extends BaseService
     {
         $ids = array_unique(array_filter($ids));
         if (empty($ids)) {
-            return new Collection();
+            return new Collection;
         }
 
         sort($ids);
-        $key = 'guest.ids.' . implode(',', $ids);
+        $key = 'guest.ids.'.implode(',', $ids);
 
-        return $this->remember($key, fn() => Guest::withTrashed()->whereIn('id', $ids)->get());
+        return $this->remember($key, fn () => Guest::withTrashed()->whereIn('id', $ids)->get());
     }
+
     public function store(array $data): ActionResult
     {
-        $data = self::validateWithRequest($data, new GuestRequest());
+        $data = self::validateWithRequest($data, new GuestRequest);
 
         return self::tryAction(
             static function () use ($data) {
@@ -54,11 +55,11 @@ class GuestService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $data = self::validateWithRequest($data, new GuestRequest());
+        $data = self::validateWithRequest($data, new GuestRequest);
         unset($data['gdpr_agreement']);
 
         return self::tryAction(
-            static fn() => $guest->update($data),
+            static fn () => $guest->update($data),
             __('toast.guest_updated_successfully'),
             __('toast.failed_to_update_guest')
         );
@@ -94,5 +95,4 @@ class GuestService extends BaseService
             __('toast.failed_to_restore_guest')
         );
     }
-
 }

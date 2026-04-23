@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 /**
  * @group Capacity Reservations
- * 
+ *
  * APIs for attending or canceling attendance in capacity-based reservations.
  */
 class CapacityReservationController extends Controller
@@ -25,16 +25,17 @@ class CapacityReservationController extends Controller
 
     /**
      * Attend Reservation
-     * 
+     *
      * Register a user to attend a capacity-based reservation.
-     * 
+     *
      * @authenticated
+     *
      * @bodyParam user_id int optional The ID of the user to register. Defaults to the authenticated user.
      */
     public function attend(Request $request, CapacityReservation $reservation)
     {
         $user = $request->has('user_id') ? User::findOrFail($request->user_id) : $request->user();
-        
+
         $result = $this->capacityService->attend($reservation, $user);
 
         if ($result->isError()) {
@@ -46,10 +47,11 @@ class CapacityReservationController extends Controller
 
     /**
      * Cancel Attendance
-     * 
+     *
      * Remove a user's registration from a capacity-based reservation.
-     * 
+     *
      * @authenticated
+     *
      * @urlParam member int required The ID of the ReservationAttendee (pivot record).
      */
     public function cancelAttendance(ReservationAttendee $attendee)

@@ -5,8 +5,8 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\SettingService;
 use Illuminate\Http\Request;
+
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\getJson;
 
 beforeEach(function () {
     $this->settingService = app(SettingService::class);
@@ -20,7 +20,7 @@ beforeEach(function () {
 
 it('allows guest users through', function () {
     $request = Request::create('/test', 'GET');
-    $middleware = new EnsureEmailVerifiedIfEnabled();
+    $middleware = new EnsureEmailVerifiedIfEnabled;
 
     $response = $middleware->handle($request, function () {
         return response('next');
@@ -35,7 +35,7 @@ it('allows users with verified email through', function () {
 
     $request = Request::create('/test', 'GET');
     $request->setUserResolver(fn () => $user);
-    $middleware = new EnsureEmailVerifiedIfEnabled();
+    $middleware = new EnsureEmailVerifiedIfEnabled;
 
     $response = $middleware->handle($request, function () {
         return response('next');
@@ -50,7 +50,7 @@ it('redirects users with unverified email if setting is enabled', function () {
 
     $request = Request::create('/test', 'GET');
     $request->setUserResolver(fn () => $user);
-    $middleware = new EnsureEmailVerifiedIfEnabled();
+    $middleware = new EnsureEmailVerifiedIfEnabled;
 
     $response = $middleware->handle($request, function () {
         return response('next');
@@ -67,7 +67,7 @@ it('returns 403 for json requests with unverified email if setting is enabled', 
     $request->headers->set('Accept', 'application/json');
     $request->setUserResolver(fn () => $user);
 
-    $middleware = new EnsureEmailVerifiedIfEnabled();
+    $middleware = new EnsureEmailVerifiedIfEnabled;
 
     try {
         $middleware->handle($request, function () {
@@ -76,6 +76,7 @@ it('returns 403 for json requests with unverified email if setting is enabled', 
     } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
         expect($e->getStatusCode())->toBe(403);
         expect($e->getMessage())->toBe('Your email address is not verified.');
+
         return;
     }
 
@@ -92,7 +93,7 @@ it('allows users with unverified email through if setting is disabled', function
 
     $request = Request::create('/test', 'GET');
     $request->setUserResolver(fn () => $user);
-    $middleware = new EnsureEmailVerifiedIfEnabled();
+    $middleware = new EnsureEmailVerifiedIfEnabled;
 
     $response = $middleware->handle($request, function () {
         return response('next');

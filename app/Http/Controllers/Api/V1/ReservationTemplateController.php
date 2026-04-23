@@ -12,7 +12,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * @group Reservation Templates
- * 
+ *
  * APIs for managing recurring/template reservations.
  */
 class ReservationTemplateController extends Controller
@@ -26,9 +26,9 @@ class ReservationTemplateController extends Controller
 
     /**
      * List Reservation Templates
-     * 
+     *
      * Get a list of reservation templates.
-     * 
+     *
      * @authenticated
      */
     public function index()
@@ -47,22 +47,23 @@ class ReservationTemplateController extends Controller
 
     /**
      * View Reservation Template
-     * 
+     *
      * Get details of a specific reservation template.
-     * 
+     *
      * @authenticated
      */
     public function show(ReservationTemplate $template)
     {
         $this->authorize('view', $template);
+
         return new ReservationTemplateResource($template->load(['sportField', 'creator']));
     }
 
     /**
      * Create Reservation Template
-     * 
+     *
      * Create a new reservation template.
-     * 
+     *
      * @authenticated
      */
     public function store(Request $request)
@@ -78,9 +79,9 @@ class ReservationTemplateController extends Controller
 
     /**
      * Update Reservation Template
-     * 
+     *
      * Update an existing reservation template.
-     * 
+     *
      * @authenticated
      */
     public function update(Request $request, ReservationTemplate $template)
@@ -96,9 +97,9 @@ class ReservationTemplateController extends Controller
 
     /**
      * Delete Reservation Template
-     * 
+     *
      * Delete a reservation template.
-     * 
+     *
      * @authenticated
      */
     public function destroy(ReservationTemplate $template)

@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\CapacityReservation;
 use App\Models\Reservation;
-use App\Models\ReservationTemplate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class CapacityReservationFactory extends Factory

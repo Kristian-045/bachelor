@@ -1,12 +1,10 @@
 <?php
 
-use App\Data\ActionResult;
 use App\Models\CapacityReservation;
 use App\Models\Reservation;
-use App\Models\ReservationAttendee;
 use App\Models\User;
-use App\Services\CapacityReservationService;
 use Livewire\Volt\Volt;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
@@ -62,7 +60,7 @@ it('attends reservation successfully', function () {
     actingAs($this->user);
 
     Volt::test('components.calendar.attend', [
-        'reservation' => $this->reservation
+        'reservation' => $this->reservation,
     ])
         ->call('attend')
         ->assertDispatched("reservation-slot-refresh-{$this->reservation->id}");
@@ -83,7 +81,7 @@ it('cancels attendance successfully', function () {
     $this->capacityReservation->attendees()->attach($this->user->id);
 
     Volt::test('components.calendar.attend', [
-        'reservation' => $this->reservation
+        'reservation' => $this->reservation,
     ])
         ->call('cancelAttendance')
         ->assertDispatched("reservation-slot-refresh-{$this->reservation->id}");

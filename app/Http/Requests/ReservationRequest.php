@@ -40,7 +40,7 @@ class ReservationRequest extends FormRequest
                 Guest::class,
             ])],
             'date' => ['required', 'date', 'after_or_equal:today'],
-            'start_time' => ['required', 'date_format:H:i', new StartTimeAfterNow()],
+            'start_time' => ['required', 'date_format:H:i', new StartTimeAfterNow],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
             'sport_field_id' => ['required', 'integer', 'exists:sport_fields,id'],
             'type' => ['required', Rule::enum(ReservationType::class)],
@@ -55,7 +55,6 @@ class ReservationRequest extends FormRequest
             'reserver_type.required' => __('validation.required', ['attribute' => __('reserver')]),
         ];
     }
-
 
     public function validationAttributes(): array
     {

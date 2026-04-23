@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 /**
  * @group Settings
- * 
+ *
  * APIs for managing system settings.
  */
 class SettingController extends Controller
@@ -24,24 +24,26 @@ class SettingController extends Controller
 
     /**
      * List Settings
-     * 
+     *
      * Get a list of all system settings.
-     * 
+     *
      * @authenticated
      */
     public function index()
     {
         $this->authorize('viewAny', Setting::class);
         $settings = Setting::all();
+
         return SettingResource::collection($settings);
     }
 
     /**
      * Update Setting
-     * 
+     *
      * Update a specific system setting.
-     * 
+     *
      * @authenticated
+     *
      * @bodyParam key string required The setting key.
      * @bodyParam value mixed required The new value.
      */

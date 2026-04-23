@@ -22,13 +22,13 @@ describe('Notifications - GroupMember', function () {
     it('sends member added email to all added users', function () {
         Mail::fake();
         $users = User::factory()->count(2)->create();
-        $addedUsers = $users->mapWithKeys(fn($u) => [$u->id => ['role_id' => $this->role->id]])->toArray();
+        $addedUsers = $users->mapWithKeys(fn ($u) => [$u->id => ['role_id' => $this->role->id]])->toArray();
 
         event(new GroupMembersAdded($this->group, $addedUsers));
 
         foreach ($users as $user) {
             Mail::assertSent(GroupMemberAddedMail::class, function ($mail) use ($user) {
-                return $mail->hasTo($user->email) && 
+                return $mail->hasTo($user->email) &&
                        $mail->group->id === $this->group->id &&
                        $mail->role === 'Member';
             });
@@ -39,13 +39,13 @@ describe('Notifications - GroupMember', function () {
         Mail::fake();
         $groupUser = $this->group->groupUsers()->create([
             'user_id' => $this->user->id,
-            'role_id' => $this->role->id
+            'role_id' => $this->role->id,
         ]);
 
         event(new GroupMemberUpdated($groupUser));
 
         Mail::assertSent(GroupMemberUpdatedMail::class, function ($mail) {
-            return $mail->hasTo($this->user->email) && 
+            return $mail->hasTo($this->user->email) &&
                    $mail->group->id === $this->group->id &&
                    $mail->role === 'Member';
         });
@@ -55,17 +55,17 @@ describe('Notifications - GroupMember', function () {
         Mail::fake();
         $groupUser = $this->group->groupUsers()->create([
             'user_id' => $this->user->id,
-            'role_id' => $this->role->id
+            'role_id' => $this->role->id,
         ]);
         $data = $groupUser->toArray();
-        
+
         // Delete the record to simulate real scenario
         $groupUser->delete();
 
         event(new GroupMemberDeleted($data));
 
         Mail::assertSent(GroupMemberDeletedMail::class, function ($mail) {
-            return $mail->hasTo($this->user->email) && 
+            return $mail->hasTo($this->user->email) &&
                    $mail->group->id === $this->group->id &&
                    $mail->role === 'Member';
         });

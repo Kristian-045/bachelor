@@ -128,9 +128,9 @@ function setGenDays(int $days): void
 {
     Setting::updateOrCreate([
         'key' => 'reservation_gen_days'], [
-        'value' => $days,
-        'value_type' => SettingType::INT
-    ]);
+            'value' => $days,
+            'value_type' => SettingType::INT,
+        ]);
     app(SettingService::class)->forgetCache();
 }
 
@@ -183,4 +183,3 @@ function validUserData(array $overrides = []): array
         'phone' => '+421 123 456 789',
     ], $overrides);
 }
-

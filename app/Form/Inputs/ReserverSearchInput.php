@@ -11,6 +11,7 @@ class ReserverSearchInput extends BaseInput
     public function options(array|Collection $options): self
     {
         $this->options = $options;
+
         return $this;
     }
 

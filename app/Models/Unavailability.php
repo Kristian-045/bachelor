@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Unavailability extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'reservation_id',
         'reservation_template_id',
@@ -31,7 +32,7 @@ class Unavailability extends Model
     protected function extensionAttributes(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->only(['reason'])
+            get: fn () => $this->only(['reason'])
         );
     }
 }

@@ -24,7 +24,7 @@ class ReserverSearchService extends BaseService
         $selectedIds = collect($selectedIds);
 
         // Define types to search
-        if (!$user) {
+        if (! $user) {
             $types = ['Group' => Group::class];
         } else {
             $canManageGlobal = $user->canPerform('manage', $globalAction);
@@ -46,13 +46,14 @@ class ReserverSearchService extends BaseService
         foreach ($types as $short => $class) {
             // Selected IDs are in "Type:ID" format (e.g., "User:1")
             $typeSelectedIds = $selectedIds
-                ->filter(fn($id) => is_string($id) && str_contains($id, ':'))
-                ->filter(function($id) use ($class, $short) {
+                ->filter(fn ($id) => is_string($id) && str_contains($id, ':'))
+                ->filter(function ($id) use ($class, $short) {
                     [$selectedType, $selectedId] = explode(':', $id, 2);
+
                     return $selectedType === $short || $selectedType === $class;
                 })
-                ->map(fn($id) => explode(':', $id)[1])
-                ->filter(fn($id) => !empty($id))
+                ->map(fn ($id) => explode(':', $id)[1])
+                ->filter(fn ($id) => ! empty($id))
                 ->toArray();
 
             $query = $class::query()->where(function ($q) use ($value, $short) {
@@ -63,21 +64,21 @@ class ReserverSearchService extends BaseService
             });
 
             // Apply privacy/permission filters
-            if (!$user) {
+            if (! $user) {
                 $query->where('is_public', true);
             } else {
                 $canManageGlobal = $user->canPerform('manage', $globalAction);
 
-                if ($short === 'User' && !$canManageGlobal && !$user->canPerform('view', 'user')) {
+                if ($short === 'User' && ! $canManageGlobal && ! $user->canPerform('view', 'user')) {
                     $query->where('users.id', $user->id);
                 }
 
-                if ($short === 'Group' && !$canManageGlobal) {
+                if ($short === 'Group' && ! $canManageGlobal) {
                     $query->where(function ($q) use ($user, $permissions, $showPublic) {
                         $q->whereHas('roles', function ($rq) use ($user, $permissions) {
-                            $rq->whereHas('users', fn($uq) => $uq->where('users.id', $user->id));
-                            if (!empty($permissions)) {
-                                $rq->whereHas('permissions', fn($pq) => $pq->whereIn('code', $permissions));
+                            $rq->whereHas('users', fn ($uq) => $uq->where('users.id', $user->id));
+                            if (! empty($permissions)) {
+                                $rq->whereHas('permissions', fn ($pq) => $pq->whereIn('code', $permissions));
                             }
                         });
 
@@ -91,23 +92,23 @@ class ReserverSearchService extends BaseService
             $query->take(5);
 
             // Fetch selected items if they exist but aren't in search results
-            if (!empty($typeSelectedIds)) {
+            if (! empty($typeSelectedIds)) {
                 $selectedItemsQuery = $class::withTrashed()->whereIn('id', $typeSelectedIds);
 
                 // Apply same logic for selected items to ensure privacy
-                if (!$user) {
+                if (! $user) {
                     $selectedItemsQuery->where('is_public', true);
                 } else {
                     $canManageGlobal = $user->canPerform('manage', $globalAction);
-                    if ($short === 'User' && !$canManageGlobal && !$user->canPerform('view', 'user')) {
+                    if ($short === 'User' && ! $canManageGlobal && ! $user->canPerform('view', 'user')) {
                         $selectedItemsQuery->where('users.id', $user->id);
                     }
-                    if ($short === 'Group' && !$canManageGlobal) {
-                        $selectedItemsQuery->where(function($q) use ($user, $permissions, $showPublic) {
-                            $q->whereHas('roles', function($rq) use ($user, $permissions) {
-                                $rq->whereHas('users', fn($uq) => $uq->where('users.id', $user->id));
-                                if (!empty($permissions)) {
-                                    $rq->whereHas('permissions', fn($pq) => $pq->whereIn('code', $permissions));
+                    if ($short === 'Group' && ! $canManageGlobal) {
+                        $selectedItemsQuery->where(function ($q) use ($user, $permissions, $showPublic) {
+                            $q->whereHas('roles', function ($rq) use ($user, $permissions) {
+                                $rq->whereHas('users', fn ($uq) => $uq->where('users.id', $user->id));
+                                if (! empty($permissions)) {
+                                    $rq->whereHas('permissions', fn ($pq) => $pq->whereIn('code', $permissions));
                                 }
                             });
                             if ($showPublic) {
@@ -117,10 +118,10 @@ class ReserverSearchService extends BaseService
                     }
                 }
 
-                $results = $results->merge($selectedItemsQuery->get()->map(fn($i) => $this->formatResult($i, $short)));
+                $results = $results->merge($selectedItemsQuery->get()->map(fn ($i) => $this->formatResult($i, $short)));
             }
 
-            $results = $results->merge($query->get()->map(fn($i) => $this->formatResult($i, $short)));
+            $results = $results->merge($query->get()->map(fn ($i) => $this->formatResult($i, $short)));
         }
 
         return $results->unique('id')->values();
@@ -133,7 +134,7 @@ class ReserverSearchService extends BaseService
             'name' => $item->name,
             'email' => $typeLabel !== 'Group' ? $item->email : null,
             'type' => __($typeLabel),
-            'icon' => $this->getIcon($typeLabel)
+            'icon' => $this->getIcon($typeLabel),
         ];
     }
 

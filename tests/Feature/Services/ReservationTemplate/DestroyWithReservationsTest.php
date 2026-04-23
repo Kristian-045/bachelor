@@ -2,9 +2,8 @@
 
 use App\Models\Group;
 use App\Models\Reservation;
-use App\Models\SportField;
-use App\Models\User;
 use App\Services\ReservationTemplateService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
@@ -23,13 +22,13 @@ beforeEach(function () {
 
 describe('ReservationTemplate - deleteWithReservations', function () {
     it('prevents unauthenticated user from deleting template with reservations', function () {
-        $this->assertGuestDenied(fn() => $this->service->destroyWithReservations($this->template));
+        $this->assertGuestDenied(fn () => $this->service->destroyWithReservations($this->template));
 
         assertDatabaseHas('reservation_templates', ['id' => $this->template->id]);
     });
 
     it('prevents user from deleting template belonging to another group', function () {
-        $this->assertUserDenied(fn() => $this->service->destroyWithReservations($this->template));
+        $this->assertUserDenied(fn () => $this->service->destroyWithReservations($this->template));
 
         assertDatabaseHas('reservation_templates', ['id' => $this->template->id]);
     });

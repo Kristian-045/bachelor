@@ -30,7 +30,7 @@ class GroupUserFactory extends Factory
 
     public function forGroup(Group $group): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'group_id' => $group->id,
             'role_id' => Role::factory()->for($group),
         ]);
@@ -38,11 +38,11 @@ class GroupUserFactory extends Factory
 
     public function forUser(User $user): static
     {
-        return $this->state(fn() => ['user_id' => $user->id]);
+        return $this->state(fn () => ['user_id' => $user->id]);
     }
 
     public function forRole(Role $role): static
     {
-        return $this->state(fn() => ['role_id' => $role->id]);
+        return $this->state(fn () => ['role_id' => $role->id]);
     }
 }

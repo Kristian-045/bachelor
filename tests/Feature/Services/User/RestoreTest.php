@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Services\UserService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -17,13 +18,13 @@ beforeEach(function () {
 describe('UserService - restore', function () {
     // Auth
     it('prevents unauthenticated user from restoring account', function () {
-        $this->assertGuestDenied(fn() => $this->service->restore($this->deletedUser));
+        $this->assertGuestDenied(fn () => $this->service->restore($this->deletedUser));
     });
 
     it('prevents user without permission from restoring account', function () {
         $user = User::factory()->create();
 
-        $this->assertUserDenied(fn() => $this->service->restore($this->deletedUser), $user);
+        $this->assertUserDenied(fn () => $this->service->restore($this->deletedUser), $user);
     });
 
     // Warning for non-deleted user

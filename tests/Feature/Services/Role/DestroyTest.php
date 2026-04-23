@@ -4,6 +4,7 @@ use App\Models\Group;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\RoleService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
@@ -14,7 +15,7 @@ beforeEach(function () {
     $this->admin = $this->userWithPermissions('manage_role_group');
     $adminRole = $this->admin->roles()
         ->whereHas('group',
-            fn($q) => $q->where('groups.id', $this->admin->groups()->first()->id)
+            fn ($q) => $q->where('groups.id', $this->admin->groups()->first()->id)
         )->first();
     $this->admin->groups()->attach($this->group->id, ['role_id' => $adminRole->id]);
     $this->admin->refresh();
@@ -23,14 +24,14 @@ beforeEach(function () {
 
 describe('RoleService - destroy', function () {
     it('prevents unauthenticated user from deleting role', function () {
-        $this->assertGuestDenied(fn() => $this->service->destroy($this->role));
+        $this->assertGuestDenied(fn () => $this->service->destroy($this->role));
         assertDatabaseHas('roles', ['id' => $this->role->id]);
     });
 
     it('prevents user without manage_role permission from deleting role', function () {
         $user = User::factory()->create();
 
-        $this->assertUserDenied(fn() => $this->service->destroy($this->role), $user);
+        $this->assertUserDenied(fn () => $this->service->destroy($this->role), $user);
         assertDatabaseHas('roles', ['id' => $this->role->id]);
     });
 

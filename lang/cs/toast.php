@@ -23,7 +23,7 @@ return [
     'failed_to_update_role' => 'Nepodařilo se aktualizovat roli',
     'user_removed_from_group' => 'Uživatel byl odebrán ze skupiny',
     'failed_to_remove_user_from_group' => 'Nepodařilo se odebrat uživatele ze skupiny',
-    'invalid_role'=>'Zadaná role neexistuje v této skupině.',
+    'invalid_role' => 'Zadaná role neexistuje v této skupině.',
 
     // RoleService
     'role_created_successfully' => 'Role byla úspěšně vytvořena',
@@ -63,8 +63,8 @@ return [
     'sport_field_updated_successfully' => 'Sportoviště bylo úspěšně aktualizováno',
     'failed_to_update_sport_field' => 'Nepodařilo se aktualizovat sportoviště',
     'sport_field_update_opening_hours_conflict' => '{1} Aktualizace otevírací doby ovlivní jednu budoucí rezervaci.|[2,4] Aktualizace otevírací doby ovlivní :count budoucí rezervace.|[5,*] Aktualizace otevírací doby ovlivní :count budoucích rezervací.',
-    "sport_field_deleted_successfully" => "Sportoviště bylo úspěšně smazáno",
-    "failed_to_delete_sport_field" => "Nepodařilo se smazat sportoviště",
+    'sport_field_deleted_successfully' => 'Sportoviště bylo úspěšně smazáno',
+    'failed_to_delete_sport_field' => 'Nepodařilo se smazat sportoviště',
 
     // ProfileService
     'profile_updated_successfully' => 'Profil byl úspěšně aktualizován',
@@ -85,7 +85,7 @@ return [
     'sport_field_unavailability_deleted_successfully' => 'Nedostupnost sportoviště byla úspěšně odstraněna',
     'failed_to_delete_sport_field_unavailability' => 'Nepodařilo se odstranit nedostupnost sportoviště',
 
-    //GuestService
+    // GuestService
     'guest_created_successfully' => 'Host byl úspěšně vytvořen',
     'failed_to_create_guest' => 'Nepodařilo se vytvořit hosta',
     'guest_updated_successfully' => 'Host byl úspěšně upraven',
@@ -95,7 +95,7 @@ return [
     'guest_restored_successfully' => 'Host byl úspěšně obnoven',
     'failed_to_restore_guest' => 'Nepodařilo se obnovit hosta',
 
-    //SettingService
+    // SettingService
     'setting_updated_successfully' => 'Nastavení bylo úspěšně aktualizováno',
     'failed_to_update_setting' => 'Nepodařilo se aktualizovat nastavení',
     'setting_not_found' => 'Nastavení nebylo nalezeno',
@@ -105,7 +105,7 @@ return [
     'value_must_be_numeric' => 'Hodnota musí být číslo',
     'value_must_be_string' => 'Hodnota musí být text',
 
-    //CapacityService - attendees
+    // CapacityService - attendees
     'already_attending_self' => 'Již se účastníte této rezervace',
     'already_attending_other' => 'Tento uživatel je již přihlášen',
     'attend_success_self' => 'Byli jste úspěšně přihlášeni',

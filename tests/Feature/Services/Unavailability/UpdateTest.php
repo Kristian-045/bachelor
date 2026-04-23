@@ -4,15 +4,15 @@ use App\Data\ReservationType;
 use App\Events\Reservation\ReservationUpdated;
 use App\Models\Group;
 use App\Models\Reservation;
-use App\Models\SportField;
 use App\Models\Unavailability;
 use App\Models\User;
 use App\Services\ReservationService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Event;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
-use Illuminate\Support\Facades\Event;
 
 beforeEach(function () {
     $this->service = app(ReservationService::class);
@@ -41,14 +41,12 @@ describe('UnavailabilityReservation - update', function () {
     // Auth & Permission
     it('denies user without unavailability permission from updating', function () {
         $userWithoutPermission = User::factory()->create();
-        $this->assertUserDenied(fn() => $this->service->update($this->reservation, validUnavailabilityData([
+        $this->assertUserDenied(fn () => $this->service->update($this->reservation, validUnavailabilityData([
             'date' => $this->start->copy()->addDays(2)->toDateString(),
             'start_time' => $this->start->copy()->addDays(2)->setTime(10, 0)->format('H:i'),
             'end_time' => $this->start->copy()->addDays(2)->setTime(11, 30)->format('H:i'),
         ])), $userWithoutPermission);
     });
-
-
 
     // Persistence
     it('updates unavailability extension correctly', function () {

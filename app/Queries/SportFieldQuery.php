@@ -7,19 +7,19 @@ use Spatie\QueryBuilder\AllowedFilter;
 
 class SportFieldQuery extends BaseQuery
 {
-    function model(): string
+    public function model(): string
     {
         return SportField::class;
     }
 
-    function allowedFilters(): array
+    public function allowedFilters(): array
     {
         return [
             AllowedFilter::partial('name'),
         ];
     }
 
-    function allowedSorts(): array
+    public function allowedSorts(): array
     {
         return [
             'name',
@@ -29,7 +29,7 @@ class SportFieldQuery extends BaseQuery
         ];
     }
 
-    function allowedIncludes(): array
+    public function allowedIncludes(): array
     {
         return [];
     }

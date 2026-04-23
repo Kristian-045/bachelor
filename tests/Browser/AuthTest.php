@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
+
 use function Pest\Laravel\assertDatabaseHas;
 
 describe('Browser test - Auth', function () {
@@ -15,7 +16,7 @@ describe('Browser test - Auth', function () {
             ->fill('phone', '123456789')
             ->fill('password', 'password123')
             ->fill('password_confirmation', 'password123')
-            ->click('text=' . __('legal.i_agree_to_the'))
+            ->click('text='.__('legal.i_agree_to_the'))
             ->click('@register-user-button')
             ->assertPathIs(route('verification.notice', absolute: false));
 

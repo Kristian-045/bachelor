@@ -1,14 +1,14 @@
 <?php
 
 use App\Form\Helpers\ReserverOption;
-use App\Models\User;
 use App\Models\Group;
 use App\Models\Guest;
+use App\Models\User;
 
 describe('ReserverOption', function () {
     it('correctly formats User to select array', function () {
         $option = new ReserverOption(123, User::class, 'John Doe');
-        
+
         expect($option->toSelectArray())->toBe([
             'id' => 'User:123',
             'name' => 'John Doe',
@@ -17,7 +17,7 @@ describe('ReserverOption', function () {
 
     it('correctly formats Group to select array', function () {
         $option = new ReserverOption(456, Group::class, 'Football Club');
-        
+
         expect($option->toSelectArray())->toBe([
             'id' => 'Group:456',
             'name' => 'Football Club',
@@ -26,7 +26,7 @@ describe('ReserverOption', function () {
 
     it('correctly formats Guest to select array', function () {
         $option = new ReserverOption(789, Guest::class, 'Jane Guest');
-        
+
         expect($option->toSelectArray())->toBe([
             'id' => 'Guest:789',
             'name' => 'Jane Guest',

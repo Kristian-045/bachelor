@@ -4,6 +4,7 @@ use App\Models\SportField;
 use App\Models\User;
 use App\Services\TimeService;
 use Livewire\Volt\Volt;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -58,7 +59,6 @@ it('loads empty form in create mode', function () {
         ->assertSet('form_data.opening_hours', $defaultOpeningHours);
 });
 
-
 it('pre-fills form with sport field data in edit mode', function () {
     actingAs($this->admin);
 
@@ -85,7 +85,6 @@ it('shows validation errors returned by the service', function () {
         ->call('save')
         ->assertHasErrors();
 });
-
 
 // --- Create ---
 

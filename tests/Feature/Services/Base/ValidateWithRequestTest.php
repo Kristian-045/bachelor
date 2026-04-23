@@ -9,7 +9,8 @@ use Tests\Feature\Services\Base\ConcreteServiceTestClass as ConcreteService;
 describe('BaseService - validateWithRequest', function () {
 
     it('returns validated data when all rules pass', function () {
-        $request = new class extends FormRequest {
+        $request = new class extends FormRequest
+        {
             public function rules(): array
             {
                 return ['name' => 'required|string'];
@@ -35,7 +36,8 @@ describe('BaseService - validateWithRequest', function () {
     });
 
     it('strips keys not covered by any rule', function () {
-        $request = new class extends FormRequest {
+        $request = new class extends FormRequest
+        {
             public function rules(): array
             {
                 return ['name' => 'required|string'];
@@ -62,7 +64,8 @@ describe('BaseService - validateWithRequest', function () {
     });
 
     it('throws a ValidationException when a required field is missing', function () {
-        $request = new class extends FormRequest {
+        $request = new class extends FormRequest
+        {
             public function rules(): array
             {
                 return ['email' => 'required|email'];
@@ -79,11 +82,12 @@ describe('BaseService - validateWithRequest', function () {
             }
         };
 
-        assertValidationFails(fn() => ConcreteService::callValidateWithRequest([], $request), 'email');
+        assertValidationFails(fn () => ConcreteService::callValidateWithRequest([], $request), 'email');
     });
 
     it('throws a ValidationException when a field fails its rule', function () {
-        $request = new class extends FormRequest {
+        $request = new class extends FormRequest
+        {
             public function rules(): array
             {
                 return ['email' => 'required|email'];
@@ -100,11 +104,12 @@ describe('BaseService - validateWithRequest', function () {
             }
         };
 
-        assertValidationFails(fn() => ConcreteService::callValidateWithRequest(['email' => 'not-an-email'], $request), 'email');
+        assertValidationFails(fn () => ConcreteService::callValidateWithRequest(['email' => 'not-an-email'], $request), 'email');
     });
 
     it('uses custom messages from the request', function () {
-        $request = new class extends FormRequest {
+        $request = new class extends FormRequest
+        {
             public function rules(): array
             {
                 return ['age' => 'required|integer|min:18'];
@@ -130,7 +135,8 @@ describe('BaseService - validateWithRequest', function () {
     });
 
     it('uses custom attribute names from the request', function () {
-        $request = new class extends FormRequest {
+        $request = new class extends FormRequest
+        {
             public function rules(): array
             {
                 return ['dob' => 'required'];
@@ -155,9 +161,9 @@ describe('BaseService - validateWithRequest', function () {
         }
     });
 
-
     it('reports all failing fields in one exception', function () {
-        $request = new class extends FormRequest {
+        $request = new class extends FormRequest
+        {
             public function rules(): array
             {
                 return ['first' => 'required', 'last' => 'required'];
@@ -174,6 +180,6 @@ describe('BaseService - validateWithRequest', function () {
             }
         };
 
-        assertValidationFails(fn() => ConcreteService::callValidateWithRequest([], $request), ['first', 'last']);
+        assertValidationFails(fn () => ConcreteService::callValidateWithRequest([], $request), ['first', 'last']);
     });
 });

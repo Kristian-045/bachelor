@@ -24,65 +24,65 @@ abstract class BaseQuery
         if (isset($parameters['filter']) && is_array($parameters['filter'])) {
             $parameters['filter'] = array_filter(
                 $parameters['filter'],
-                fn($key) => !str_ends_with($key, '-page'),
+                fn ($key) => ! str_ends_with($key, '-page'),
                 ARRAY_FILTER_USE_KEY
             );
         }
 
         $request = new Request($parameters);
+
         return QueryBuilder::for($this->model(), $request)
             ->allowedFilters($this->allowedFilters())
             ->allowedSorts($this->allowedSorts())
             ->allowedIncludes($this->allowedIncludes());
 
     }
-public function applyPermissionScope(
-    QueryBuilder $query,
-    string       $permissionBase,
-    ?string      $reserverTypeColumn = 'reserver_type',
-    string       $reserverIdColumn = 'reserver_id'
-): QueryBuilder
-{
-    $user = auth()->user();
 
-    if ($user && !$user->canPerform('manage', $permissionBase)) {
-        $groupIds = $user->getGroupsWithPermission("manage_{$permissionBase}_group");
+    public function applyPermissionScope(
+        QueryBuilder $query,
+        string $permissionBase,
+        ?string $reserverTypeColumn = 'reserver_type',
+        string $reserverIdColumn = 'reserver_id'
+    ): QueryBuilder {
+        $user = auth()->user();
 
-        $query->where(function (Builder $q) use ($user, $groupIds, $reserverTypeColumn, $reserverIdColumn) {
-            // User's own items
-            if ($reserverTypeColumn && $reserverIdColumn) {
-                $q->orWhere(function ($sub) use ($user, $reserverTypeColumn, $reserverIdColumn) {
-                    $sub->where($reserverTypeColumn, User::class)
-                        ->where($reserverIdColumn, $user->id);
-                });
-            }
+        if ($user && ! $user->canPerform('manage', $permissionBase)) {
+            $groupIds = $user->getGroupsWithPermission("manage_{$permissionBase}_group");
 
-            // Hook for subclasses to add model-specific scopes (e.g. attendees for reservations)
-            $this->appendExtraPermissionScopes($q, $user);
-
-            // Group-based access
-            if (!empty($groupIds)) {
-                if ($reserverTypeColumn) {
-                    $q->orWhere(function ($sub) use ($groupIds, $reserverTypeColumn, $reserverIdColumn) {
-                        $sub->where($reserverTypeColumn, Group::class)
-                            ->whereIn($reserverIdColumn, $groupIds);
+            $query->where(function (Builder $q) use ($user, $groupIds, $reserverTypeColumn, $reserverIdColumn) {
+                // User's own items
+                if ($reserverTypeColumn && $reserverIdColumn) {
+                    $q->orWhere(function ($sub) use ($user, $reserverTypeColumn, $reserverIdColumn) {
+                        $sub->where($reserverTypeColumn, User::class)
+                            ->where($reserverIdColumn, $user->id);
                     });
-                } else {
-                    $q->orWhereIn($reserverIdColumn, $groupIds);
                 }
-            }
-        });
+
+                // Hook for subclasses to add model-specific scopes (e.g. attendees for reservations)
+                $this->appendExtraPermissionScopes($q, $user);
+
+                // Group-based access
+                if (! empty($groupIds)) {
+                    if ($reserverTypeColumn) {
+                        $q->orWhere(function ($sub) use ($groupIds, $reserverTypeColumn, $reserverIdColumn) {
+                            $sub->where($reserverTypeColumn, Group::class)
+                                ->whereIn($reserverIdColumn, $groupIds);
+                        });
+                    } else {
+                        $q->orWhereIn($reserverIdColumn, $groupIds);
+                    }
+                }
+            });
         }
 
         return $query;
-        }
+    }
 
-        /**
-        * Hook for subclasses to append model-specific permission scopes.
-        */
-        protected function appendExtraPermissionScopes(Builder $query, $user): void
-        {
+    /**
+     * Hook for subclasses to append model-specific permission scopes.
+     */
+    protected function appendExtraPermissionScopes(Builder $query, $user): void
+    {
         // To be overridden by subclasses
-        }
-        }
-
+    }
+}

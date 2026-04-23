@@ -27,7 +27,7 @@ class Group extends Model
     protected function contactInformation(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => json_decode($value, true) ?: [],
+            get: fn ($value) => json_decode($value, true) ?: [],
         );
     }
 
@@ -67,7 +67,7 @@ class Group extends Model
     protected function visibleToUser(Builder $query): void
     {
         $user = auth()->user();
-        if (!$user?->can('view_hidden_group_global')) {
+        if (! $user?->can('view_hidden_group_global')) {
             $query->where('is_public', true);
         }
     }

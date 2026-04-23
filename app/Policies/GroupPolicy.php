@@ -60,7 +60,6 @@ class GroupPolicy
         return $user->canPerform('manage', 'group_user', $group);
     }
 
-
     public function manage_roles(User $user, Group $group, array $permission_ids = []): bool
     {
         // can manage global permissions
@@ -73,5 +72,4 @@ class GroupPolicy
 
         return $user->canPerform('manage', 'role', $group);
     }
-
 }

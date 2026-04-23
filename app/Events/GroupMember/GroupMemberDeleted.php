@@ -2,13 +2,7 @@
 
 namespace App\Events\GroupMember;
 
-use App\Models\Group;
-use App\Models\GroupUser;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
-use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
@@ -19,7 +13,5 @@ class GroupMemberDeleted
     /**
      * Create a new event instance.
      */
-    public function __construct(public array $group_user)
-    {
-    }
+    public function __construct(public array $group_user) {}
 }

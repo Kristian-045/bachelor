@@ -8,13 +8,15 @@ use Illuminate\Support\Facades\Validator;
 function makeOpeningHoursValidator(array $data): \Illuminate\Validation\Validator
 {
     $validator = Validator::make($data, []);
-    $validator->after(new ValidateOpeningHours());
+    $validator->after(new ValidateOpeningHours);
+
     return $validator;
 }
 
 function sportFieldWithHours(array $overrides = []): SportField
 {
     $defaultHours = array_fill(0, 7, ['open' => '08:00', 'close' => '18:00', 'closed' => false]);
+
     return SportField::factory()->create([
         'opening_hours' => array_replace($defaultHours, $overrides),
     ]);

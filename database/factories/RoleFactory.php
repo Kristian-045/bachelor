@@ -10,7 +10,7 @@ class RoleFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->unique()->word() . ' ' . $this->faker->unique()->randomNumber(),
+            'name' => $this->faker->unique()->word().' '.$this->faker->unique()->randomNumber(),
             'group_id' => Group::factory(),
             'default' => false,
             'description' => $this->faker->sentence(),
@@ -31,4 +31,3 @@ class RoleFactory extends Factory
         ]);
     }
 }
-

@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\GroupUserService;
 use Illuminate\Support\Facades\Event;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -28,12 +29,12 @@ describe('GroupUserService - attachUsers', function () {
 
     it('prevents guest from attaching users', function () {
         $users = User::factory()->count(2)->create();
-        $this->assertGuestDenied(fn() => $this->service->attachUsers($this->group, $users->pluck('id')->toArray()));
+        $this->assertGuestDenied(fn () => $this->service->attachUsers($this->group, $users->pluck('id')->toArray()));
     });
 
     it('prevents user without permission from attaching users', function () {
         $users = User::factory()->count(2)->create();
-        $this->assertUserDenied(fn() => $this->service->attachUsers($this->group, $users->pluck('id')->toArray()));
+        $this->assertUserDenied(fn () => $this->service->attachUsers($this->group, $users->pluck('id')->toArray()));
     });
 
     it('returns error when group has no default role configured', function () {

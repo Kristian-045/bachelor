@@ -1,14 +1,14 @@
 <?php
 
-use App\Events\Reservation\ReservationUpdated;
 use App\Data\ReservationType;
+use App\Events\Reservation\ReservationUpdated;
 use App\Models\Guest;
 use App\Models\Reservation;
-use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -46,7 +46,7 @@ function validUpdateReservationData(array $overrides = []): array
 describe('ReservationService - Update', function () {
     // Auth
     it('prevents unauthenticated user from updating reservation', function () {
-        $this->assertGuestDenied(fn() => $this->service->update($this->reservation, validUpdateReservationData()));
+        $this->assertGuestDenied(fn () => $this->service->update($this->reservation, validUpdateReservationData()));
     });
 
     it('allows owner to update their own reservation', function () {
@@ -58,7 +58,7 @@ describe('ReservationService - Update', function () {
     });
 
     it('prevents user from updating another users reservation', function () {
-        $this->assertUserDenied(fn() => $this->service->update($this->reservation, validUpdateReservationData()));
+        $this->assertUserDenied(fn () => $this->service->update($this->reservation, validUpdateReservationData()));
     });
 
     it('allows admin to update any reservation', function () {
@@ -100,7 +100,7 @@ describe('ReservationService - Update', function () {
             'end_time' => $this->end,
         ]);
 
-        $this->assertGuestDenied(fn() => $this->service->update($guestReservation, validUpdateReservationData([
+        $this->assertGuestDenied(fn () => $this->service->update($guestReservation, validUpdateReservationData([
             'reserver_type' => Guest::class,
             'reserver_id' => $guestReservation->reserver_id,
         ]), 'wrong-token'));
@@ -116,7 +116,7 @@ describe('ReservationService - Update', function () {
             'end_time' => Carbon::now()->subDays(2)->setTime(11, 30),
         ]);
 
-        $this->assertUserDenied(fn() => $this->service->update($pastReservation, validUpdateReservationData()), $this->user);
+        $this->assertUserDenied(fn () => $this->service->update($pastReservation, validUpdateReservationData()), $this->user);
     });
 
     it('allows updating a past reservation with manage_old permission', function () {
@@ -143,14 +143,14 @@ describe('ReservationService - Update', function () {
         $data = validUpdateReservationData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->update($this->reservation, $data), $field);
+        assertValidationFails(fn () => $this->service->update($this->reservation, $data), $field);
     })->with('reservation required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
         $data = validUpdateReservationData($overrides());
 
-        assertValidationFails(fn() => $this->service->update($this->reservation, $data));
+        assertValidationFails(fn () => $this->service->update($this->reservation, $data));
     })->with('reservation invalid values');
 
     it('allows update with same time slot as the reservation being updated', function () {
@@ -175,7 +175,7 @@ describe('ReservationService - Update', function () {
             'end_time' => $this->end,
         ]);
 
-        assertValidationFails(fn() => $this->service->update(
+        assertValidationFails(fn () => $this->service->update(
             $this->reservation,
             validUpdateReservationData([
                 'date' => $this->start->toDateString(),
@@ -188,7 +188,7 @@ describe('ReservationService - Update', function () {
     it('prevents reservation outside opening hours', function () {
         actingAs($this->user);
 
-        assertValidationFails(fn() => $this->service->update(
+        assertValidationFails(fn () => $this->service->update(
             $this->reservation,
             validUpdateReservationData([
                 'start_time' => '07:00',
@@ -200,7 +200,7 @@ describe('ReservationService - Update', function () {
     it('prevents reservation shorter than minimum duration', function () {
         actingAs($this->user);
 
-        assertValidationFails(fn() => $this->service->update(
+        assertValidationFails(fn () => $this->service->update(
             $this->reservation,
             validUpdateReservationData([
                 'start_time' => '10:00',
@@ -214,7 +214,7 @@ describe('ReservationService - Update', function () {
 
         $future = Carbon::tomorrow()->addDays(31);
 
-        assertValidationFails(fn() => $this->service->update(
+        assertValidationFails(fn () => $this->service->update(
             $this->reservation,
             validUpdateReservationData([
                 'date' => $future->toDateString(),
@@ -262,7 +262,7 @@ describe('ReservationService - Update', function () {
     it('prevents owner from changing the reserver to someone else', function () {
         $otherUser = User::factory()->create();
 
-        $this->assertUserDenied(fn() => $this->service->update($this->reservation, validUpdateReservationData([
+        $this->assertUserDenied(fn () => $this->service->update($this->reservation, validUpdateReservationData([
             'reserver_id' => $otherUser->id,
             'reserver_type' => User::class,
         ])), $this->user);
@@ -275,8 +275,7 @@ describe('ReservationService - Update', function () {
 
         $this->service->update($this->reservation, validUpdateReservationData());
 
-        Event::assertDispatched(ReservationUpdated::class, fn ($event) => 
-            $event->reservation->id === $this->reservation->id
+        Event::assertDispatched(ReservationUpdated::class, fn ($event) => $event->reservation->id === $this->reservation->id
         );
     });
 
@@ -290,7 +289,7 @@ describe('ReservationService - Update', function () {
             'end_time' => $this->start->copy()->addDays(2)->setTime(11, 30),
         ]);
 
-        assertValidationFails(fn() => $this->service->update($this->reservation, validUpdateReservationData()));
+        assertValidationFails(fn () => $this->service->update($this->reservation, validUpdateReservationData()));
 
         Event::assertNotDispatched(ReservationUpdated::class);
     });

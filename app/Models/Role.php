@@ -15,7 +15,7 @@ class Role extends Model
         'name',
         'default',
         'description',
-        'group_id'
+        'group_id',
     ];
 
     protected $casts = [

@@ -11,7 +11,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * @group User Management
- * 
+ *
  * APIs for managing users (admin and profile).
  */
 class UserController extends Controller
@@ -25,9 +25,9 @@ class UserController extends Controller
 
     /**
      * List Users
-     * 
+     *
      * Get a list of users.
-     * 
+     *
      * @authenticated
      */
     public function index()
@@ -42,22 +42,23 @@ class UserController extends Controller
 
     /**
      * View User
-     * 
+     *
      * Get details of a specific user.
-     * 
+     *
      * @authenticated
      */
     public function show(User $user)
     {
         $this->authorize('view', $user);
+
         return new UserResource($user);
     }
 
     /**
      * Update User Profile
-     * 
+     *
      * Update an existing user's profile.
-     * 
+     *
      * @authenticated
      */
     public function update(Request $request, User $user)
@@ -73,9 +74,9 @@ class UserController extends Controller
 
     /**
      * Delete User
-     * 
+     *
      * Delete a user account.
-     * 
+     *
      * @authenticated
      */
     public function destroy(User $user)

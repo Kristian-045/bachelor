@@ -23,13 +23,12 @@ afterEach(function () {
     app(SettingService::class)->forgetCache();
 });
 
-
 describe('ReservationGenerator', function () {
 
     it('does nothing for normal reservations', function () {
 
         $template = makeTemplate([
-            'type' => ReservationType::Normal
+            'type' => ReservationType::Normal,
         ]);
 
         $this->service->generate($template);
@@ -64,7 +63,6 @@ describe('ReservationGenerator', function () {
                 ->and($capacity->cost)->toBe(20.5);
         }
     });
-
 
     it('skips type creation when template expansion does not exist', function () {
 

@@ -16,7 +16,7 @@ class SettingFactory extends Factory
         $type = $this->faker->randomElement(SettingType::cases());
 
         return [
-            'key' => 'setting_' . Str::random(8),
+            'key' => 'setting_'.Str::random(8),
             'value_type' => $type,
             'value' => $this->fakeValue($type),
             'description' => $this->faker->optional()->sentence(),
@@ -26,7 +26,7 @@ class SettingFactory extends Factory
     private function fakeValue(SettingType $type): string
     {
         return match ($type) {
-            SettingType::INT => (string)$this->faker->numberBetween(1, 100),
+            SettingType::INT => (string) $this->faker->numberBetween(1, 100),
             SettingType::BOOL => $this->faker->boolean() ? '1' : '0',
             SettingType::DATE => $this->faker->date('Y-m-d'),
             SettingType::STRING => $this->faker->word(),

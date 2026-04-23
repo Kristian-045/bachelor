@@ -3,6 +3,7 @@
 use App\Models\Guest;
 use App\Models\User;
 use App\Queries\GuestQuery;
+
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
@@ -14,8 +15,8 @@ test('it filters by name', function () {
     $guest1 = Guest::factory()->create(['name' => 'Alice Guest']);
     $guest2 = Guest::factory()->create(['name' => 'Bob Guest']);
 
-    $queryHelper = new GuestQuery();
-    
+    $queryHelper = new GuestQuery;
+
     $results = $queryHelper->query(['filter' => ['name' => 'Alice']])->get();
     expect($results->pluck('id'))->toContain($guest1->id)->not->toContain($guest2->id);
 });
@@ -24,8 +25,8 @@ test('it filters by email', function () {
     $guest1 = Guest::factory()->create(['email' => 'alice@guest.com']);
     $guest2 = Guest::factory()->create(['email' => 'bob@guest.com']);
 
-    $queryHelper = new GuestQuery();
-    
+    $queryHelper = new GuestQuery;
+
     $results = $queryHelper->query(['filter' => ['email' => 'alice@guest.com']])->get();
     expect($results->pluck('id'))->toContain($guest1->id)->not->toContain($guest2->id);
 });
@@ -34,8 +35,8 @@ test('it filters by trashed status', function () {
     $activeGuest = Guest::factory()->create();
     $deactivatedGuest = Guest::factory()->create(['deleted_at' => now()]);
 
-    $queryHelper = new GuestQuery();
-    
+    $queryHelper = new GuestQuery;
+
     // Default (only active)
     $results = $queryHelper->query([])->get();
     expect($results->pluck('id'))->toContain($activeGuest->id)->not->toContain($deactivatedGuest->id);
@@ -49,17 +50,17 @@ test('it sorts guests', function () {
     $guestA = Guest::factory()->create(['name' => 'Sort Alice', 'email' => 'z_sort@example.com']);
     $guestB = Guest::factory()->create(['name' => 'Sort Bob', 'email' => 'a_sort@example.com']);
 
-    $queryHelper = new GuestQuery();
-    
+    $queryHelper = new GuestQuery;
+
     // Sort by name asc
     $results = $queryHelper->query(['sort' => 'name'])->get();
-    $sortedNames = $results->pluck('name')->filter(fn($name) => str_starts_with($name, 'Sort'))->values();
+    $sortedNames = $results->pluck('name')->filter(fn ($name) => str_starts_with($name, 'Sort'))->values();
     expect($sortedNames[0])->toBe('Sort Alice')
         ->and($sortedNames[1])->toBe('Sort Bob');
-    
+
     // Sort by name desc
     $results = $queryHelper->query(['sort' => '-name'])->get();
-    $sortedNames = $results->pluck('name')->filter(fn($name) => str_starts_with($name, 'Sort'))->values();
+    $sortedNames = $results->pluck('name')->filter(fn ($name) => str_starts_with($name, 'Sort'))->values();
     expect($sortedNames[0])->toBe('Sort Bob')
         ->and($sortedNames[1])->toBe('Sort Alice');
 });
@@ -68,7 +69,7 @@ test('it filters by phone', function () {
     $guest1 = Guest::factory()->create(['phone' => '123 456 789']);
     $guest2 = Guest::factory()->create(['phone' => '987 654 321']);
 
-    $queryHelper = new GuestQuery();
+    $queryHelper = new GuestQuery;
 
     // Filter with spaces
     $results = $queryHelper->query(['filter' => ['phone' => '123 456']])->get();
@@ -88,7 +89,7 @@ test('it filters by created_at range', function () {
     $guest2 = Guest::factory()->create(['created_at' => '2026-01-05 10:00:00']);
     $guest3 = Guest::factory()->create(['created_at' => '2026-01-10 10:00:00']);
 
-    $queryHelper = new GuestQuery();
+    $queryHelper = new GuestQuery;
 
     // From
     $results = $queryHelper->query(['filter' => ['created_at_from' => '2026-01-04']])->get();
@@ -101,14 +102,14 @@ test('it filters by created_at range', function () {
     // Range
     $results = $queryHelper->query(['filter' => [
         'created_at_from' => '2026-01-04',
-        'created_at_to' => '2026-01-06'
+        'created_at_to' => '2026-01-06',
     ]])->get();
     expect($results->pluck('id'))->toContain($guest2->id)->not->toContain($guest1->id, $guest3->id);
 
     // Blank values
     $results = $queryHelper->query(['filter' => [
         'created_at_from' => '',
-        'created_at_to' => ''
+        'created_at_to' => '',
     ]])->get();
     expect($results->pluck('id'))->toContain($guest1->id, $guest2->id, $guest3->id);
 });

@@ -5,6 +5,7 @@ use App\Models\GroupUser;
 use App\Models\Role;
 use App\Models\User;
 use App\Queries\GroupUserQuery;
+
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
@@ -21,8 +22,8 @@ test('it filters by user_id', function () {
     $gu1 = GroupUser::create(['user_id' => $user1->id, 'group_id' => $group->id, 'role_id' => $role->id]);
     $gu2 = GroupUser::create(['user_id' => $user2->id, 'group_id' => $group->id, 'role_id' => $role->id]);
 
-    $queryHelper = new GroupUserQuery();
-    
+    $queryHelper = new GroupUserQuery;
+
     $results = $queryHelper->query(['filter' => ['user_id' => $user1->id]])->get();
     expect($results->pluck('id'))->toContain($gu1->id)->not->toContain($gu2->id);
 });
@@ -37,8 +38,8 @@ test('it filters by group_id', function () {
     $gu1 = GroupUser::create(['user_id' => $user->id, 'group_id' => $group1->id, 'role_id' => $role1->id]);
     $gu2 = GroupUser::create(['user_id' => $user->id, 'group_id' => $group2->id, 'role_id' => $role2->id]);
 
-    $queryHelper = new GroupUserQuery();
-    
+    $queryHelper = new GroupUserQuery;
+
     $results = $queryHelper->query(['filter' => ['group_id' => $group1->id]])->get();
     expect($results->pluck('id'))->toContain($gu1->id)->not->toContain($gu2->id);
 });

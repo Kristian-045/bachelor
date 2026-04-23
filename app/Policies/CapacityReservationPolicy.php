@@ -10,7 +10,6 @@ use App\Models\User;
 
 class CapacityReservationPolicy
 {
-
     public function store(?User $user, array|BaseReservation $data = []): bool
     {
         return $this->canManageCapacityReservation($user, $data);
@@ -49,7 +48,6 @@ class CapacityReservationPolicy
 
         return $this->canManageCapacityReservation($login_user, $reservation);
     }
-
 
     public function removeAttend(User $login_user, ReservationAttendee $attendee, CapacityReservation|BaseReservation $reservation): bool
     {

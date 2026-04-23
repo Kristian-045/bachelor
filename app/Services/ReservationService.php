@@ -9,11 +9,9 @@ use App\Events\Reservation\ReservationDeleted;
 use App\Events\Reservation\ReservationUpdated;
 use App\Form\Helpers\ReserverOption;
 use App\Http\Requests\ReservationRequest;
-use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\SportField;
-use App\Services\SettingService;
 use Auth;
 use Carbon\Carbon;
 use DB;
@@ -24,14 +22,14 @@ use Throwable;
 
 class ReservationService extends BaseService
 {
-    //for guest can be set to true only in storeAsGuest
+    // for guest can be set to true only in storeAsGuest
     public function store(array $data, $forGuest = false): ActionResult
     {
         if (Gate::denies('store', [Reservation::class, $data, $forGuest])) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $request = new ReservationRequest();
+        $request = new ReservationRequest;
         $data = self::validateWithRequest($data, $request);
 
         [$data, $plain_token] = $this->prepareDataForSave($data, false);
@@ -40,7 +38,7 @@ class ReservationService extends BaseService
         $type_request = $data['type']->requestInstance();
         if ($type_request) {
             $data['type_data'] = remapValidationErrors(
-                static fn() => self::validateWithRequest($data['type_data'], $type_request),
+                static fn () => self::validateWithRequest($data['type_data'], $type_request),
                 'type_data'
             );
         }
@@ -56,7 +54,7 @@ class ReservationService extends BaseService
                 unset($reservationData['type_data']);
                 $reservation = Reservation::create($reservationData);
 
-                //create reservation expansion
+                // create reservation expansion
                 $data['type']->service()?->store($reservation, $data['type_data'] ?? []);
 
                 if ($data['type'] !== ReservationType::Unavailability) {
@@ -84,7 +82,7 @@ class ReservationService extends BaseService
             $guest_service = app(GuestService::class);
 
             $guest_result = remapValidationErrors(
-                fn() => $guest_service->store($guest_data),
+                fn () => $guest_service->store($guest_data),
                 'guest_data'
             );
 
@@ -130,7 +128,7 @@ class ReservationService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $request = new ReservationRequest();
+        $request = new ReservationRequest;
         $request->setUpdatingId($reservation->id);
         self::validateWithRequest($data, $request);
 
@@ -140,7 +138,7 @@ class ReservationService extends BaseService
         $type_request = $data['type']->requestInstance();
         if ($type_request) {
             $data['type_data'] = remapValidationErrors(
-                static fn() => self::validateWithRequest($data['type_data'], $type_request),
+                static fn () => self::validateWithRequest($data['type_data'], $type_request),
                 'type_data'
             );
         }
@@ -172,6 +170,7 @@ class ReservationService extends BaseService
                 if ($type !== ReservationType::Unavailability) {
                     event(new ReservationUpdated($reservation, $plain_token));
                 }
+
                 return $reservation;
             },
             __('toast.reservation_updated_successfully'),
@@ -201,30 +200,32 @@ class ReservationService extends BaseService
 
     public function getReserverOptions(): array
     {
-        if (!auth()->check()) return [];
+        if (! auth()->check()) {
+            return [];
+        }
 
         $user = auth()->user();
 
         $options = [
-            ReserverOption::fromUser($user)
+            ReserverOption::fromUser($user),
         ];
         $groups = $user->can('manage_reservation_global')
             ? app(GroupService::class)->getAll()
             : app(GroupService::class)->getGroupsByIds($user->getGroupsWithPermission('manage_reservation_group'));
 
-        $groupOptions = $groups->map(fn($group) => ReserverOption::fromGroup($group));
+        $groupOptions = $groups->map(fn ($group) => ReserverOption::fromGroup($group));
 
         // Convert everything to the exact array format for Livewire
-        return array_map(fn($option) => $option->toSelectArray(), array_merge($options, $groupOptions->all()));
+        return array_map(fn ($option) => $option->toSelectArray(), array_merge($options, $groupOptions->all()));
     }
 
     private function prepareDataForSave(array $data, bool $isUpdating = false): array
     {
-        $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
-        $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
+        $data['start_time'] = Carbon::parse($data['date'].' '.$data['start_time']);
+        $data['end_time'] = Carbon::parse($data['date'].' '.$data['end_time']);
 
         $data['total_cost'] = Reservation::calculateCost(
-            (int)$data['sport_field_id'],
+            (int) $data['sport_field_id'],
             $data['start_time'],
             $data['end_time']
         );
@@ -232,7 +233,7 @@ class ReservationService extends BaseService
         $data['type'] = ReservationType::from($data['type']);
         unset($data['date'], $data['token']);
 
-        if (!$isUpdating) {
+        if (! $isUpdating) {
             $isGuest = $data['reserver_type'] === Guest::class;
 
             if ($isGuest) {
@@ -242,7 +243,7 @@ class ReservationService extends BaseService
                 $requireVerification = app(SettingService::class)->get('guest_email_verification_enabled', true);
                 $isCreatorVerified = auth()->check() && auth()->user()->hasVerifiedEmail();
 
-                if (!$requireVerification || $isCreatorVerified) {
+                if (! $requireVerification || $isCreatorVerified) {
                     $data['verified_at'] = now();
                 }
             } else {
@@ -252,7 +253,6 @@ class ReservationService extends BaseService
 
         return [$data, $plain_token ?? null];
     }
-
 
     // Return reservation types the given user can create.
     public function allowedTypes(): array
@@ -276,9 +276,9 @@ class ReservationService extends BaseService
 
     public function allowedTypesForSelect(): array
     {
-        return array_map(static fn(ReservationType $type) => [
+        return array_map(static fn (ReservationType $type) => [
             'value' => $type->name,
-            'label' => __('reservation_' . $type->name),
+            'label' => __('reservation_'.$type->name),
         ], $this->allowedTypes());
     }
 }

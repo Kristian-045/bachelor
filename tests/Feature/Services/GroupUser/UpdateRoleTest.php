@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\GroupUserService;
 use Illuminate\Support\Facades\Event;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -26,15 +27,14 @@ beforeEach(function () {
     $this->admin = $this->userWithPermissions('manage_group_user_global');
 });
 
-
 describe('GroupUserService - updateRole', function () {
 
     it('prevents guest from updating role', function () {
-        $this->assertGuestDenied(fn() => $this->service->updateRole($this->groupUser, $this->newRole->id));
+        $this->assertGuestDenied(fn () => $this->service->updateRole($this->groupUser, $this->newRole->id));
     });
 
     it('prevents user without permission from updating role', function () {
-        $this->assertUserDenied(fn() => $this->service->updateRole($this->groupUser, $this->newRole->id));
+        $this->assertUserDenied(fn () => $this->service->updateRole($this->groupUser, $this->newRole->id));
     });
 
     it('updates the role of a group user', function () {

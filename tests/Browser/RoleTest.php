@@ -1,10 +1,9 @@
 <?php
 
-use App\Models\Group;
 use App\Models\Permission;
 use App\Models\Role;
-use App\Models\User;
 use Database\Seeders\SettingSeeder;
+
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
@@ -43,7 +42,7 @@ describe('Browser test - Role', function () {
 
     it('can edit a custom group role', function () {
         $role = Role::factory()->forGroup($this->group)->create([
-            'name' => 'Editable Role'
+            'name' => 'Editable Role',
         ]);
 
         $permission = Permission::where('scope', 'group')->where('model', 'reservation')->where('action', 'manage')->first();
@@ -68,7 +67,7 @@ describe('Browser test - Role', function () {
 
     it('can delete a custom group role', function () {
         $role = Role::factory()->forGroup($this->group)->create([
-            'name' => 'Role to Delete'
+            'name' => 'Role to Delete',
         ]);
 
         $this->visit(route('group.role.edit', ['group' => $this->group, 'role' => $role]))

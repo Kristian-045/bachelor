@@ -35,6 +35,7 @@ class SendReservationCreatedEmail implements ShouldQueue
         // If it's a guest reservation and not verified, send verification mail instead
         if ($reserver instanceof Guest && $reservation->verified_at === null) {
             Mail::to($reserver->email)->send(new VerifyGuestReservationMail($reservation));
+
             return;
         }
 

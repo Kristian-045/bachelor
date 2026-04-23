@@ -4,10 +4,10 @@ use App\Data\ReservationType;
 use App\Models\CapacityReservation;
 use App\Models\Group;
 use App\Models\Reservation;
-use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationService;
 use Carbon\Carbon;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
@@ -61,7 +61,7 @@ describe('CapacityReservation - update', function () {
     // Auth & Permission
     it('denies user without capacity permission from updating', function () {
         $userWithoutPermission = User::factory()->create();
-        $this->assertUserDenied(fn() => $this->service->update($this->reservation, validCapacityUpdateData()), $userWithoutPermission);
+        $this->assertUserDenied(fn () => $this->service->update($this->reservation, validCapacityUpdateData()), $userWithoutPermission);
     });
 
     it('allows user with capacity permission to update capacity reservation', function () {
@@ -78,7 +78,7 @@ describe('CapacityReservation - update', function () {
         $data = validCapacityUpdateData(['type_data' => $typeData]);
 
         if ($expectedErrorField) {
-            assertValidationFails(fn() => $this->service->update($this->reservation, $data), 'type_data.' . $expectedErrorField);
+            assertValidationFails(fn () => $this->service->update($this->reservation, $data), 'type_data.'.$expectedErrorField);
         } else {
             $result = $this->service->update($this->reservation, $data);
             expect($result->isSuccess())->toBeTrue();
@@ -161,8 +161,8 @@ describe('CapacityReservation - update', function () {
             'reserver_id' => $group->id,
             'reserver_type' => Group::class,
             'type_data' => [
-                'reason' => 'test'
-            ]
+                'reason' => 'test',
+            ],
         ]));
 
         assertDatabaseMissing('capacity_reservations', ['reservation_id' => $reservation->id]);
@@ -172,7 +172,7 @@ describe('CapacityReservation - update', function () {
         ]);
         assertDatabaseHas('unavailabilities', [
             'reservation_id' => $reservation->id,
-            'reason' => 'test'
+            'reason' => 'test',
         ]);
     });
 });

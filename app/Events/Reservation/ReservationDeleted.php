@@ -9,9 +9,6 @@ class ReservationDeleted
 {
     use Dispatchable, SerializesModels;
 
-
-    public function __construct(public array $reservation)
-    {
-    }
+    public function __construct(public array $reservation) {}
 
 }

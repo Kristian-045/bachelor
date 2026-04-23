@@ -16,13 +16,16 @@ class RoleForm extends Form
 
     #[Locked]
     public int $group_id;
+
     public ?string $name = null;
+
     public ?string $description = null;
+
     public bool $default = false;
 
     public array $permissions = [];
-    public array $permission_ids = [];
 
+    public array $permission_ids = [];
 
     public function setDefaults(Group $group, ?array $permissionModels, ?Role $role): void
     {
@@ -37,19 +40,20 @@ class RoleForm extends Form
         $this->fillFromRole($role, $permissionModels);
     }
 
-
     public function store(): ActionResult
     {
         $service = app(RoleService::class);
         $this->permission_ids = $this->permissionIds();
-        return remapValidationErrors(fn() => $service->store($this->all()));
+
+        return remapValidationErrors(fn () => $service->store($this->all()));
     }
 
     public function update(Role $role): ActionResult
     {
         $service = app(RoleService::class);
         $this->permission_ids = $this->permissionIds();
-        return remapValidationErrors(fn() => $service->update($role, $this->all()));
+
+        return remapValidationErrors(fn () => $service->update($role, $this->all()));
     }
 
     private function permissionIds(): array
@@ -57,7 +61,7 @@ class RoleForm extends Form
         return collect($this->permissions)
             ->flatten()
             ->filter()
-            ->map(fn($id) => (int)$id)
+            ->map(fn ($id) => (int) $id)
             ->all();
     }
 
@@ -85,5 +89,4 @@ class RoleForm extends Form
             }
         }
     }
-
 }

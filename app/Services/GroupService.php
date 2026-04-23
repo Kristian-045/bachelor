@@ -17,25 +17,25 @@ class GroupService extends BaseService
 
     public function getAll()
     {
-        return $this->remember('group.all', fn() => Group::all());
+        return $this->remember('group.all', fn () => Group::all());
     }
 
     public function getGroupsByIds(array $ids): Collection
     {
         $ids = array_unique(array_filter($ids));
         if (empty($ids)) {
-            return new Collection();
+            return new Collection;
         }
 
         sort($ids);
-        $key = 'group.ids.' . implode(',', $ids);
+        $key = 'group.ids.'.implode(',', $ids);
 
-        return $this->remember($key, fn() => Group::whereIn('id', $ids)->get());
+        return $this->remember($key, fn () => Group::whereIn('id', $ids)->get());
     }
 
     public function getGroupsForUser(User $user): Collection
     {
-        return $this->remember('user.' . $user->id . '.groups', fn() => $user->groups()->get());
+        return $this->remember('user.'.$user->id.'.groups', fn () => $user->groups()->get());
     }
 
     public function store(array $data): ActionResult
@@ -44,7 +44,7 @@ class GroupService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $data = self::validateWithRequest($data, new GroupRequest());
+        $data = self::validateWithRequest($data, new GroupRequest);
 
         return self::tryTransactionalAction(
             function () use ($data) {
@@ -54,6 +54,7 @@ class GroupService extends BaseService
                 $group = Group::create($data);
                 app(RoleService::class)->createDefaultRolesForGroup($group);
                 $this->forget('group.all');
+
                 return $group;
             },
             __('toast.group_created_successfully'),
@@ -67,7 +68,7 @@ class GroupService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $data = self::validateWithRequest($data, (new GroupRequest())->setGroupId($group->id));
+        $data = self::validateWithRequest($data, (new GroupRequest)->setGroupId($group->id));
 
         return self::tryAction(
             function () use ($group, $data) {
@@ -75,6 +76,7 @@ class GroupService extends BaseService
                 unset($data['image']);
                 $group->update($data);
                 $this->forget('group.all');
+
                 return $group;
             },
             __('toast.group_updated_successfully'),

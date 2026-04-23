@@ -6,8 +6,8 @@ use App\Models\Reservation;
 use App\Models\SportField;
 use App\Models\User;
 use Carbon\Carbon;
-use Database\Seeders\PermissionSeeder;
 use Database\Seeders\SettingSeeder;
+
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
@@ -37,7 +37,7 @@ describe('Browser test - Capacity Reservation', function () {
         $date = now()->addDays(2)->format('Y-m-d');
 
         $this->visit(route('reservation.create'))
-            ->select('@reservation_data-sport_field_id', (string)$sportField->id)
+            ->select('@reservation_data-sport_field_id', (string) $sportField->id)
             ->click('@reserver-search')
             ->click($group->name)
             ->fill('@reservation_data-date', $date)
@@ -84,7 +84,7 @@ describe('Browser test - Capacity Reservation', function () {
         $reservation->capacity()->create([
             'title' => 'Yoga Class',
             'cost' => 10,
-            'max_people' => 5
+            'max_people' => 5,
         ]);
 
         $attendee = User::factory()->create();
@@ -94,7 +94,7 @@ describe('Browser test - Capacity Reservation', function () {
             ->assertSee('Yoga Class')
             ->click('Yoga Class')
             ->assertSee(__('Attend'))
-            ->click('text=' . __('Attend'))
+            ->click('text='.__('Attend'))
             ->assertSee(__('toast.attend_success_self'));
 
         assertDatabaseHas('reservation_attendees', [
@@ -120,7 +120,7 @@ describe('Browser test - Capacity Reservation', function () {
         $capacity = $reservation->capacity()->create([
             'title' => 'Pilates Session',
             'cost' => 12,
-            'max_people' => 8
+            'max_people' => 8,
         ]);
 
         $attendee = User::factory()->create();

@@ -17,13 +17,13 @@ class UserService extends BaseService
     {
         $ids = array_unique(array_filter($ids));
         if (empty($ids)) {
-            return new Collection();
+            return new Collection;
         }
 
         sort($ids);
-        $key = 'user.ids.' . implode(',', $ids);
+        $key = 'user.ids.'.implode(',', $ids);
 
-        return $this->remember($key, fn() => User::withTrashed()->whereIn('id', $ids)->get());
+        return $this->remember($key, fn () => User::withTrashed()->whereIn('id', $ids)->get());
     }
 
     public function update(User $user, array $data): ActionResult
@@ -32,7 +32,7 @@ class UserService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $request = new UserRequest();
+        $request = new UserRequest;
         $request->setUpdatingId($user->id);
         self::validateWithRequest($data, $request);
 
@@ -73,9 +73,10 @@ class UserService extends BaseService
     public function restore(User $user): ActionResult
     {
         if (Gate::denies('restore', $user)) {
-            if (!$user->trashed()) {
+            if (! $user->trashed()) {
                 return ActionResult::warning(__('toast.user_not_deactivated'));
             }
+
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 

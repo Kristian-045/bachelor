@@ -15,12 +15,11 @@ class GroupMemberAddedMail extends Mailable
     use Queueable, SerializesModels;
 
     public string $action = 'added';
+
     /**
      * Create a new message instance.
      */
-    public function __construct(public Group $group, public User $user,public string $role)
-    {
-    }
+    public function __construct(public Group $group, public User $user, public string $role) {}
 
     /**
      * Get the message envelope.

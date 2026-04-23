@@ -4,12 +4,11 @@ use App\Data\ReservationType;
 use App\Models\CapacityReservation;
 use App\Models\Group;
 use App\Models\Reservation;
-use App\Models\SportField;
 use App\Services\ReservationService;
 use Carbon\Carbon;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseMissing;
-use function Pest\Laravel\assertSoftDeleted;
 
 beforeEach(function () {
     $this->service = app(ReservationService::class);
@@ -37,7 +36,7 @@ describe('CapacityReservation - destroy', function () {
     // Auth & Permission
     it('denies user without permission from deleting capacity reservation', function () {
         $userWithoutPermission = $this->userWithPermissions(['manage_reservation_global']);
-        $this->assertUserDenied(fn() => $this->service->destroy($this->reservation), $userWithoutPermission);
+        $this->assertUserDenied(fn () => $this->service->destroy($this->reservation), $userWithoutPermission);
     });
 
     it('allows user with permission to delete capacity reservation', function () {

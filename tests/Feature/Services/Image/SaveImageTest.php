@@ -16,7 +16,7 @@ describe('ImageService - saveImage', function () {
     });
 
     it('returns existing image url when no new image is provided', function () {
-        $model = (object)['image_url' => 'avatars/old-image.jpg'];
+        $model = (object) ['image_url' => 'avatars/old-image.jpg'];
 
         $result = ImageService::saveImage([], $model, 'avatars');
 
@@ -24,7 +24,7 @@ describe('ImageService - saveImage', function () {
     });
 
     it('returns null when image key exists but is not an UploadedFile', function () {
-        $model = (object)['image_url' => 'avatars/old-image.jpg'];
+        $model = (object) ['image_url' => 'avatars/old-image.jpg'];
 
         $result = ImageService::saveImage(['image' => 'not-a-file'], $model, 'avatars');
 
@@ -44,7 +44,7 @@ describe('ImageService - saveImage', function () {
 
     it('deletes old image when new image is provided', function () {
         Storage::disk('public')->put('avatars/old-image.jpg', 'fake-content');
-        $model = (object)['image_url' => 'avatars/old-image.jpg'];
+        $model = (object) ['image_url' => 'avatars/old-image.jpg'];
         $file = UploadedFile::fake()->image('new-photo.jpg');
 
         ImageService::saveImage(['image' => $file], $model, 'avatars');
@@ -63,7 +63,7 @@ describe('ImageService - saveImage', function () {
 
     it('does not delete old image when no new image is provided', function () {
         Storage::disk('public')->put('avatars/old-image.jpg', 'fake-content');
-        $model = (object)['image_url' => 'avatars/old-image.jpg'];
+        $model = (object) ['image_url' => 'avatars/old-image.jpg'];
 
         ImageService::saveImage([], $model, 'avatars');
 

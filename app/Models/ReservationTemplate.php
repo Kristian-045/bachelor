@@ -12,7 +12,6 @@ class ReservationTemplate extends BaseReservation
 {
     use HasFactory;
 
-
     protected function casts(): array
     {
         return array_merge(parent::casts(), [
@@ -35,43 +34,42 @@ class ReservationTemplate extends BaseReservation
         return $this->hasMany(Reservation::class, 'template_id');
     }
 
-
     protected function untilDateFormatted(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->until_date?->format('d.m.Y') ?? '-'
+            get: fn () => $this->until_date?->format('d.m.Y') ?? '-'
         );
     }
 
     protected function fromDateFormatted(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->from_date?->format('d.m.Y') ?? '-'
+            get: fn () => $this->from_date?->format('d.m.Y') ?? '-'
         );
     }
 
     protected function generatedUntilDateFormatted(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->generated_until_date?->format('d.m.Y') ?? '-'
+            get: fn () => $this->generated_until_date?->format('d.m.Y') ?? '-'
         );
     }
 
     protected function daysOfWeekFormatted(): Attribute
-{
-    return Attribute::make(
-        get: function () {
-            if (empty($this->days_of_week)) {
-                return '-';
-            }
+    {
+        return Attribute::make(
+            get: function () {
+                if (empty($this->days_of_week)) {
+                    return '-';
+                }
 
-            return collect($this->days_of_week)
-                ->map(fn($day) => (int)$day)
-                ->sort()
-                ->map(fn($day) => __(Carbon::now()->dayOfWeek($day)->shortDayName))
-                ->values()
-                ->implode(', ');
-        }
-    );
-}
+                return collect($this->days_of_week)
+                    ->map(fn ($day) => (int) $day)
+                    ->sort()
+                    ->map(fn ($day) => __(Carbon::now()->dayOfWeek($day)->shortDayName))
+                    ->values()
+                    ->implode(', ');
+            }
+        );
+    }
 }

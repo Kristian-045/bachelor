@@ -2,6 +2,7 @@
 
 use App\Models\SportField;
 use App\Services\SportFieldService;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseMissing;
 
@@ -14,11 +15,11 @@ beforeEach(function () {
 describe('SportFieldService - destroy', function () {
 
     it('prevents guest from deleting sport field', function () {
-        $this->assertGuestDenied(fn() => $this->service->destroy($this->sportField));
+        $this->assertGuestDenied(fn () => $this->service->destroy($this->sportField));
     });
 
     it('prevents user without permission from deleting sport field', function () {
-        $this->assertUserDenied(fn() => $this->service->destroy($this->sportField));
+        $this->assertUserDenied(fn () => $this->service->destroy($this->sportField));
     });
 
     it('deletes sport field with valid permission', function () {

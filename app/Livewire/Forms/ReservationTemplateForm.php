@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Forms;
 
-
 use App\Data\ActionResult;
 use App\Livewire\Forms\Helpers\ReservationFormDefaults;
 use App\Livewire\Traits\HasForm;
@@ -14,19 +13,28 @@ class ReservationTemplateForm extends Form
 {
     use HasForm;
 
-    //template data
+    // template data
     public ?string $from_date = null;
+
     public ?string $until_date = null;
+
     public ?string $title = null;
+
     public array $days_of_week = [];
 
     // base reservation data
     public ?int $reserver_id = null;
+
     public ?string $reserver_type = null;
-    public string|null $start_time = null;
-    public string|null $end_time = null;
+
+    public ?string $start_time = null;
+
+    public ?string $end_time = null;
+
     public ?int $sport_field_id = null;
+
     public ?string $type = null;
+
     public array $type_data = [];
 
     public function setDefaults(array $options, ?ReservationTemplate $reservation, array $default_values): void
@@ -48,7 +56,7 @@ class ReservationTemplateForm extends Form
         $service = app(ReservationTemplateService::class);
 
         return remapValidationErrors(
-            fn() => $service->store($this->all()),
+            fn () => $service->store($this->all()),
             'reservation_data'
         );
     }
@@ -58,7 +66,7 @@ class ReservationTemplateForm extends Form
         $service = app(ReservationTemplateService::class);
 
         return remapValidationErrors(
-            fn() => $service->update($reservation, $this->all()),
+            fn () => $service->update($reservation, $this->all()),
             'reservation_data'
         );
     }

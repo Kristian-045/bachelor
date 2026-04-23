@@ -2,6 +2,7 @@
 
 use App\Models\Guest;
 use App\Services\GuestService;
+
 use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function () {
@@ -14,13 +15,13 @@ describe('GuestService - store', function () {
         $data = defaultGuestData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->store($data), $field);
+        assertValidationFails(fn () => $this->service->store($data), $field);
     })->with('guest required fields');
 
     it('fails validation with invalid guest data', function (callable $overrides) {
         $data = defaultGuestData($overrides());
 
-        assertValidationFails(fn() => $this->service->store($data));
+        assertValidationFails(fn () => $this->service->store($data));
     })->with('guest invalid values');
 
     it('creates guest with valid data', function () {

@@ -6,7 +6,6 @@ use App\Data\ReservationType;
 use App\Services\GroupService;
 use App\Services\GuestService;
 use App\Services\UserService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,12 +36,12 @@ abstract class BaseReservation extends Model
             get: function () {
                 $relation = $this->type->relation();
 
-                if (!$relation) {
+                if (! $relation) {
                     return null;
                 }
 
                 // Load the relation if not already loaded
-                if (!$this->relationLoaded($relation)) {
+                if (! $this->relationLoaded($relation)) {
                     $this->load($relation);
                 }
 
@@ -54,14 +53,14 @@ abstract class BaseReservation extends Model
     protected function reserverTypeName(): Attribute
     {
         return Attribute::make(
-            get: fn() => class_basename($this->reserver_type)
+            get: fn () => class_basename($this->reserver_type)
         );
     }
 
     public function reserverName(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->reserver?->name
+            get: fn () => $this->reserver?->name
         );
     }
 
@@ -71,7 +70,7 @@ abstract class BaseReservation extends Model
             get: function () {
                 $model = $this->reserver;
 
-                if (!$model) {
+                if (! $model) {
                     return '#';
                 }
 
@@ -144,7 +143,7 @@ abstract class BaseReservation extends Model
      |--------------------------------------------------------------------------
      */
 
-    public function extension(): Model|null
+    public function extension(): ?Model
     {
         return $this->expansion;
     }
@@ -158,5 +157,4 @@ abstract class BaseReservation extends Model
     {
         return $this->hasOne(Unavailability::class);
     }
-
 }

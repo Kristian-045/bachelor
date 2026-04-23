@@ -22,18 +22,21 @@ class ReservationGeneratorService
             if ($result['overlaps'] > 0) {
                 $message = __('toast.reservations_generated_with_conflicts', [
                     'generated' => $result['generated'],
-                    'skipped' => $result['overlaps']
+                    'skipped' => $result['overlaps'],
                 ]);
+
                 return ActionResult::warning($message, $result);
             }
 
             $message = __('toast.reservations_generated_successfully', [
-                'count' => $result['generated']
+                'count' => $result['generated'],
             ]);
+
             return ActionResult::success($message, $result);
 
         } catch (Throwable $e) {
             report($e);
+
             return ActionResult::error(__('toast.failed_to_generate_reservations'));
         }
     }
@@ -41,7 +44,7 @@ class ReservationGeneratorService
     /**
      * @throws Throwable
      */
-    #[ArrayShape(['generated' => "int", 'overlaps' => "int"])]
+    #[ArrayShape(['generated' => 'int', 'overlaps' => 'int'])]
     private function generateReservations(ReservationTemplate $template): array
     {
         $dates = $this->generateDates($template);
@@ -91,7 +94,7 @@ class ReservationGeneratorService
                         }
                     })
                     ->pluck('start_time')
-                    ->map(fn($t) => Carbon::parse($t)->toDateString())
+                    ->map(fn ($t) => Carbon::parse($t)->toDateString())
                     ->unique()
                     ->toArray();
                 $totalOverlaps += count($overlapping_dates);
@@ -131,12 +134,12 @@ class ReservationGeneratorService
         $relation = $template->type->relation();
 
         // If 'Normal' or no model defined
-        if (!$modelClass || !$relation) {
+        if (! $modelClass || ! $relation) {
             return;
         }
 
         $templateExpansion = $template->{$relation};
-        if (!$templateExpansion) {
+        if (! $templateExpansion) {
             return;
         }
         $attributes = $templateExpansion->toArray();
@@ -155,7 +158,6 @@ class ReservationGeneratorService
         $modelClass::insert($data);
     }
 
-
     private function generateDates(ReservationTemplate $template): array
     {
         // Convert string days to integers
@@ -163,7 +165,7 @@ class ReservationGeneratorService
 
         $startDate = Carbon::now()->setTime(0, 0, 0);
 
-        //add day if reservation would be in past
+        // add day if reservation would be in past
         if (Carbon::now() > Carbon::parse($template->start_time)) {
             $startDate->addDay();
         }
@@ -189,6 +191,7 @@ class ReservationGeneratorService
                 $dates[] = $date->format('Y-m-d');
             }
         }
+
         return $dates;
     }
 }

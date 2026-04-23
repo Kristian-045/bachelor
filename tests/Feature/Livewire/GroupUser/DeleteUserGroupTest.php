@@ -5,6 +5,7 @@ use App\Models\GroupUser;
 use App\Models\Role;
 use App\Models\User;
 use Livewire\Volt\Volt;
+
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
@@ -29,6 +30,6 @@ it('deletes group user and dispatches event', function () {
         ->assertDispatched('user-group-refresh');
 
     $this->assertDatabaseMissing('group_user', [
-        'id' => $this->groupUser->id
+        'id' => $this->groupUser->id,
     ]);
 });

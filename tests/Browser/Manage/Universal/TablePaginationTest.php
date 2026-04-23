@@ -28,7 +28,7 @@ describe('Browser test - Universal Table Pagination', function () {
             'sport_field_id' => $this->field->id,
             'start_time' => Carbon::now()->addDays(1),
         ]);
-        
+
         // 11 others
         Reservation::factory()->count(11)->create([
             'sport_field_id' => $this->field->id,

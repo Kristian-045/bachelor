@@ -14,7 +14,7 @@ class ValidateTemplateOpeningHours
         $data = $validator->getData() ?? [];
 
         $sportField = SportField::find($data['sport_field_id']);
-        if (!$sportField) {
+        if (! $sportField) {
             return;
         }
 
@@ -29,18 +29,19 @@ class ValidateTemplateOpeningHours
         foreach ($daysOfWeek as $dayIndex) {
             $openHours = $sportField->opening_hours[$dayIndex] ?? null;
 
-            if (!$openHours) {
+            if (! $openHours) {
                 continue;
             }
 
             $dayEnum = DayOfWeekEnum::tryFrom((int) $dayIndex);
-            if (!$dayEnum) {
+            if (! $dayEnum) {
                 continue;
             }
 
             // Field closed on this day
             if ($openHours['closed']) {
                 $closedDays[] = __($dayEnum->label());
+
                 continue;
             }
 
@@ -72,7 +73,7 @@ class ValidateTemplateOpeningHours
         }
 
         // Closed days error
-        if (!empty($closedDays)) {
+        if (! empty($closedDays)) {
             $validator->errors()->add(
                 'days_of_week',
                 __('validation.sport_field_closed_on_days', [
@@ -82,14 +83,14 @@ class ValidateTemplateOpeningHours
         }
 
         // Start time errors
-        if (!empty($startTimeConflicts)) {
+        if (! empty($startTimeConflicts)) {
             $validator->errors()->add(
                 'start_time', implode(' ', $startTimeConflicts)
             );
         }
 
         // End time errors
-        if (!empty($endTimeConflicts)) {
+        if (! empty($endTimeConflicts)) {
             $validator->errors()->add(
                 'end_time', implode(' ', $endTimeConflicts)
             );

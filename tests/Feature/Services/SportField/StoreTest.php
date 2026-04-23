@@ -3,6 +3,7 @@
 use App\Models\SportField;
 use App\Services\SportFieldService;
 use Illuminate\Http\UploadedFile;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -14,11 +15,11 @@ beforeEach(function () {
 describe('SportFieldService - store', function () {
 
     it('prevents guest from creating sport field', function () {
-        $this->assertGuestDenied(fn() => $this->service->store(defaultSportFieldData()));
+        $this->assertGuestDenied(fn () => $this->service->store(defaultSportFieldData()));
     });
 
     it('prevents user without permission from creating sport field', function () {
-        $this->assertUserDenied(fn() => $this->service->store(defaultSportFieldData()));
+        $this->assertUserDenied(fn () => $this->service->store(defaultSportFieldData()));
     });
 
     it('fails validation when required field is missing', function (string $field) {
@@ -27,16 +28,15 @@ describe('SportFieldService - store', function () {
         $data = defaultSportFieldData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->store($data), $field);
+        assertValidationFails(fn () => $this->service->store($data), $field);
     })->with('sport-field required fields');
-
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
 
         $data = defaultSportFieldData($overrides());
 
-        assertValidationFails(fn() => $this->service->store($data));
+        assertValidationFails(fn () => $this->service->store($data));
     })->with('sport-field invalid values');
 
     it('creates sport field with valid data and permission', function () {

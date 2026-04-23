@@ -17,8 +17,11 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ReservationFactory extends Factory
 {
     protected static array $lastEndTimes = [];
+
     protected static array $sportFieldIds = [];
+
     protected static array $sportFieldsCache = [];
+
     protected static int $sportFieldId;
 
     /**
@@ -49,7 +52,7 @@ class ReservationFactory extends Factory
         return [
             'sport_field_id' => self::$sportFieldId,
             'reserver_type' => User::class,
-            'reserver_id' => fn() => User::factory(),
+            'reserver_id' => fn () => User::factory(),
             'type' => ReservationType::Normal,
             'start_time' => $start,
             'end_time' => $end,
@@ -67,7 +70,7 @@ class ReservationFactory extends Factory
 
     private function getStartTime($sportFieldId): Carbon
     {
-        if (!isset(self::$sportFieldsCache[$sportFieldId])) {
+        if (! isset(self::$sportFieldsCache[$sportFieldId])) {
             self::$sportFieldsCache[$sportFieldId] = SportField::findOrFail($sportFieldId);
         }
         $sportField = self::$sportFieldsCache[$sportFieldId];
@@ -128,6 +131,7 @@ class ReservationFactory extends Factory
     public function forSportFields(array $ids): static
     {
         self::$sportFieldIds = $ids;
+
         return $this;
     }
 
@@ -183,5 +187,4 @@ class ReservationFactory extends Factory
         self::$lastEndTimes = [];
         self::$sportFieldIds = [];
     }
-
 }

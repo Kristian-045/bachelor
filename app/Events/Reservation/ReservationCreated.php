@@ -10,8 +10,5 @@ class ReservationCreated
 {
     use Dispatchable, SerializesModels;
 
-
-    public function __construct(public Reservation $reservation, public ?string $plain_token)
-    {
-    }
+    public function __construct(public Reservation $reservation, public ?string $plain_token) {}
 }

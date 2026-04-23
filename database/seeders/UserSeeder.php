@@ -24,7 +24,7 @@ class UserSeeder extends Seeder
         'email' => 'user@example.com',
     ];
 
-    public static array $personal= [
+    public static array $personal = [
         'name' => 'Personal',
         'email' => null,
     ];
@@ -91,7 +91,7 @@ class UserSeeder extends Seeder
     {
         $user = User::factory()
             ->withoutTwoFactor()
-            ->when($group, fn($f) => $f->hasAttached($group, ['role_id' => $roleId]))
+            ->when($group, fn ($f) => $f->hasAttached($group, ['role_id' => $roleId]))
             ->create($userData);
 
         if ($resCount <= 0) {
@@ -102,7 +102,7 @@ class UserSeeder extends Seeder
         $reservations = Reservation::factory()->count($resCount)->make([
             'reserver_id' => $user->id,
             'reserver_type' => User::class,
-        ])->map(fn($r) => array_merge($r->getAttributes(), [
+        ])->map(fn ($r) => array_merge($r->getAttributes(), [
             'start_time' => $r->start_time->format('Y-m-d H:i:s'),
             'end_time' => $r->end_time->format('Y-m-d H:i:s'),
             'created_at' => $now,

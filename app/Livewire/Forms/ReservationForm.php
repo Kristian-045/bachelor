@@ -15,11 +15,17 @@ class ReservationForm extends Form
     use HasForm;
 
     public ?int $reserver_id = null;
+
     public ?string $reserver_type = null;
-    public string|null $date = null;
-    public string|null $start_time = null;
-    public string|null $end_time = null;
+
+    public ?string $date = null;
+
+    public ?string $start_time = null;
+
+    public ?string $end_time = null;
+
     public ?int $sport_field_id = null;
+
     public ?string $type = null;
 
     public array $type_data = [];
@@ -32,13 +38,12 @@ class ReservationForm extends Form
         ReservationFormDefaults::apply($this, $options, $reservation, $default_values);
     }
 
-
     public function store(): ActionResult
     {
         $service = app(ReservationService::class);
 
         return remapValidationErrors(
-            fn() => $service->store($this->all()),
+            fn () => $service->store($this->all()),
             'reservation_data'
         );
     }
@@ -55,6 +60,7 @@ class ReservationForm extends Form
                     if (str_contains($key, 'guest_data.')) {
                         return [$key => $messages];
                     }
+
                     return ["reservation_data.{$key}" => $messages];
                 })
                 ->all();
@@ -68,7 +74,7 @@ class ReservationForm extends Form
         $service = app(ReservationService::class);
 
         return remapValidationErrors(
-            fn() => $service->update($reservation, $this->all(), $this->token),
+            fn () => $service->update($reservation, $this->all(), $this->token),
             'reservation_data'
         );
     }

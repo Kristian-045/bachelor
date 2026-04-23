@@ -2,11 +2,10 @@
 
 use App\Data\ReservationType;
 use App\Models\Group;
-use App\Models\SportField;
 use App\Models\User;
 use App\Services\ReservationTemplateService;
 use Carbon\Carbon;
-use Illuminate\Validation\ValidationException;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -25,7 +24,7 @@ beforeEach(function () {
 describe('ReservationTemplate - update', function () {
     // Auth
     it('prevents unauthenticated user from updating template', function () {
-        $this->assertGuestDenied(fn() => $this->service->update($this->template, validTemplateData()));
+        $this->assertGuestDenied(fn () => $this->service->update($this->template, validTemplateData()));
     });
 
     it('allows user to update template belonging to their group', function () {
@@ -38,7 +37,7 @@ describe('ReservationTemplate - update', function () {
 
     it('denies user from updating template belonging to another group', function () {
         $otherUser = User::factory()->create();
-        $this->assertUserDenied(fn() => $this->service->update($this->template, validTemplateData()), $otherUser);
+        $this->assertUserDenied(fn () => $this->service->update($this->template, validTemplateData()), $otherUser);
     });
 
     it('allows admin to update any template', function () {
@@ -55,7 +54,7 @@ describe('ReservationTemplate - update', function () {
         $data = validTemplateData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->update($this->template, $data), $field);
+        assertValidationFails(fn () => $this->service->update($this->template, $data), $field);
     })->with('reservation template required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
@@ -63,9 +62,8 @@ describe('ReservationTemplate - update', function () {
 
         $data = validTemplateData($overrides());
 
-        assertValidationFails(fn() => $this->service->update($this->template, $data));
+        assertValidationFails(fn () => $this->service->update($this->template, $data));
     })->with('reservation template invalid values');
-
 
     it('fails when sport field is closed on a selected day', function () {
         actingAs($this->user);
@@ -78,7 +76,7 @@ describe('ReservationTemplate - update', function () {
             ),
         ]);
 
-        assertValidationFails(fn() => $this->service->update($this->template, validTemplateData([
+        assertValidationFails(fn () => $this->service->update($this->template, validTemplateData([
             'sport_field_id' => $sportField->id,
             'days_of_week' => [$mondayIndex],
         ])), 'days_of_week');

@@ -2,7 +2,7 @@
 
 use App\Models\User;
 use Database\Seeders\SettingSeeder;
-use function Pest\Laravel\assertDatabaseHas;
+
 use function Pest\Laravel\assertSoftDeleted;
 
 describe('Browser test - User Management Table', function () {

@@ -9,14 +9,14 @@ class UnavailabilityRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reason'=>'nullable|string',
+            'reason' => 'nullable|string',
         ];
     }
 
     public function validationAttributes(): array
     {
         return [
-            'reason'=>__('reason'),
+            'reason' => __('reason'),
         ];
     }
 }

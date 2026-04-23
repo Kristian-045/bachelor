@@ -10,9 +10,8 @@ class ValidateAttendReservation
 {
     public static function validate(
         CapacityReservation $reservation,
-        User                $user
-    ): ?ActionResult
-    {
+        User $user
+    ): ?ActionResult {
         if ($reservation->attendees()->where('user_id', $user->id)->exists()) {
             return ActionResult::warning(__('toast.already_attending_self'));
         }

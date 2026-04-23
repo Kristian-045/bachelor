@@ -4,7 +4,6 @@ namespace App\Http\Requests\Validators;
 
 use App\Data\ReservationType;
 use App\Models\SportField;
-use Carbon\Carbon;
 use Illuminate\Validation\Validator;
 
 class ValidateMinMaxReservationDuration
@@ -31,7 +30,7 @@ class ValidateMinMaxReservationDuration
                 __('validation.reservation_duration_too_short', ['minutes' => $min_duration])
             );
             $validator->errors()->add('end_time', ' ');
-        } else if ($duration_minutes > $max_duration) {
+        } elseif ($duration_minutes > $max_duration) {
             $validator->errors()->add(
                 'start_time',
                 __('validation.reservation_duration_too_long', ['minutes' => $max_duration])

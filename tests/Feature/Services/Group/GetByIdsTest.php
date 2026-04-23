@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\Group;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
 use App\Services\GroupService;
 
 beforeEach(function () {
@@ -23,10 +23,10 @@ describe('GroupService - getGroupsByIds', function () {
     it('returns groups by ids in sorted order', function () {
         $group1 = Group::factory()->create();
         $group2 = Group::factory()->create();
-        
+
         $ids = [$group2->id, $group1->id];
         $result = $this->service->getGroupsByIds($ids);
-        
+
         expect($result)->toHaveCount(2)
             ->and($result->pluck('id')->toArray())->toBe([min($ids), max($ids)]);
     });

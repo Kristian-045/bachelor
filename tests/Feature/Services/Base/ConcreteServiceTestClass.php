@@ -34,4 +34,3 @@ class ConcreteServiceTestClass extends BaseService
         return static::$unauthorizedMessage;
     }
 }
-

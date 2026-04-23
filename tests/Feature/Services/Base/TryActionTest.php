@@ -3,7 +3,6 @@
 namespace Tests\Feature\Services\Base;
 
 use App\Data\ActionResult;
-use Config;
 use Exception;
 use RuntimeException;
 use Symfony\Component\VarDumper\VarDumper;
@@ -13,7 +12,7 @@ describe('BaseService - tryAction', function () {
 
     it('returns a success ActionResult when the callback returns a plain value', function () {
         $result = ConcreteService::callTryAction(
-            fn() => ['id' => 1],
+            fn () => ['id' => 1],
             'toast.success',
             'toast.error',
         );
@@ -28,7 +27,7 @@ describe('BaseService - tryAction', function () {
         $inner = ActionResult::success('toast.inner', 'inner-data');
 
         $result = ConcreteService::callTryAction(
-            fn() => $inner,
+            fn () => $inner,
             'toast.outer-success',
             'toast.outer-error',
         );
@@ -43,7 +42,7 @@ describe('BaseService - tryAction', function () {
         $inner = ActionResult::error('toast.inner-error');
 
         $result = ConcreteService::callTryAction(
-            fn() => $inner,
+            fn () => $inner,
             'toast.success',
             'toast.error',
         );
@@ -55,7 +54,7 @@ describe('BaseService - tryAction', function () {
 
     it('returns an error ActionResult with the error message when the callback throws', function () {
         $result = ConcreteService::callTryAction(
-            fn() => throw new RuntimeException('something went wrong'),
+            fn () => throw new RuntimeException('something went wrong'),
             'toast.success',
             'toast.error',
         );
@@ -68,7 +67,7 @@ describe('BaseService - tryAction', function () {
 
     it('uses the provided success message in the returned result', function () {
         $result = ConcreteService::callTryAction(
-            fn() => null,
+            fn () => null,
             'toast.my-success',
             'toast.my-error',
         );
@@ -81,7 +80,7 @@ describe('BaseService - tryAction', function () {
         $payload = ['key' => 'value', 'count' => 42];
 
         $result = ConcreteService::callTryAction(
-            fn() => $payload,
+            fn () => $payload,
             'toast.success',
             'toast.error',
         );
@@ -90,7 +89,7 @@ describe('BaseService - tryAction', function () {
     });
 
     it('calls dd() and does not return when app.developing is true', function () {
-        app()->detectEnvironment(fn() => 'local');
+        app()->detectEnvironment(fn () => 'local');
 
         $ddWasCalled = false;
 
@@ -103,7 +102,7 @@ describe('BaseService - tryAction', function () {
 
         try {
             ConcreteService::callTryAction(
-                fn() => throw new RuntimeException('boom'),
+                fn () => throw new RuntimeException('boom'),
                 'toast.success',
                 'toast.error',
             );
@@ -112,7 +111,7 @@ describe('BaseService - tryAction', function () {
         }
 
         VarDumper::setHandler(null);
-        app()->detectEnvironment(fn() => 'testing');
+        app()->detectEnvironment(fn () => 'testing');
 
         expect($ddWasCalled)->toBeTrue();
     });

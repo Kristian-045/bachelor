@@ -5,8 +5,8 @@ use App\Models\Reservation;
 use App\Models\ReservationTemplate;
 use App\Models\SportField;
 use App\Models\User;
-use Carbon\Carbon;
 use Database\Seeders\SettingSeeder;
+
 use function Pest\Laravel\assertDatabaseMissing;
 
 describe('Browser test - Reservation Template Management Table', function () {
@@ -17,7 +17,7 @@ describe('Browser test - Reservation Template Management Table', function () {
         $this->admin = $this->userWithPermissions([
             'manage_reservation_template_global',
             'manage_capacity_reservation_global',
-            'manage_unavailability_global'
+            'manage_unavailability_global',
         ]);
         auth()->login($this->admin);
 
@@ -51,7 +51,6 @@ describe('Browser test - Reservation Template Management Table', function () {
             ->click("@edit-template-button-{$this->temp1->id}")
             ->assertPathIs(route('reservation-template.edit', $this->temp1->id, absolute: false));
     });
-
 
     it('can delete a reservation template from row actions', function () {
         $this->visit(route('reservation-template.manage'))
@@ -132,4 +131,3 @@ describe('Browser test - Reservation Template Management Table', function () {
         assertDatabaseMissing('reservations', ['template_id' => $template->id]);
     });
 });
-

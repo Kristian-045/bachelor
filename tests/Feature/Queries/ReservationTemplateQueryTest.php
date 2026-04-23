@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\SportField;
 use App\Models\User;
 use App\Queries\ReservationTemplateQuery;
+
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
@@ -22,7 +23,7 @@ test('it filters user own reservation templates when applyPermissionScope is use
 
     actingAs($this->user);
 
-    $queryHelper = new ReservationTemplateQuery();
+    $queryHelper = new ReservationTemplateQuery;
     $results = $queryHelper->applyPermissionScope($queryHelper->query(), 'reservation_template')->get();
 
     expect($results->pluck('id'))->toContain($template->id);
@@ -41,7 +42,7 @@ test('it filters group reservation templates when applyPermissionScope is used',
 
     actingAs($this->user);
 
-    $queryHelper = new ReservationTemplateQuery();
+    $queryHelper = new ReservationTemplateQuery;
     $results = $queryHelper->applyPermissionScope($queryHelper->query(), 'reservation_template')->get();
 
     expect($results->pluck('id'))->toContain($template->id);
@@ -60,7 +61,7 @@ test('it filters by reservers', function () {
         'reserver_type' => User::class,
     ]);
 
-    $queryHelper = new ReservationTemplateQuery();
+    $queryHelper = new ReservationTemplateQuery;
 
     // Filter for user 1
     $results = $queryHelper->query(['filter' => ['reservers' => "User:{$user1->id}"]])->get();
@@ -86,7 +87,7 @@ test('it filters by sport_fields with array', function () {
     $temp1 = ReservationTemplate::factory()->create(['sport_field_id' => $field1->id]);
     $temp2 = ReservationTemplate::factory()->create(['sport_field_id' => $field2->id]);
 
-    $queryHelper = new ReservationTemplateQuery();
+    $queryHelper = new ReservationTemplateQuery;
 
     // Single ID
     $results = $queryHelper->query(['filter' => ['sport_fields' => $field1->id]])->get();
@@ -102,7 +103,7 @@ test('it filters by date range', function () {
     $temp2 = ReservationTemplate::factory()->create(['from_date' => '2026-01-05', 'until_date' => '2026-02-05']);
     $temp3 = ReservationTemplate::factory()->create(['from_date' => '2026-01-10', 'until_date' => '2026-02-10']);
 
-    $queryHelper = new ReservationTemplateQuery();
+    $queryHelper = new ReservationTemplateQuery;
 
     // Test from_date filter using Spatie DYNAMIC operator format
     $results = $queryHelper->query(['filter' => [
@@ -112,7 +113,7 @@ test('it filters by date range', function () {
 
     // Test until_date filter
     $results = $queryHelper->query(['filter' => [
-        'until_date' => '<2026-02-06'
+        'until_date' => '<2026-02-06',
     ]])->get();
     expect($results->pluck('id'))->toContain($temp1->id, $temp2->id)->not->toContain($temp3->id);
 });
@@ -121,7 +122,7 @@ test('it filters by type', function () {
     $tempNormal = ReservationTemplate::factory()->create(['type' => ReservationType::Normal]);
     $tempCapacity = ReservationTemplate::factory()->create(['type' => ReservationType::Capacity]);
 
-    $queryHelper = new ReservationTemplateQuery();
+    $queryHelper = new ReservationTemplateQuery;
 
     $results = $queryHelper->query(['filter' => ['type' => ReservationType::Capacity->value]])->get();
     expect($results->pluck('id'))->toContain($tempCapacity->id)->not->toContain($tempNormal->id);
@@ -131,7 +132,7 @@ test('it sorts by created_at', function () {
     $tempOld = ReservationTemplate::factory()->create(['created_at' => now()->subDay()]);
     $tempNew = ReservationTemplate::factory()->create(['created_at' => now()]);
 
-    $queryHelper = new ReservationTemplateQuery();
+    $queryHelper = new ReservationTemplateQuery;
 
     // Ascending
     $results = $queryHelper->query(['sort' => 'created_at'])->get();

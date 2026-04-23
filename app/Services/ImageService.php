@@ -4,13 +4,12 @@ namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ImageService
 {
-    public static function saveImage(array $data, $old_model, string $directory): string|null
+    public static function saveImage(array $data, $old_model, string $directory): ?string
     {
-        if (!isset($data['image']) || !($data['image'] instanceof UploadedFile)) {
+        if (! isset($data['image']) || ! ($data['image'] instanceof UploadedFile)) {
             return $old_model?->image_url;
         }
         self::deleteImage($old_model);

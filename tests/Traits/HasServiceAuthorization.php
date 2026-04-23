@@ -21,9 +21,8 @@ trait HasServiceAuthorization
 
     protected function assertUserDenied(
         callable $serviceCall,
-        ?User    $user = null
-    ): void
-    {
+        ?User $user = null
+    ): void {
         $user ??= User::factory()->create();
         Auth::login($user);
 

@@ -63,8 +63,8 @@ return [
     'sport_field_updated_successfully' => 'Sport field updated successfully',
     'failed_to_update_sport_field' => 'Failed to update sport field',
     'sport_field_update_opening_hours_conflict' => '{1} Opening hours update will affect one future reservation.|[2,4] Opening hours update will affect :count future reservations.|[5,*] Opening hours update will affect :count future reservations.',
-    "sport_field_deleted_successfully" => "Sport field deleted successfully",
-    "failed_to_delete_sport_field" => "Failed to delete sport field",
+    'sport_field_deleted_successfully' => 'Sport field deleted successfully',
+    'failed_to_delete_sport_field' => 'Failed to delete sport field',
 
     // ProfileService
     'profile_updated_successfully' => 'Profile updated successfully',
@@ -85,7 +85,7 @@ return [
     'sport_field_unavailability_deleted_successfully' => 'Sport field unavailability deleted successfully',
     'failed_to_delete_sport_field_unavailability' => 'Failed to delete sport field unavailability',
 
-    //GuestService
+    // GuestService
     'guest_created_successfully' => 'Guest created successfully',
     'failed_to_create_guest' => 'Failed to create guest',
     'guest_updated_successfully' => 'Guest updated successfully',
@@ -95,7 +95,7 @@ return [
     'guest_restored_successfully' => 'Guest restored successfully',
     'failed_to_restore_guest' => 'Failed to restore guest',
 
-    //SettingService
+    // SettingService
     'setting_updated_successfully' => 'Setting updated successfully',
     'failed_to_update_setting' => 'Failed to update setting',
     'setting_not_found' => 'Setting not found',
@@ -105,7 +105,7 @@ return [
     'value_must_be_numeric' => 'Value must be numeric',
     'value_must_be_string' => 'Value must be a string',
 
-    //CapacityService - attendees
+    // CapacityService - attendees
     'already_attending_self' => 'You are already attending this reservation',
     'already_attending_other' => 'This user is already attending',
     'attend_success_self' => 'You have been successfully added to the reservation',

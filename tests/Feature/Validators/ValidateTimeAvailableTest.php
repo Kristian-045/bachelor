@@ -16,6 +16,7 @@ function makeTimeAvailableValidator(array $data, ?int $updatingId = null): \Illu
 {
     $validator = Validator::make($data, []);
     $validator->after(new ValidateTimeAvailable($updatingId));
+
     return $validator;
 }
 

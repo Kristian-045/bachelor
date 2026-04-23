@@ -8,19 +8,16 @@ use App\Models\User;
 class ReserverOption
 {
     public function __construct(
-        public int    $id,
+        public int $id,
         public string $type,
         public string $label
-    )
-    {
-    }
-
+    ) {}
 
     // Converts to the array that mary select expects
     public function toSelectArray(): array
     {
         // Use Type:ID format
-        $typeShort = match($this->type) {
+        $typeShort = match ($this->type) {
             \App\Models\User::class => 'User',
             \App\Models\Group::class => 'Group',
             \App\Models\Guest::class => 'Guest',
@@ -28,7 +25,7 @@ class ReserverOption
         };
 
         return [
-            'id' => $typeShort . ':' . $this->id,
+            'id' => $typeShort.':'.$this->id,
             'name' => $this->label,
         ];
     }
@@ -36,44 +33,42 @@ class ReserverOption
     // Factory method for User
     public static function fromUser(User $user): self
     {
-        return new self($user->id, User::class, __('You') . ' - ' . $user->name);
+        return new self($user->id, User::class, __('You').' - '.$user->name);
     }
 
     // Factory method for Group
     public static function fromGroup(Group $group): self
     {
-        return new self($group->id, Group::class, __('Group') . ' - ' . $group->name);
+        return new self($group->id, Group::class, __('Group').' - '.$group->name);
     }
-
 
     public static function decode(string $encoded): ?array
     {
-        if (!str_contains($encoded, ':')) {
+        if (! str_contains($encoded, ':')) {
             return null;
         }
 
         [$type, $id] = explode(':', $encoded, 2);
 
-        if (!is_numeric($id)) {
+        if (! is_numeric($id)) {
             return null;
         }
 
         // Map short names to FQCNs if necessary
-        $type = match($type) {
+        $type = match ($type) {
             'User' => \App\Models\User::class,
             'Group' => \App\Models\Group::class,
             'Guest' => \App\Models\Guest::class,
             default => $type
         };
 
-        if (!class_exists($type)) {
+        if (! class_exists($type)) {
             return null;
         }
 
         return [
-            'id' => (int)$id,
+            'id' => (int) $id,
             'type' => $type,
         ];
     }
-
 }

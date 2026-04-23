@@ -24,12 +24,12 @@ class GuestPolicy
 
     public function update(User $user, Guest $guest): bool
     {
-        return $user->canPerform('manage', 'guest') && !$guest->trashed();
+        return $user->canPerform('manage', 'guest') && ! $guest->trashed();
     }
 
     public function delete(User $user, Guest $guest): bool
     {
-        return $user->canPerform('manage', 'guest') && !$guest->trashed();
+        return $user->canPerform('manage', 'guest') && ! $guest->trashed();
     }
 
     public function restore(User $user, Guest $guest): bool

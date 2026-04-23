@@ -12,7 +12,7 @@ describe('Browser test - Universal Select Filter', function () {
     });
 
     it('integration - select filter UI updates URL', function () {
-        Reservation::factory()->create(['verified_at' => now()]); 
+        Reservation::factory()->create(['verified_at' => now()]);
 
         $this->visit(route('reservation.manage'))
             ->select('verified', 'no')

@@ -21,13 +21,12 @@ afterEach(function () {
     app(SettingService::class)->forgetCache();
 });
 
-
 describe('ReservationGenerator', function () {
 
     it('respects from_date', function () {
 
         $template = makeTemplate([
-            'from_date' => '2026-01-12'
+            'from_date' => '2026-01-12',
         ]);
 
         $this->service->generate($template);
@@ -47,7 +46,7 @@ describe('ReservationGenerator', function () {
     it('respects until_date', function () {
 
         $template = makeTemplate([
-            'until_date' => '2026-01-07'
+            'until_date' => '2026-01-07',
         ]);
 
         $this->service->generate($template);

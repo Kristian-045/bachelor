@@ -3,17 +3,17 @@
 use Illuminate\Http\UploadedFile;
 
 dataset('group invalid values', [
-    'invalid email in contact information' => [fn() => [
+    'invalid email in contact information' => [fn () => [
         'contact_information' => [
             'email' => 'not-a-valid-email',
         ],
     ]],
-    'contact phone too long' => [fn() => [
+    'contact phone too long' => [fn () => [
         'contact_information' => [
             'phone' => str_repeat('1', 21),
         ],
     ]],
-    'image too large' => [fn() => [
+    'image too large' => [fn () => [
         'image' => UploadedFile::fake()->create('group.jpg', 5000),
     ]],
 ]);

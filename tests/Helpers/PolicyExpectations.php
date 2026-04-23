@@ -7,11 +7,13 @@ expect()->extend('toRequirePermissions', function (array $permissions, bool $isG
     $this->permissions = $permissions;
     $this->isGlobal = $isGlobal;
     $this->leakExclusions = [];
+
     return $this;
 });
 
 expect()->extend('withLeakExclusions', function (array $permissions) {
     $this->leakExclusions = $permissions;
+
     return $this;
 });
 
@@ -44,7 +46,7 @@ expect()->extend('forAction', function (string $action, array|Closure $args = []
 
     $actionArgs = $getArgs($userWithPerm);
     expect($callPolicy($userWithPerm, $actionArgs))
-        ->toBeTrue("Action {$action} should be ALLOWED for user with permissions: " . implode(', ', $permissions));
+        ->toBeTrue("Action {$action} should be ALLOWED for user with permissions: ".implode(', ', $permissions));
 
     // 2. Unprivileged User
     $unprivilegedUser = User::factory()->create();
@@ -58,7 +60,7 @@ expect()->extend('forAction', function (string $action, array|Closure $args = []
         ->diff($permissions)
         ->diff($leakExclusions)
         ->first() ?? 'unrelated_permission';
-    
+
     $userWithWrongPerm = $test->userWithGlobalPermissions([$unrelatedPerm]);
     $actionArgs = $getArgs($userWithWrongPerm);
     expect($callPolicy($userWithWrongPerm, $actionArgs))
@@ -76,5 +78,6 @@ expect()->extend('toAllowGuest', function (string $action, array|Closure $args =
     $policy = $this->value;
     $actionArgs = $args instanceof Closure ? $args(null) : $args;
     expect($policy->$action(null, ...$actionArgs))->toBeTrue("Action {$action} should be ALLOWED for guest");
+
     return $this;
 });

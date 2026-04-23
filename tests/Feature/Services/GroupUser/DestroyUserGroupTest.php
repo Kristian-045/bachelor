@@ -7,9 +7,10 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\GroupUserService;
 use Illuminate\Support\Facades\Event;
+
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\assertDatabaseMissing;
 use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {
     $this->service = app(GroupUserService::class);
@@ -29,12 +30,12 @@ beforeEach(function () {
 describe('GroupUserService - destroyUser', function () {
 
     it('prevents guest from removing user from group', function () {
-        $this->assertGuestDenied(fn() => $this->service->destroyUserGroup($this->groupUser));
+        $this->assertGuestDenied(fn () => $this->service->destroyUserGroup($this->groupUser));
     });
 
     it('prevents user without permission from removing another user from group', function () {
         $otherUser = User::factory()->create();
-        $this->assertUserDenied(fn() => $this->service->destroyUserGroup($this->groupUser), $otherUser);
+        $this->assertUserDenied(fn () => $this->service->destroyUserGroup($this->groupUser), $otherUser);
     });
 
     it('allows admin to remove another user from group', function () {

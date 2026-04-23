@@ -11,7 +11,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * @group Guest Management
- * 
+ *
  * APIs for managing guests.
  */
 class GuestController extends Controller
@@ -25,9 +25,9 @@ class GuestController extends Controller
 
     /**
      * List Guests
-     * 
+     *
      * Get a list of guests.
-     * 
+     *
      * @authenticated
      */
     public function index()
@@ -42,22 +42,23 @@ class GuestController extends Controller
 
     /**
      * View Guest
-     * 
+     *
      * Get details of a specific guest.
-     * 
+     *
      * @authenticated
      */
     public function show(Guest $guest)
     {
         $this->authorize('view', $guest);
+
         return new GuestResource($guest);
     }
 
     /**
      * Update Guest
-     * 
+     *
      * Update an existing guest's information.
-     * 
+     *
      * @authenticated
      */
     public function update(Request $request, Guest $guest)
@@ -73,9 +74,9 @@ class GuestController extends Controller
 
     /**
      * Delete Guest
-     * 
+     *
      * Delete a guest record.
-     * 
+     *
      * @authenticated
      */
     public function destroy(Guest $guest)

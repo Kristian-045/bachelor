@@ -7,8 +7,8 @@ class ReservationSqlHelper
     public static function getDayOfWeekExpression(string $driver): string
     {
         return match ($driver) {
-            'mysql' => "DAYOFWEEK(start_time) - 1",
-            'pgsql' => "EXTRACT(DOW FROM start_time)",
+            'mysql' => 'DAYOFWEEK(start_time) - 1',
+            'pgsql' => 'EXTRACT(DOW FROM start_time)',
             'sqlite' => "strftime('%w', start_time)",
             default => throw new \InvalidArgumentException("Unsupported driver: {$driver}"),
         };

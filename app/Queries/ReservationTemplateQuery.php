@@ -2,7 +2,6 @@
 
 namespace App\Queries;
 
-use App\Models\Group;
 use App\Models\ReservationTemplate;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -21,7 +20,8 @@ class ReservationTemplateQuery extends BaseQuery
         return parent::query($parameters);
     }
 
-    public function allowedFilters(): array    {
+    public function allowedFilters(): array
+    {
         return [
             // Morph reserver filter
             AllowedFilter::callback('reservers', static function (Builder $query, $value) {
@@ -33,7 +33,7 @@ class ReservationTemplateQuery extends BaseQuery
                         $pairs[] = $item;
                     } elseif (is_string($item) && str_contains($item, ':')) {
                         [$type, $id] = explode(':', $item);
-                        if (!str_contains($type, '\\')) {
+                        if (! str_contains($type, '\\')) {
                             $type = "App\\Models\\$type";
                         }
                         $pairs[] = ['reserver_id' => $id, 'reserver_type' => $type];

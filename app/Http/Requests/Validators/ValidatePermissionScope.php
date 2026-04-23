@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Requests\Validators;
 
 use App\Models\Permission;
@@ -24,7 +25,7 @@ class ValidatePermissionScope
             if ($scopes->contains('global') && $scopes->contains('group')) {
                 $validator->errors()->add(
                     'permission_ids',
-                    __("Permissions for :key cannot have both group and global scope.", ['key' => $key])
+                    __('Permissions for :key cannot have both group and global scope.', ['key' => $key])
                 );
             }
         }

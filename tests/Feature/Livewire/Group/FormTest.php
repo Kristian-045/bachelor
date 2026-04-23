@@ -2,10 +2,11 @@
 
 use App\Models\Group;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
-use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->admin = $this->userWithPermissions(['create_group_global', 'update_group_global']);

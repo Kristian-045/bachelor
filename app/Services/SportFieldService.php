@@ -3,12 +3,10 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
-use App\Http\Requests\GroupRequest;
 use App\Http\Requests\SportFieldRequest;
 use App\Models\SportField;
 use App\Services\Traits\HasServiceCache;
 use App\Support\ReservationSqlHelper;
-use Cache;
 use DB;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -22,14 +20,13 @@ class SportFieldService extends BaseService
         return $this->remember('sport_field.all', fn () => SportField::all());
     }
 
-
     public function store(array $data): ActionResult
     {
         if (Gate::denies('store', SportField::class)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $data = self::validateWithRequest($data, new SportFieldRequest());
+        $data = self::validateWithRequest($data, new SportFieldRequest);
 
         return self::tryAction(
             function () use ($data) {
@@ -37,6 +34,7 @@ class SportFieldService extends BaseService
                 unset($data['image']);
                 $sport_field = SportField::create($data);
                 $this->forget('sport_field.all');
+
                 return $sport_field;
             },
             __('toast.sport_field_created_successfully'),
@@ -50,11 +48,11 @@ class SportFieldService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
-        $data = self::validateWithRequest($data, new SportFieldRequest());
+        $data = self::validateWithRequest($data, new SportFieldRequest);
 
-        if (!$force && isset($data['opening_hours'])) {
+        if (! $force && isset($data['opening_hours'])) {
             $conflictingIds = $this->getConflictingReservationIds($sportField, $data['opening_hours']);
-            if (!empty($conflictingIds)) {
+            if (! empty($conflictingIds)) {
                 return ActionResult::warning(
                     trans_choice('toast.sport_field_update_opening_hours_conflict', count($conflictingIds), ['count' => count($conflictingIds)]),
                     $conflictingIds
@@ -68,6 +66,7 @@ class SportFieldService extends BaseService
                 unset($data['image']);
                 $sportField->update($data);
                 $this->forget('sport_field.all');
+
                 return $sportField;
             },
             __('toast.sport_field_updated_successfully'),
@@ -101,7 +100,7 @@ class SportFieldService extends BaseService
             foreach ($newOpeningHours as $dayIndex => $settings) {
                 $q->orWhere(function ($subQ) use ($dayIndex, $settings, $driver) {
                     $dowSql = ReservationSqlHelper::getDayOfWeekExpression($driver);
-                    $subQ->whereRaw("$dowSql = ?", [(string)$dayIndex]);
+                    $subQ->whereRaw("$dowSql = ?", [(string) $dayIndex]);
 
                     if ($settings['closed']) {
                         return;
@@ -123,5 +122,4 @@ class SportFieldService extends BaseService
 
         return $query->pluck('id')->toArray();
     }
-
 }

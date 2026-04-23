@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Requests\Rules\StartTimeAfterNow;
-use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Validator;
 
 function validateTimeAfterNow(array $data)
 {

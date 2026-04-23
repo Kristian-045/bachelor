@@ -23,17 +23,18 @@ class GroupUserService extends BaseService
         }
 
         $default_role_id = $group->roles()->where('default', true)->first()?->id;
-        if (!$default_role_id) {
+        if (! $default_role_id) {
             return ActionResult::error(__('toast.no_default_role_configured'));
         }
 
         $users = collect($users_ids)
-            ->mapWithKeys(fn($id) => [$id => ['role_id' => $default_role_id]])
+            ->mapWithKeys(fn ($id) => [$id => ['role_id' => $default_role_id]])
             ->toArray();
+
         return self::tryAction(
             static function () use ($group, $users) {
                 $results = $group->users()->syncWithoutDetaching($users);
-                if (!empty($results['attached'])) {
+                if (! empty($results['attached'])) {
                     $attachedUsers = collect($users)->only($results['attached'])->toArray();
                     event(new GroupMembersAdded($group, $attachedUsers));
                 }

@@ -3,6 +3,7 @@
 use App\Models\GroupUser;
 use App\Models\Role;
 use Livewire\Livewire;
+
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
@@ -21,7 +22,6 @@ it('initializes selectedRoleId from group user role', function () {
         ->assertSet('selectedRoleId', $groupUser->role_id);
 });
 
-
 it('updates the role of the group user when selectedRoleId changes', function () {
     actingAs($this->admin);
 
@@ -30,7 +30,7 @@ it('updates the role of the group user when selectedRoleId changes', function ()
 
     Livewire::test('components.manage-users.edit-role-select', [
         'groupUser' => $groupUser, 'roles' => $groupUser->group->roles,
-        ])->set('selectedRoleId', $newRole->id)
+    ])->set('selectedRoleId', $newRole->id)
         ->assertSet('selectedRoleId', $newRole->id);
 
     $groupUser->refresh();

@@ -22,10 +22,10 @@ describe('GuestService - getGuestsByIds', function () {
         $guest1 = Guest::factory()->create();
         $guest2 = Guest::factory()->create();
         $guest2->delete();
-        
+
         $ids = [$guest2->id, $guest1->id];
         $result = $this->service->getGuestsByIds($ids);
-        
+
         expect($result)->toHaveCount(2)
             ->and($result->pluck('id')->toArray())->toBe([min($ids), max($ids)]);
     });
@@ -36,7 +36,7 @@ describe('GuestService - store', function () {
         $guest = Guest::factory()->create([
             'email' => 'trashed@example.com',
             'name' => 'Trashed Guest',
-            'phone' => '123456789'
+            'phone' => '123456789',
         ]);
         $guest->delete();
 
@@ -44,7 +44,7 @@ describe('GuestService - store', function () {
             'email' => 'trashed@example.com',
             'name' => 'Trashed Guest',
             'phone' => '123456789',
-            'gdpr_agreement' => true
+            'gdpr_agreement' => true,
         ]);
 
         expect($result->isSuccess())->toBeTrue();
@@ -59,6 +59,6 @@ describe('GuestService - restore', function () {
         $guest = Guest::factory()->create();
         $guest->delete();
 
-        $this->assertGuestDenied(fn() => $this->service->restore($guest));
+        $this->assertGuestDenied(fn () => $this->service->restore($guest));
     });
 });

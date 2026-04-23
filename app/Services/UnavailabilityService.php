@@ -8,7 +8,6 @@ use App\Services\Interfaces\ReservationTypeServiceContract;
 
 class UnavailabilityService implements ReservationTypeServiceContract
 {
-
     public function store(Reservation|ReservationTemplate $reservation, array $typeData): void
     {
         $reservation->unavailability()->create($typeData);
@@ -19,7 +18,5 @@ class UnavailabilityService implements ReservationTypeServiceContract
         $reservation->unavailability()->update($typeData);
     }
 
-    public function destroy(Reservation|ReservationTemplate $reservation): void
-    {
-    }
+    public function destroy(Reservation|ReservationTemplate $reservation): void {}
 }

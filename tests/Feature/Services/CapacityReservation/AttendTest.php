@@ -4,6 +4,7 @@ use App\Models\CapacityReservation;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\CapacityReservationService;
+
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
@@ -17,7 +18,6 @@ beforeEach(function () {
         'max_people' => 5,
     ]);
 });
-
 
 describe('CapacityReservationService - attend', function () {
 
@@ -67,7 +67,7 @@ describe('CapacityReservationService - attend', function () {
         actingAs($this->user);
 
         $users = User::factory(5)->create();
-        $users->each(fn($u) => $this->capacityReservation->attendees()->attach($u->id));
+        $users->each(fn ($u) => $this->capacityReservation->attendees()->attach($u->id));
 
         $result = $this->service->attend($this->capacityReservation, $this->user);
 

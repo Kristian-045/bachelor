@@ -5,6 +5,7 @@ use App\Models\SportField;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\SettingSeeder;
+
 use function Pest\Laravel\assertDatabaseMissing;
 
 describe('Browser test - Reservation Management Table', function () {
@@ -23,14 +24,14 @@ describe('Browser test - Reservation Management Table', function () {
 
         $this->res1 = Reservation::factory()->forUser($this->user)->create([
             'sport_field_id' => $this->field->id,
-            'start_time' => $date . ' 10:00:00',
-            'end_time' => $date . ' 11:00:00',
+            'start_time' => $date.' 10:00:00',
+            'end_time' => $date.' 11:00:00',
         ]);
 
         $this->res2 = Reservation::factory()->forUser($this->admin)->create([
             'sport_field_id' => $this->field->id,
-            'start_time' => $date . ' 12:00:00',
-            'end_time' => $date . ' 13:00:00',
+            'start_time' => $date.' 12:00:00',
+            'end_time' => $date.' 13:00:00',
         ]);
     });
 

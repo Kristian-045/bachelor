@@ -16,6 +16,7 @@ class UserPolicy
         if ($detailUser->id === $user->id) {
             return true;
         }
+
         return $user->canPerform('manage', 'user') || $user->canPerform('view', 'user');
     }
 
@@ -58,5 +59,4 @@ class UserPolicy
     {
         return $user->canPerform('manage', 'user') && $restoredUser->trashed();
     }
-
 }

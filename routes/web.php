@@ -106,10 +106,8 @@ Volt::route('/privacy-policy', 'legal.privacy-policy')->name('privacy-policy');
 Volt::route('/terms', 'legal.terms')->name('terms');
 
 if (app()->isLocal()) {
-//    Volt::route('test/', 'test.test');
-    Route::get('test', function () {
-    });
+    //    Volt::route('test/', 'test.test');
+    Route::get('test', function () {});
 }
 
-
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

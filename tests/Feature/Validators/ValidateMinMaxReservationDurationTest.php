@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Validator;
 function makeDurationValidator(array $data): \Illuminate\Validation\Validator
 {
     $validator = Validator::make($data, []);
-    $validator->after(new ValidateMinMaxReservationDuration());
+    $validator->after(new ValidateMinMaxReservationDuration);
+
     return $validator;
 }
 

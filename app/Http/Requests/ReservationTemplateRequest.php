@@ -15,7 +15,7 @@ class ReservationTemplateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //template data
+            // template data
             'title' => ['nullable', 'string', 'max:50'],
             'from_date' => ['nullable', 'date', 'after_or_equal:today'],
             'until_date' => ['nullable', 'date', 'after_or_equal:from_date'],
@@ -53,13 +53,13 @@ class ReservationTemplateRequest extends FormRequest
     public function validationAttributes(): array
     {
         return [
-            //template
+            // template
             'title' => __('title'),
             'from_date' => __('from date'),
             'until_date' => __('until date'),
             'days_of_week' => __('days of week'),
             'is_active' => __('active'),
-            //base
+            // base
             'sport_field_id' => __('sport field'),
             'start_time' => __('start time'),
             'end_time' => __('end time'),

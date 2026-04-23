@@ -15,6 +15,7 @@ class ReservationCreatedMail extends Mailable
     use Queueable, SerializesModels;
 
     public string $manageUrl;
+
     public string $action = 'created';
 
     /**
@@ -24,7 +25,7 @@ class ReservationCreatedMail extends Mailable
     {
         $this->manageUrl = route('reservation.view', [
             'reservation' => $this->reservation,
-            'token' => $this->plain_token
+            'token' => $this->plain_token,
         ]);
     }
 
@@ -46,6 +47,7 @@ class ReservationCreatedMail extends Mailable
         $view = $this->reservation->reserver instanceof Group
             ? 'mail.reservation-group'
             : 'mail.reservation';
+
         return new Content(
             markdown: $view,
         );

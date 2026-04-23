@@ -3,6 +3,7 @@
 use App\Models\SportField;
 use App\Services\SportFieldService;
 use Illuminate\Http\UploadedFile;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -15,11 +16,11 @@ beforeEach(function () {
 describe('SportFieldService - update', function () {
 
     it('prevents guest from updating sport field', function () {
-        $this->assertGuestDenied(fn() => $this->service->update(defaultSportFieldData(), $this->sportField));
+        $this->assertGuestDenied(fn () => $this->service->update(defaultSportFieldData(), $this->sportField));
     });
 
     it('prevents user without permission from updating sport field', function () {
-        $this->assertUserDenied(fn() => $this->service->update(defaultSportFieldData(), $this->sportField));
+        $this->assertUserDenied(fn () => $this->service->update(defaultSportFieldData(), $this->sportField));
     });
 
     it('fails validation when required field is missing', function (string $field) {
@@ -28,7 +29,7 @@ describe('SportFieldService - update', function () {
         $data = defaultSportFieldData();
         unset($data[$field]);
 
-        assertValidationFails(fn() => $this->service->update($data, $this->sportField), $field);
+        assertValidationFails(fn () => $this->service->update($data, $this->sportField), $field);
     })->with('sport-field required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
@@ -36,7 +37,7 @@ describe('SportFieldService - update', function () {
 
         $data = defaultSportFieldData($overrides());
 
-        assertValidationFails(fn() => $this->service->update($data, $this->sportField));
+        assertValidationFails(fn () => $this->service->update($data, $this->sportField));
     })->with('sport-field invalid values');
 
     it('updates sport field with valid data and permission', function () {
@@ -111,7 +112,7 @@ describe('SportFieldService - update', function () {
         $newOpeningHours[$dayOfWeek] = [
             'open' => '12:00',
             'close' => '15:00',
-            'closed' => false
+            'closed' => false,
         ];
 
         $data = defaultSportFieldData(['opening_hours' => $newOpeningHours]);
@@ -162,7 +163,7 @@ describe('SportFieldService - update', function () {
         expect($result->isSuccess())->toBeTrue();
         assertDatabaseHas('sport_fields', [
             'id' => $this->sportField->id,
-            'opening_hours' => json_encode($newOpeningHours)
+            'opening_hours' => json_encode($newOpeningHours),
         ]);
     });
 });

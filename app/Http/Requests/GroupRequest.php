@@ -12,6 +12,7 @@ class GroupRequest extends FormRequest
     public function setGroupId(?int $id): self
     {
         $this->groupId = $id;
+
         return $this;
     }
 
@@ -22,7 +23,7 @@ class GroupRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('groups', 'name')->ignore($this->groupId)->wherenull('deleted_at')
+                Rule::unique('groups', 'name')->ignore($this->groupId)->wherenull('deleted_at'),
             ],
             'image' => 'nullable|image|max:4096',
             'is_public' => 'boolean',
@@ -43,6 +44,6 @@ class GroupRequest extends FormRequest
             'contact_information.name' => __('contact name'),
             'contact_information.email' => __('contact email'),
             'contact_information.phone' => __('contact phone'),
-            ];
+        ];
     }
 }
