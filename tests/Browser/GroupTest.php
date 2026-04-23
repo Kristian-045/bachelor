@@ -13,7 +13,6 @@ describe('Browser test - Group', function () {
 
         $page = $this->visit(route('group.create'))
             ->assertSee(__('Create group'))
-            ->wait(0.05)
             ->fill('@form_data-name', 'My Full Group')
             ->fill('@form_data-description', 'This is a complete description of the group.')
             ->fill('@form_data-contact_information-name', 'John Contact')

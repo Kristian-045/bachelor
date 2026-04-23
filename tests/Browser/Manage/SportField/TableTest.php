@@ -22,7 +22,7 @@ describe('Browser test - Sport Field Management Table', function () {
             ->assertSee(__('View'))
             ->click("@view-sport-field-button-{$this->field->id}")
             ->assertPathIs(route('sport-field.view', $this->field->id, absolute: false));
-    });
+    })->skip(fn() => str_contains(getenv('XDEBUG_MODE') ?? '', 'coverage'), 'Skipped during coverage due to timing flakiness');
 
     it('can edit a sport field from row actions', function () {
         $this->visit(route('sport-field.manage'))

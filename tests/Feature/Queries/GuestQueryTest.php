@@ -63,3 +63,52 @@ test('it sorts guests', function () {
     expect($sortedNames[0])->toBe('Sort Bob')
         ->and($sortedNames[1])->toBe('Sort Alice');
 });
+
+test('it filters by phone', function () {
+    $guest1 = Guest::factory()->create(['phone' => '123 456 789']);
+    $guest2 = Guest::factory()->create(['phone' => '987 654 321']);
+
+    $queryHelper = new GuestQuery();
+
+    // Filter with spaces
+    $results = $queryHelper->query(['filter' => ['phone' => '123 456']])->get();
+    expect($results->pluck('id'))->toContain($guest1->id)->not->toContain($guest2->id);
+
+    // Filter without spaces
+    $results = $queryHelper->query(['filter' => ['phone' => '123456']])->get();
+    expect($results->pluck('id'))->toContain($guest1->id)->not->toContain($guest2->id);
+
+    // Filter with blank value
+    $results = $queryHelper->query(['filter' => ['phone' => '']])->get();
+    expect($results->pluck('id'))->toContain($guest1->id, $guest2->id);
+});
+
+test('it filters by created_at range', function () {
+    $guest1 = Guest::factory()->create(['created_at' => '2026-01-01 10:00:00']);
+    $guest2 = Guest::factory()->create(['created_at' => '2026-01-05 10:00:00']);
+    $guest3 = Guest::factory()->create(['created_at' => '2026-01-10 10:00:00']);
+
+    $queryHelper = new GuestQuery();
+
+    // From
+    $results = $queryHelper->query(['filter' => ['created_at_from' => '2026-01-04']])->get();
+    expect($results->pluck('id'))->toContain($guest2->id, $guest3->id)->not->toContain($guest1->id);
+
+    // To
+    $results = $queryHelper->query(['filter' => ['created_at_to' => '2026-01-06']])->get();
+    expect($results->pluck('id'))->toContain($guest1->id, $guest2->id)->not->toContain($guest3->id);
+
+    // Range
+    $results = $queryHelper->query(['filter' => [
+        'created_at_from' => '2026-01-04',
+        'created_at_to' => '2026-01-06'
+    ]])->get();
+    expect($results->pluck('id'))->toContain($guest2->id)->not->toContain($guest1->id, $guest3->id);
+
+    // Blank values
+    $results = $queryHelper->query(['filter' => [
+        'created_at_from' => '',
+        'created_at_to' => ''
+    ]])->get();
+    expect($results->pluck('id'))->toContain($guest1->id, $guest2->id, $guest3->id);
+});

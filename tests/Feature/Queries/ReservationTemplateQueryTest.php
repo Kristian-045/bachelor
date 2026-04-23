@@ -69,9 +69,17 @@ test('it filters by reservers', function () {
     // Filter for both
     $results = $queryHelper->query(['filter' => ['reservers' => ["User:{$user1->id}", "User:{$user2->id}"]]])->get();
     expect($results->pluck('id'))->toContain($temp1->id, $temp2->id);
+
+    // Filter by array of arrays
+    $results = $queryHelper->query(['filter' => ['reservers' => [['reserver_id' => $user1->id, 'reserver_type' => User::class]]]])->get();
+    expect($results->pluck('id'))->toContain($temp1->id)->not->toContain($temp2->id);
+
+    // Filter by blank/invalid string that results in empty pairs
+    $results = $queryHelper->query(['filter' => ['reservers' => 'invalid']])->get();
+    expect($results->pluck('id'))->toContain($temp1->id, $temp2->id);
 });
 
-test('it filters by sport_fields', function () {
+test('it filters by sport_fields with array', function () {
     $field1 = SportField::factory()->create();
     $field2 = SportField::factory()->create();
 
@@ -80,8 +88,13 @@ test('it filters by sport_fields', function () {
 
     $queryHelper = new ReservationTemplateQuery();
 
+    // Single ID
     $results = $queryHelper->query(['filter' => ['sport_fields' => $field1->id]])->get();
     expect($results->pluck('id'))->toContain($temp1->id)->not->toContain($temp2->id);
+
+    // Array of IDs
+    $results = $queryHelper->query(['filter' => ['sport_fields' => [$field1->id, $field2->id]]])->get();
+    expect($results->pluck('id'))->toContain($temp1->id, $temp2->id);
 });
 
 test('it filters by date range', function () {

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class ReservationAttendee extends Pivot
 {
+    public $timestamps = true;
+
     protected $table = 'reservation_attendees';
 
     protected $fillable = [

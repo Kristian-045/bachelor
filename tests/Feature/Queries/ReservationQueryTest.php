@@ -1,7 +1,9 @@
 <?php
 
 use App\Data\ReservationType;
+use App\Models\CapacityReservation;
 use App\Models\Group;
+use App\Models\Guest;
 use App\Models\Permission;
 use App\Models\Reservation;
 use App\Models\Role;
@@ -78,9 +80,24 @@ test('it filters by reservers', function () {
     // Filter for both
     $results = $queryHelper->query(['filter' => ['reservers' => ["User:{$user1->id}", "User:{$user2->id}"]]])->get();
     expect($results->pluck('id'))->toContain($res1->id, $res2->id);
+
+    // Filter by array of arrays
+    $results = $queryHelper->query(['filter' => ['reservers' => [['reserver_id' => $user1->id, 'reserver_type' => User::class]]]])->get();
+    expect($results->pluck('id'))->toContain($res1->id)->not->toContain($res2->id);
+
+    // Filter by User with attendance (User is not a direct reserver but an attendee)
+    $resCapacity = Reservation::factory()->capacity()->create();
+    CapacityReservation::factory()->forReservation($resCapacity)->create();
+    $resCapacity->refresh()->capacity->attendees()->attach($user1);
+    $results = $queryHelper->query(['filter' => ['reservers' => "User:{$user1->id}"]])->get();
+    expect($results->pluck('id'))->toContain($resCapacity->id);
+
+    // Blank reservers
+    $results = $queryHelper->query(['filter' => ['reservers' => '']])->get();
+    expect($results->pluck('id'))->toContain($res1->id, $res2->id, $resCapacity->id);
 });
 
-test('it filters by sport_fields', function () {
+test('it filters by sport_fields with array and handles blank', function () {
     $field1 = SportField::factory()->create();
     $field2 = SportField::factory()->create();
 
@@ -89,8 +106,77 @@ test('it filters by sport_fields', function () {
 
     $queryHelper = new ReservationQuery();
 
+    // Single ID
     $results = $queryHelper->query(['filter' => ['sport_fields' => $field1->id]])->get();
     expect($results->pluck('id'))->toContain($res1->id)->not->toContain($res2->id);
+
+    // Array of IDs
+    $results = $queryHelper->query(['filter' => ['sport_fields' => [$field1->id, $field2->id]]])->get();
+    expect($results->pluck('id'))->toContain($res1->id, $res2->id);
+
+    // Blank
+    $results = $queryHelper->query(['filter' => ['sport_fields' => '']])->get();
+    expect($results->pluck('id'))->toContain($res1->id, $res2->id);
+});
+
+test('it handles blank in type and date filters', function () {
+    $res1 = Reservation::factory()->create(['type' => ReservationType::Normal, 'start_time' => '2026-01-01 10:00:00']);
+    $queryHelper = new ReservationQuery();
+
+    $results = $queryHelper->query(['filter' => ['type' => '', 'date_from' => '', 'date_to' => '']])->get();
+    expect($results->pluck('id'))->toContain($res1->id);
+});
+
+test('it sorts by sport_field_name', function () {
+    $fieldA = SportField::factory()->create(['name' => 'Alpha Field']);
+    $fieldB = SportField::factory()->create(['name' => 'Beta Field']);
+
+    $resA = Reservation::factory()->create(['sport_field_id' => $fieldA->id]);
+    $resB = Reservation::factory()->create(['sport_field_id' => $fieldB->id]);
+
+    $queryHelper = new ReservationQuery();
+
+    // Asc
+    $results = $queryHelper->query(['sort' => 'sport_field_name'])->get();
+    expect($results[0]->id)->toBe($resA->id)
+        ->and($results[1]->id)->toBe($resB->id);
+
+    // Desc
+    $results = $queryHelper->query(['sort' => '-sport_field_name'])->get();
+    expect($results[0]->id)->toBe($resB->id)
+        ->and($results[1]->id)->toBe($resA->id);
+});
+
+test('it sorts by reserver_name including Guest and Group', function () {
+    $user = User::factory()->create(['name' => 'Alice']);
+    $group = Group::factory()->create(['name' => 'Bob Group']);
+    $guest = Guest::factory()->create(['name' => 'Charlie Guest']);
+
+    $resUser = Reservation::factory()->forUser($user)->create();
+    $resGroup = Reservation::factory()->forGroup($group)->create();
+    $resGuest = Reservation::factory()->forGuest($guest)->create();
+
+    $queryHelper = new ReservationQuery();
+
+    $results = $queryHelper->query(['sort' => 'reserver_name'])->get();
+    expect($results[0]->id)->toBe($resUser->id)
+        ->and($results[1]->id)->toBe($resGroup->id)
+        ->and($results[2]->id)->toBe($resGuest->id);
+});
+
+test('it appends extra permission scopes for attendees', function () {
+    $user = User::factory()->create();
+    $resCapacity = Reservation::factory()->capacity()->create();
+    CapacityReservation::factory()->forReservation($resCapacity)->create();
+    $resCapacity->refresh()->capacity->attendees()->attach($user);
+
+    actingAs($user);
+
+    $queryHelper = new ReservationQuery();
+    // Use applyPermissionScope which calls appendExtraPermissionScopes internally via BaseQuery
+    $results = $queryHelper->applyPermissionScope($queryHelper->query(), 'reservation')->get();
+
+    expect($results->pluck('id'))->toContain($resCapacity->id);
 });
 
 test('it filters by date range', function () {
