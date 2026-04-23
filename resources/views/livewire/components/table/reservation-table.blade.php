@@ -180,12 +180,14 @@ new class extends Component {
 
             @scope('actions', $reservation)
             <flux:dropdown>
-                <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+                <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm" data-test="row-actions-{{ $reservation->id }}"></x-mary-button>
                 <flux:menu>
                     <flux:menu.item :href="route('reservation.view',$reservation->id)"
+                                    data-test="view-row-btn-{{ $reservation->id }}"
                                     icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
                     @can('edit',$reservation)
                         <flux:menu.item :href="route('reservation.edit',$reservation->id)"
+                                        data-test="edit-row-btn-{{ $reservation->id }}"
                                         icon="pencil-square" icon:variant="outline">{{__('Edit')}}</flux:menu.item>
                     @endcan
                     @can('delete',$reservation)
@@ -194,9 +196,11 @@ new class extends Component {
                             :payload="[$reservation->id]"
                             :title="__('Delete reservation')"
                             :text="__('Are you sure you want to delete this reservation?')"
+                            confirmDataTest="confirm-delete-row-btn-{{ $reservation->id }}"
                         >
                             <x-slot:button>
                                 <flux:menu.item icon="trash" icon:variant="outline"
+                                                data-test="delete-row-btn-{{ $reservation->id }}"
                                                 variant="danger">{{__('Delete')}}</flux:menu.item>
                             </x-slot:button>
                         </x-universal.confirm-action>

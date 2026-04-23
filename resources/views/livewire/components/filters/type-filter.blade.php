@@ -43,7 +43,7 @@ new class extends Component {
 
         $wire.dispatch('{{ $target }}', { name: '{{ $filterKey }}', value: value });
     }
-}">
+}" data-test="type-filter">
     <x-mary-choices-offline
         :label="$label"
         wire:model="value"

@@ -8,6 +8,7 @@
     'restoreText' => null,
     'buttonLabel' => __('Delete'),
     'buttonIcon' => 'o-trash',
+    'confirmDataTest' => 'confirm-bulk-action-btn',
 ])
 
 @php
@@ -62,6 +63,7 @@
                     button-class="btn-error btn-soft btn-sm"
                     :icon="$buttonIcon"
                     :button-label="$buttonLabel"
+                    :confirmDataTest="$confirmDataTest"
                 />
             </div>
         </div>
