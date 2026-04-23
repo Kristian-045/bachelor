@@ -175,12 +175,15 @@ new class extends Component {
 
             @scope('actions', $user)
             <flux:dropdown>
-                <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+                <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" data-test="user-actions-button-{{$user->id}}"/>
                 <flux:menu>
-                    <flux:menu.item :href="route('user.view', $user->id)" icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
+                    <flux:menu.item :href="route('user.view', $user->id)" 
+                                    data-test="view-user-button-{{$user->id}}"
+                                    icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
                     @if($user->trashed())
                         @can('restore', $user)
                             <flux:menu.item href="#" wire:click="restore({{$user->id}})"
+                                            data-test="restore-user-button-{{$user->id}}"
                                             icon="arrow-path" icon:variant="outline">{{__('Restore')}}</flux:menu.item>
                         @endcan
                     @else
@@ -190,9 +193,10 @@ new class extends Component {
                                 :payload="[$user->id]"
                                 :title="__('Deactivate user')"
                                 :text="__('Are you sure you want to deactivate this user?')"
+                                confirmDataTest="confirm-deactivate-user-{{$user->id}}"
                             >
                                 <x-slot:button>
-                                    <flux:menu.item icon="x-mark" icon:variant="outline" variant="danger">{{__('Deactivate')}}</flux:menu.item>
+                                    <flux:menu.item data-test="deactivate-user-button-{{$user->id}}" icon="x-mark" icon:variant="outline" variant="danger">{{__('Deactivate')}}</flux:menu.item>
                                 </x-slot:button>
                             </x-universal.confirm-action>
                         @endcan

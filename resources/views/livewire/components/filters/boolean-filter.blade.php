@@ -34,6 +34,7 @@ new class extends Component {
 class="py-2">
     <flux:field variant="inline" class="cursor-pointer">
         <flux:checkbox
+            data-test="{{$filterKey}}-filter"
             id="{{ $filterKey }}"
             x-init="$el.checked = $wire.value"
             @change="update('{{ $filterKey }}', $event.target.checked)"

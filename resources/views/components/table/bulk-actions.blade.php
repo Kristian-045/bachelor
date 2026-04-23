@@ -9,6 +9,8 @@
     'buttonLabel' => __('Delete'),
     'buttonIcon' => 'o-trash',
     'confirmDataTest' => 'confirm-bulk-action-btn',
+    'restoreDataTest' => 'bulk-restore-button',
+    'confirmRestoreDataTest' => 'confirm-bulk-restore-btn',
 ])
 
 @php
@@ -47,11 +49,16 @@
             />
             @if($restoreEvent)
                 <div>
-                    <x-mary-button
+                    <x-universal.confirm-action
+                        :event="$restoreEvent"
+                        :title="$restoreTitle"
+                        :text="$restoreText"
+                        button-class="btn-success btn-soft btn-sm"
                         icon="o-arrow-path"
-                        class="btn-success btn-soft btn-sm"
-                        :label="__('Restore')"
-                        wire:click="$dispatch('{{ $restoreEvent }}')"
+                        :button-label="__('Restore')"
+                        :buttonDataTest="$restoreDataTest"
+                        :confirmDataTest="$confirmRestoreDataTest"
+                        modalButtonClass="btn-success btn-soft"
                     />
                 </div>
             @endif
