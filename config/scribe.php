@@ -1,12 +1,5 @@
 <?php
 
-use Knuckles\Scribe\Config\AuthIn;
-use Knuckles\Scribe\Config\Defaults;
-use Knuckles\Scribe\Extracting\Strategies;
-
-use function Knuckles\Scribe\Config\configureStrategy;
-use function Knuckles\Scribe\Config\removeStrategies;
-
 // Only the most common configs are shown. See the https://scribe.knuckles.wtf/laravel/reference/config for all.
 
 return [
@@ -112,7 +105,7 @@ return [
         'default' => false,
 
         // Where is the auth value meant to be sent in a request?
-        'in' => AuthIn::BEARER->value,
+        'in' => 'bearer',
 
         // The name of the auth parameter (e.g. token, key, apiKey) or header (e.g. Authorization, Api-Key).
         'name' => 'Authorization',
@@ -214,36 +207,39 @@ return [
     // Use removeStrategies() to remove an included strategy.
     'strategies' => [
         'metadata' => [
-            ...Defaults::METADATA_STRATEGIES,
+            'Knuckles\Scribe\Extracting\Strategies\Metadata\GetFromDocBlocks',
+            'Knuckles\Scribe\Extracting\Strategies\Metadata\GetFromMetadataAttributes',
         ],
         'headers' => [
-            ...Defaults::HEADERS_STRATEGIES,
-            Strategies\StaticData::withSettings(data: [
-                'Content-Type' => 'application/json',
-                'Accept' => 'application/json',
-            ]),
+            'Knuckles\Scribe\Extracting\Strategies\Headers\GetFromRouteRules',
+            'Knuckles\Scribe\Extracting\Strategies\Headers\GetFromHeaderAttributes',
+            [
+                'Knuckles\Scribe\Extracting\Strategies\StaticData',
+                ['data' => ['Content-Type' => 'application/json', 'Accept' => 'application/json']]
+            ],
         ],
         'urlParameters' => [
-            ...Defaults::URL_PARAMETERS_STRATEGIES,
+            'Knuckles\Scribe\Extracting\Strategies\UrlParameters\GetFromLaravelAPI',
+            'Knuckles\Scribe\Extracting\Strategies\UrlParameters\GetFromUrlParamAttributes',
         ],
         'queryParameters' => [
-            ...Defaults::QUERY_PARAMETERS_STRATEGIES,
+            'Knuckles\Scribe\Extracting\Strategies\QueryParameters\GetFromQueryParamAttributes',
         ],
         'bodyParameters' => [
-            ...Defaults::BODY_PARAMETERS_STRATEGIES,
+            'Knuckles\Scribe\Extracting\Strategies\BodyParameters\GetFromBodyParamAttributes',
+            'Knuckles\Scribe\Extracting\Strategies\BodyParameters\GetFromFormRequest',
         ],
-        'responses' => configureStrategy(
-            Defaults::RESPONSES_STRATEGIES,
-            Strategies\Responses\ResponseCalls::withSettings(
-                only: ['GET *'],
-                // Recommended: disable debug mode in response calls to avoid error stack traces in responses
-                config: [
-                    'app.debug' => false,
-                ]
-            )
-        ),
+        'responses' => [
+            'Knuckles\Scribe\Extracting\Strategies\Responses\UseResponseAttributes',
+            'Knuckles\Scribe\Extracting\Strategies\Responses\UseTransformerAttributes',
+            'Knuckles\Scribe\Extracting\Strategies\Responses\UseApiResourceAttributes',
+            [
+                'Knuckles\Scribe\Extracting\Strategies\Responses\ResponseCalls',
+                ['only' => ['GET *'], 'config' => ['app.debug' => false]]
+            ],
+        ],
         'responseFields' => [
-            ...Defaults::RESPONSE_FIELDS_STRATEGIES,
+            'Knuckles\Scribe\Extracting\Strategies\ResponseFields\GetFromResponseFieldAttributes',
         ],
     ],
 
