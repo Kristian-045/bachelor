@@ -3,21 +3,21 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
+Route::prefix('v1')->name('api.')->group(function () {
     // Auth Routes
     Route::prefix('auth')->group(function () {
-        Route::post('login', [AuthController::class, 'login']);
-        Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
-        Route::post('forgot-password', [AuthController::class, 'forgotPassword']);
+        Route::post('login', [AuthController::class, 'login'])->name('login');
+        Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('logout');
+        Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('password.forgot');
         Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('password.reset');
         Route::post('email/verification-notification', [AuthController::class, 'sendVerificationEmail'])
-            ->middleware('auth:sanctum');
+            ->middleware('auth:sanctum')->name('verification.send');
         Route::get('email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
             ->name('verification.verify');
     });
 
     // User Route
-    Route::get('/user', [AuthController::class, 'me'])->middleware('auth:sanctum');
+    Route::get('/user', [AuthController::class, 'me'])->middleware('auth:sanctum')->name('me');
 
     // Sport Fields
     Route::get('sport-fields', [\App\Http\Controllers\Api\V1\SportFieldController::class, 'index']);
