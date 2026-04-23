@@ -159,12 +159,15 @@ new class extends Component {
 
             @scope('actions', $guest)
             <flux:dropdown>
-                <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+                <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" data-test="guest-actions-button-{{$guest->id}}"/>
                 <flux:menu>
-                    <flux:menu.item :href="route('guest.view', $guest->id)" icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
+                    <flux:menu.item :href="route('guest.view', $guest->id)" 
+                                    data-test="view-guest-button-{{$guest->id}}"
+                                    icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
                     @if($guest->trashed())
                         @can('restore', $guest)
                             <flux:menu.item href="#" wire:click="restore({{$guest->id}})"
+                                            data-test="restore-guest-button-{{$guest->id}}"
                                             icon="arrow-path" icon:variant="outline">{{__('Restore')}}</flux:menu.item>
                         @endcan
                     @else
@@ -177,9 +180,10 @@ new class extends Component {
                                 :payload="[$guest->id]"
                                 :title="__('Deactivate guest')"
                                 :text="__('Are you sure you want to deactivate this guest?')"
+                                confirmDataTest="confirm-deactivate-guest-{{$guest->id}}"
                             >
                                 <x-slot:button>
-                                    <flux:menu.item icon="x-mark" icon:variant="outline" variant="danger">{{__('Deactivate')}}</flux:menu.item>
+                                    <flux:menu.item data-test="deactivate-guest-button-{{$guest->id}}" icon="x-mark" icon:variant="outline" variant="danger">{{__('Deactivate')}}</flux:menu.item>
                                 </x-slot:button>
                             </x-universal.confirm-action>
                         @endcan

@@ -188,17 +188,21 @@ new class extends Component {
 
             @scope('actions', $group)
             <flux:dropdown>
-                <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+                <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" data-test="group-actions-button-{{$group->id}}"/>
                 <flux:menu>
-                    <flux:menu.item :href="route('group.view', $group->id)" icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
+                    <flux:menu.item :href="route('group.view', $group->id)" 
+                                    data-test="view-group-button-{{$group->id}}"
+                                    icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
                     @if($group->trashed())
                         @can('restore', $group)
                             <flux:menu.item href="#" wire:click="restore({{$group->id}})"
+                                            data-test="restore-group-button-{{$group->id}}"
                                             icon="arrow-path" icon:variant="outline">{{__('Restore')}}</flux:menu.item>
                         @endcan
                     @else
                         @can('update', $group)
                             <flux:menu.item :href="route('group.edit', $group->id)"
+                                            data-test="edit-group-button-{{$group->id}}"
                                             icon="pencil-square" icon:variant="outline">{{__('Edit')}}</flux:menu.item>
                         @endcan
                         @can('delete', $group)
@@ -207,9 +211,10 @@ new class extends Component {
                                 :payload="[$group->id]"
                                 :title="__('Deactivate group')"
                                 :text="__('Are you sure you want to deactivate this group?')"
+                                confirmDataTest="confirm-deactivate-group-{{$group->id}}"
                             >
                                 <x-slot:button>
-                                    <flux:menu.item icon="x-mark" icon:variant="outline" variant="danger">{{__('Deactivate')}}</flux:menu.item>
+                                    <flux:menu.item data-test="deactivate-group-button-{{$group->id}}" icon="x-mark" icon:variant="outline" variant="danger">{{__('Deactivate')}}</flux:menu.item>
                                 </x-slot:button>
                             </x-universal.confirm-action>
                         @endcan
