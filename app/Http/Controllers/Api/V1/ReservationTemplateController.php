@@ -30,8 +30,13 @@ class ReservationTemplateController extends Controller
      * Get a list of reservation templates.
      *
      * @authenticated
+     * @queryParam filter[sport_field_id] int Filter by sport field ID.
+     * @queryParam filter[reserver_type] string Filter by reserver type.
+     * @queryParam filter[reserver_id] int Filter by reserver ID.
+     * @queryParam page[number] int The page number. Example: 1
+     * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('viewAny', ReservationTemplate::class);
         $templates = QueryBuilder::for(ReservationTemplate::class)
@@ -40,7 +45,8 @@ class ReservationTemplateController extends Controller
                 'reserver_type',
                 'reserver_id',
             ])
-            ->get();
+            ->paginate($request->input('page.size', 15), ['*'], 'page.number')
+            ->withQueryString();
 
         return ReservationTemplateResource::collection($templates);
     }

@@ -29,17 +29,21 @@ class GuestController extends Controller
      * Get a list of guests.
      *
      * @authenticated
+     * @queryParam filter[name] string Filter by name.
+     * @queryParam filter[email] string Filter by email.
+     * @queryParam page[number] int The page number. Example: 1
+     * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('viewAny', Guest::class);
         $guests = QueryBuilder::for(Guest::class)
             ->allowedFilters(['name', 'email'])
-            ->get();
+            ->paginate($request->input('page.size', 15), ['*'], 'page.number')
+            ->withQueryString();
 
         return GuestResource::collection($guests);
     }
-
     /**
      * View Guest
      *

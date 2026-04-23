@@ -30,13 +30,16 @@ class SportFieldController extends Controller
      *
      * @queryParam filter[name] string Filter by name.
      * @queryParam sort string Sort by name, created_at, etc. Example: -created_at
+     * @queryParam page[number] int The page number. Example: 1
+     * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index()
+    public function index(Request $request)
     {
         $sportFields = QueryBuilder::for(SportField::class)
             ->allowedFilters(['name'])
             ->allowedSorts(['name', 'created_at'])
-            ->get();
+            ->paginate($request->input('page.size', 15), ['*'], 'page.number')
+            ->withQueryString();
 
         return SportFieldResource::collection($sportFields);
     }

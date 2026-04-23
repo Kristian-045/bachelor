@@ -31,8 +31,16 @@ class ReservationController extends Controller
      * List Reservations
      *
      * Get a list of reservations with optional filtering and sorting.
+     *
+     * @queryParam filter[sport_field_id] int Filter by sport field ID.
+     * @queryParam filter[upcoming] bool Filter only upcoming reservations.
+     * @queryParam filter[reserver_type] string Filter by reserver type.
+     * @queryParam filter[reserver_id] int Filter by reserver ID.
+     * @queryParam sort string Sort by start_time, created_at, etc. Example: -start_time
+     * @queryParam page[number] int The page number. Example: 1
+     * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index()
+    public function index(Request $request)
     {
         $reservations = QueryBuilder::for(Reservation::class)
             ->allowedFilters([
@@ -42,7 +50,8 @@ class ReservationController extends Controller
                 'reserver_id',
             ])
             ->allowedSorts(['start_time', 'created_at'])
-            ->get();
+            ->paginate($request->input('page.size', 15), ['*'], 'page.number')
+            ->withQueryString();
 
         return ReservationResource::collection($reservations);
     }
@@ -53,6 +62,8 @@ class ReservationController extends Controller
      * Get a list of the authenticated user's reservations.
      *
      * @authenticated
+     * @queryParam page[number] int The page number. Example: 1
+     * @queryParam page[size] int The number of items per page. Example: 15
      */
     public function myReservations(Request $request)
     {
@@ -60,11 +71,11 @@ class ReservationController extends Controller
         $reservations = Reservation::where('reserver_type', get_class($user))
             ->where('reserver_id', $user->id)
             ->orderBy('start_time', 'desc')
-            ->get();
+            ->paginate($request->input('page.size', 15), ['*'], 'page.number')
+            ->withQueryString();
 
         return ReservationResource::collection($reservations);
     }
-
     /**
      * View Reservation
      *
