@@ -11,11 +11,11 @@ return [
 
     // Text to place in the "Introduction" section, right after the `description`. Markdown and HTML are supported.
     'intro_text' => <<<'INTRO'
-            This documentation aims to provide all the information you need to work with our API.
+This documentation aims to provide all the information you need to work with our API.
 
-            <aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
-            You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
-        INTRO,
+<aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
+You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
+INTRO,
 
     // The base URL displayed in the docs.
     // If you're using `laravel` type, you can set this to a dynamic string, like '{{ config("app.tenant_url") }}' to get a dynamic base URL.
@@ -48,10 +48,10 @@ return [
     // - "static" will generate a static HTMl page in the /public/docs folder,
     // - "laravel" will generate the documentation as a Blade view, so you can add routing and authentication.
     // - "external_static" and "external_laravel" do the same as above, but pass the OpenAPI spec as a URL to an external UI template
-    'type' => 'laravel',
+    'type' => 'external_laravel',
 
     // See https://scribe.knuckles.wtf/laravel/reference/config#theme for supported options
-    'theme' => 'default',
+    'theme' => 'scalar',
 
     'static' => [
         // HTML documentation, assets and Postman collection will be generated to this folder.
@@ -180,7 +180,7 @@ return [
     // For example, if your logo is in public/img:
     // - 'logo' => '../img/logo.png' // for `static` type (output folder is public/docs)
     // - 'logo' => 'img/logo.png' // for `laravel` type
-    'logo' => false,
+    'logo' => 'apple-touch-icon.png',
 
     // Customize the "Last updated" value displayed in the docs by specifying tokens and formats.
     // Examples:
@@ -211,8 +211,8 @@ return [
             'Knuckles\Scribe\Extracting\Strategies\Metadata\GetFromMetadataAttributes',
         ],
         'headers' => [
-            'Knuckles\Scribe\Extracting\Strategies\Headers\GetFromRouteRules',
-            'Knuckles\Scribe\Extracting\Strategies\Headers\GetFromHeaderAttributes',
+            'Knuckles\Scribe\Extracting\Strategies\Headers\GetFromHeaderTag',
+            'Knuckles\Scribe\Extracting\Strategies\Headers\GetFromHeaderAttribute',
             [
                 'Knuckles\Scribe\Extracting\Strategies\StaticData',
                 ['data' => ['Content-Type' => 'application/json', 'Accept' => 'application/json']]
@@ -220,26 +220,32 @@ return [
         ],
         'urlParameters' => [
             'Knuckles\Scribe\Extracting\Strategies\UrlParameters\GetFromLaravelAPI',
-            'Knuckles\Scribe\Extracting\Strategies\UrlParameters\GetFromUrlParamAttributes',
+            'Knuckles\Scribe\Extracting\Strategies\UrlParameters\GetFromUrlParamTag',
+            'Knuckles\Scribe\Extracting\Strategies\UrlParameters\GetFromUrlParamAttribute',
         ],
         'queryParameters' => [
-            'Knuckles\Scribe\Extracting\Strategies\QueryParameters\GetFromQueryParamAttributes',
+            'Knuckles\Scribe\Extracting\Strategies\QueryParameters\GetFromQueryParamTag',
+            'Knuckles\Scribe\Extracting\Strategies\QueryParameters\GetFromQueryParamAttribute',
         ],
         'bodyParameters' => [
-            'Knuckles\Scribe\Extracting\Strategies\BodyParameters\GetFromBodyParamAttributes',
+            'Knuckles\Scribe\Extracting\Strategies\BodyParameters\GetFromBodyParamTag',
+            'Knuckles\Scribe\Extracting\Strategies\BodyParameters\GetFromBodyParamAttribute',
             'Knuckles\Scribe\Extracting\Strategies\BodyParameters\GetFromFormRequest',
         ],
         'responses' => [
+            'Knuckles\Scribe\Extracting\Strategies\Responses\UseResponseTag',
+            'Knuckles\Scribe\Extracting\Strategies\Responses\UseResponseFileTag',
             'Knuckles\Scribe\Extracting\Strategies\Responses\UseResponseAttributes',
-            'Knuckles\Scribe\Extracting\Strategies\Responses\UseTransformerAttributes',
-            'Knuckles\Scribe\Extracting\Strategies\Responses\UseApiResourceAttributes',
+            'Knuckles\Scribe\Extracting\Strategies\Responses\UseTransformerTags',
+            'Knuckles\Scribe\Extracting\Strategies\Responses\UseApiResourceTags',
             [
                 'Knuckles\Scribe\Extracting\Strategies\Responses\ResponseCalls',
                 ['only' => ['GET *'], 'config' => ['app.debug' => false]]
             ],
         ],
         'responseFields' => [
-            'Knuckles\Scribe\Extracting\Strategies\ResponseFields\GetFromResponseFieldAttributes',
+            'Knuckles\Scribe\Extracting\Strategies\ResponseFields\GetFromResponseFieldTag',
+            'Knuckles\Scribe\Extracting\Strategies\ResponseFields\GetFromResponseFieldAttribute',
         ],
     ],
 
