@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GuestResource;
 use App\Models\Guest;
+use App\Queries\GuestQuery;
 use App\Services\GuestService;
 use Illuminate\Http\Request;
-use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * @group Guest Management
- *
+ * 
  * APIs for managing guests.
  */
 class GuestController extends Controller
@@ -37,14 +37,17 @@ class GuestController extends Controller
     public function index(Request $request)
     {
         $this->authorize('viewAny', Guest::class);
-        $guests = QueryBuilder::for(Guest::class)
-            ->allowedFilters(['name', 'email'])
+        
+        $queryInstance = new GuestQuery();
+        $query = $queryInstance->query($request->all());
+        $query = $queryInstance->applyPermissionScope($query, 'guest', null, 'id');
+
+        $guests = $query
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
             ->withQueryString();
 
         return GuestResource::collection($guests);
-    }
-    /**
+    }    /**
      * View Guest
      *
      * Get details of a specific guest.

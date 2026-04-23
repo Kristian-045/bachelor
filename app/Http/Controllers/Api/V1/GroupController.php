@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GroupResource;
 use App\Models\Group;
+use App\Queries\GroupQuery;
 use App\Services\GroupService;
 use Illuminate\Http\Request;
-use Spatie\QueryBuilder\QueryBuilder;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * @group Groups
- *
+ * 
  * APIs for managing groups.
  */
 class GroupController extends Controller
@@ -33,24 +36,22 @@ class GroupController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $groups = QueryBuilder::for(Group::class)
-            ->allowedFilters(['name'])
-            ->allowedSorts(['name', 'created_at'])
+        $groups = (new GroupQuery())
+            ->query($request->all())
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
             ->withQueryString();
 
         return GroupResource::collection($groups);
-    }
-    /**
+    }    /**
      * View Group
      *
      * Get detailed information about a specific group.
      *
      * @urlParam group int required The ID of the group. Example: 1
      */
-    public function show(Group $group)
+    public function show(Group $group): GroupResource
     {
         $this->authorize('view', $group);
 
@@ -64,7 +65,7 @@ class GroupController extends Controller
      *
      * @authenticated
      */
-    public function store(Request $request)
+    public function store(Request $request): GroupResource|JsonResponse
     {
         $this->authorize('create', Group::class);
 
@@ -86,7 +87,7 @@ class GroupController extends Controller
      *
      * @urlParam group int required The ID of the group. Example: 1
      */
-    public function update(Request $request, Group $group)
+    public function update(Request $request, Group $group): GroupResource|JsonResponse
     {
         $this->authorize('update', $group);
 
@@ -108,7 +109,7 @@ class GroupController extends Controller
      *
      * @urlParam group int required The ID of the group. Example: 1
      */
-    public function destroy(Group $group)
+    public function destroy(Group $group): JsonResponse
     {
         $this->authorize('delete', $group);
 

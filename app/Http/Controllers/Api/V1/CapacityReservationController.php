@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\CapacityReservationService;
 use Illuminate\Http\Request;
 
+use Illuminate\Http\JsonResponse;
+
 /**
  * @group Capacity Reservations
  *
@@ -32,7 +34,7 @@ class CapacityReservationController extends Controller
      *
      * @bodyParam user_id int optional The ID of the user to register. Defaults to the authenticated user.
      */
-    public function attend(Request $request, CapacityReservation $reservation)
+    public function attend(Request $request, CapacityReservation $reservation): JsonResponse
     {
         $user = $request->has('user_id') ? User::findOrFail($request->user_id) : $request->user();
 
@@ -54,7 +56,7 @@ class CapacityReservationController extends Controller
      *
      * @urlParam member int required The ID of the ReservationAttendee (pivot record).
      */
-    public function cancelAttendance(ReservationAttendee $attendee)
+    public function cancelAttendance(ReservationAttendee $attendee): JsonResponse
     {
         $result = $this->capacityService->cancelAttendance($attendee);
 

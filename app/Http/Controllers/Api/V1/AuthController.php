@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+use Illuminate\Http\JsonResponse;
+
 /**
  * @group Authentication
  *
@@ -28,7 +30,7 @@ class AuthController extends Controller
      * @bodyParam password string required The password of the user. Example: secret
      * @bodyParam device_name string optional A name for the device being used. Example: iPhone 15
      */
-    public function login(Request $request)
+    public function login(Request $request): JsonResponse
     {
         $request->validate([
             'email' => 'required|email',
@@ -59,7 +61,7 @@ class AuthController extends Controller
      *
      * @authenticated
      */
-    public function logout(Request $request)
+    public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
 
@@ -73,7 +75,7 @@ class AuthController extends Controller
      *
      * @authenticated
      */
-    public function me(Request $request)
+    public function me(Request $request): JsonResponse
     {
         return response()->json($request->user());
     }
@@ -85,7 +87,7 @@ class AuthController extends Controller
      *
      * @bodyParam email string required The user's email address. Example: user@example.com
      */
-    public function forgotPassword(Request $request)
+    public function forgotPassword(Request $request): JsonResponse
     {
         $request->validate(['email' => 'required|email']);
 
@@ -108,7 +110,7 @@ class AuthController extends Controller
      * @bodyParam password string required The new password. Example: new-secret
      * @bodyParam password_confirmation string required Must match the password. Example: new-secret
      */
-    public function resetPassword(Request $request)
+    public function resetPassword(Request $request): JsonResponse
     {
         $request->validate([
             'token' => 'required',
@@ -140,7 +142,7 @@ class AuthController extends Controller
      *
      * @authenticated
      */
-    public function sendVerificationEmail(Request $request)
+    public function sendVerificationEmail(Request $request): JsonResponse
     {
         if ($request->user()->hasVerifiedEmail()) {
             return response()->json(['message' => __('auth.email_already_verified')], 400);
@@ -159,7 +161,7 @@ class AuthController extends Controller
      * @urlParam id int required The user ID. Example: 1
      * @urlParam hash string required The verification hash.
      */
-    public function verifyEmail(Request $request)
+    public function verifyEmail(Request $request): JsonResponse
     {
         $user = User::findOrFail($request->route('id'));
 

@@ -5,14 +5,13 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ReservationTemplateResource;
 use App\Models\ReservationTemplate;
+use App\Queries\ReservationTemplateQuery;
 use App\Services\ReservationTemplateService;
 use Illuminate\Http\Request;
-use Spatie\QueryBuilder\AllowedFilter;
-use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * @group Reservation Templates
- *
+ * 
  * APIs for managing recurring/template reservations.
  */
 class ReservationTemplateController extends Controller
@@ -39,18 +38,17 @@ class ReservationTemplateController extends Controller
     public function index(Request $request)
     {
         $this->authorize('viewAny', ReservationTemplate::class);
-        $templates = QueryBuilder::for(ReservationTemplate::class)
-            ->allowedFilters([
-                AllowedFilter::exact('sport_field_id'),
-                'reserver_type',
-                'reserver_id',
-            ])
+        
+        $queryInstance = new ReservationTemplateQuery();
+        $query = $queryInstance->query($request->all());
+        $query = $queryInstance->applyPermissionScope($query, 'reservation_template');
+
+        $templates = $query
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
             ->withQueryString();
 
         return ReservationTemplateResource::collection($templates);
     }
-
     /**
      * View Reservation Template
      *

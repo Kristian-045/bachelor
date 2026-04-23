@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SportFieldResource;
 use App\Models\SportField;
+use App\Queries\SportFieldQuery;
 use App\Services\SportFieldService;
 use Illuminate\Http\Request;
-use Spatie\QueryBuilder\QueryBuilder;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * @group Sport Fields
@@ -33,11 +36,10 @@ class SportFieldController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $sportFields = QueryBuilder::for(SportField::class)
-            ->allowedFilters(['name'])
-            ->allowedSorts(['name', 'created_at'])
+        $sportFields = (new SportFieldQuery())
+            ->query($request->all())
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
             ->withQueryString();
 
@@ -51,7 +53,7 @@ class SportFieldController extends Controller
      *
      * @urlParam sport_field int required The ID of the sport field. Example: 1
      */
-    public function show(SportField $sportField)
+    public function show(SportField $sportField): SportFieldResource
     {
         return new SportFieldResource($sportField->load('unavailabilities'));
     }
@@ -63,7 +65,7 @@ class SportFieldController extends Controller
      *
      * @authenticated
      */
-    public function store(Request $request)
+    public function store(Request $request): SportFieldResource|JsonResponse
     {
         $this->authorize('store', SportField::class);
 
@@ -85,7 +87,7 @@ class SportFieldController extends Controller
      *
      * @urlParam sport_field int required The ID of the sport field. Example: 1
      */
-    public function update(Request $request, SportField $sportField)
+    public function update(Request $request, SportField $sportField): SportFieldResource|JsonResponse
     {
         $this->authorize('update', SportField::class);
 
@@ -114,7 +116,7 @@ class SportFieldController extends Controller
      *
      * @urlParam sport_field int required The ID of the sport field. Example: 1
      */
-    public function destroy(SportField $sportField)
+    public function destroy(SportField $sportField): JsonResponse
     {
         $this->authorize('delete', SportField::class);
 

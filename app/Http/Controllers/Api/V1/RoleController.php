@@ -9,6 +9,9 @@ use App\Models\Role;
 use App\Services\RoleService;
 use Illuminate\Http\Request;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
 /**
  * @group Group Roles
  *
@@ -30,7 +33,7 @@ class RoleController extends Controller
      *
      * @urlParam group int required The ID of the group. Example: 1
      */
-    public function index(Group $group)
+    public function index(Group $group): AnonymousResourceCollection
     {
         $this->authorize('view', $group);
         $roles = $group->roles()->with('permissions')->get();
@@ -47,7 +50,7 @@ class RoleController extends Controller
      *
      * @urlParam group int required The ID of the group. Example: 1
      */
-    public function store(Request $request, Group $group)
+    public function store(Request $request, Group $group): RoleResource|JsonResponse
     {
         $data = $request->all();
         $data['group_id'] = $group->id;
@@ -71,7 +74,7 @@ class RoleController extends Controller
      * @urlParam group int required The ID of the group. Example: 1
      * @urlParam role int required The ID of the role. Example: 1
      */
-    public function update(Request $request, Group $group, Role $role)
+    public function update(Request $request, Group $group, Role $role): RoleResource|JsonResponse
     {
         if ($role->group_id !== $group->id) {
             return response()->json(['message' => 'Role does not belong to this group.'], 404);
@@ -96,7 +99,7 @@ class RoleController extends Controller
      * @urlParam group int required The ID of the group. Example: 1
      * @urlParam role int required The ID of the role. Example: 1
      */
-    public function destroy(Group $group, Role $role)
+    public function destroy(Group $group, Role $role): JsonResponse
     {
         if ($role->group_id !== $group->id) {
             return response()->json(['message' => 'Role does not belong to this group.'], 404);

@@ -6,16 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ReservationResource;
 use App\Models\Reservation;
 use App\Models\SportField;
+use App\Queries\ReservationQuery;
 use App\Services\CalendarService;
 use App\Services\ReservationService;
 use App\Services\ReserverSearchService;
 use Illuminate\Http\Request;
-use Spatie\QueryBuilder\AllowedFilter;
-use Spatie\QueryBuilder\QueryBuilder;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * @group Reservations
- *
+ * 
  * APIs for managing reservations.
  */
 class ReservationController extends Controller
@@ -40,16 +42,13 @@ class ReservationController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $reservations = QueryBuilder::for(Reservation::class)
-            ->allowedFilters([
-                AllowedFilter::exact('sport_field_id'),
-                AllowedFilter::scope('upcoming'),
-                'reserver_type',
-                'reserver_id',
-            ])
-            ->allowedSorts(['start_time', 'created_at'])
+        $queryInstance = new ReservationQuery();
+        $query = $queryInstance->query($request->all());
+        $query = $queryInstance->applyPermissionScope($query, 'reservation');
+
+        $reservations = $query
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
             ->withQueryString();
 
@@ -65,23 +64,28 @@ class ReservationController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      */
-    public function myReservations(Request $request)
+    public function myReservations(Request $request): AnonymousResourceCollection
     {
         $user = $request->user();
-        $reservations = Reservation::where('reserver_type', get_class($user))
-            ->where('reserver_id', $user->id)
-            ->orderBy('start_time', 'desc')
+        $params = $request->all();
+        // Force filter to only show this user's reservations
+        $params['filter']['reservers'] = "User:{$user->id}";
+
+        $queryInstance = new ReservationQuery();
+        $query = $queryInstance->query($params);
+        $query = $queryInstance->applyPermissionScope($query, 'reservation');
+
+        $reservations = $query
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
             ->withQueryString();
 
         return ReservationResource::collection($reservations);
-    }
-    /**
+    }    /**
      * View Reservation
      *
      * Get details of a specific reservation.
      */
-    public function show(Reservation $reservation)
+    public function show(Reservation $reservation): ReservationResource
     {
         $this->authorize('view', $reservation);
 
@@ -102,7 +106,7 @@ class ReservationController extends Controller
      * @bodyParam reserver_id int required The ID of the reserver.
      * @bodyParam guest_data object optional Required if reserver_type is Guest.
      */
-    public function store(Request $request)
+    public function store(Request $request): ReservationResource|JsonResponse
     {
         if ($request->input('reserver_type') === 'App\Models\Guest') {
             $result = $this->reservationService->storeAsGuest($request->all(), $request->input('guest_data', []));
@@ -125,7 +129,7 @@ class ReservationController extends Controller
      *
      * @authenticated
      */
-    public function update(Request $request, Reservation $reservation)
+    public function update(Request $request, Reservation $reservation): ReservationResource|JsonResponse
     {
         $result = $this->reservationService->update($reservation, $request->all());
 
@@ -143,7 +147,7 @@ class ReservationController extends Controller
      *
      * @authenticated
      */
-    public function destroy(Reservation $reservation)
+    public function destroy(Reservation $reservation): JsonResponse
     {
         $result = $this->reservationService->destroy($reservation);
 
@@ -163,7 +167,7 @@ class ReservationController extends Controller
      * @queryParam start string required date (Y-m-d).
      * @queryParam end string required date (Y-m-d).
      */
-    public function calendar(Request $request, CalendarService $calendarService)
+    public function calendar(Request $request, CalendarService $calendarService): JsonResponse
     {
         $request->validate([
             'sport_field_id' => 'required|exists:sport_fields,id',
@@ -190,7 +194,7 @@ class ReservationController extends Controller
      *
      * @queryParam search string required.
      */
-    public function searchReservers(Request $request, ReserverSearchService $searchService)
+    public function searchReservers(Request $request, ReserverSearchService $searchService): JsonResponse
     {
         $request->validate(['search' => 'required|string|min:2']);
         $results = $searchService->search($request->search);
@@ -205,7 +209,7 @@ class ReservationController extends Controller
      *
      * @urlParam reservation int required.
      */
-    public function verifyGuest(Reservation $reservation)
+    public function verifyGuest(Reservation $reservation): JsonResponse
     {
         $result = $this->reservationService->verifyGuest($reservation);
 

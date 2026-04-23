@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Queries\UserQuery;
 use App\Services\UserService;
 use Illuminate\Http\Request;
-use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * @group User Management
- *
+ * 
  * APIs for managing users (admin and profile).
  */
 class UserController extends Controller
@@ -37,14 +37,17 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $this->authorize('viewAny', User::class);
-        $users = QueryBuilder::for(User::class)
-            ->allowedFilters(['name', 'email'])
+        
+        $queryInstance = new UserQuery();
+        $query = $queryInstance->query($request->all());
+        $query = $queryInstance->applyPermissionScope($query, 'user', null, 'id');
+
+        $users = $query
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
             ->withQueryString();
 
         return UserResource::collection($users);
-    }
-    /**
+    }    /**
      * View User
      *
      * Get details of a specific user.
