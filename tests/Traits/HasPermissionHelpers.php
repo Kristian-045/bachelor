@@ -11,7 +11,9 @@ trait HasPermissionHelpers
 {
     protected function userWithPermissions(string|array $permissionCodes): User
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
         $permissionCodes = is_array($permissionCodes) ? $permissionCodes : [$permissionCodes];
 
         // Create a single group for this user

@@ -25,6 +25,7 @@ class ReservationTemplateFactory extends Factory
         $end = $start->copy()->addHours(random_int(1, 4));
 
         return [
+            'title' => $this->faker->sentence(3),
             'sport_field_id' => SportField::inRandomOrder()->first()?->id ?? SportField::factory()->create()->id,
             'reserver_type' => User::class,
             'reserver_id' => User::factory(),

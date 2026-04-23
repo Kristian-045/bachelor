@@ -13,6 +13,7 @@
     get selectedCount() { return this.selected.length }
 }" x-cloak>
     <div
+        data-test="bulk-action-bar"
         x-show="selectedCount > 0"
         x-transition:enter="transition ease-out duration-300"
         x-transition:enter-start="opacity-0 -translate-y-2"
@@ -43,6 +44,8 @@
                     button-class="btn-error btn-soft btn-sm"
                     icon="o-trash"
                     :button-label="__('Delete')"
+                    buttonDataTest="bulk-delete-button"
+                    confirmDataTest="confirm-bulk-delete-button"
                 />
             </div>
 
@@ -54,6 +57,8 @@
                     button-class="btn-error btn-soft btn-sm"
                     icon="o-trash"
                     :button-label="__('Delete with reservations')"
+                    buttonDataTest="bulk-delete-with-reservations-button"
+                    confirmDataTest="confirm-bulk-delete-with-reservations-button"
                 />
             </div>
         </div>

@@ -166,10 +166,11 @@ new class extends Component {
         @scope('actions', $template)
         @canany(['edit', 'delete'], $template)
             <flux:dropdown>
-                <x-mary-button data-test="template-actions-button-{{$template->id}}" icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+                <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" data-test="template-actions-button-{{$template->id}}"/>
                 <flux:menu>
                     @can('edit', $template)
                         <flux:menu.item :href="route('reservation-template.edit', $template->id)"
+                                        data-test="edit-template-button-{{$template->id}}"
                                         icon="pencil-square" icon:variant="outline">{{ __('Edit') }}</flux:menu.item>
                     @endcan
                     @can('delete', $template)
