@@ -79,6 +79,7 @@ class extends Component {
                             :href="route('user.manage')"
                             icon="x-mark"
                             wire:navigate
+                            data-test="clear-filters-button"
                         >
                             {{ __('Clear filters') }}
                         </flux:button>

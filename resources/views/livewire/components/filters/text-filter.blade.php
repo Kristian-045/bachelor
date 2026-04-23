@@ -35,7 +35,7 @@ new class extends Component {
         $wire.dispatch('{{$target}}',
         {name:'{{$filterKey}}', value:value});
     }
-}">
+}" data-test="{{ $filterKey }}-filter">
     <x-mary-input
         id="{{ $filterKey }}"
         name="{{ $filterKey }}"

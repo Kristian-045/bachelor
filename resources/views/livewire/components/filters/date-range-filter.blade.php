@@ -33,7 +33,7 @@ new class extends Component {
         window.history.pushState({}, '', url);
         $wire.dispatch('{{$target}}', {name: name, value: value});
     }
-}" class="@container">
+}" class="@container" data-test="date-range-filter">
     <flux:label class="text-[12px] font-semibold pb-1.5">{{ $label }}</flux:label>
 
     <div class="flex flex-col @[350px]:flex-row @[350px]:items-center gap-2">

@@ -56,6 +56,7 @@ class extends Component {
                             :href="route('group.manage')"
                             icon="x-mark"
                             wire:navigate
+                            data-test="clear-filters-button"
                         >
                             {{ __('Clear filters') }}
                         </flux:button>

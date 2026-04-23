@@ -15,7 +15,7 @@ describe('Browser test - Reservation Management Filters', function () {
         $this->admin = $this->userWithPermissions(['manage_reservation_global']);
         auth()->login($this->admin);
 
-        $this->user = User::factory()->create(['name' => 'jan', 'email' => 'jan@gmail.com']);
+        $this->user = User::factory()->create(['name' => 'jan_', 'email' => 'jan_@gmail.com']);
         $this->field1 = SportField::factory()->create(['name' => 'Pool']);
         $this->field2 = SportField::factory()->create(['name' => 'Field']);
 
@@ -43,11 +43,11 @@ describe('Browser test - Reservation Management Filters', function () {
 
     it('can filter by reserver', function () {
         $this->visit(route('reservation.manage'))
-            ->assertSee('jan')
+            ->assertSee('jan_')
             ->assertSee($this->admin->name)
             ->click('@reserver-filter')
-            ->assertSee('jan@gmail.com')
-            ->click('jan')
+            ->assertSee('jan_@gmail.com')
+            ->click('jan_')
             //this is so dropdown from reserver filter will disappear
             ->click(__('Manage reservations'))
             ->assertQueryStringHas('reservers', 'User:' . $this->user->id)
@@ -61,26 +61,45 @@ describe('Browser test - Reservation Management Filters', function () {
             ->click('Pool')
             ->click(__('Manage reservations'))
             ->assertQueryStringHas('sport_fields', (string)$this->field1->id)
-            ->assertSee('jan')
+            ->assertSee('jan_')
             ->assertDontSee($this->admin->name);
     });
 
     it('can filter by reservation type', function () {
         $this->visit(route('reservation.manage'))
-            ->assertSee('jan')
+            ->assertSee('jan_')
             ->click('@type-filter')
             ->click(__('reservation_Capacity'))
             ->click(__('Manage reservations'))
             ->assertSee($this->admin->name)
-            ->assertDontSee('jan');
+            ->assertDontSee('jan_');
     });
 
     it('can filter by verification status', function () {
         $this->visit(route('reservation.manage'))
-            ->assertSee('jan')
+            ->assertSee('jan_')
             ->click('@verified-filter')
             ->click(__('No'))
             ->assertSee($this->admin->name) // res2 is unverified
-            ->assertDontSee('jan'); // res1 is verified
+            ->assertDontSee('jan_'); // res1 is verified
+    });
+
+    it('can filter by date range', function () {
+        $this->user2 = User::factory()->create(['name' => 'ema_']);
+        Reservation::factory()->forUser($this->user2)->create([
+            'sport_field_id' => $this->field2->id,
+            'type' => ReservationType::Capacity,
+            'verified_at' => null,
+            'start_time' => '2026-04-21 12:00:00',
+            'end_time' => '2026-04-21 13:00:00',
+        ]);
+
+        $this->visit(route('reservation.manage'))
+            ->assertSee('jan_')
+            ->assertSee('ema_')
+            ->fill('date_from', '2026-04-21')
+            ->fill('date_to', '2026-04-21')
+            ->assertDontSee('jan_')
+            ->assertSee('ema_');
     });
 });

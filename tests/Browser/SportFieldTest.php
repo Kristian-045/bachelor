@@ -14,6 +14,7 @@ describe('Browser test - Sport Field', function () {
         $page = $this->visit(route('sport-field.view-all'))
             ->click(__('Create new sport-field'))
             ->assertSee(__('Create sport field'))
+            ->wait(0.05)
             ->fill('@form_data-name', 'My New Sport Field')
             ->fill('@form_data-hourly_rate', '500')
             ->fill('@form_data-capacity', '10')

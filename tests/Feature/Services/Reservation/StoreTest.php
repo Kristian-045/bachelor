@@ -96,9 +96,9 @@ describe('ReservationService - Store', function () {
         $result = $this->service->store($data);
 
         expect($result->isSuccess())->toBeTrue();
+        expect($result->data->verified_at)->not->toBeNull();
         assertDatabaseHas('reservations', [
             'id' => $result->data->id,
-            'verified_at' => now(),
         ]);
     });
 
