@@ -43,6 +43,7 @@
         <flux:menu.group>
             @can('edit', $reservation)
                 <flux:menu.item class="gap-3"
+                                data-test="edit-slot-btn"
                                 :href="route('reservation.edit',$reservation)">
                     <flux:icon.pencil-square class="w-4 h-4"/>
                     {{ __('Edit') }}
@@ -51,6 +52,7 @@
 
             @can('delete', $reservation)
                 <flux:menu.item class="gap-3 cursor-pointer" variant="danger"
+                                data-test="delete-slot-btn"
                                 wire:click="delete()">
                     <flux:icon.trash class="w-4 h-4"/>
                     {{ __('Delete') }}
