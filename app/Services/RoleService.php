@@ -27,7 +27,7 @@ class RoleService extends BaseService
 
         return self::tryTransactionalAction(
             static function () use ($data, $permission_ids) {
-                if ($data['default']) {
+                if (isset($data['default']) && $data['default']) {
                     Role::where('group_id', $data['group_id'])
                         ->where('default', true)
                         ->update(['default' => false]);
@@ -59,13 +59,13 @@ class RoleService extends BaseService
 
         return self::tryTransactionalAction(
             static function () use ($role, $data, $permission_ids) {
-                if ($data['default']) {
+                if (isset($data['default']) && $data['default']) {
                     Role::where('group_id', $role->group_id)
                         ->where('id', '!=', $role->id)
                         ->where('default', true)
                         ->update(['default' => false]);
                 }
-                if (! $data['default'] && $role['default']) {
+                if (isset($data['default']) && ! $data['default'] && $role['default']) {
                     $data['default'] = true; // default cannot be unset
                 }
                 $role->update($data);
