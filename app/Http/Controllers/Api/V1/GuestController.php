@@ -77,7 +77,7 @@ class GuestController extends Controller
      * @authenticated
      * @bodyParam name string required The name of the guest. Example: John Doe
      * @bodyParam email string required The email of the guest. Example: john@example.com
-     * @bodyParam phone string optional The phone number of the guest. Example: +420123456789
+     * @bodyParam phone string required The phone number of the guest. Example: +420123456789
      * @apiResource App\Http\Resources\GuestResource
      * @apiResourceModel App\Models\Guest
      * @apiResourceAdditional message="Guest updated successfully."

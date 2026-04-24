@@ -50,9 +50,9 @@ class RoleController extends Controller
      *
      * @authenticated
      * @bodyParam name string required The name of the role. Example: Administrator
-     * @bodyParam description string The description of the role. Example: Full access to all features.
-     * @bodyParam default boolean Whether this is the default role for new members. Example: false
-     * @bodyParam permission_ids int[] Array of permission IDs to assign to the role. Example: [1, 2, 3]
+     * @bodyParam description string optional The description of the role. Example: Full access to all features.
+     * @bodyParam default boolean optional Whether this is the default role for new members. Example: false
+     * @bodyParam permission_ids int[] optional Array of permission IDs to assign to the role. Example: [1, 2, 3]
      *
      * @apiResource App\Http\Resources\RoleResource status=201
      * @apiResourceModel App\Models\Role with=permissions
@@ -75,9 +75,9 @@ class RoleController extends Controller
      *
      * @authenticated
      * @bodyParam name string required The name of the role. Example: Administrator
-     * @bodyParam description string The description of the role. Example: Full access to all features.
-     * @bodyParam default boolean Whether this is the default role for new members. Example: false
-     * @bodyParam permission_ids int[] Array of permission IDs to assign to the role. Example: [1, 2, 3]
+     * @bodyParam description string optional The description of the role. Example: Full access to all features.
+     * @bodyParam default boolean optional Whether this is the default role for new members. Example: false
+     * @bodyParam permission_ids int[] optional Array of permission IDs to assign to the role. Example: [1, 2, 3]
      *
      * @apiResource App\Http\Resources\RoleResource
      * @apiResourceModel App\Models\Role with=permissions

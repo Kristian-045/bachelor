@@ -113,7 +113,8 @@ class ReservationController extends Controller
      * @bodyParam guest_data object optional Required only if reserver_type is App\Models\Guest.
      * @bodyParam guest_data.name string required for guest. Example: John Doe
      * @bodyParam guest_data.email string required for guest. Example: john@example.com
-     * @bodyParam guest_data.phone string optional for guest.
+     * @bodyParam guest_data.phone string required for guest. Example: +420123456789
+     * @bodyParam guest_data.gdpr_agreement boolean required Must be true for guest. Example: true
      * @bodyParam type_data object optional Data for specific type (e.g., max_people for Capacity).
      * @apiResource App\Http\Resources\ReservationResource status=201
      * @apiResourceModel App\Models\Reservation with=sportField,attendees.user

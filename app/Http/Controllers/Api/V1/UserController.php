@@ -75,11 +75,9 @@ class UserController extends Controller
      * Update an existing user's profile.
      *
      * @authenticated
-     * @bodyParam name string optional The name of the user. Example: John Doe
-     * @bodyParam email string optional The email of the user. Example: john@example.com
+     * @bodyParam name string required The name of the user. Example: John Doe
+     * @bodyParam email string required The email of the user. Example: john@example.com
      * @bodyParam phone string optional The phone number of the user. Example: +420123456789
-     * @bodyParam password string optional The new password. Example: newsecret123
-     * @bodyParam password_confirmation string optional Must match the password. Example: newsecret123
      * @apiResource App\Http\Resources\UserResource
      * @apiResourceModel App\Models\User
      * @apiResourceAdditional message="User updated successfully."
