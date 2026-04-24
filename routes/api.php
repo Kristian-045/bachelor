@@ -20,7 +20,6 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('login', [AuthController::class, 'login'])->name('login');
         Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('logout');
         Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('password.forgot');
-        Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('password.reset');
         Route::post('email/verification-notification', [AuthController::class, 'sendVerificationEmail'])
             ->middleware('auth:sanctum')->name('verification.send');
         Route::get('email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])

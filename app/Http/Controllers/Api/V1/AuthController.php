@@ -167,44 +167,6 @@ class AuthController extends Controller
     }
 
     /**
-     * Reset Password
-     *
-     * Reset the user's password using a reset token.
-     *
-     * @bodyParam token string required The password reset token.
-     * @bodyParam email string required The user's email address. Example: user@example.com
-     * @bodyParam password string required The new password. Example: new-secret
-     * @bodyParam password_confirmation string required Must match the password. Example: new-secret
-     * @response {
-     *  "message": "Your password has been reset."
-     * }
-     */
-    public function resetPassword(Request $request): JsonResponse
-    {
-        $request->validate([
-            'token' => 'required',
-            'email' => 'required|email',
-            'password' => 'required|confirmed|min:8',
-        ]);
-
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user, $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                    'remember_token' => Str::random(60),
-                ])->save();
-
-                event(new PasswordReset($user));
-            }
-        );
-
-        return $status === Password::PASSWORD_RESET
-            ? response()->json(['message' => __($status)])
-            : response()->json(['message' => __($status)], 400);
-    }
-
-    /**
      * Resend Verification Email
      *
      * Resend the email verification notification if enabled in settings.
