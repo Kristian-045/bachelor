@@ -37,6 +37,7 @@ class ReservationTemplateController extends Controller
      * @queryParam filter[reserver_id] int Filter by reserver ID.
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
+     * @responseFromApiResource App\Http\Resources\ReservationTemplateResource collection=true model=App\Models\ReservationTemplate
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -58,6 +59,7 @@ class ReservationTemplateController extends Controller
      * Get details of a specific reservation template.
      *
      * @authenticated
+     * @responseFromApiResource App\Http\Resources\ReservationTemplateResource model=App\Models\ReservationTemplate
      */
     public function show(ReservationTemplate $template): ReservationTemplateResource
     {
@@ -83,6 +85,7 @@ class ReservationTemplateController extends Controller
      * @bodyParam reserver_id int required ID of the reserver.
      * @bodyParam type string required Normal, Capacity, or Unavailability.
      * @bodyParam type_data object optional Specific data for the reservation type (e.g., max_people for Capacity).
+     * @responseFromApiResource App\Http\Resources\ReservationTemplateResource model=App\Models\ReservationTemplate
      */
     public function store(Request $request): ReservationTemplateResource|JsonResponse
     {
@@ -113,6 +116,7 @@ class ReservationTemplateController extends Controller
      * @bodyParam reserver_id int required
      * @bodyParam type string required
      * @bodyParam type_data object optional
+     * @responseFromApiResource App\Http\Resources\ReservationTemplateResource model=App\Models\ReservationTemplate
      */
     public function update(Request $request, ReservationTemplate $template): ReservationTemplateResource|JsonResponse
     {

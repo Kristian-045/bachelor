@@ -34,8 +34,10 @@ class UserController extends Controller
      * @authenticated
      * @queryParam filter[name] string Filter by name.
      * @queryParam filter[email] string Filter by email.
+     * @queryParam filter[trashed] string Filter deleted records. Allowed values: with, only. Example: with
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
+     * @responseFromApiResource App\Http\Resources\UserResource collection=true model=App\Models\User
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -56,6 +58,7 @@ class UserController extends Controller
      * Get details of a specific user.
      *
      * @authenticated
+     * @responseFromApiResource App\Http\Resources\UserResource model=App\Models\User
      */
     public function show(User $user): UserResource
     {
@@ -70,6 +73,7 @@ class UserController extends Controller
      * Update an existing user's profile.
      *
      * @authenticated
+     * @responseFromApiResource App\Http\Resources\UserResource model=App\Models\User
      */
     public function update(Request $request, User $user): UserResource|JsonResponse
     {

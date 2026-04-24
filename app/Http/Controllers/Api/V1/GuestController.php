@@ -34,8 +34,10 @@ class GuestController extends Controller
      * @authenticated
      * @queryParam filter[name] string Filter by name.
      * @queryParam filter[email] string Filter by email.
+     * @queryParam filter[trashed] string Filter deleted records. Allowed values: with, only. Example: with
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
+     * @responseFromApiResource App\Http\Resources\GuestResource collection=true model=App\Models\Guest
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -56,6 +58,7 @@ class GuestController extends Controller
      * Get details of a specific guest.
      *
      * @authenticated
+     * @responseFromApiResource App\Http\Resources\GuestResource model=App\Models\Guest
      */
     public function show(Guest $guest): GuestResource
     {
@@ -70,6 +73,7 @@ class GuestController extends Controller
      * Update an existing guest's information.
      *
      * @authenticated
+     * @responseFromApiResource App\Http\Resources\GuestResource model=App\Models\Guest
      */
     public function update(Request $request, Guest $guest): GuestResource|JsonResponse
     {

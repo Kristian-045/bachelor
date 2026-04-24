@@ -16,7 +16,7 @@ class GroupQuery extends BaseQuery
 
     public function allowedFilters(): array
     {
-        return [
+        $filters = [
             AllowedFilter::partial('name'),
             AllowedFilter::callback('user', function (Builder $query, $value) {
                 if (blank($value)) {
@@ -26,7 +26,6 @@ class GroupQuery extends BaseQuery
                     $q->where('users.id', $value);
                 });
             }),
-            AllowedFilter::trashed(),
             AllowedFilter::exact('is_public'),
             AllowedFilter::callback('created_at_from', function ($query, $value) {
                 if (blank($value)) {
@@ -41,6 +40,12 @@ class GroupQuery extends BaseQuery
                 $query->whereDate('created_at', '<=', $value);
             }),
         ];
+
+        if (auth()->user()?->canPerform('view_hidden', 'group')) {
+            $filters[] = AllowedFilter::trashed();
+        }
+
+        return $filters;
     }
 
     public function allowedSorts(): array
@@ -48,6 +53,7 @@ class GroupQuery extends BaseQuery
         return [
             'name',
             'created_at',
+            'updated_at',
             'is_public',
             'users_count',
         ];

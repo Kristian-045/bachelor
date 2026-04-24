@@ -14,9 +14,11 @@ class GroupResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
             'image_url' => $this->image_url,
+            'contact_information' => $this->contact_information,
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'deleted_at' => $this->deleted_at,
             'users' => UserResource::collection($this->whenLoaded('users')),
             'roles' => RoleResource::collection($this->whenLoaded('roles')),
         ];

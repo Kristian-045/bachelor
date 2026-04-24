@@ -10,6 +10,8 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Spatie\QueryBuilder\Exceptions\InvalidFilterQuery;
+use Spatie\QueryBuilder\Exceptions\InvalidSortQuery;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,7 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'verified.setting' => \App\Http\Middleware::class.'\EnsureEmailVerifiedIfEnabled',
+            'verified.setting' => \App\Http\Middleware\EnsureEmailVerifiedIfEnabled::class,
+            'auth.optional' => \App\Http\Middleware\AuthenticateOptional::class,
         ]);
         $middleware->trustProxies(at: '*');
         $middleware->append(ForceHttpsMiddleware::class);
@@ -56,6 +59,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json([
                     'message' => $message,
                 ], 403);
+            }
+        });
+
+        $exceptions->render(function (InvalidFilterQuery|InvalidSortQuery $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                ], 400);
             }
         });
 

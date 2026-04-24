@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * @group Groups
- * 
+ *
  * APIs for managing groups.
  */
 class GroupController extends Controller
@@ -31,25 +31,36 @@ class GroupController extends Controller
      *
      * Get a list of all groups with optional filtering and sorting.
      *
-     * @queryParam filter[name] string Filter by name.
-     * @queryParam sort string Sort by name, created_at, etc. Example: -created_at
+     * @queryParam filter[name] string Filter by name (partial match).
+     * @queryParam filter[user] int Filter by member user ID.
+     * @queryParam filter[is_public] boolean Filter by visibility.
+     * @queryParam filter[created_at_from] date Filter by creation date (start). Example: 2025-01-01
+     * @queryParam filter[created_at_to] date Filter by creation date (end). Example: 2026-12-31
+     * @queryParam filter[trashed] string Filter deleted records. Allowed values: with, only. Example: with
+     * @queryParam sort string Sort by name, created_at, updated_at, is_public, or users_count. Example: -created_at
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
+     * @responseFromApiResource App\Http\Resources\GroupResource collection=true model=App\Models\Group
      */
     public function index(Request $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Group::class);
+
         $groups = (new GroupQuery())
             ->query($request->all())
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
             ->withQueryString();
 
         return GroupResource::collection($groups);
-    }    /**
+    }
+
+    /**
      * View Group
      *
      * Get detailed information about a specific group.
      *
      * @urlParam group int required The ID of the group. Example: 1
+     * @responseFromApiResource App\Http\Resources\GroupResource model=App\Models\Group
      */
     public function show(Group $group): GroupResource
     {
@@ -72,6 +83,7 @@ class GroupController extends Controller
      * @bodyParam contact_information.name string optional Contact person name.
      * @bodyParam contact_information.email string optional Contact email.
      * @bodyParam contact_information.phone string optional Contact phone number.
+     * @responseFromApiResource App\Http\Resources\GroupResource model=App\Models\Group
      */
     public function store(Request $request): GroupResource|JsonResponse
     {
@@ -83,7 +95,8 @@ class GroupController extends Controller
             return response()->json(['message' => $result->message], 422);
         }
 
-        return new GroupResource($result->data);
+        return (new GroupResource($result->data))
+            ->additional(['message' => $result->message]);
     }
 
     /**
@@ -98,6 +111,7 @@ class GroupController extends Controller
      * @bodyParam is_public boolean optional Whether the group is public.
      * @bodyParam image file optional Group avatar/image.
      * @bodyParam contact_information object optional Contact details.
+     * @responseFromApiResource App\Http\Resources\GroupResource model=App\Models\Group
      */
     public function update(Request $request, Group $group): GroupResource|JsonResponse
     {
@@ -109,7 +123,8 @@ class GroupController extends Controller
             return response()->json(['message' => $result->message], 422);
         }
 
-        return new GroupResource($result->data);
+        return (new GroupResource($result->data))
+            ->additional(['message' => $result->message]);
     }
 
     /**

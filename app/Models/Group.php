@@ -67,8 +67,17 @@ class Group extends Model
     protected function visibleToUser(Builder $query): void
     {
         $user = auth()->user();
-        if (! $user?->can('view_hidden_group_global')) {
-            $query->where('is_public', true);
+
+        if ($user?->can('view_hidden_group_global')) {
+            return;
         }
+
+        $query->where(function ($q) use ($user) {
+            $q->where('is_public', true);
+
+            if ($user) {
+                $q->orWhereHas('users', fn ($qu) => $qu->where('users.id', $user->id));
+            }
+        });
     }
 }

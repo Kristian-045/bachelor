@@ -41,6 +41,7 @@ class ReservationController extends Controller
      * @queryParam sort string Sort by start_time, created_at, etc. Example: -start_time
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
+     * @responseFromApiResource App\Http\Resources\ReservationResource collection=true model=App\Models\Reservation
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -63,6 +64,7 @@ class ReservationController extends Controller
      * @authenticated
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
+     * @responseFromApiResource App\Http\Resources\ReservationResource collection=true model=App\Models\Reservation
      */
     public function myReservations(Request $request): AnonymousResourceCollection
     {
@@ -84,6 +86,7 @@ class ReservationController extends Controller
      * View Reservation
      *
      * Get details of a specific reservation.
+     * @responseFromApiResource App\Http\Resources\ReservationResource model=App\Models\Reservation
      */
     public function show(Reservation $reservation): ReservationResource
     {
@@ -109,6 +112,7 @@ class ReservationController extends Controller
      * @bodyParam guest_data.email string required for guest. Example: john@example.com
      * @bodyParam guest_data.phone string optional for guest.
      * @bodyParam type_data object optional Data for specific type (e.g., max_people for Capacity).
+     * @responseFromApiResource App\Http\Resources\ReservationResource model=App\Models\Reservation
      */
     public function store(Request $request): ReservationResource|JsonResponse
     {
@@ -141,6 +145,7 @@ class ReservationController extends Controller
      * @bodyParam reserver_type string required
      * @bodyParam reserver_id int required
      * @bodyParam type_data object optional
+     * @responseFromApiResource App\Http\Resources\ReservationResource model=App\Models\Reservation
      */
     public function update(Request $request, Reservation $reservation): ReservationResource|JsonResponse
     {

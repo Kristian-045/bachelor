@@ -35,6 +35,7 @@ class SportFieldController extends Controller
      * @queryParam sort string Sort by name, created_at, etc. Example: -created_at
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
+     * @responseFromApiResource App\Http\Resources\SportFieldResource collection=true model=App\Models\SportField
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -52,6 +53,7 @@ class SportFieldController extends Controller
      * Get detailed information about a specific sport field.
      *
      * @urlParam sport_field int required The ID of the sport field. Example: 1
+     * @responseFromApiResource App\Http\Resources\SportFieldResource model=App\Models\SportField
      */
     public function show(SportField $sportField): SportFieldResource
     {
@@ -75,6 +77,7 @@ class SportFieldController extends Controller
      * @bodyParam opening_hours.*.closed boolean required Whether closed on this day.
      * @bodyParam opening_hours.*.open string required if closed=false. Format: H:i. Example: 08:00
      * @bodyParam opening_hours.*.close string required if closed=false. Format: H:i. Example: 22:00
+     * @responseFromApiResource App\Http\Resources\SportFieldResource model=App\Models\SportField
      */
     public function store(Request $request): SportFieldResource|JsonResponse
     {
@@ -105,6 +108,7 @@ class SportFieldController extends Controller
      * @bodyParam max_booking_duration int required Max duration in minutes.
      * @bodyParam image file optional Field image.
      * @bodyParam opening_hours object[] required Array of 7 objects.
+     * @responseFromApiResource App\Http\Resources\SportFieldResource model=App\Models\SportField
      */
     public function update(Request $request, SportField $sportField): SportFieldResource|JsonResponse
     {

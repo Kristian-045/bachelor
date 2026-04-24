@@ -20,16 +20,22 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('login', [AuthController::class, 'login'])->name('login');
         Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('logout');
         Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('password.forgot');
+        Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('password.reset');
         Route::post('email/verification-notification', [AuthController::class, 'sendVerificationEmail'])
             ->middleware('auth:sanctum')->name('verification.send');
+        Route::get('email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+            ->name('verification.verify');
     });
 
     // User Route
     Route::get('/user', [AuthController::class, 'me'])->middleware('auth:sanctum')->name('me');
 
     // Sport Fields
-    Route::get('sport-fields', [SportFieldController::class, 'index']);
-    Route::get('sport-fields/{sport_field}', [SportFieldController::class, 'show']);
+    Route::middleware('auth.optional')->group(function () {
+        Route::get('sport-fields', [SportFieldController::class, 'index']);
+        Route::get('sport-fields/{sport_field}', [SportFieldController::class, 'show']);
+    });
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('sport-fields', [SportFieldController::class, 'store']);
         Route::put('sport-fields/{sport_field}', [SportFieldController::class, 'update']);
@@ -37,8 +43,11 @@ Route::prefix('v1')->name('api.')->group(function () {
     });
 
     // Groups
-    Route::get('groups', [GroupController::class, 'index']);
-    Route::get('groups/{group}', [GroupController::class, 'show']);
+    Route::middleware('auth.optional')->group(function () {
+        Route::get('groups', [GroupController::class, 'index']);
+        Route::get('groups/{group}', [GroupController::class, 'show']);
+    });
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('groups', [GroupController::class, 'store']);
         Route::put('groups/{group}', [GroupController::class, 'update']);
@@ -47,8 +56,8 @@ Route::prefix('v1')->name('api.')->group(function () {
         // Group Members
         Route::get('groups/{group}/members', [GroupUserController::class, 'index']);
         Route::post('groups/{group}/members', [GroupUserController::class, 'store']);
-        Route::put('groups/{group}/members/{group_user}', [GroupUserController::class, 'update']);
-        Route::delete('groups/{group}/members/{group_user}', [GroupUserController::class, 'destroy']);
+        Route::put('groups/{group}/members/{member}', [GroupUserController::class, 'update']);
+        Route::delete('groups/{group}/members/{member}', [GroupUserController::class, 'destroy']);
 
         // Group Roles
         Route::get('groups/{group}/roles', [RoleController::class, 'index']);
@@ -58,9 +67,12 @@ Route::prefix('v1')->name('api.')->group(function () {
     });
 
     // Reservations
-    Route::get('reservations', [ReservationController::class, 'index']);
-    Route::get('reservations/calendar', [ReservationController::class, 'calendar']);
-    Route::get('reservations/{reservation}', [ReservationController::class, 'show']);
+    Route::middleware('auth.optional')->group(function () {
+        Route::get('reservations', [ReservationController::class, 'index']);
+        Route::get('reservations/calendar', [ReservationController::class, 'calendar']);
+        Route::get('reservations/{reservation}', [ReservationController::class, 'show']);
+    });
+
     Route::post('reservations', [ReservationController::class, 'store']);
     Route::post('reservations/verify-guest/{reservation}', [ReservationController::class, 'verifyGuest']);
 

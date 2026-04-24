@@ -15,9 +15,9 @@ class SportFieldResource extends JsonResource
             'description' => $this->description,
             'image_url' => $this->image_url,
             'opening_hours' => $this->opening_hours,
+            'contact_information' => $this->contact_information,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'unavailabilities' => UnavailabilityResource::collection($this->whenLoaded('unavailabilities')),
         ];
     }
 }
