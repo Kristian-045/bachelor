@@ -17,8 +17,24 @@ class ReservationTemplatePolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->canPerform('manage', 'reservation_template') ||
-            $user->canPerformOnAnyGroup('manage', 'reservation_template');
+        return true;
+    }
+
+    public function view(User $user, ReservationTemplate $template): bool
+    {
+        if ($user->canPerform('manage', 'reservation_template')) {
+            return true;
+        }
+
+        if ($template->reserver_type === User::class && (int) $template->reserver_id === $user->id) {
+            return true;
+        }
+
+        if ($template->reserver_type === Group::class) {
+            return $user->canPerform('view', 'group', $template->reserver_id);
+        }
+
+        return false;
     }
 
     public function create(User $user, array $reserver = []): bool
@@ -100,7 +116,9 @@ class ReservationTemplatePolicy
             return true; // no type = allow
         }
 
-        $typeEnum = ReservationType::tryFrom($templateData['type']);
+        $type = $templateData['type'];
+        $typeEnum = $type instanceof ReservationType ? $type : ReservationType::tryFrom($type);
+        
         if (! $typeEnum) {
             return true; // invalid type = allow (let validator handle it)
         }
@@ -118,11 +136,20 @@ class ReservationTemplatePolicy
         return $policy->{$action}($user, $template, $oldTemplate);
     }
 
-    // Global permission OR group permission for the specific group.
+    // Global permission OR group permission for the specific group OR user is the reserver.
     private function canManageTemplate(User $user, array $data): bool
     {
         // global permission
         if ($user->canPerform('manage', 'reservation_template')) {
+            return true;
+        }
+
+        // user is the reserver
+        if (
+            isset($data['reserver_type'], $data['reserver_id']) &&
+            $data['reserver_type'] === User::class &&
+            (int) $data['reserver_id'] === $user->id
+        ) {
             return true;
         }
 

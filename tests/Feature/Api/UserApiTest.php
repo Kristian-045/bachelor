@@ -2,6 +2,103 @@
 
 use App\Models\User;
 
+test('authorized user can list users', function () {
+    User::factory()->count(3)->create();
+    $admin = $this->userWithGlobalPermissions('manage_user_global');
+
+    $response = $this->actingAs($admin, 'sanctum')->getJson('/api/v1/users');
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'data' => [
+                '*' => ['id', 'name', 'email']
+            ],
+            'links',
+            'meta'
+        ]);
+});
+
+test('unauthorized user cannot list users', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user, 'sanctum')->getJson('/api/v1/users');
+
+    $response->assertStatus(403);
+});
+
+test('authorized user can view a user', function () {
+    $user = User::factory()->create();
+    $admin = $this->userWithGlobalPermissions('view_user_global');
+
+    $response = $this->actingAs($admin, 'sanctum')->getJson("/api/v1/users/{$user->id}");
+
+    $response->assertStatus(200)
+        ->assertJsonPath('data.id', $user->id);
+});
+
+test('user can view their own profile', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user, 'sanctum')->getJson("/api/v1/users/{$user->id}");
+
+    $response->assertStatus(200)
+        ->assertJsonPath('data.id', $user->id);
+});
+
+test('authorized user can update a user', function () {
+    $user = User::factory()->create(['name' => 'Old Name']);
+    $admin = $this->userWithGlobalPermissions('manage_user_global');
+
+    $response = $this->actingAs($admin, 'sanctum')->patchJson("/api/v1/users/{$user->id}", [
+        'name' => 'New Name',
+        'email' => $user->email,
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonPath('message', __('toast.profile_updated_successfully'));
+
+    $this->assertDatabaseHas('users', [
+        'id' => $user->id,
+        'name' => 'New Name',
+    ]);
+});
+
+test('user can update their own profile', function () {
+    $user = User::factory()->create(['name' => 'Old Name']);
+
+    $response = $this->actingAs($user, 'sanctum')->patchJson("/api/v1/users/{$user->id}", [
+        'name' => 'New Name',
+        'email' => $user->email,
+    ]);
+
+    $response->assertStatus(200);
+    $this->assertDatabaseHas('users', [
+        'id' => $user->id,
+        'name' => 'New Name',
+    ]);
+});
+
+test('authorized user can delete a user', function () {
+    $userToDelete = User::factory()->create();
+    $admin = $this->userWithGlobalPermissions('manage_user_global');
+
+    $response = $this->actingAs($admin, 'sanctum')->deleteJson("/api/v1/users/{$userToDelete->id}");
+
+    $response->assertStatus(200)
+        ->assertJsonPath('message', __('toast.user_deleted_successfully'));
+
+    $this->assertSoftDeleted('users', ['id' => $userToDelete->id]);
+});
+
+test('user can delete their own account', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user, 'sanctum')->deleteJson("/api/v1/users/{$user->id}");
+
+    $response->assertStatus(200);
+    $this->assertSoftDeleted('users', ['id' => $user->id]);
+});
+
 test('authorized user can restore a user', function () {
     $userToRestore = User::factory()->create();
     $userToRestore->delete();

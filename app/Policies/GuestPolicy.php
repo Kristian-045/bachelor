@@ -7,6 +7,11 @@ use App\Models\User;
 
 class GuestPolicy
 {
+    public function viewAny(User $user): bool
+    {
+        return $user->canPerform('manage', 'guest') || $user->canPerform('view', 'guest');
+    }
+
     public function manageAny(User $user): bool
     {
         return $user->canPerform('manage', 'guest') || $user->canPerform('view', 'guest');

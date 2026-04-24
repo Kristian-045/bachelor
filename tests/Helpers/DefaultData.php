@@ -134,6 +134,26 @@ function setGenDays(int $days): void
     app(SettingService::class)->forgetCache();
 }
 
+function setUserReservationDays(int $days): void
+{
+    Setting::updateOrCreate([
+        'key' => 'reservation_user_days'], [
+            'value' => $days,
+            'value_type' => SettingType::INT,
+        ]);
+    app(SettingService::class)->forgetCache();
+}
+
+function toggleGuestVerification(bool $enabled): void
+{
+    Setting::updateOrCreate([
+        'key' => 'guest_email_verification_enabled'], [
+            'value' => $enabled,
+            'value_type' => SettingType::BOOL,
+        ]);
+    app(SettingService::class)->forgetCache();
+}
+
 function validTemplateData(array $overrides = []): array
 {
     return array_merge([

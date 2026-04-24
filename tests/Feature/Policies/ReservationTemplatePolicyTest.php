@@ -3,6 +3,7 @@
 use App\Data\ReservationType;
 use App\Models\Group;
 use App\Models\ReservationTemplate;
+use App\Models\User;
 use App\Policies\ReservationTemplatePolicy;
 
 describe('ReservationTemplatePolicy', function () {
@@ -12,7 +13,6 @@ describe('ReservationTemplatePolicy', function () {
         expect($this->policy)->toRequirePermissions($permissions)->forAction($action, $args);
     })->with([
         ['manageAny', ['manage_reservation_template_global']],
-        ['viewAny', ['manage_reservation_template_global']],
         ['create', ['manage_reservation_template_global']],
         ['store', ['manage_reservation_template_global'], [['type' => ReservationType::Normal->value]]],
         ['edit', ['manage_reservation_template_global'], fn () => [ReservationTemplate::factory()->create(['type' => ReservationType::Normal->value])]],
@@ -23,13 +23,24 @@ describe('ReservationTemplatePolicy', function () {
         expect($this->policy)->toRequirePermissions($permissions, false)->forAction($action, $args);
     })->with([
         ['manageAny', ['manage_reservation_template_group'], []],
-        ['viewAny', ['manage_reservation_template_group'], []],
         ['create', ['manage_reservation_template_group'], function ($u) {
             $groupId = $u?->groups?->first()?->id ?? Group::factory()->create()->id;
 
             return [['reserver_type' => Group::class, 'reserver_id' => $groupId]];
         }],
     ]);
+
+    it('allows self management', function () {
+        $user = User::factory()->create();
+        $template = ReservationTemplate::factory()->create([
+            'reserver_type' => User::class,
+            'reserver_id' => $user->id,
+            'type' => ReservationType::Normal->value,
+        ]);
+
+        expect($this->policy->edit($user, $template))->toBeTrue();
+        expect($this->policy->delete($user, $template))->toBeTrue();
+    });
 
     it('handles complex authorization', function () {
         $group = Group::factory()->create();

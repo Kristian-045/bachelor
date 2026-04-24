@@ -6,6 +6,11 @@ use App\Models\User;
 
 class UserPolicy
 {
+    public function viewAny(User $user): bool
+    {
+        return $user->canPerform('manage', 'user') || $user->canPerform('view', 'user');
+    }
+
     public function manageAny(?User $user): bool
     {
         return $user?->canPerform('manage', 'user') || $user?->canPerform('view', 'user');

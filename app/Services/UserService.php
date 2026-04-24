@@ -56,8 +56,10 @@ class UserService extends BaseService
 
         return self::tryTransactionalAction(
             static function () use ($user) {
-                if (auth()->user()?->is($user)) {
-                    auth()->logout();
+                if (auth()->check() && auth()->user()->is($user)) {
+                    if (method_exists(auth()->guard(), 'logout')) {
+                        auth()->logout();
+                    }
                 }
 
                 $user->reservations()->upcoming()->delete();

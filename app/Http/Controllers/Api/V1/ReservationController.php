@@ -10,6 +10,7 @@ use App\Queries\ReservationQuery;
 use App\Services\CalendarService;
 use App\Services\ReservationService;
 use App\Services\ReserverSearchService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 use Illuminate\Http\JsonResponse;
@@ -202,11 +203,10 @@ class ReservationController extends Controller
         ]);
 
         $sportField = SportField::find($request->sport_field_id);
-        $data = $calendarService->getCalendarData(
-            $sportField,
-            $request->start,
-            $request->end
-        );
+        $data = (new CalendarService(
+            sport_fields: [$sportField->id],
+            selected_date: Carbon::parse($request->start)
+        ))->getWeekReservations();
 
         return response()->json($data);
     }
@@ -237,7 +237,7 @@ class ReservationController extends Controller
     public function searchReservers(Request $request, ReserverSearchService $searchService): JsonResponse
     {
         $request->validate(['search' => 'required|string|min:2']);
-        $results = $searchService->search($request->search);
+        $results = $searchService->search($request->user(), $request->search);
 
         return response()->json($results);
     }
