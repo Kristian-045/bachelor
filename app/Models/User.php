@@ -177,6 +177,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'capacity_reservation_id'
         )
             ->using(ReservationAttendee::class)
+            ->withPivot('id')
             ->withTimestamps();
     }
 }

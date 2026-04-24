@@ -41,6 +41,7 @@ class CapacityReservation extends Model
             'user_id'
         )
             ->using(ReservationAttendee::class)
+            ->withPivot('id')
             ->withTimestamps();
     }
 

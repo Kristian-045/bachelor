@@ -47,8 +47,8 @@ Route::prefix('v1')->name('api.')->group(function () {
         // Group Members
         Route::get('groups/{group}/members', [GroupUserController::class, 'index']);
         Route::post('groups/{group}/members', [GroupUserController::class, 'store']);
-        Route::put('groups/{group}/members/{member}', [GroupUserController::class, 'update']);
-        Route::delete('groups/{group}/members/{member}', [GroupUserController::class, 'destroy']);
+        Route::put('groups/{group}/members/{group_user}', [GroupUserController::class, 'update']);
+        Route::delete('groups/{group}/members/{group_user}', [GroupUserController::class, 'destroy']);
 
         // Group Roles
         Route::get('groups/{group}/roles', [RoleController::class, 'index']);
@@ -71,7 +71,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::get('search-reservers', [ReservationController::class, 'searchReservers']);
 
         // Capacity Reservations
-        Route::post('capacity-reservations/{reservation}/attend', [CapacityReservationController::class, 'attend']);
+        Route::post('capacity-reservations/{capacity_reservation}/attend', [CapacityReservationController::class, 'attend']);
         Route::delete('capacity-reservations/attendees/{attendee}', [CapacityReservationController::class, 'cancelAttendance']);
 
         // Reservation Templates

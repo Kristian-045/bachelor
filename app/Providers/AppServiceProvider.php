@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\ReservationAttendee;
 use App\Services\CalendarService;
 use App\Services\CapacityReservationService;
 use App\Services\GroupService;
@@ -15,6 +16,7 @@ use App\Services\SettingService;
 use App\Services\SportFieldService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Blaze\Blaze;

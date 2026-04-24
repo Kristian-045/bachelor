@@ -79,19 +79,19 @@ class GroupUserController extends Controller
      * @authenticated
      *
      * @urlParam group int required The ID of the group. Example: 1
-     * @urlParam member int required The ID of the GroupUser record. Example: 1
+     * @urlParam group_user int required The ID of the GroupUser record. Example: 1
      *
      * @bodyParam role_id int required The new role ID. Example: 2
      */
-    public function update(Request $request, Group $group, GroupUser $member): JsonResponse
+    public function update(Request $request, Group $group, GroupUser $group_user): JsonResponse
     {
         $request->validate(['role_id' => 'required|integer|exists:roles,id']);
 
-        if ($member->group_id !== $group->id) {
+        if ($group_user->group_id !== $group->id) {
             return response()->json(['message' => 'Member does not belong to this group.'], 404);
         }
 
-        $result = $this->groupUserService->updateRole($member, $request->role_id);
+        $result = $this->groupUserService->updateRole($group_user, $request->role_id);
 
         if ($result->isError()) {
             return response()->json(['message' => $result->message], 422);
@@ -108,15 +108,15 @@ class GroupUserController extends Controller
      * @authenticated
      *
      * @urlParam group int required The ID of the group. Example: 1
-     * @urlParam member int required The ID of the GroupUser record. Example: 1
+     * @urlParam group_user int required The ID of the GroupUser record. Example: 1
      */
-    public function destroy(Group $group, GroupUser $member): JsonResponse
+    public function destroy(Group $group, GroupUser $group_user): JsonResponse
     {
-        if ($member->group_id !== $group->id) {
+        if ($group_user->group_id !== $group->id) {
             return response()->json(['message' => 'Member does not belong to this group.'], 404);
         }
 
-        $result = $this->groupUserService->destroyUserGroup($member);
+        $result = $this->groupUserService->destroyUserGroup($group_user);
 
         if ($result->isError()) {
             return response()->json(['message' => $result->message], 422);

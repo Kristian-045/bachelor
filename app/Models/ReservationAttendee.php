@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class ReservationAttendee extends Pivot
 {
+    public $incrementing = true;
     public $timestamps = true;
 
     protected $table = 'reservation_attendees';

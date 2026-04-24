@@ -7,6 +7,9 @@ use Illuminate\Foundation\Configuration\Middleware;
 
 use Illuminate\Http\Request;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -29,6 +32,31 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return $request->expectsJson();
+        });
+
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*')) {
+                $message = $e->getPrevious() instanceof ModelNotFoundException
+                    ? __('errors.record_not_found')
+                    : __('errors.route_not_found');
+
+                return response()->json([
+                    'message' => $message,
+                ], 404);
+            }
+        });
+
+        $exceptions->render(function (AccessDeniedHttpException $e, Request $request) {
+            if ($request->is('api/*')) {
+                // If the message is the default Laravel one, use our translation key
+                $message = $e->getMessage() === 'This action is unauthorized.' || empty($e->getMessage())
+                    ? __('errors.unauthorized')
+                    : $e->getMessage();
+
+                return response()->json([
+                    'message' => $message,
+                ], 403);
+            }
         });
 
         $exceptions->render(function (AuthenticationException $e, Request $request) {

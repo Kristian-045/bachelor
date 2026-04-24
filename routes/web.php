@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\CapacityReservation;
 use App\Models\Group;
 use App\Models\Guest;
 use App\Models\Reservation;
+use App\Models\ReservationAttendee;
 use App\Models\ReservationTemplate;
 use App\Models\Setting;
 use App\Models\SportField;
@@ -19,6 +21,7 @@ Route::model('reservation', Reservation::class);
 Route::model('reservation_template', ReservationTemplate::class);
 Route::model('guest', Guest::class);
 Route::model('setting', Setting::class);
+Route::model('attendee', ReservationAttendee::class);
 
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');
