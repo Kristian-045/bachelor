@@ -64,6 +64,14 @@ class GroupController extends Controller
      * Create a new group.
      *
      * @authenticated
+     * @bodyParam name string required The name of the group. Example: FC Barcelona
+     * @bodyParam description string optional The group description.
+     * @bodyParam is_public boolean optional Whether the group is public. Defaults to false. Example: true
+     * @bodyParam image file optional Group avatar/image. Max 4MB.
+     * @bodyParam contact_information object optional Contact details.
+     * @bodyParam contact_information.name string optional Contact person name.
+     * @bodyParam contact_information.email string optional Contact email.
+     * @bodyParam contact_information.phone string optional Contact phone number.
      */
     public function store(Request $request): GroupResource|JsonResponse
     {
@@ -84,8 +92,12 @@ class GroupController extends Controller
      * Update an existing group.
      *
      * @authenticated
-     *
      * @urlParam group int required The ID of the group. Example: 1
+     * @bodyParam name string required The name of the group.
+     * @bodyParam description string optional The group description.
+     * @bodyParam is_public boolean optional Whether the group is public.
+     * @bodyParam image file optional Group avatar/image.
+     * @bodyParam contact_information object optional Contact details.
      */
     public function update(Request $request, Group $group): GroupResource|JsonResponse
     {

@@ -97,14 +97,18 @@ class ReservationController extends Controller
      *
      * Create a new reservation. Can be as an authenticated user or a guest.
      *
-     * @bodyParam sport_field_id int required The sport field ID.
-     * @bodyParam date string required The date (Y-m-d).
-     * @bodyParam start_time string required The start time (H:i).
-     * @bodyParam end_time string required The end time (H:i).
-     * @bodyParam type string required One of: Normal, Capacity, Unavailability.
-     * @bodyParam reserver_type string required App\Models\User or App\Models\Group or App\Models\Guest.
-     * @bodyParam reserver_id int required The ID of the reserver.
-     * @bodyParam guest_data object optional Required if reserver_type is Guest.
+     * @bodyParam sport_field_id int required The sport field ID. Example: 1
+     * @bodyParam date string required The date (Y-m-d). Example: 2026-05-01
+     * @bodyParam start_time string required The start time (H:i). Example: 10:00
+     * @bodyParam end_time string required The end time (H:i). Example: 11:00
+     * @bodyParam type string required One of: Normal, Capacity, Unavailability. Example: Normal
+     * @bodyParam reserver_type string required App\Models\User, App\Models\Group, or App\Models\Guest. Example: App\Models\User
+     * @bodyParam reserver_id int required The ID of the reserver. Example: 1
+     * @bodyParam guest_data object optional Required only if reserver_type is App\Models\Guest.
+     * @bodyParam guest_data.name string required for guest. Example: John Doe
+     * @bodyParam guest_data.email string required for guest. Example: john@example.com
+     * @bodyParam guest_data.phone string optional for guest.
+     * @bodyParam type_data object optional Data for specific type (e.g., max_people for Capacity).
      */
     public function store(Request $request): ReservationResource|JsonResponse
     {
@@ -128,6 +132,15 @@ class ReservationController extends Controller
      * Update an existing reservation.
      *
      * @authenticated
+     * @urlParam reservation int required The ID of the reservation.
+     * @bodyParam sport_field_id int required
+     * @bodyParam date string required
+     * @bodyParam start_time string required
+     * @bodyParam end_time string required
+     * @bodyParam type string required
+     * @bodyParam reserver_type string required
+     * @bodyParam reserver_id int required
+     * @bodyParam type_data object optional
      */
     public function update(Request $request, Reservation $reservation): ReservationResource|JsonResponse
     {

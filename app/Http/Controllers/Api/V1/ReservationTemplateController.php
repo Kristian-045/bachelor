@@ -72,6 +72,17 @@ class ReservationTemplateController extends Controller
      * Create a new reservation template.
      *
      * @authenticated
+     * @bodyParam title string optional Template title.
+     * @bodyParam from_date string optional Start date (Y-m-d). Example: 2026-05-01
+     * @bodyParam until_date string optional End date (Y-m-d).
+     * @bodyParam days_of_week int[] required Array of days (0=Sun, 6=Sat). Example: [1, 3, 5]
+     * @bodyParam sport_field_id int required Sport field ID.
+     * @bodyParam start_time string required Time (H:i). Example: 09:00
+     * @bodyParam end_time string required Time (H:i). Example: 10:00
+     * @bodyParam reserver_type string required App\Models\User or App\Models\Group.
+     * @bodyParam reserver_id int required ID of the reserver.
+     * @bodyParam type string required Normal, Capacity, or Unavailability.
+     * @bodyParam type_data object optional Specific data for the reservation type (e.g., max_people for Capacity).
      */
     public function store(Request $request): ReservationTemplateResource|JsonResponse
     {
@@ -90,6 +101,18 @@ class ReservationTemplateController extends Controller
      * Update an existing reservation template.
      *
      * @authenticated
+     * @urlParam reservation_template int required The ID of the template.
+     * @bodyParam title string optional
+     * @bodyParam from_date string optional
+     * @bodyParam until_date string optional
+     * @bodyParam days_of_week int[] required
+     * @bodyParam sport_field_id int required
+     * @bodyParam start_time string required
+     * @bodyParam end_time string required
+     * @bodyParam reserver_type string required
+     * @bodyParam reserver_id int required
+     * @bodyParam type string required
+     * @bodyParam type_data object optional
      */
     public function update(Request $request, ReservationTemplate $template): ReservationTemplateResource|JsonResponse
     {

@@ -64,6 +64,17 @@ class SportFieldController extends Controller
      * Create a new sport field.
      *
      * @authenticated
+     * @bodyParam name string required The name of the sport field. Example: Main Court
+     * @bodyParam description string optional Detailed description of the field.
+     * @bodyParam capacity int optional Max capacity. Example: 20
+     * @bodyParam hourly_rate number required Price per hour. Example: 25.50
+     * @bodyParam min_booking_duration int required Min duration in minutes. Example: 60
+     * @bodyParam max_booking_duration int required Max duration in minutes. Example: 120
+     * @bodyParam image file optional Field image.
+     * @bodyParam opening_hours object[] required Array of 7 objects (0=Sunday to 6=Saturday).
+     * @bodyParam opening_hours.*.closed boolean required Whether closed on this day.
+     * @bodyParam opening_hours.*.open string required if closed=false. Format: H:i. Example: 08:00
+     * @bodyParam opening_hours.*.close string required if closed=false. Format: H:i. Example: 22:00
      */
     public function store(Request $request): SportFieldResource|JsonResponse
     {
@@ -86,6 +97,14 @@ class SportFieldController extends Controller
      * @authenticated
      *
      * @urlParam sport_field int required The ID of the sport field. Example: 1
+     * @bodyParam name string required The name of the sport field.
+     * @bodyParam description string optional Detailed description.
+     * @bodyParam capacity int optional Max capacity.
+     * @bodyParam hourly_rate number required Price per hour.
+     * @bodyParam min_booking_duration int required Min duration in minutes.
+     * @bodyParam max_booking_duration int required Max duration in minutes.
+     * @bodyParam image file optional Field image.
+     * @bodyParam opening_hours object[] required Array of 7 objects.
      */
     public function update(Request $request, SportField $sportField): SportFieldResource|JsonResponse
     {
