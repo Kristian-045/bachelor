@@ -61,7 +61,7 @@ class GroupUserController extends Controller
      * @authenticated
      * @urlParam group int required The ID of the group. Example: 1
      * @bodyParam user_ids int[] required Array of user IDs to add. Example: [1, 2]
-     * @response {
+     * @response 201 {
      *  "message": "Users added to group successfully."
      * }
      */

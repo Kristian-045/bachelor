@@ -91,6 +91,9 @@ class UserController extends Controller
      * Delete a user account.
      *
      * @authenticated
+     * @response {
+     *  "message": "User deleted successfully."
+     * }
      */
     public function destroy(User $user): JsonResponse
     {
@@ -107,6 +110,9 @@ class UserController extends Controller
      * @authenticated
      *
      * @urlParam user int required The ID of the user. Example: 1
+     * @response {
+     *  "message": "User restored successfully."
+     * }
      */
     public function restore(User $user): JsonResponse
     {

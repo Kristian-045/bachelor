@@ -129,6 +129,9 @@ class GroupController extends Controller
      * @authenticated
      *
      * @urlParam group int required The ID of the group. Example: 1
+     * @response {
+     *  "message": "Group deleted successfully."
+     * }
      */
     public function destroy(Group $group): JsonResponse
     {
@@ -147,6 +150,9 @@ class GroupController extends Controller
      * @authenticated
      *
      * @urlParam group int required The ID of the group. Example: 1
+     * @response {
+     *  "message": "Group restored successfully."
+     * }
      */
     public function restore(Group $group): JsonResponse
     {

@@ -33,6 +33,14 @@ class AuthController extends Controller
      * @bodyParam password string required The password (min 8 characters). Example: secret123
      * @bodyParam password_confirmation string required Must match the password. Example: secret123
      * @bodyParam device_name string optional A name for the device being used. Example: iPhone 15
+     * @response 201 {
+     *  "token": "1|abcdef123456...",
+     *  "user": {
+     *    "id": 1,
+     *    "name": "John Doe",
+     *    "email": "john@example.com"
+     *  }
+     * }
      */
     public function register(Request $request): JsonResponse
     {
@@ -69,6 +77,14 @@ class AuthController extends Controller
      * @bodyParam email string required The email of the user. Example: user@example.com
      * @bodyParam password string required The password of the user. Example: secret
      * @bodyParam device_name string optional A name for the device being used. Example: iPhone 15
+     * @response {
+     *  "token": "1|abcdef123456...",
+     *  "user": {
+     *    "id": 1,
+     *    "name": "John Doe",
+     *    "email": "john@example.com"
+     *  }
+     * }
      */
     public function login(Request $request): JsonResponse
     {
@@ -102,6 +118,9 @@ class AuthController extends Controller
      * Revoke the current user's access token.
      *
      * @authenticated
+     * @response {
+     *  "message": "Logout successful."
+     * }
      */
     public function logout(Request $request): JsonResponse
     {
@@ -116,6 +135,8 @@ class AuthController extends Controller
      * Get the currently authenticated user's details.
      *
      * @authenticated
+     * @apiResource App\Http\Resources\UserResource
+     * @apiResourceModel App\Models\User
      */
     public function me(Request $request): UserResource
     {
@@ -128,6 +149,9 @@ class AuthController extends Controller
      * Send a password reset link to the given user.
      *
      * @bodyParam email string required The user's email address. Example: user@example.com
+     * @response {
+     *  "message": "We have emailed your password reset link."
+     * }
      */
     public function forgotPassword(Request $request): JsonResponse
     {
@@ -151,6 +175,9 @@ class AuthController extends Controller
      * @bodyParam email string required The user's email address. Example: user@example.com
      * @bodyParam password string required The new password. Example: new-secret
      * @bodyParam password_confirmation string required Must match the password. Example: new-secret
+     * @response {
+     *  "message": "Your password has been reset."
+     * }
      */
     public function resetPassword(Request $request): JsonResponse
     {
@@ -183,6 +210,9 @@ class AuthController extends Controller
      * Resend the email verification notification if enabled in settings.
      *
      * @authenticated
+     * @response {
+     *  "message": "Verification link sent."
+     * }
      */
     public function sendVerificationEmail(Request $request): JsonResponse
     {
@@ -202,6 +232,9 @@ class AuthController extends Controller
      *
      * @urlParam id int required The user ID. Example: 1
      * @urlParam hash string required The verification hash.
+     * @response {
+     *  "message": "Email verified successfully."
+     * }
      */
     public function verifyEmail(Request $request): JsonResponse
     {

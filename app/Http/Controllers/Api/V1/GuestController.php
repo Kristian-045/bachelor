@@ -91,6 +91,9 @@ class GuestController extends Controller
      * Delete a guest record.
      *
      * @authenticated
+     * @response {
+     *  "message": "Guest deleted successfully."
+     * }
      */
     public function destroy(Guest $guest): JsonResponse
     {
@@ -107,6 +110,9 @@ class GuestController extends Controller
      * @authenticated
      *
      * @urlParam guest int required The ID of the guest. Example: 1
+     * @response {
+     *  "message": "Guest restored successfully."
+     * }
      */
     public function restore(Guest $guest): JsonResponse
     {

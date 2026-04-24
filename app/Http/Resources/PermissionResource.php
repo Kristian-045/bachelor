@@ -12,6 +12,9 @@ class PermissionResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'action'=>$this->action,
+            'model'=>$this->model,
+            'scope' => $this->scope,
             'description' => $this->description,
         ];
     }

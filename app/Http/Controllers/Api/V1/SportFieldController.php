@@ -127,6 +127,9 @@ class SportFieldController extends Controller
      * @authenticated
      *
      * @urlParam sport_field int required The ID of the sport field. Example: 1
+     * @response {
+     *  "message": "Sport field deleted successfully."
+     * }
      */
     public function destroy(SportField $sportField): JsonResponse
     {

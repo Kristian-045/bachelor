@@ -131,6 +131,9 @@ class ReservationTemplateController extends Controller
      * Delete a reservation template.
      *
      * @authenticated
+     * @response {
+     *  "message": "Reservation template deleted successfully."
+     * }
      */
     public function destroy(ReservationTemplate $template): JsonResponse
     {

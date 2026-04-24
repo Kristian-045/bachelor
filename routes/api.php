@@ -75,7 +75,6 @@ Route::prefix('v1')->name('api.')->group(function () {
     });
 
     Route::post('reservations', [ReservationController::class, 'store']);
-    Route::post('reservations/verify-guest/{reservation}', [ReservationController::class, 'verifyGuest']);
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('my-reservations', [ReservationController::class, 'myReservations']);

@@ -160,6 +160,9 @@ class ReservationController extends Controller
      * Delete a reservation.
      *
      * @authenticated
+     * @response {
+     *  "message": "Reservation deleted successfully."
+     * }
      */
     public function destroy(Reservation $reservation): JsonResponse
     {
@@ -176,6 +179,17 @@ class ReservationController extends Controller
      * @queryParam sport_field_id int required.
      * @queryParam start string required date (Y-m-d).
      * @queryParam end string required date (Y-m-d).
+     * @response {
+     *  "2026-05-01": [
+     *    {
+     *      "id": 1,
+     *      "title": "FC Barcelona Training",
+     *      "start": "2026-05-01 10:00",
+     *      "end": "2026-05-01 11:00",
+     *      "type": "Normal"
+     *    }
+     *  ]
+     * }
      */
     public function calendar(Request $request, CalendarService $calendarService): JsonResponse
     {
@@ -203,6 +217,20 @@ class ReservationController extends Controller
      * @authenticated
      *
      * @queryParam search string required.
+     * @response {
+     *  "results": [
+     *    {
+     *      "id": 1,
+     *      "name": "John Doe",
+     *      "type": "App\\Models\\User"
+     *    },
+     *    {
+     *      "id": 1,
+     *      "name": "FC Barcelona",
+     *      "type": "App\\Models\\Group"
+     *    }
+     *  ]
+     * }
      */
     public function searchReservers(Request $request, ReserverSearchService $searchService): JsonResponse
     {
@@ -210,19 +238,5 @@ class ReservationController extends Controller
         $results = $searchService->search($request->search);
 
         return response()->json($results);
-    }
-
-    /**
-     * Verify Guest Reservation
-     *
-     * Verify a guest reservation via email hash.
-     *
-     * @urlParam reservation int required.
-     */
-    public function verifyGuest(Reservation $reservation): JsonResponse
-    {
-        $result = $this->reservationService->verifyGuest($reservation);
-
-        return $result->toApiResponse();
     }
 }

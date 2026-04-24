@@ -32,6 +32,8 @@ class RoleController extends Controller
      * Get a list of all roles defined in a group.
      *
      * @urlParam group int required The ID of the group. Example: 1
+     * @apiResourceCollection App\Http\Resources\RoleResource
+     * @apiResourceModel App\Models\Role
      */
     public function index(Group $group): AnonymousResourceCollection
     {
@@ -49,6 +51,8 @@ class RoleController extends Controller
      * @authenticated
      *
      * @urlParam group int required The ID of the group. Example: 1
+     * @apiResource App\Http\Resources\RoleResource
+     * @apiResourceModel App\Models\Role
      */
     public function store(Request $request, Group $group): RoleResource|JsonResponse
     {
@@ -69,6 +73,8 @@ class RoleController extends Controller
      *
      * @urlParam group int required The ID of the group. Example: 1
      * @urlParam role int required The ID of the role. Example: 1
+     * @apiResource App\Http\Resources\RoleResource
+     * @apiResourceModel App\Models\Role
      */
     public function update(Request $request, Group $group, Role $role): RoleResource|JsonResponse
     {
@@ -90,6 +96,9 @@ class RoleController extends Controller
      *
      * @urlParam group int required The ID of the group. Example: 1
      * @urlParam role int required The ID of the role. Example: 1
+     * @response {
+     *  "message": "Role deleted successfully."
+     * }
      */
     public function destroy(Group $group, Role $role): JsonResponse
     {

@@ -31,6 +31,8 @@ class SettingController extends Controller
      * Get a list of all system settings.
      *
      * @authenticated
+     * @apiResourceCollection App\Http\Resources\SettingResource
+     * @apiResourceModel App\Models\Setting
      */
     public function index(): AnonymousResourceCollection
     {
@@ -49,6 +51,8 @@ class SettingController extends Controller
      *
      * @bodyParam key string required The setting key.
      * @bodyParam value mixed required The new value.
+     * @apiResource App\Http\Resources\SettingResource
+     * @apiResourceModel App\Models\Setting
      */
     public function update(Request $request): SettingResource|JsonResponse
     {
