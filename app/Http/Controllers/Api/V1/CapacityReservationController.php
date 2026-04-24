@@ -33,6 +33,9 @@ class CapacityReservationController extends Controller
      * @authenticated
      * @urlParam capacity_reservation int required The ID of the capacity reservation. Example: 1
      * @bodyParam user_id int optional The ID of the user to register. Defaults to the authenticated user.
+     * @response {
+     *  "message": "Successfully registered for the reservation."
+     * }
      */
     public function attend(Request $request, CapacityReservation $capacity_reservation): JsonResponse
     {
@@ -56,6 +59,9 @@ class CapacityReservationController extends Controller
      *
      * @authenticated
      * @urlParam attendee int required The ID of the ReservationAttendee (pivot record). Example: 1
+     * @response {
+     *  "message": "Attendance cancelled successfully."
+     * }
      */
     public function cancelAttendance(ReservationAttendee $attendee): JsonResponse
     {

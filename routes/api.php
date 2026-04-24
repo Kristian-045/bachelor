@@ -52,6 +52,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('groups', [GroupController::class, 'store']);
         Route::put('groups/{group}', [GroupController::class, 'update']);
         Route::delete('groups/{group}', [GroupController::class, 'destroy']);
+        Route::post('groups/{group}/restore', [GroupController::class, 'restore'])->withTrashed();
 
         // Group Members
         Route::get('groups/{group}/members', [GroupUserController::class, 'index']);
@@ -91,9 +92,11 @@ Route::prefix('v1')->name('api.')->group(function () {
 
         // User Management
         Route::apiResource('users', UserController::class)->except(['store']);
+        Route::post('users/{user}/restore', [UserController::class, 'restore'])->withTrashed();
 
         // Guest Management
         Route::apiResource('guests', GuestController::class)->except(['store']);
+        Route::post('guests/{guest}/restore', [GuestController::class, 'restore'])->withTrashed();
 
         // Settings
         Route::get('settings', [SettingController::class, 'index']);

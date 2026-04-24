@@ -18,6 +18,7 @@ class GroupUserResource extends JsonResource
             'updated_at' => $this->updated_at,
             'user' => new UserResource($this->whenLoaded('user')),
             'role' => new RoleResource($this->whenLoaded('role')),
+            'group' => new GroupResource($this->whenLoaded('group')),
         ];
     }
 }

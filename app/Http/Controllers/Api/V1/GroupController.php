@@ -40,7 +40,8 @@ class GroupController extends Controller
      * @queryParam sort string Sort by name, created_at, updated_at, is_public, or users_count. Example: -created_at
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
-     * @responseFromApiResource App\Http\Resources\GroupResource collection=true model=App\Models\Group
+     * @apiResourceCollection App\Http\Resources\GroupResource
+     * @apiResourceModel App\Models\Group
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -60,7 +61,8 @@ class GroupController extends Controller
      * Get detailed information about a specific group.
      *
      * @urlParam group int required The ID of the group. Example: 1
-     * @responseFromApiResource App\Http\Resources\GroupResource model=App\Models\Group
+     * @apiResource App\Http\Resources\GroupResource
+     * @apiResourceModel App\Models\Group
      */
     public function show(Group $group): GroupResource
     {
@@ -83,7 +85,8 @@ class GroupController extends Controller
      * @bodyParam contact_information.name string optional Contact person name.
      * @bodyParam contact_information.email string optional Contact email.
      * @bodyParam contact_information.phone string optional Contact phone number.
-     * @responseFromApiResource App\Http\Resources\GroupResource model=App\Models\Group
+     * @apiResource App\Http\Resources\GroupResource
+     * @apiResourceModel App\Models\Group
      */
     public function store(Request $request): GroupResource|JsonResponse
     {
@@ -111,7 +114,8 @@ class GroupController extends Controller
      * @bodyParam is_public boolean optional Whether the group is public.
      * @bodyParam image file optional Group avatar/image.
      * @bodyParam contact_information object optional Contact details.
-     * @responseFromApiResource App\Http\Resources\GroupResource model=App\Models\Group
+     * @apiResource App\Http\Resources\GroupResource
+     * @apiResourceModel App\Models\Group
      */
     public function update(Request $request, Group $group): GroupResource|JsonResponse
     {
@@ -141,6 +145,26 @@ class GroupController extends Controller
         $this->authorize('delete', $group);
 
         $result = $this->groupService->destroy($group);
+
+        if ($result->isError()) {
+            return response()->json(['message' => $result->message], 422);
+        }
+
+        return response()->json(['message' => $result->message]);
+    }
+
+    /**
+     * Restore Group
+     *
+     * Restore a deleted group.
+     *
+     * @authenticated
+     *
+     * @urlParam group int required The ID of the group. Example: 1
+     */
+    public function restore(Group $group): JsonResponse
+    {
+        $result = $this->groupService->restore($group);
 
         if ($result->isError()) {
             return response()->json(['message' => $result->message], 422);

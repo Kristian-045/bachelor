@@ -2,6 +2,7 @@
 
 use App\Models\CapacityReservation;
 use App\Models\Group;
+use App\Models\GroupUser;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\ReservationAttendee;
@@ -15,13 +16,15 @@ use Livewire\Volt\Volt;
 Volt::route('/', 'home')->name('home');
 
 Route::model('group', Group::class);
+Route::model('group_user', GroupUser::class);
+Route::model('attendee', ReservationAttendee::class);
+Route::model('member', GroupUser::class);
 Route::model('user', User::class);
 Route::model('sport_field', SportField::class);
 Route::model('reservation', Reservation::class);
 Route::model('reservation_template', ReservationTemplate::class);
 Route::model('guest', Guest::class);
 Route::model('setting', Setting::class);
-Route::model('attendee', ReservationAttendee::class);
 
 Route::prefix('group')->name('group.')->group(function () {
     Volt::route('/', 'group.view-all')->name('view-all');

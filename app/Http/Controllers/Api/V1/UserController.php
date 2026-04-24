@@ -37,7 +37,8 @@ class UserController extends Controller
      * @queryParam filter[trashed] string Filter deleted records. Allowed values: with, only. Example: with
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
-     * @responseFromApiResource App\Http\Resources\UserResource collection=true model=App\Models\User
+     * @apiResourceCollection App\Http\Resources\UserResource
+     * @apiResourceModel App\Models\User
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -58,7 +59,8 @@ class UserController extends Controller
      * Get details of a specific user.
      *
      * @authenticated
-     * @responseFromApiResource App\Http\Resources\UserResource model=App\Models\User
+     * @apiResource App\Http\Resources\UserResource
+     * @apiResourceModel App\Models\User
      */
     public function show(User $user): UserResource
     {
@@ -73,7 +75,8 @@ class UserController extends Controller
      * Update an existing user's profile.
      *
      * @authenticated
-     * @responseFromApiResource App\Http\Resources\UserResource model=App\Models\User
+     * @apiResource App\Http\Resources\UserResource
+     * @apiResourceModel App\Models\User
      */
     public function update(Request $request, User $user): UserResource|JsonResponse
     {
@@ -96,6 +99,26 @@ class UserController extends Controller
     public function destroy(User $user): JsonResponse
     {
         $result = $this->userService->destroy($user);
+
+        if ($result->isError()) {
+            return response()->json(['message' => $result->message], 422);
+        }
+
+        return response()->json(['message' => $result->message]);
+    }
+
+    /**
+     * Restore User
+     *
+     * Restore a deleted user account.
+     *
+     * @authenticated
+     *
+     * @urlParam user int required The ID of the user. Example: 1
+     */
+    public function restore(User $user): JsonResponse
+    {
+        $result = $this->userService->restore($user);
 
         if ($result->isError()) {
             return response()->json(['message' => $result->message], 422);

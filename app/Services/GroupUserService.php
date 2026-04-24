@@ -9,32 +9,42 @@ use App\Events\GroupMember\GroupMemberUpdated;
 use App\Models\Group;
 use App\Models\GroupUser;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 
 class GroupUserService extends BaseService
 {
     public function attachUsers(Group $group, array $users_ids): ActionResult
     {
-        if (empty($users_ids)) {
-            return ActionResult::warning(__('toast.no_users_provided'));
-        }
-
         if (Gate::denies('manage_users', $group)) {
             return ActionResult::error(__(self::$unauthorizedMessage));
         }
 
+        $data = ['user_ids' => $users_ids];
+        $validator = Validator::make($data, [
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'integer|exists:users,id',
+        ]);
+
+        if (empty($users_ids)) {
+            return ActionResult::warning(__('toast.no_users_provided'));
+        }
+        if ($validator->fails()) {
+            return ActionResult::error(__('toast.failed_to_attach_users'), $validator->errors()->toArray());
+        }
+
         $default_role_id = $group->roles()->where('default', true)->first()?->id;
-        if (! $default_role_id) {
+        if (!$default_role_id) {
             return ActionResult::error(__('toast.no_default_role_configured'));
         }
 
         $users = collect($users_ids)
-            ->mapWithKeys(fn ($id) => [$id => ['role_id' => $default_role_id]])
+            ->mapWithKeys(fn($id) => [$id => ['role_id' => $default_role_id]])
             ->toArray();
 
         return self::tryAction(
             static function () use ($group, $users) {
                 $results = $group->users()->syncWithoutDetaching($users);
-                if (! empty($results['attached'])) {
+                if (!empty($results['attached'])) {
                     $attachedUsers = collect($users)->only($results['attached'])->toArray();
                     event(new GroupMembersAdded($group, $attachedUsers));
                 }
