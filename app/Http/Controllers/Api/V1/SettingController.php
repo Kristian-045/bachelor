@@ -53,6 +53,7 @@ class SettingController extends Controller
      * @bodyParam value mixed required The new value.
      * @apiResource App\Http\Resources\SettingResource
      * @apiResourceModel App\Models\Setting
+     * @apiResourceAdditional message="Setting updated successfully."
      */
     public function update(Request $request): SettingResource|JsonResponse
     {

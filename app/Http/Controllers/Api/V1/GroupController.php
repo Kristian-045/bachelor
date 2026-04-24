@@ -60,7 +60,6 @@ class GroupController extends Controller
      *
      * Get detailed information about a specific group.
      *
-     * @urlParam group int required The ID of the group. Example: 1
      * @apiResource App\Http\Resources\GroupResource
      * @apiResourceModel App\Models\Group states=withScribeRelations
      */
@@ -82,11 +81,12 @@ class GroupController extends Controller
      * @bodyParam is_public boolean optional Whether the group is public. Defaults to false. Example: true
      * @bodyParam image file optional Group avatar/image. Max 4MB.
      * @bodyParam contact_information object optional Contact details.
-     * @bodyParam contact_information.name string optional Contact person name.
-     * @bodyParam contact_information.email string optional Contact email.
-     * @bodyParam contact_information.phone string optional Contact phone number.
-     * @apiResource App\Http\Resources\GroupResource
+     * @bodyParam contact_information.name string optional Contact person name. Example: John Doe
+     * @bodyParam contact_information.email string optional Contact email. Example: john@example.com
+     * @bodyParam contact_information.phone string optional Contact phone number. Example: +420123456789
+     * @apiResource App\Http\Resources\GroupResource status=201
      * @apiResourceModel App\Models\Group states=withScribeRelations
+     * @apiResourceAdditional message="Group created successfully."
      */
     public function store(Request $request): GroupResource|JsonResponse
     {
@@ -103,14 +103,17 @@ class GroupController extends Controller
      * Update an existing group.
      *
      * @authenticated
-     * @urlParam group int required The ID of the group. Example: 1
      * @bodyParam name string required The name of the group.
      * @bodyParam description string optional The group description.
      * @bodyParam is_public boolean optional Whether the group is public.
      * @bodyParam image file optional Group avatar/image.
      * @bodyParam contact_information object optional Contact details.
+     * @bodyParam contact_information.name string optional Contact person name. Example: John Doe
+     * @bodyParam contact_information.email string optional Contact email. Example: john@example.com
+     * @bodyParam contact_information.phone string optional Contact phone number. Example: +420123456789
      * @apiResource App\Http\Resources\GroupResource
      * @apiResourceModel App\Models\Group states=withScribeRelations
+     * @apiResourceAdditional message="Group updated successfully."
      */
     public function update(Request $request, Group $group): GroupResource|JsonResponse
     {
@@ -128,7 +131,6 @@ class GroupController extends Controller
      *
      * @authenticated
      *
-     * @urlParam group int required The ID of the group. Example: 1
      * @response {
      *  "message": "Group deleted successfully."
      * }
@@ -149,7 +151,6 @@ class GroupController extends Controller
      *
      * @authenticated
      *
-     * @urlParam group int required The ID of the group. Example: 1
      * @response {
      *  "message": "Group restored successfully."
      * }

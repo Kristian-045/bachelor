@@ -87,8 +87,9 @@ class ReservationTemplateController extends Controller
      * @bodyParam reserver_id int required ID of the reserver.
      * @bodyParam type string required Normal, Capacity, or Unavailability.
      * @bodyParam type_data object optional Specific data for the reservation type (e.g., max_people for Capacity).
-     * @apiResource App\Http\Resources\ReservationTemplateResource
+     * @apiResource App\Http\Resources\ReservationTemplateResource status=201
      * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator
+     * @apiResourceAdditional message="Reservation template created successfully."
      */
     public function store(Request $request): ReservationTemplateResource|JsonResponse
     {
@@ -103,7 +104,6 @@ class ReservationTemplateController extends Controller
      * Update an existing reservation template.
      *
      * @authenticated
-     * @urlParam reservation_template int required The ID of the template.
      * @bodyParam title string optional
      * @bodyParam from_date string optional
      * @bodyParam until_date string optional
@@ -117,6 +117,7 @@ class ReservationTemplateController extends Controller
      * @bodyParam type_data object optional
      * @apiResource App\Http\Resources\ReservationTemplateResource
      * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator
+     * @apiResourceAdditional message="Reservation template updated successfully."
      */
     public function update(Request $request, ReservationTemplate $template): ReservationTemplateResource|JsonResponse
     {

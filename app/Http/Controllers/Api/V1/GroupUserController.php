@@ -33,7 +33,6 @@ class GroupUserController extends Controller
      * Get a list of all members in a group.
      *
      * @authenticated
-     * @urlParam group int required The ID of the group. Example: 1
      * @queryParam filter[user_id] int Filter by user ID.
      * @queryParam sort string Sort by user.name or user.email. Example: user.name
      * @apiResourceCollection App\Http\Resources\GroupUserResource
@@ -59,7 +58,6 @@ class GroupUserController extends Controller
      * Add one or more users to a group.
      *
      * @authenticated
-     * @urlParam group int required The ID of the group. Example: 1
      * @bodyParam user_ids int[] required Array of user IDs to add. Example: [1, 2]
      * @response 201 {
      *  "message": "Users added to group successfully."
@@ -78,8 +76,7 @@ class GroupUserController extends Controller
      * Update a member's role within the group.
      *
      * @authenticated
-     * @urlParam group int required The ID of the group. Example: 1
-     * @urlParam group_user int required The ID of the GroupUser record. Example: 1
+     * @urlParam member int required The ID of the GroupUser record. Example: 1
      * @bodyParam role_id int required The new role ID. Example: 2
      * @response {
      *  "message": "Role updated successfully."
@@ -102,8 +99,7 @@ class GroupUserController extends Controller
      * Remove a member from the group.
      *
      * @authenticated
-     * @urlParam group int required The ID of the group. Example: 1
-     * @urlParam group_user int required The ID of the GroupUser record. Example: 1
+     * @urlParam member int required The ID of the GroupUser record. Example: 1
      * @response {
      *  "message": "User removed from group successfully."
      * }

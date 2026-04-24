@@ -75,8 +75,12 @@ class GuestController extends Controller
      * Update an existing guest's information.
      *
      * @authenticated
+     * @bodyParam name string required The name of the guest. Example: John Doe
+     * @bodyParam email string required The email of the guest. Example: john@example.com
+     * @bodyParam phone string optional The phone number of the guest. Example: +420123456789
      * @apiResource App\Http\Resources\GuestResource
      * @apiResourceModel App\Models\Guest
+     * @apiResourceAdditional message="Guest updated successfully."
      */
     public function update(Request $request, Guest $guest): GuestResource|JsonResponse
     {
@@ -109,7 +113,6 @@ class GuestController extends Controller
      *
      * @authenticated
      *
-     * @urlParam guest int required The ID of the guest. Example: 1
      * @response {
      *  "message": "Guest restored successfully."
      * }

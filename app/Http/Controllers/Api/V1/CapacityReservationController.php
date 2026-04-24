@@ -31,7 +31,6 @@ class CapacityReservationController extends Controller
      * Register a user to attend a capacity-based reservation.
      *
      * @authenticated
-     * @urlParam capacity_reservation int required The ID of the capacity reservation. Example: 1
      * @bodyParam user_id int optional The ID of the user to register. Defaults to the authenticated user.
      * @response {
      *  "message": "Successfully registered for the reservation."
@@ -54,7 +53,6 @@ class CapacityReservationController extends Controller
      * Remove a user's registration from a capacity-based reservation.
      *
      * @authenticated
-     * @urlParam attendee int required The ID of the ReservationAttendee (pivot record). Example: 1
      * @response {
      *  "message": "Attendance cancelled successfully."
      * }

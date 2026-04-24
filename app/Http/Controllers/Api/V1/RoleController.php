@@ -32,7 +32,6 @@ class RoleController extends Controller
      * Get a list of all roles defined in a group.
      *
      * @authenticated
-     * @urlParam group int required The ID of the group. Example: 1
      * @apiResourceCollection App\Http\Resources\RoleResource
      * @apiResourceModel App\Models\Role with=permissions
      */
@@ -50,12 +49,14 @@ class RoleController extends Controller
      * Create a new role within a group.
      *
      * @authenticated
-     * @urlParam group int required The ID of the group. Example: 1
-     * @apiResource App\Http\Resources\RoleResource
+     * @bodyParam name string required The name of the role. Example: Administrator
+     * @bodyParam description string The description of the role. Example: Full access to all features.
+     * @bodyParam default boolean Whether this is the default role for new members. Example: false
+     * @bodyParam permission_ids int[] Array of permission IDs to assign to the role. Example: [1, 2, 3]
+     *
+     * @apiResource App\Http\Resources\RoleResource status=201
      * @apiResourceModel App\Models\Role with=permissions
-     * @response 201 {
-     *  "message": "Role created successfully."
-     * }
+     * @apiResourceAdditional message="Role created successfully."
      */
     public function store(Request $request, Group $group): RoleResource|JsonResponse
     {
@@ -73,10 +74,14 @@ class RoleController extends Controller
      * Update an existing role in a group.
      *
      * @authenticated
-     * @urlParam group int required The ID of the group. Example: 1
-     * @urlParam role int required The ID of the role. Example: 1
+     * @bodyParam name string required The name of the role. Example: Administrator
+     * @bodyParam description string The description of the role. Example: Full access to all features.
+     * @bodyParam default boolean Whether this is the default role for new members. Example: false
+     * @bodyParam permission_ids int[] Array of permission IDs to assign to the role. Example: [1, 2, 3]
+     *
      * @apiResource App\Http\Resources\RoleResource
      * @apiResourceModel App\Models\Role with=permissions
+     * @apiResourceAdditional message="Role updated successfully."
      */
     public function update(Request $request, Group $group, Role $role): RoleResource|JsonResponse
     {
@@ -96,9 +101,7 @@ class RoleController extends Controller
      *
      * @authenticated
      *
-     * @urlParam group int required The ID of the group. Example: 1
-     * @urlParam role int required The ID of the role. Example: 1
-     * @response {
+     * @response 200 {
      *  "message": "Role deleted successfully."
      * }
      */

@@ -115,8 +115,9 @@ class ReservationController extends Controller
      * @bodyParam guest_data.email string required for guest. Example: john@example.com
      * @bodyParam guest_data.phone string optional for guest.
      * @bodyParam type_data object optional Data for specific type (e.g., max_people for Capacity).
-     * @apiResource App\Http\Resources\ReservationResource
+     * @apiResource App\Http\Resources\ReservationResource status=201
      * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
+     * @apiResourceAdditional message="Reservation created successfully."
      */
     public function store(Request $request): ReservationResource|JsonResponse
     {
@@ -135,7 +136,6 @@ class ReservationController extends Controller
      * Update an existing reservation.
      *
      * @authenticated
-     * @urlParam reservation int required The ID of the reservation.
      * @bodyParam sport_field_id int required
      * @bodyParam date string required
      * @bodyParam start_time string required
@@ -146,6 +146,7 @@ class ReservationController extends Controller
      * @bodyParam type_data object optional
      * @apiResource App\Http\Resources\ReservationResource
      * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
+     * @apiResourceAdditional message="Reservation updated successfully."
      */
     public function update(Request $request, Reservation $reservation): ReservationResource|JsonResponse
     {

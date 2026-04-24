@@ -53,7 +53,6 @@ class SportFieldController extends Controller
      *
      * Get detailed information about a specific sport field.
      *
-     * @urlParam sport_field int required The ID of the sport field. Example: 1
      * @apiResource App\Http\Resources\SportFieldResource
      * @apiResourceModel App\Models\SportField
      */
@@ -79,8 +78,13 @@ class SportFieldController extends Controller
      * @bodyParam opening_hours.*.closed boolean required Whether closed on this day.
      * @bodyParam opening_hours.*.open string required if closed=false. Format: H:i. Example: 08:00
      * @bodyParam opening_hours.*.close string required if closed=false. Format: H:i. Example: 22:00
-     * @apiResource App\Http\Resources\SportFieldResource
+     * @bodyParam contact_information object optional Contact details.
+     * @bodyParam contact_information.name string optional Contact person name. Example: Manager
+     * @bodyParam contact_information.email string optional Contact email. Example: info@sportfield.com
+     * @bodyParam contact_information.phone string optional Contact phone number. Example: +420987654321
+     * @apiResource App\Http\Resources\SportFieldResource status=201
      * @apiResourceModel App\Models\SportField
+     * @apiResourceAdditional message="Sport field created successfully."
      */
     public function store(Request $request): SportFieldResource|JsonResponse
     {
@@ -98,7 +102,6 @@ class SportFieldController extends Controller
      *
      * @authenticated
      *
-     * @urlParam sport_field int required The ID of the sport field. Example: 1
      * @bodyParam name string required The name of the sport field.
      * @bodyParam description string optional Detailed description.
      * @bodyParam capacity int optional Max capacity.
@@ -107,8 +110,13 @@ class SportFieldController extends Controller
      * @bodyParam max_booking_duration int required Max duration in minutes.
      * @bodyParam image file optional Field image.
      * @bodyParam opening_hours object[] required Array of 7 objects.
+     * @bodyParam contact_information object optional Contact details.
+     * @bodyParam contact_information.name string optional Contact person name. Example: Manager
+     * @bodyParam contact_information.email string optional Contact email. Example: info@sportfield.com
+     * @bodyParam contact_information.phone string optional Contact phone number. Example: +420987654321
      * @apiResource App\Http\Resources\SportFieldResource
      * @apiResourceModel App\Models\SportField
+     * @apiResourceAdditional message="Sport field updated successfully."
      */
     public function update(Request $request, SportField $sportField): SportFieldResource|JsonResponse
     {
@@ -126,7 +134,6 @@ class SportFieldController extends Controller
      *
      * @authenticated
      *
-     * @urlParam sport_field int required The ID of the sport field. Example: 1
      * @response {
      *  "message": "Sport field deleted successfully."
      * }
