@@ -172,7 +172,9 @@ new class extends Component {
                         @endcan
                     @else
                         @can('update', $guest)
-                            <flux:menu.item href="#" icon="pencil-square" icon:variant="outline">{{__('Edit')}}</flux:menu.item>
+                            <flux:menu.item :href="route('guest.edit', $guest->id)" 
+                                            icon="pencil-square" icon:variant="outline"
+                                            data-test="edit-guest-button-{{$guest->id}}">{{__('Edit')}}</flux:menu.item>
                         @endcan
                         @can('delete', $guest)
                             <x-universal.confirm-action

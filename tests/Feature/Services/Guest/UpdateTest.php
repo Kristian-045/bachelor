@@ -29,7 +29,7 @@ describe('GuestService - store', function () {
         unset($data[$field]);
 
         assertValidationFails(fn () => $this->service->update($guest, $data), $field);
-    })->with('guest required fields');
+    })->with('guest update required fields');
 
     it('updates guest with valid data', function () {
         actingAs($this->admin);

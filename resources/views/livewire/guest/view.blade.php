@@ -45,7 +45,7 @@ class extends Component {
         <flux:separator class="my-4"/>
         <div class="grid gap-y-2">
             @can('update',$guest)
-                <livewire:components.guest.edit-guest :guest="$guest"/>
+                <livewire:guest.form :guest="$guest" :is_modal="true"/>
             @endcan
             @can('delete',$guest)
                 <livewire:components.guest.delete-guest :guest="$guest"/>

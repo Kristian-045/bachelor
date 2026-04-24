@@ -55,7 +55,7 @@ class GuestService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
-        $data = self::validateWithRequest($data, new GuestRequest);
+        $data = self::validateWithRequest($data, (new GuestRequest)->setGuestId($guest->id));
         unset($data['gdpr_agreement']);
 
         return self::tryAction(

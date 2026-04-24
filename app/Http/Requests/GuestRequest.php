@@ -3,9 +3,19 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class GuestRequest extends FormRequest
 {
+    protected ?int $guestId = null;
+
+    public function setGuestId(?int $id): self
+    {
+        $this->guestId = $id;
+
+        return $this;
+    }
+
     public function rules(): array
     {
         return [
@@ -26,9 +36,8 @@ class GuestRequest extends FormRequest
                 'string',
                 'max:20',
             ],
-            'gdpr_agreement' => [
-                'accepted',
-            ],
+
+            'gdpr_agreement' => Rule::when($this->guestId === null, ['required', 'accepted']),
         ];
     }
 

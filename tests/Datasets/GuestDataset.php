@@ -7,6 +7,12 @@ dataset('guest required fields', [
     'gdpr_agreement',
 ]);
 
+dataset('guest update required fields', [
+    'name',
+    'email',
+    'phone',
+]);
+
 dataset('guest invalid values', [
     'invalid email' => [fn () => ['email' => 'not-an-email']],
     'name too long' => [fn () => ['name' => str_repeat('a', 256)]],

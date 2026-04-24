@@ -101,6 +101,8 @@ Route::prefix('guest')->name('guest.')->middleware(['auth', 'verified.setting'])
     Volt::route('{guest}/show', 'guest.view')->name('view')
         ->withTrashed()
         ->can('view', 'guest');
+    Volt::route('{guest}/edit', 'guest.form')->name('edit')
+        ->can('update', 'guest');
 });
 
 Route::prefix('setting')->name('setting.')->middleware(['auth', 'verified.setting'])->group(function () {
