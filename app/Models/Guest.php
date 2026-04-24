@@ -12,6 +12,11 @@ class Guest extends Model
 {
     use HasFactory, SoftDeletes;
 
+    /**
+     * Whether to temporarily skip privacy masking for this instance.
+     */
+    public bool $force_unmask = false;
+
     protected $guarded = ['id'];
 
     /**
@@ -19,6 +24,10 @@ class Guest extends Model
      */
     public function shouldMask(): bool
     {
+        if ($this->force_unmask) {
+            return false;
+        }
+
         if (app()->runningInConsole()) {
             return false;
         }

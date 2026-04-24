@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -21,6 +23,44 @@ use Illuminate\Http\JsonResponse;
  */
 class AuthController extends Controller
 {
+    /**
+     * Register
+     *
+     * Create a new user account and return a Sanctum access token.
+     *
+     * @bodyParam name string required The name of the user. Example: John Doe
+     * @bodyParam email string required The email of the user. Example: john@example.com
+     * @bodyParam password string required The password (min 8 characters). Example: secret123
+     * @bodyParam password_confirmation string required Must match the password. Example: secret123
+     * @bodyParam device_name string optional A name for the device being used. Example: iPhone 15
+     */
+    public function register(Request $request): JsonResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|confirmed|min:8',
+            'device_name' => 'string',
+        ]);
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => strtolower($request->email),
+            'password' => Hash::make($request->password),
+        ]);
+
+        event(new Registered($user));
+
+        $token = $user->createToken($request->device_name ?? 'api-token')->plainTextToken;
+
+        $user->force_unmask = true;
+
+        return response()->json([
+            'token' => $token,
+            'user' => new UserResource($user),
+        ], 201);
+    }
+
     /**
      * Login
      *
@@ -48,9 +88,11 @@ class AuthController extends Controller
 
         $token = $user->createToken($request->device_name ?? 'api-token')->plainTextToken;
 
+        $user->force_unmask = true;
+
         return response()->json([
             'token' => $token,
-            'user' => $user,
+            'user' => new UserResource($user),
         ]);
     }
 
@@ -75,9 +117,9 @@ class AuthController extends Controller
      *
      * @authenticated
      */
-    public function me(Request $request): JsonResponse
+    public function me(Request $request): UserResource
     {
-        return response()->json($request->user());
+        return new UserResource($request->user());
     }
 
     /**

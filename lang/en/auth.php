@@ -16,5 +16,11 @@ return [
     'failed' => 'These credentials do not match our records.',
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    'logout_successful' => 'Logout successful.',
+    'email_already_verified' => 'Email already verified.',
+    'verification_link_sent' => 'Verification link sent.',
+    'invalid_verification_link' => 'Invalid verification link.',
+    'email_verified_successfully' => 'Email verified successfully.',
+    'unauthenticated' => 'Unauthenticated.',
 
 ];
