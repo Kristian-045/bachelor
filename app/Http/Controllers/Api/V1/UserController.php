@@ -82,11 +82,7 @@ class UserController extends Controller
     {
         $result = $this->userService->update($user, $request->all());
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message, 'errors' => $result->data], 422);
-        }
-
-        return new UserResource($user);
+        return $result->toApiResponse(resource: new UserResource($user));
     }
 
     /**
@@ -100,11 +96,7 @@ class UserController extends Controller
     {
         $result = $this->userService->destroy($user);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 
     /**
@@ -120,10 +112,6 @@ class UserController extends Controller
     {
         $result = $this->userService->restore($user);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 }

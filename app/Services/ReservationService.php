@@ -26,7 +26,7 @@ class ReservationService extends BaseService
     public function store(array $data, $forGuest = false): ActionResult
     {
         if (Gate::denies('store', [Reservation::class, $data, $forGuest])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $request = new ReservationRequest;
@@ -125,7 +125,7 @@ class ReservationService extends BaseService
     public function update(Reservation $reservation, $data, ?string $auth_token = null): ActionResult
     {
         if (Gate::denies('update', [Reservation::class, $data, $reservation, $auth_token])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $request = new ReservationRequest;
@@ -181,7 +181,7 @@ class ReservationService extends BaseService
     public function destroy(Reservation $reservation, ?string $token = null): ActionResult
     {
         if (Gate::denies('delete', [Reservation::class, $reservation, $token])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryTransactionalAction(

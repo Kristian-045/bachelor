@@ -88,11 +88,7 @@ class SportFieldController extends Controller
 
         $result = $this->sportFieldService->store($request->all());
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return new SportFieldResource($result->data);
+        return $result->toApiResponse(201, resource: $result->data ? new SportFieldResource($result->data) : null);
     }
 
     /**
@@ -120,18 +116,7 @@ class SportFieldController extends Controller
 
         $result = $this->sportFieldService->update($request->all(), $sportField);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        if ($result->isWarning()) {
-            return response()->json([
-                'message' => $result->message,
-                'conflicts' => $result->data,
-            ], 409);
-        }
-
-        return new SportFieldResource($result->data);
+        return $result->toApiResponse(resource: new SportFieldResource($result->data), errorDataKey: 'conflicts');
     }
 
     /**
@@ -149,10 +134,6 @@ class SportFieldController extends Controller
 
         $result = $this->sportFieldService->destroy($sportField);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 }

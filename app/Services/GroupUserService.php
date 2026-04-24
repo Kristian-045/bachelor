@@ -16,7 +16,7 @@ class GroupUserService extends BaseService
     public function attachUsers(Group $group, array $users_ids): ActionResult
     {
         if (Gate::denies('manage_users', $group)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $data = ['user_ids' => $users_ids];
@@ -57,7 +57,7 @@ class GroupUserService extends BaseService
     public function updateRole(GroupUser $group_user, int $role_id): ActionResult
     {
         if (Gate::denies('manage_users', $group_user->group)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         if (
@@ -83,7 +83,7 @@ class GroupUserService extends BaseService
     {
         if (Gate::denies('manage_users', $group_user->group) &&
             $group_user->user_id !== auth()->id()) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryAction(

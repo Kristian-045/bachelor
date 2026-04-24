@@ -94,11 +94,7 @@ class ReservationTemplateController extends Controller
     {
         $result = $this->templateService->store($request->all());
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return new ReservationTemplateResource($result->data);
+        return $result->toApiResponse(201, resource: $result->data ? new ReservationTemplateResource($result->data) : null);
     }
 
     /**
@@ -126,11 +122,7 @@ class ReservationTemplateController extends Controller
     {
         $result = $this->templateService->update($template, $request->all());
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return new ReservationTemplateResource($result->data);
+        return $result->toApiResponse(resource: $result->data ? new ReservationTemplateResource($result->data) : null);
     }
 
     /**
@@ -144,10 +136,6 @@ class ReservationTemplateController extends Controller
     {
         $result = $this->templateService->destroy($template);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 }

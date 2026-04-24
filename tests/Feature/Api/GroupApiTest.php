@@ -102,6 +102,19 @@ test('authorized user can delete a group', function () {
     $this->assertSoftDeleted('groups', ['id' => $group->id]);
 });
 
+test('authorized user can restore a group', function () {
+    $group = Group::factory()->create();
+    $group->delete();
+    $user = $this->userWithGlobalPermissions('restore_group_global');
+
+    $response = $this->actingAs($user, 'sanctum')->postJson("/api/v1/groups/{$group->id}/restore");
+
+    $response->assertStatus(200)
+        ->assertJsonPath('message', __('toast.group_restored_successfully'));
+
+    $this->assertNotSoftDeleted('groups', ['id' => $group->id]);
+});
+
 test('user cannot create a group without permission', function () {
     $user = User::factory()->create();
 

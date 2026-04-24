@@ -82,11 +82,7 @@ class GuestController extends Controller
     {
         $result = $this->guestService->update($guest, $request->all());
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message, 'errors' => $result->data], 422);
-        }
-
-        return new GuestResource($guest);
+        return $result->toApiResponse(resource: new GuestResource($guest));
     }
 
     /**
@@ -100,11 +96,7 @@ class GuestController extends Controller
     {
         $result = $this->guestService->destroy($guest);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 
     /**
@@ -120,10 +112,6 @@ class GuestController extends Controller
     {
         $result = $this->guestService->restore($guest);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 }

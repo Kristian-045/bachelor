@@ -41,7 +41,7 @@ class GroupService extends BaseService
     public function store(array $data): ActionResult
     {
         if (Gate::denies('create', Group::class)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $data = self::validateWithRequest($data, new GroupRequest);
@@ -65,7 +65,7 @@ class GroupService extends BaseService
     public function update(Group $group, array $data): ActionResult
     {
         if (Gate::denies('update', $group)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $data = self::validateWithRequest($data, (new GroupRequest)->setGroupId($group->id));
@@ -87,7 +87,7 @@ class GroupService extends BaseService
     public function destroy(Group $group): ActionResult
     {
         if (Gate::denies('delete', $group)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryAction(
@@ -110,7 +110,7 @@ class GroupService extends BaseService
     public function restore(Group $group): ActionResult
     {
         if (Gate::denies('restore', $group)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryAction(

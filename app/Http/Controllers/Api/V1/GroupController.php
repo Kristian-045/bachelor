@@ -94,12 +94,7 @@ class GroupController extends Controller
 
         $result = $this->groupService->store($request->all());
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return (new GroupResource($result->data))
-            ->additional(['message' => $result->message]);
+        return $result->toApiResponse(201, resource: $result->data ? new GroupResource($result->data) : null);
     }
 
     /**
@@ -123,12 +118,7 @@ class GroupController extends Controller
 
         $result = $this->groupService->update($group, $request->all());
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return (new GroupResource($result->data))
-            ->additional(['message' => $result->message]);
+        return $result->toApiResponse(resource: $result->data ? new GroupResource($result->data) : null);
     }
 
     /**
@@ -146,11 +136,7 @@ class GroupController extends Controller
 
         $result = $this->groupService->destroy($group);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 
     /**
@@ -166,10 +152,6 @@ class GroupController extends Controller
     {
         $result = $this->groupService->restore($group);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 }

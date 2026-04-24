@@ -57,11 +57,7 @@ class RoleController extends Controller
 
         $result = $this->roleService->store($data);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return new RoleResource($result->data);
+        return $result->toApiResponse(201, resource: $result->data ? new RoleResource($result->data) : null);
     }
 
     /**
@@ -82,11 +78,7 @@ class RoleController extends Controller
 
         $result = $this->roleService->update($role, $request->all());
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return new RoleResource($result->data);
+        return $result->toApiResponse(resource: $result->data ? new RoleResource($result->data) : null);
     }
 
     /**
@@ -107,10 +99,6 @@ class RoleController extends Controller
 
         $result = $this->roleService->destroy($role);
 
-        if ($result->isError() || $result->isWarning()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 }

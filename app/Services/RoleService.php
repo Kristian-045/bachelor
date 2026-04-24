@@ -19,7 +19,7 @@ class RoleService extends BaseService
 
         $group = Group::findOrFail($data['group_id']);
         if (Gate::denies('manage_roles', [$group, $permission_ids])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         self::validateAfterWithRequest($data, $request);
@@ -51,7 +51,7 @@ class RoleService extends BaseService
         $permission_ids = $data['permission_ids'];
 
         if (Gate::denies('manage_roles', [$role->group, $permission_ids])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         self::validateAfterWithRequest($data, $request);
@@ -81,7 +81,7 @@ class RoleService extends BaseService
     public function destroy(Role $role): ActionResult
     {
         if (Gate::denies('manage_roles', $role->group)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         if ($role->default) {

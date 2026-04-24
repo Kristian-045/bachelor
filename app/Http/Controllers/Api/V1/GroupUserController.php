@@ -69,11 +69,7 @@ class GroupUserController extends Controller
     {
         $result = $this->groupUserService->attachUsers($group, $request->input('user_ids', []));
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message, 'errors' => $result->data], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse(201);
     }
 
     /**
@@ -97,11 +93,7 @@ class GroupUserController extends Controller
 
         $result = $this->groupUserService->updateRole($group_user, (int) $request->role_id);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message, 'errors' => $result->data], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 
     /**
@@ -124,10 +116,6 @@ class GroupUserController extends Controller
 
         $result = $this->groupUserService->destroyUserGroup($group_user);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 }

@@ -23,7 +23,7 @@ class SportFieldService extends BaseService
     public function store(array $data): ActionResult
     {
         if (Gate::denies('store', SportField::class)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $data = self::validateWithRequest($data, new SportFieldRequest);
@@ -45,7 +45,7 @@ class SportFieldService extends BaseService
     public function update(array $data, SportField $sportField, bool $force = false): ActionResult
     {
         if (Gate::denies('update', SportField::class)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $data = self::validateWithRequest($data, new SportFieldRequest);
@@ -55,7 +55,8 @@ class SportFieldService extends BaseService
             if (! empty($conflictingIds)) {
                 return ActionResult::warning(
                     trans_choice('toast.sport_field_update_opening_hours_conflict', count($conflictingIds), ['count' => count($conflictingIds)]),
-                    $conflictingIds
+                    $conflictingIds,
+                    httpCode: 409
                 );
             }
         }
@@ -77,7 +78,7 @@ class SportFieldService extends BaseService
     public function destroy(SportField $sportField): ActionResult
     {
         if (Gate::denies('delete', SportField::class)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryAction(

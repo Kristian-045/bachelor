@@ -16,7 +16,7 @@ class ReservationTemplateService extends BaseService
     public function store(array $data): ActionResult
     {
         if (Gate::denies('store', [ReservationTemplate::class, $data])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $request = new ReservationTemplateRequest;
@@ -43,7 +43,7 @@ class ReservationTemplateService extends BaseService
     public function update(ReservationTemplate $template, array $data): ActionResult
     {
         if (Gate::denies('update', [ReservationTemplate::class, $data, $template])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $request = new ReservationTemplateRequest;
@@ -65,7 +65,7 @@ class ReservationTemplateService extends BaseService
     public function destroy(ReservationTemplate $template): ActionResult
     {
         if (Gate::denies('delete', [ReservationTemplate::class, $template])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryTransactionalAction(
@@ -78,7 +78,7 @@ class ReservationTemplateService extends BaseService
     public function destroyWithReservations(ReservationTemplate $template): ActionResult
     {
         if (Gate::denies('delete', [ReservationTemplate::class, $template])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryTransactionalAction(

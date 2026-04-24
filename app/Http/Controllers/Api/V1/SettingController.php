@@ -59,10 +59,6 @@ class SettingController extends Controller
 
         $result = $this->settingService->update($request->key, $request->value);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return new SettingResource($result->data);
+        return $result->toApiResponse(resource: $result->data ? new SettingResource($result->data) : null);
     }
 }

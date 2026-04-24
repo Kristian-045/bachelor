@@ -45,11 +45,7 @@ class CapacityReservationController extends Controller
 
         $result = $this->capacityService->attend($capacity_reservation, $user);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 
     /**
@@ -67,10 +63,6 @@ class CapacityReservationController extends Controller
     {
         $result = $this->capacityService->cancelAttendance($attendee);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 }

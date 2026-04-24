@@ -58,7 +58,7 @@ class SettingService extends BaseService
     public function update(string $key, mixed $value): ActionResult
     {
         if (Gate::denies('update', [Setting::class, $key])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $setting = Setting::where('key', $key)->first();

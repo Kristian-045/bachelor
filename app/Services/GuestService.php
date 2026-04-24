@@ -52,7 +52,7 @@ class GuestService extends BaseService
     public function update(Guest $guest, array $data): ActionResult
     {
         if (Gate::denies('update', $guest)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $data = self::validateWithRequest($data, new GuestRequest);
@@ -68,7 +68,7 @@ class GuestService extends BaseService
     public function destroy(Guest $guest): ActionResult
     {
         if (Gate::denies('delete', $guest)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryAction(
@@ -84,7 +84,7 @@ class GuestService extends BaseService
     public function restore(Guest $guest): ActionResult
     {
         if (Gate::denies('restore', $guest)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryAction(

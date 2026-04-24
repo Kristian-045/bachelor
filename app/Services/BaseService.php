@@ -36,7 +36,7 @@ abstract class BaseService
             }
             report($e);
 
-            return ActionResult::error($error_message);
+            return ActionResult::error($error_message, httpCode: 500);
         }
     }
 

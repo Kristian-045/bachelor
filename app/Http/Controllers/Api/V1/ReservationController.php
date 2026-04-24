@@ -126,12 +126,7 @@ class ReservationController extends Controller
             $result = $this->reservationService->store($request->all());
         }
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message, 'errors' => $result->data], 422);
-        }
-
-        return (new ReservationResource($result->data))
-            ->additional(['message' => $result->message]);
+        return $result->toApiResponse(201, resource: $result->data ? new ReservationResource($result->data) : null);
     }
 
     /**
@@ -156,11 +151,7 @@ class ReservationController extends Controller
     {
         $result = $this->reservationService->update($reservation, $request->all());
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message, 'errors' => $result->data], 422);
-        }
-
-        return new ReservationResource($result->data);
+        return $result->toApiResponse(resource: $result->data ? new ReservationResource($result->data) : null);
     }
 
     /**
@@ -174,11 +165,7 @@ class ReservationController extends Controller
     {
         $result = $this->reservationService->destroy($reservation);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json(['message' => $result->message]);
+        return $result->toApiResponse();
     }
 
     /**
@@ -236,13 +223,6 @@ class ReservationController extends Controller
     {
         $result = $this->reservationService->verifyGuest($reservation);
 
-        if ($result->isError()) {
-            return response()->json(['message' => $result->message], 422);
-        }
-
-        return response()->json([
-            'message' => $result->message,
-            'token' => $result->data,
-        ]);
+        return $result->toApiResponse();
     }
 }

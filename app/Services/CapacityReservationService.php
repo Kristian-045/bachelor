@@ -35,7 +35,7 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
         $base = $reservation->reservation ?? $reservation->reservationTemplate;
 
         if (Gate::denies('attend', [CapacityReservation::class, $base, $user])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryTransactionalAction(static function () use ($reservation, $user) {
@@ -65,7 +65,7 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
         $base = $attendee->capacityReservation->reservation ?? $attendee->capacityReservation->reservationTemplate;
 
         if (Gate::denies('removeAttend', [CapacityReservation::class, $attendee, $base])) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryAction(

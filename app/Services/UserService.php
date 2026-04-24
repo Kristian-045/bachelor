@@ -29,7 +29,7 @@ class UserService extends BaseService
     public function update(User $user, array $data): ActionResult
     {
         if (Gate::denies('update', $user)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         $request = new UserRequest;
@@ -51,7 +51,7 @@ class UserService extends BaseService
     public function destroy(User $user): ActionResult
     {
         if (Gate::denies('delete', $user)) {
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryTransactionalAction(
@@ -77,7 +77,7 @@ class UserService extends BaseService
                 return ActionResult::warning(__('toast.user_not_deactivated'));
             }
 
-            return ActionResult::error(__(self::$unauthorizedMessage));
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
         return self::tryTransactionalAction(
