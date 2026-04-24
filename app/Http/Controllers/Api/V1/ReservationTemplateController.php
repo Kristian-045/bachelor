@@ -61,7 +61,7 @@ class ReservationTemplateController extends Controller
      *
      * @authenticated
      * @apiResource App\Http\Resources\ReservationTemplateResource
-     * @apiResourceModel App\Models\ReservationTemplate
+     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator
      */
     public function show(ReservationTemplate $template): ReservationTemplateResource
     {
@@ -88,7 +88,7 @@ class ReservationTemplateController extends Controller
      * @bodyParam type string required Normal, Capacity, or Unavailability.
      * @bodyParam type_data object optional Specific data for the reservation type (e.g., max_people for Capacity).
      * @apiResource App\Http\Resources\ReservationTemplateResource
-     * @apiResourceModel App\Models\ReservationTemplate
+     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator
      */
     public function store(Request $request): ReservationTemplateResource|JsonResponse
     {
@@ -116,7 +116,7 @@ class ReservationTemplateController extends Controller
      * @bodyParam type string required
      * @bodyParam type_data object optional
      * @apiResource App\Http\Resources\ReservationTemplateResource
-     * @apiResourceModel App\Models\ReservationTemplate
+     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator
      */
     public function update(Request $request, ReservationTemplate $template): ReservationTemplateResource|JsonResponse
     {

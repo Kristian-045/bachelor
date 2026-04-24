@@ -62,7 +62,7 @@ class GroupController extends Controller
      *
      * @urlParam group int required The ID of the group. Example: 1
      * @apiResource App\Http\Resources\GroupResource
-     * @apiResourceModel App\Models\Group
+     * @apiResourceModel App\Models\Group states=withScribeRelations
      */
     public function show(Group $group): GroupResource
     {
@@ -86,7 +86,7 @@ class GroupController extends Controller
      * @bodyParam contact_information.email string optional Contact email.
      * @bodyParam contact_information.phone string optional Contact phone number.
      * @apiResource App\Http\Resources\GroupResource
-     * @apiResourceModel App\Models\Group
+     * @apiResourceModel App\Models\Group states=withScribeRelations
      */
     public function store(Request $request): GroupResource|JsonResponse
     {
@@ -110,7 +110,7 @@ class GroupController extends Controller
      * @bodyParam image file optional Group avatar/image.
      * @bodyParam contact_information object optional Contact details.
      * @apiResource App\Http\Resources\GroupResource
-     * @apiResourceModel App\Models\Group
+     * @apiResourceModel App\Models\Group states=withScribeRelations
      */
     public function update(Request $request, Group $group): GroupResource|JsonResponse
     {

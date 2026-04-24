@@ -30,4 +30,17 @@ class GroupFactory extends Factory
             'updated_at' => now(),
         ];
     }
+
+    /**
+     * Set up relations for Scribe documentation generation.
+     */
+    public function withScribeRelations(): static
+    {
+        return $this->afterCreating(function (\App\Models\Group $group) {
+            $role = \App\Models\Role::factory()->create(['group_id' => $group->id]);
+            $user = \App\Models\User::factory()->create();
+            $group->users()->attach($user->id, ['role_id' => $role->id]);
+            $group->load(['users', 'roles']);
+        });
+    }
 }

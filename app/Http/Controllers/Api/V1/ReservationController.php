@@ -89,7 +89,7 @@ class ReservationController extends Controller
      *
      * Get details of a specific reservation.
      * @apiResource App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation
+     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
      */
     public function show(Reservation $reservation): ReservationResource
     {
@@ -116,7 +116,7 @@ class ReservationController extends Controller
      * @bodyParam guest_data.phone string optional for guest.
      * @bodyParam type_data object optional Data for specific type (e.g., max_people for Capacity).
      * @apiResource App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation
+     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
      */
     public function store(Request $request): ReservationResource|JsonResponse
     {
@@ -145,7 +145,7 @@ class ReservationController extends Controller
      * @bodyParam reserver_id int required
      * @bodyParam type_data object optional
      * @apiResource App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation
+     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
      */
     public function update(Request $request, Reservation $reservation): ReservationResource|JsonResponse
     {

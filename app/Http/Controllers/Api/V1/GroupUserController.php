@@ -37,7 +37,7 @@ class GroupUserController extends Controller
      * @queryParam filter[user_id] int Filter by user ID.
      * @queryParam sort string Sort by user.name or user.email. Example: user.name
      * @apiResourceCollection App\Http\Resources\GroupUserResource
-     * @apiResourceModel App\Models\GroupUser
+     * @apiResourceModel App\Models\GroupUser with=user,role
      */
     public function index(Request $request, Group $group): AnonymousResourceCollection
     {
