@@ -123,7 +123,9 @@ class ReservationController extends Controller
      * @bodyParam guest_data.email string required for guest. Example: john@example.com
      * @bodyParam guest_data.phone string required for guest. Example: +420123456789
      * @bodyParam guest_data.gdpr_agreement boolean required Must be true for guest. Example: true
-     * @bodyParam type_data object optional Data for specific type (e.g., max_people for Capacity).
+     * @bodyParam type_data object optional Data for specific reservation types.
+     * @bodyParam type_data.max_people int optional Required if type is Capacity. Maximum number of attendees. Example: 10
+     * @bodyParam type_data.reason string optional Available if type is Unavailability.
      * @apiResource App\Http\Resources\ReservationResource status=201
      * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
      * @apiResourceAdditional message="Reservation created successfully."
@@ -155,7 +157,9 @@ class ReservationController extends Controller
      * @bodyParam type string required
      * @bodyParam reserver_type string required The type of reserver (User, Group, or Guest). Example: User
      * @bodyParam reserver_id int required
-     * @bodyParam type_data object optional
+     * @bodyParam type_data object optional Data for specific reservation types.
+     * @bodyParam type_data.max_people int optional Required if type is Capacity.
+     * @bodyParam type_data.reason string optional Available if type is Unavailability.
      * @apiResource App\Http\Resources\ReservationResource
      * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
      * @apiResourceAdditional message="Reservation updated successfully."
@@ -248,6 +252,16 @@ class ReservationController extends Controller
     {
         $request->validate(['search' => 'required|string|min:2']);
         $results = $searchService->search($request->user(), $request->search);
+
+        return response()->json($results);
+    }
+}
+h);
+
+        return response()->json($results);
+    }
+}
+h);
 
         return response()->json($results);
     }
