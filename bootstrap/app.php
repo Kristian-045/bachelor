@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Middleware\AuthenticateOptional;
 use App\Http\Middleware\ForceHttpsMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -23,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'verified.setting' => \App\Http\Middleware\EnsureEmailVerifiedIfEnabled::class,
-            'auth.optional' => \App\Http\Middleware\AuthenticateOptional::class,
+            'auth.optional' => AuthenticateOptional::class,
         ]);
         $middleware->trustProxies(at: '*');
         $middleware->append(ForceHttpsMiddleware::class);
@@ -75,6 +77,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json([
                     'message' => __('auth.unauthenticated'),
                 ], 401);
+            }
+        });
+
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => __('errors.too_many_requests'),
+                ], 429);
             }
         });
     })->create();

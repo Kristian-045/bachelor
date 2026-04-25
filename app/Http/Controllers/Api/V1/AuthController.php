@@ -29,20 +29,16 @@ class AuthController extends Controller
      *
      * Create a new user account and return a Sanctum access token.
      *
-     * @response 201 {
-     *  "token": "1|abcdef123456...",
-     *  "user": {
-     *    "id": 1,
-     *    "name": "John Doe",
-     *    "email": "john@example.com"
-     *  }
-     * }
+     * @apiResource App\Http\Resources\UserResource status=201
+     * @apiResourceModel App\Models\User
+     * @apiResourceAdditional token="1|abcdef123456..."
      */
     public function register(UserRequest $request): JsonResponse
     {
         $user = User::create([
             'name' => $request->name,
             'email' => strtolower($request->email),
+            'phone' => $request->phone,
             'password' => Hash::make($request->password),
         ]);
 
@@ -54,7 +50,7 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'user' => new UserResource($user),
+            'data' => new UserResource($user),
         ], 201);
     }
 
@@ -66,14 +62,9 @@ class AuthController extends Controller
      * @bodyParam email string required The email of the user. Example: user@example.com
      * @bodyParam password string required The password of the user. Example: secret
      * @bodyParam device_name string optional A name for the device being used. Example: iPhone 15
-     * @response {
-     *  "token": "1|abcdef123456...",
-     *  "user": {
-     *    "id": 1,
-     *    "name": "John Doe",
-     *    "email": "john@example.com"
-     *  }
-     * }
+     * @apiResource App\Http\Resources\UserResource
+     * @apiResourceModel App\Models\User
+     * @apiResourceAdditional token="1|abcdef123456..."
      */
     public function login(Request $request): JsonResponse
     {
@@ -85,7 +76,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        if (!$user || !Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'email' => [__('auth.failed')],
             ]);
@@ -97,7 +88,7 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'user' => new UserResource($user),
+            'data' => new UserResource($user),
         ]);
     }
 
@@ -174,35 +165,5 @@ class AuthController extends Controller
         $request->user()->sendEmailVerificationNotification();
 
         return response()->json(['message' => __('auth.verification_link_sent')]);
-    }
-
-    /**
-     * Verify Email
-     *
-     * Verify the user's email address.
-     *
-     * @urlParam id int required The user ID. Example: 1
-     * @urlParam hash string required The verification hash.
-     * @response {
-     *  "message": "Email verified successfully."
-     * }
-     */
-    public function verifyEmail(Request $request): JsonResponse
-    {
-        $user = User::findOrFail($request->route('id'));
-
-        if (! hash_equals((string) $request->route('hash'), sha1($user->getEmailForVerification()))) {
-            return response()->json(['message' => __('auth.invalid_verification_link')], 403);
-        }
-
-        if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => __('auth.email_already_verified')]);
-        }
-
-        if ($user->markEmailAsVerified()) {
-            event(new Verified($user));
-        }
-
-        return response()->json(['message' => __('auth.email_verified_successfully')]);
     }
 }

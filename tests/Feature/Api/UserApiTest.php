@@ -52,6 +52,7 @@ test('authorized user can update a user', function () {
     $response = $this->actingAs($admin, 'sanctum')->patchJson("/api/v1/users/{$user->id}", [
         'name' => 'New Name',
         'email' => $user->email,
+        'phone' => '+420123456789',
     ]);
 
     $response->assertStatus(200)
@@ -60,6 +61,7 @@ test('authorized user can update a user', function () {
     $this->assertDatabaseHas('users', [
         'id' => $user->id,
         'name' => 'New Name',
+        'phone' => '+420123456789',
     ]);
 });
 
@@ -69,12 +71,14 @@ test('user can update their own profile', function () {
     $response = $this->actingAs($user, 'sanctum')->patchJson("/api/v1/users/{$user->id}", [
         'name' => 'New Name',
         'email' => $user->email,
+        'phone' => '+420123456789',
     ]);
 
     $response->assertStatus(200);
     $this->assertDatabaseHas('users', [
         'id' => $user->id,
         'name' => 'New Name',
+        'phone' => '+420123456789',
     ]);
 });
 

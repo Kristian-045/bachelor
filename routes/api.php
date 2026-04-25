@@ -19,14 +19,13 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('register', [AuthController::class, 'register'])->name('register');
         Route::post('login', [AuthController::class, 'login'])->name('login');
         Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('logout');
-        Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('password.forgot');
+        Route::post('forgot-password', [AuthController::class, 'forgotPassword'])
+            ->middleware('throttle:1,0.5')
+            ->name('password.forgot');
         Route::post('email/verification-notification', [AuthController::class, 'sendVerificationEmail'])
-            ->middleware('auth:sanctum')->name('verification.send');
-        Route::get('email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
-            ->name('verification.verify');
+            ->middleware(['auth:sanctum', 'throttle:1,0.5'])
+            ->name('verification.send');
     });
-
-    // User Route
     Route::get('/user', [AuthController::class, 'me'])->middleware('auth:sanctum')->name('me');
 
     // Sport Fields

@@ -7,18 +7,20 @@ test('user can register via api', function () {
     $response = $this->postJson('/api/v1/auth/register', [
         'name' => 'John Doe',
         'email' => 'john@example.com',
+        'phone' => '+420123456789',
         'password' => 'password',
         'password_confirmation' => 'password',
         'gdpr_agreement' => true,
     ]);
 
     $response->assertStatus(201)
-        ->assertJsonStructure(['token', 'user'])
-        ->assertJsonPath('user.name', 'John Doe')
-        ->assertJsonPath('user.email', 'john@example.com');
+        ->assertJsonStructure(['token', 'data'])
+        ->assertJsonPath('data.name', 'John Doe')
+        ->assertJsonPath('data.email', 'john@example.com');
 
     $this->assertDatabaseHas('users', [
         'email' => 'john@example.com',
+        'phone' => '+420123456789',
     ]);
 });
 
@@ -33,10 +35,10 @@ test('user can login via api', function () {
     ]);
 
     $response->assertStatus(200)
-        ->assertJsonStructure(['token', 'user'])
-        ->assertJsonPath('user.name', $user->name)
-        ->assertJsonPath('user.email', $user->email)
-        ->assertJsonPath('user.phone', $user->phone);
+        ->assertJsonStructure(['token', 'data'])
+        ->assertJsonPath('data.name', $user->name)
+        ->assertJsonPath('data.email', $user->email)
+        ->assertJsonPath('data.phone', $user->phone);
 });
 
 test('user cannot login with invalid credentials', function () {

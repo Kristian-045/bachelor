@@ -37,13 +37,14 @@ class UserRequest extends FormRequest
                 Rule::unique(User::class, 'email')->ignore($this->updatingId),
             ],
             'phone' => [
-                'nullable',
+                'required',
                 'max:32',
             ],
         ];
 
         if ($this->updatingId === null) {
             $rules['password'] = ['required', 'string', 'confirmed', 'min:8'];
+            $rules['password_confirmation'] = ['required', 'string'];
             $rules['device_name'] = ['nullable', 'string'];
             $rules['gdpr_agreement'] = ['required', 'accepted'];
         } else {
@@ -68,6 +69,7 @@ class UserRequest extends FormRequest
             'phone' => [
                 'description' => 'The contact phone number.',
                 'example' => '+420123456789',
+                'required' => true,
             ],
             'password' => [
                 'description' => 'The user password (min 8 characters).',
