@@ -15,6 +15,7 @@ class GuestQuery extends BaseQuery
     public function allowedFilters(): array
     {
         return [
+            AllowedFilter::exact('id'),
             AllowedFilter::partial('name'),
             AllowedFilter::partial('email'),
             AllowedFilter::trashed(),

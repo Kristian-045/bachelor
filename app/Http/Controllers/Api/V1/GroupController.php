@@ -32,7 +32,7 @@ class GroupController extends Controller
      * Get a list of all groups with optional filtering and sorting.
      *
      * @queryParam filter[name] string Filter by name (partial match).
-     * @queryParam filter[user] int Filter by member user ID.
+     * @queryParam filter[user] string Filter by member user IDs (comma-separated). Example: 1,2
      * @queryParam filter[is_public] boolean Filter by visibility.
      * @queryParam filter[created_at_from] date Filter by creation date (start). Example: 2025-01-01
      * @queryParam filter[created_at_to] date Filter by creation date (end). Example: 2026-12-31

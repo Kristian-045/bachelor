@@ -33,7 +33,7 @@ class GroupUserController extends Controller
      * Get a list of all members in a group.
      *
      * @authenticated
-     * @queryParam filter[user_id] int Filter by user ID.
+     * @queryParam filter[user_id] string Filter by user IDs (comma-separated). Example: 1,2
      * @queryParam sort string Sort by user.name or user.email. Example: user.name
      * @apiResourceCollection App\Http\Resources\GroupUserResource
      * @apiResourceModel App\Models\GroupUser with=user,role
@@ -55,7 +55,7 @@ class GroupUserController extends Controller
     /**
      * Add Members to Group
      *
-     * Add one or more users to a group.
+     * Add one or more users to a group. Added users will be automatically assigned the group's default role.
      *
      * @authenticated
      * @bodyParam user_ids int[] required Array of user IDs to add. Example: [1, 2]

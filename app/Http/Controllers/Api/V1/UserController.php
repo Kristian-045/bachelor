@@ -32,6 +32,7 @@ class UserController extends Controller
      * Get a list of users.
      *
      * @authenticated
+     * @queryParam filter[id] string Filter by user IDs (comma-separated). Example: 1,2
      * @queryParam filter[name] string Filter by name.
      * @queryParam filter[email] string Filter by email.
      * @queryParam filter[trashed] string Filter deleted records. Allowed values: with, only. Example: with
