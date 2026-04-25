@@ -54,6 +54,44 @@ class UserRequest extends FormRequest
         return $rules;
     }
 
+    public function bodyParameters(): array
+    {
+        return [
+            'name' => [
+                'description' => 'The full name of the user.',
+                'example' => 'John Doe',
+            ],
+            'email' => [
+                'description' => 'The unique email address of the user.',
+                'example' => 'john.doe@example.com',
+            ],
+            'phone' => [
+                'description' => 'The contact phone number.',
+                'example' => '+420123456789',
+            ],
+            'password' => [
+                'description' => 'The user password (min 8 characters).',
+                'example' => 'secret123',
+            ],
+            'password_confirmation' => [
+                'description' => 'Must match the password.',
+                'example' => 'secret123',
+            ],
+            'device_name' => [
+                'description' => 'A name for the user device (used for tokens).',
+                'example' => 'MacBook Pro',
+            ],
+            'gdpr_agreement' => [
+                'description' => 'User must agree to GDPR terms.',
+                'example' => true,
+            ],
+            'is_verified' => [
+                'description' => 'Whether the user email is manually marked as verified.',
+                'example' => true,
+            ],
+        ];
+    }
+
     public function validationAttributes(): array
     {
         return [

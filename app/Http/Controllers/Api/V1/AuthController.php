@@ -29,12 +29,6 @@ class AuthController extends Controller
      *
      * Create a new user account and return a Sanctum access token.
      *
-     * @bodyParam name string required The name of the user. Example: John Doe
-     * @bodyParam email string required The email of the user. Example: john@example.com
-     * @bodyParam password string required The password (min 8 characters). Example: secret123
-     * @bodyParam password_confirmation string required Must match the password. Example: secret123
-     * @bodyParam device_name string optional A name for the device being used. Example: iPhone 15
-     * @bodyParam gdpr_agreement boolean required Must be true to register. Example: true
      * @response 201 {
      *  "token": "1|abcdef123456...",
      *  "user": {
