@@ -163,7 +163,7 @@ return [
             'gte' => 'Maximální délka rezervace musí být větší nebo rovna minimální délce rezervace.',
         ],
         'opening_hours.*.close' => [
-            'after' => 'Pole :attribute musí být čas po otevírací dobe.',
+            'after' => 'Pole :attribute musí být čas po otevírací době.',
         ],
     ],
 
@@ -178,8 +178,8 @@ return [
     'sport_field_will_open_at' => 'Sportoviště bude otevřené až od :time.',
     'sport_field_will_close_at' => 'Sportoviště bude zavřené od :time.',
     'overlap_unavailability' => 'Vybraný čas se překrývá s nedostupným obdobím.',
-    'start_time_after_now' => 'Čas začátku musí být v budoucnosti',
-    'sport_field_closed' => 'Športové ihrisko je zatvorené.',
+    'start_time_after_now' => 'Čas začátku musí být v budoucnosti.',
+    'sport_field_closed' => 'Sportoviště je zavřeno.',
     'reservation_duration_too_short' => 'Délka rezervace musí být alespoň :minutes minut.',
     'reservation_duration_too_long' => 'Délka rezervace nesmí přesáhnout :minutes minut.',
     'future_limit_exceeded' => 'Rezervaci lze vytvořit maximálně :days dní dopředu.',
