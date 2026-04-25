@@ -19,8 +19,7 @@ test('profile information can be updated', function () {
 
     $this->actingAs($user);
 
-    $response = Volt::test('components.user.profile-form-modal')
-        ->set('user', $user)
+    $response = Volt::test('user.form', ['user' => $user])
         ->set('form_data.name', 'Test User')
         ->set('form_data.email', 'test@example.com')
         ->set('form_data.phone', '123456789')
@@ -41,8 +40,7 @@ test('email verification status is unchanged when email address is unchanged', f
 
     $this->actingAs($user);
 
-    $response = Volt::test('components.user.profile-form-modal')
-        ->set('user', $user)
+    $response = Volt::test('user.form', ['user' => $user])
         ->set('form_data.name', 'Test User')
         ->set('form_data.email', $user->email)
         ->set('form_data.phone', '123456789')
@@ -51,6 +49,29 @@ test('email verification status is unchanged when email address is unchanged', f
     $response->assertHasNoErrors();
 
     expect($user->refresh()->email_verified_at)->not->toBeNull();
+});
+
+test('admin can toggle email verification status', function () {
+    $admin = $this->userWithGlobalPermissions('manage_user_global');
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($admin);
+
+    // Verify
+    Volt::test('user.form', ['user' => $user])
+        ->set('form_data.is_verified', true)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($user->refresh()->email_verified_at)->not->toBeNull();
+
+    // Unverify
+    Volt::test('user.form', ['user' => $user])
+        ->set('form_data.is_verified', false)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($user->refresh()->email_verified_at)->toBeNull();
 });
 
 // todo move to other file these are tests from starter kit

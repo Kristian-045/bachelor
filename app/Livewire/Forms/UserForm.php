@@ -15,12 +15,17 @@ class UserForm extends Form
 
     public ?string $phone = null;
 
+    public bool $is_verified = false;
+
     public function setDefaults(?User $user): void
     {
         $this->resetErrorBag();
 
         if ($user && $user->exists) {
-            $this->fill($user->toArray());
+            $this->name = $user->name;
+            $this->email = $user->email;
+            $this->phone = $user->phone;
+            $this->is_verified = $user->email_verified_at !== null;
         }
     }
 

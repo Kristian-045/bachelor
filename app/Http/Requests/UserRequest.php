@@ -35,6 +35,10 @@ class UserRequest extends FormRequest
                 'nullable',
                 'max:32',
             ],
+            'is_verified' => [
+                'sometimes',
+                'boolean',
+            ],
         ];
     }
 

@@ -41,6 +41,17 @@ class UserService extends BaseService
                 if ($user->email !== $data['email']) {
                     $user->email_verified_at = null;
                 }
+
+                if (isset($data['is_verified']) && auth()->user()?->canPerform('manage', 'user')) {
+                    if ($data['is_verified'] && !$user->email_verified_at) {
+                        $user->email_verified_at = now();
+                    } elseif (!$data['is_verified'] && $user->email_verified_at) {
+                        $user->email_verified_at = null;
+                    }
+                }
+
+                unset($data['is_verified']);
+
                 $user->update($data);
             },
             __('toast.profile_updated_successfully'),

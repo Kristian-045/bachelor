@@ -64,7 +64,7 @@ class extends Component {
         <flux:separator class="my-4"/>
         <div class="grid gap-y-2">
             @can('update',$user)
-                <livewire:components.user.profile-form-modal :user="$user"/>
+                <livewire:user.form :user="$user" :is_modal="true"/>
             @endcan
             @if($user->id === auth()->id())
                 <livewire:components.user.change-password/>

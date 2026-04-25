@@ -180,6 +180,11 @@ new class extends Component {
                     <flux:menu.item :href="route('user.view', $user->id)" 
                                     data-test="view-user-button-{{$user->id}}"
                                     icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
+                    @can('update', $user)
+                        <flux:menu.item :href="route('user.edit', $user->id)" 
+                                        data-test="edit-user-button-{{$user->id}}"
+                                        icon="pencil-square" icon:variant="outline">{{__('Edit')}}</flux:menu.item>
+                    @endcan
                     @if($user->trashed())
                         @can('restore', $user)
                             <flux:menu.item href="#" wire:click="restore({{$user->id}})"
