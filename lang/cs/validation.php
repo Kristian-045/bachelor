@@ -172,6 +172,7 @@ return [
         'password' => 'heslo',
         'password_confirmation' => 'potvrzení hesla',
         'reserver' => 'rezervující',
+        'today' => 'dnešku',
     ],
 
     'overlap_reservation' => 'Vybraný čas se překrývá s existující rezervací.',
@@ -191,4 +192,12 @@ return [
     'sport_field_hours_conflict_start' => 'V den :day musí být čas začátku nejdříve od :open.',
     'sport_field_hours_conflict_end' => 'V den :day musí být čas konce nejpozději do :close.',
 
+    'values' => [
+        'date' => [
+            'today' => 'dnešku',
+        ],
+        'from_date' => [
+            'today' => 'dnešku',
+        ],
+    ],
 ];

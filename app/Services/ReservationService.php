@@ -32,13 +32,13 @@ class ReservationService extends BaseService
         $request = new ReservationRequest;
         $data = self::validateWithRequest($data, $request);
 
-        [$data, $plain_token] = $this->prepareDataForSave($data, false);
+        [$data, $plain_token] = $this->prepareDataForSave($data);
 
         // validate type data
         $type_request = $data['type']->requestInstance();
         if ($type_request) {
             $data['type_data'] = remapValidationErrors(
-                static fn () => self::validateWithRequest($data['type_data'], $type_request),
+                static fn() => self::validateWithRequest($data['type_data'], $type_request),
                 'type_data'
             );
         }
@@ -82,7 +82,7 @@ class ReservationService extends BaseService
             $guest_service = app(GuestService::class);
 
             $guest_result = remapValidationErrors(
-                fn () => $guest_service->store($guest_data),
+                fn() => $guest_service->store($guest_data),
                 'guest_data'
             );
 
@@ -130,15 +130,15 @@ class ReservationService extends BaseService
 
         $request = new ReservationRequest;
         $request->setUpdatingId($reservation->id);
-        self::validateWithRequest($data, $request);
+        $data = self::validateWithRequest($data, $request);
 
-        [$data, $plain_token] = $this->prepareDataForSave($data, true);
+        [$data, $plain_token] = $this->prepareDataForSave($data, $reservation);
 
         // validate type data
         $type_request = $data['type']->requestInstance();
         if ($type_request) {
             $data['type_data'] = remapValidationErrors(
-                static fn () => self::validateWithRequest($data['type_data'], $type_request),
+                static fn() => self::validateWithRequest($data['type_data'], $type_request),
                 'type_data'
             );
         }
@@ -200,7 +200,7 @@ class ReservationService extends BaseService
 
     public function getReserverOptions(): array
     {
-        if (! auth()->check()) {
+        if (!auth()->check()) {
             return [];
         }
 
@@ -213,27 +213,30 @@ class ReservationService extends BaseService
             ? app(GroupService::class)->getAll()
             : app(GroupService::class)->getGroupsByIds($user->getGroupsWithPermission('manage_reservation_group'));
 
-        $groupOptions = $groups->map(fn ($group) => ReserverOption::fromGroup($group));
+        $groupOptions = $groups->map(fn($group) => ReserverOption::fromGroup($group));
 
         // Convert everything to the exact array format for Livewire
-        return array_map(fn ($option) => $option->toSelectArray(), array_merge($options, $groupOptions->all()));
+        return array_map(fn($option) => $option->toSelectArray(), array_merge($options, $groupOptions->all()));
     }
 
-    private function prepareDataForSave(array $data, bool $isUpdating = false): array
+    private function prepareDataForSave(array $data, ?Reservation $reservation = null): array
     {
-        $data['start_time'] = Carbon::parse($data['date'].' '.$data['start_time']);
-        $data['end_time'] = Carbon::parse($data['date'].' '.$data['end_time']);
+        $isUpdating = $reservation !== null;
+
+        $data['start_time'] = Carbon::parse($data['date'] . ' ' . $data['start_time']);
+        $data['end_time'] = Carbon::parse($data['date'] . ' ' . $data['end_time']);
 
         $data['total_cost'] = Reservation::calculateCost(
-            (int) $data['sport_field_id'],
+            (int)$data['sport_field_id'],
             $data['start_time'],
             $data['end_time']
         );
 
         $data['type'] = ReservationType::from($data['type']);
+
         unset($data['date'], $data['token']);
 
-        if (! $isUpdating) {
+        if (!$isUpdating) {
             $isGuest = $data['reserver_type'] === Guest::class;
 
             if ($isGuest) {
@@ -243,7 +246,7 @@ class ReservationService extends BaseService
                 $requireVerification = app(SettingService::class)->get('guest_email_verification_enabled', true);
                 $isCreatorVerified = auth()->check() && auth()->user()->hasVerifiedEmail();
 
-                if (! $requireVerification || $isCreatorVerified) {
+                if (!$requireVerification || $isCreatorVerified) {
                     $data['verified_at'] = now();
                 }
             } else {
@@ -276,9 +279,9 @@ class ReservationService extends BaseService
 
     public function allowedTypesForSelect(): array
     {
-        return array_map(static fn (ReservationType $type) => [
+        return array_map(static fn(ReservationType $type) => [
             'value' => $type->name,
-            'label' => __('reservation_'.$type->name),
+            'label' => __('reservation_' . $type->name),
         ], $this->allowedTypes());
     }
 }

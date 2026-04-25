@@ -10,18 +10,19 @@ use App\Models\ReservationAttendee;
 use App\Models\ReservationTemplate;
 use App\Models\User;
 use App\Services\Interfaces\ReservationTypeServiceContract;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 
 class CapacityReservationService extends BaseService implements ReservationTypeServiceContract
 {
     public function store(Reservation|ReservationTemplate $reservation, array $typeData): void
     {
-        $reservation->capacity()->create($typeData);
+        $reservation->capacity()->create(Arr::only($typeData, ['title', 'max_people', 'cost']));
     }
 
     public function update(Reservation|ReservationTemplate $reservation, array $typeData): void
     {
-        $reservation->capacity()->update($typeData);
+        $reservation->capacity()->update(Arr::only($typeData, ['title', 'max_people', 'cost']));
     }
 
     public function destroy(Reservation|ReservationTemplate $reservation): void

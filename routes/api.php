@@ -86,6 +86,7 @@ Route::prefix('v1')->name('api.')->group(function () {
 
         // Reservation Templates
         Route::apiResource('reservation-templates', ReservationTemplateController::class);
+        Route::delete('reservation-templates/{reservation_template}/with-reservations', [ReservationTemplateController::class, 'destroyWithReservations']);
 
         // User Management
         Route::apiResource('users', UserController::class)->except(['store']);

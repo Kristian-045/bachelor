@@ -58,6 +58,15 @@ abstract class BaseService
     {
         $request->merge($data);
 
+        if (method_exists($request, 'prepareForValidation')) {
+            (function () {
+                $this->prepareForValidation();
+            })->call($request);
+            
+            // Re-fetch the data after it's been prepared/normalized
+            $data = $request->all();
+        }
+
         return Validator::make(
             $data,
             $request->rules(),

@@ -18,7 +18,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * @group Reservations
- * 
+ *
  * APIs for managing reservations.
  */
 class ReservationController extends Controller
@@ -45,7 +45,7 @@ class ReservationController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation
+     * @apiResourceModel App\Models\Reservation with=capacity,unavailability
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -74,7 +74,7 @@ class ReservationController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation
+     * @apiResourceModel App\Models\Reservation with=capacity,unavailability
      */
     public function myReservations(Request $request): AnonymousResourceCollection
     {
@@ -97,7 +97,7 @@ class ReservationController extends Controller
      *
      * Get details of a specific reservation.
      * @apiResource App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
+     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user,capacity,unavailability
      */
     public function show(Reservation $reservation): ReservationResource
     {
@@ -125,16 +125,17 @@ class ReservationController extends Controller
      * @bodyParam guest_data.gdpr_agreement boolean required Must be true for guest. Example: true
      * @bodyParam type_data object optional Data for specific reservation types.
      * @bodyParam type_data.max_people int optional Required if type is Capacity. Maximum number of attendees. Example: 10
-     * @bodyParam type_data.reason string optional Available if type is Unavailability.
+     * @bodyParam type_data.cost int optional Available if type is Capacity. The cost per person. Example: 150
+     * @bodyParam type_data.reason string optional Available if type is Unavailability. Example: Maintenance
      * @apiResource App\Http\Resources\ReservationResource status=201
-     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
+     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user,capacity,unavailability
      * @apiResourceAdditional message="Reservation created successfully."
      */
     public function store(Request $request): ReservationResource|JsonResponse
     {
         $reserverType = $request->input('reserver_type');
         $isGuest = $reserverType === 'Guest' || $reserverType === 'App\Models\Guest';
-        
+
         if ($isGuest) {
             $result = $this->reservationService->storeAsGuest($request->all(), $request->input('guest_data', []));
         } else {
@@ -159,9 +160,10 @@ class ReservationController extends Controller
      * @bodyParam reserver_id int required
      * @bodyParam type_data object optional Data for specific reservation types.
      * @bodyParam type_data.max_people int optional Required if type is Capacity.
+     * @bodyParam type_data.cost int optional Available if type is Capacity. The cost per person. Example: 150
      * @bodyParam type_data.reason string optional Available if type is Unavailability.
      * @apiResource App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user
+     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user,capacity,unavailability
      * @apiResourceAdditional message="Reservation updated successfully."
      */
     public function update(Request $request, Reservation $reservation): ReservationResource|JsonResponse
@@ -183,9 +185,7 @@ class ReservationController extends Controller
      */
     public function destroy(Reservation $reservation): JsonResponse
     {
-        $result = $this->reservationService->destroy($reservation);
-
-        return $result->toApiResponse();
+        return $this->reservationService->destroy($reservation)->toApiResponse();
     }
 
     /**

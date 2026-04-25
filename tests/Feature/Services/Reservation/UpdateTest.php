@@ -138,12 +138,14 @@ describe('ReservationService - Update', function () {
     });
 
     // Validation
-    it('fails validation when required field is missing', function (string $field) {
+    it('allows partial updates by omitting fields', function (string $field) {
         actingAs($this->admin);
         $data = validUpdateReservationData();
         unset($data[$field]);
 
-        assertValidationFails(fn () => $this->service->update($this->reservation, $data), $field);
+        $result = $this->service->update($this->reservation, $data);
+
+        expect($result->isSuccess())->toBeTrue();
     })->with('reservation required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {

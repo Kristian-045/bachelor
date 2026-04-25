@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * @group Reservation Templates
- * 
+ *
  * APIs for managing recurring/template reservations.
  */
 class ReservationTemplateController extends Controller
@@ -40,15 +40,16 @@ class ReservationTemplateController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\ReservationTemplateResource
-     * @apiResourceModel App\Models\ReservationTemplate
+     * @apiResourceModel App\Models\ReservationTemplate with=capacity,unavailability
      */
     public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', ReservationTemplate::class);
-        
+
         $queryInstance = new ReservationTemplateQuery();
         $query = $queryInstance->query($request->all());
         $query = $queryInstance->applyPermissionScope($query, 'reservation_template');
+        $query->with(['capacity', 'unavailability']);
 
         $templates = $query
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
@@ -56,6 +57,7 @@ class ReservationTemplateController extends Controller
 
         return ReservationTemplateResource::collection($templates);
     }
+
     /**
      * View Reservation Template
      *
@@ -63,13 +65,13 @@ class ReservationTemplateController extends Controller
      *
      * @authenticated
      * @apiResource App\Http\Resources\ReservationTemplateResource
-     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator
+     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator,capacity,unavailability
      */
     public function show(ReservationTemplate $template): ReservationTemplateResource
     {
         $this->authorize('view', $template);
 
-        return new ReservationTemplateResource($template->load(['sportField', 'creator']));
+        return new ReservationTemplateResource($template->load(['sportField', 'creator', 'capacity', 'unavailability']));
     }
 
     /**
@@ -78,26 +80,30 @@ class ReservationTemplateController extends Controller
      * Create a new reservation template.
      *
      * @authenticated
-     * @bodyParam title string optional Template title.
+     * @bodyParam title string optional Template title. Example: Weekly Training
      * @bodyParam from_date string optional Start date (Y-m-d). Example: 2026-05-01
-     * @bodyParam until_date string optional End date (Y-m-d).
+     * @bodyParam until_date string optional End date (Y-m-d). Example: 2026-12-31
      * @bodyParam days_of_week int[] required Array of days (0=Sun, 6=Sat). Example: [1, 3, 5]
-     * @bodyParam sport_field_id int required Sport field ID.
+     * @bodyParam sport_field_id int required Sport field ID. Example: 1
      * @bodyParam start_time string required Time (H:i). Example: 09:00
      * @bodyParam end_time string required Time (H:i). Example: 10:00
      * @bodyParam reserver_type string required The type of reserver (User or Group). Example: User
-     * @bodyParam reserver_id int required ID of the reserver.
-     * @bodyParam type string required Normal, Capacity, or Unavailability.
+     * @bodyParam reserver_id int required ID of the reserver. Example: 1
+     * @bodyParam type string required Normal, Capacity, or Unavailability. Example: Normal
      * @bodyParam type_data object optional Data for specific reservation types.
      * @bodyParam type_data.max_people int optional Required if type is Capacity. Maximum number of attendees. Example: 10
+     * @bodyParam type_data.cost int optional Available if type is Capacity. The cost per person. Example: 150
      * @bodyParam type_data.reason string optional Available if type is Unavailability. The reason for the unavailability. Example: Maintenance
      * @apiResource App\Http\Resources\ReservationTemplateResource status=201
-     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator
+     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator,capacity,unavailability
      * @apiResourceAdditional message="Reservation template created successfully."
      */
     public function store(Request $request): ReservationTemplateResource|JsonResponse
     {
         $result = $this->templateService->store($request->all());
+        if ($result->isSuccess()) {
+            $result->data->load(['sportField', 'creator', 'capacity', 'unavailability']);
+        }
 
         return $result->toApiResponse(201, resource: $result->data ? new ReservationTemplateResource($result->data) : null);
     }
@@ -105,29 +111,23 @@ class ReservationTemplateController extends Controller
     /**
      * Update Reservation Template
      *
-     * Update an existing reservation template.
+     * Update an existing reservation template. Only template-level data (dates, days, title) can be updated.
      *
      * @authenticated
-     * @bodyParam title string optional
-     * @bodyParam from_date string optional
-     * @bodyParam until_date string optional
-     * @bodyParam days_of_week int[] required
-     * @bodyParam sport_field_id int required
-     * @bodyParam start_time string required
-     * @bodyParam end_time string required
-     * @bodyParam reserver_type string required The type of reserver (User or Group). Example: User
-     * @bodyParam reserver_id int required
-     * @bodyParam type string required
-     * @bodyParam type_data object optional Data for specific reservation types.
-     * @bodyParam type_data.max_people int optional Required if type is Capacity. Maximum number of attendees. Example: 10
-     * @bodyParam type_data.reason string optional Available if type is Unavailability.
+     * @bodyParam title string optional Template title. Example: Weekly Training
+     * @bodyParam from_date string optional Start date (Y-m-d). Example: 2026-05-01
+     * @bodyParam until_date string optional End date (Y-m-d). Example: 2026-12-31
+     * @bodyParam days_of_week int[] optional Array of days (0=Sun, 6=Sat). Example: [1, 3, 5]
      * @apiResource App\Http\Resources\ReservationTemplateResource
-     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator
+     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator,capacity,unavailability
      * @apiResourceAdditional message="Reservation template updated successfully."
      */
     public function update(Request $request, ReservationTemplate $template): ReservationTemplateResource|JsonResponse
     {
         $result = $this->templateService->update($template, $request->all());
+        if ($result->isSuccess()) {
+            $result->data->load(['creator', 'capacity', 'unavailability','sportField']);
+        }
 
         return $result->toApiResponse(resource: $result->data ? new ReservationTemplateResource($result->data) : null);
     }
@@ -144,7 +144,23 @@ class ReservationTemplateController extends Controller
      */
     public function destroy(ReservationTemplate $template): JsonResponse
     {
-        $result = $this->templateService->destroy($template);
+        return $this->templateService->destroy($template)->toApiResponse();
+    }
+
+    /**
+     * Delete Template with Reservations
+     *
+     * Delete a reservation template and all its generated reservations.
+     *
+     * @authenticated
+     * @urlParam id int required The ID of the template. Example: 1
+     * @response {
+     *  "message": "Reservation template deleted successfully."
+     * }
+     */
+    public function destroyWithReservations(ReservationTemplate $reservation_template): JsonResponse
+    {
+        $result = $this->templateService->destroyWithReservations($reservation_template);
 
         return $result->toApiResponse();
     }

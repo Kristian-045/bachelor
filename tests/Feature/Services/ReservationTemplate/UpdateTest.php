@@ -48,13 +48,15 @@ describe('ReservationTemplate - update', function () {
         expect($result->isSuccess())->toBeTrue();
     });
 
-    it('fails validation when required field is missing', function (string $field) {
+    it('allows partial updates by omitting fields', function (string $field) {
         actingAs($this->admin);
 
         $data = validTemplateData();
         unset($data[$field]);
 
-        assertValidationFails(fn () => $this->service->update($this->template, $data), $field);
+        $result = $this->service->update($this->template, $data);
+
+        expect($result->isSuccess())->toBeTrue();
     })->with('reservation template required fields');
 
     it('fails validation with invalid data', function (callable $overrides) {
@@ -65,21 +67,22 @@ describe('ReservationTemplate - update', function () {
         assertValidationFails(fn () => $this->service->update($this->template, $data));
     })->with('reservation template invalid values');
 
-    it('fails when sport field is closed on a selected day', function () {
+    it('does not run opening hours validation on update', function () {
         actingAs($this->user);
 
         $mondayIndex = Carbon::MONDAY;
-        $sportField = makeStandardSportField([
+        // Invalidate opening hours for the field
+        $this->sportField->update([
             'opening_hours' => array_replace(
                 array_fill(0, 7, ['open' => '08:00', 'close' => '22:00', 'closed' => false]),
                 [$mondayIndex => ['open' => '08:00', 'close' => '22:00', 'closed' => true]]
             ),
         ]);
 
-        assertValidationFails(fn () => $this->service->update($this->template, validTemplateData([
-            'sport_field_id' => $sportField->id,
-            'days_of_week' => [$mondayIndex],
-        ])), 'days_of_week');
+        // Even though field is now closed on Monday, update should pass because we skip this check on update
+        $result = $this->service->update($this->template, ['title' => 'New Title', 'days_of_week' => [$mondayIndex]]);
+
+        expect($result->isSuccess())->toBeTrue();
     });
 
     // Persistence — only Arr::only fields are updated

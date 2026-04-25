@@ -27,6 +27,15 @@ describe('GroupUserService - attachUsers', function () {
         expect($result->isWarning())->toBeTrue();
     });
 
+    it('returns error when invalid user ids are provided', function () {
+        actingAs($this->admin);
+
+        $result = $this->service->attachUsers($this->group, [999999]);
+
+        expect($result->isError())->toBeTrue()
+            ->and($result->message)->toBe(__('toast.failed_to_attach_users'));
+    });
+
     it('prevents guest from attaching users', function () {
         $users = User::factory()->count(2)->create();
         $this->assertGuestDenied(fn () => $this->service->attachUsers($this->group, $users->pluck('id')->toArray()));

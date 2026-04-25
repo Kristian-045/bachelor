@@ -153,3 +153,26 @@ test('authorized user can delete their reservation template', function () {
     $response->assertStatus(200);
     $this->assertDatabaseMissing('reservation_templates', ['id' => $template->id]);
 });
+
+test('authorized user can delete template with reservations', function () {
+    $user = User::factory()->create();
+    $template = ReservationTemplate::factory()->create([
+        'reserver_id' => $user->id,
+        'reserver_type' => User::class,
+        'created_by' => $user->id,
+        'type' => 'Normal',
+    ]);
+    
+    $reservations = \App\Models\Reservation::factory()->count(2)->create([
+        'template_id' => $template->id,
+        'sport_field_id' => $template->sport_field_id,
+    ]);
+
+    $response = $this->actingAs($user, 'sanctum')->deleteJson("/api/v1/reservation-templates/{$template->id}/with-reservations");
+
+    $response->assertStatus(200);
+    $this->assertDatabaseMissing('reservation_templates', ['id' => $template->id]);
+    foreach ($reservations as $reservation) {
+        $this->assertDatabaseMissing('reservations', ['id' => $reservation->id]);
+    }
+});

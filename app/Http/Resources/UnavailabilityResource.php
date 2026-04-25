@@ -11,12 +11,9 @@ class UnavailabilityResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'sport_field_id' => $this->sport_field_id,
-            'start_time' => $this->start_time,
-            'end_time' => $this->end_time,
+            'reservation_id' => $this->reservation_id,
+            'reservation_template_id' => $this->reservation_template_id,
             'reason' => $this->reason,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
         ];
     }
 }

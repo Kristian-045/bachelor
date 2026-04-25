@@ -23,6 +23,8 @@ class ReservationResource extends JsonResource
             'updated_at' => $this->updated_at,
             'sport_field' => new SportFieldResource($this->whenLoaded('sportField')),
             'attendees' => ReservationAttendeeResource::collection($this->whenLoaded('attendees')),
+            'capacity_reservation' => new CapacityReservationResource($this->whenLoaded('capacity')),
+            'unavailability' => new UnavailabilityResource($this->whenLoaded('unavailability')),
         ];
     }
 }

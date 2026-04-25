@@ -46,7 +46,8 @@ class ReservationTemplateService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
-        $request = new ReservationTemplateRequest;
+        $request = (new ReservationTemplateRequest);
+        $request->setUpdatingId($template->id);
         $data = self::validateWithRequest($data, $request);
         self::validateAfterWithRequest($data, $request);
         $data = Arr::only($data, ['title', 'until_date', 'from_date', 'days_of_week']);
@@ -69,7 +70,10 @@ class ReservationTemplateService extends BaseService
         }
 
         return self::tryTransactionalAction(
-            static fn () => $template->delete(),
+            static function () use ($template) {
+                $template->delete();
+                return null;
+            },
             __('toast.reservation_template_deleted_successfully'),
             __('toast.failed_to_delete_reservation_template')
         );

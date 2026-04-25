@@ -27,6 +27,8 @@ class ReservationTemplateResource extends JsonResource
             'updated_at' => $this->updated_at,
             'sport_field' => new SportFieldResource($this->whenLoaded('sportField')),
             'creator' => new UserResource($this->whenLoaded('creator')),
+            'capacity_reservation' => new CapacityReservationResource($this->whenLoaded('capacity')),
+            'unavailability' => new UnavailabilityResource($this->whenLoaded('unavailability')),
         ];
     }
 }
