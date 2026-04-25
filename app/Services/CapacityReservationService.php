@@ -70,7 +70,8 @@ class CapacityReservationService extends BaseService implements ReservationTypeS
 
         return self::tryAction(
             static function () use ($attendee) {
-                return $attendee->delete(); // Delete the pivot row
+                $attendee->delete(); // Delete the pivot row
+                return null;
             },
             $login_user->id === $attendee->user_id
                 ? __('toast.remove_attend_success_self')
