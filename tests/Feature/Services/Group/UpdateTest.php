@@ -24,13 +24,15 @@ describe('GroupService - update', function () {
         $this->assertUserDenied(fn () => $this->service->update($this->group, defaultGroupData()));
     });
 
-    it('fails validation when required field is missing', function (string $field) {
+    it('allows partial updates by omitting fields', function (string $field) {
         actingAs($this->admin);
         $data = defaultGroupData();
         unset($data[$field]);
 
-        assertValidationFails(fn () => $this->service->update($this->group, $data), $field);
-    })->with('group required fields');
+        $result = $this->service->update($this->group, $data);
+
+        expect($result->isSuccess())->toBeTrue();
+    })->with(['name']);
 
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);

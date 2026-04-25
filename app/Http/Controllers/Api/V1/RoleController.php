@@ -77,7 +77,7 @@ class RoleController extends Controller
      * Update an existing role in a group.
      *
      * @authenticated
-     * @bodyParam name string required The name of the role. Example: Administrator
+     * @bodyParam name string optional The name of the role. Example: Administrator
      * @bodyParam description string optional The description of the role. Example: Full access to all features.
      * @bodyParam default boolean optional Whether this is the default role for new members. Example: false
      * @bodyParam permission_ids int[] optional Array of permission IDs to assign. Replaces existing permissions. Use [] to remove all; omit to keep current. Example: [1, 2, 3]
@@ -117,8 +117,6 @@ class RoleController extends Controller
             return response()->json(['message' => 'Role does not belong to this group.'], 404);
         }
 
-        $result = $this->roleService->destroy($role);
-
-        return $result->toApiResponse();
+        return $this->roleService->destroy($role)->toApiResponse();
     }
 }

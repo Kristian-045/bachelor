@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateOptional;
+use App\Http\Middleware\EnsureEmailVerifiedIfEnabled;
 use App\Http\Middleware\ForceHttpsMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'verified.setting' => \App\Http\Middleware\EnsureEmailVerifiedIfEnabled::class,
+            'verified.setting' => EnsureEmailVerifiedIfEnabled::class,
             'auth.optional' => AuthenticateOptional::class,
         ]);
         $middleware->trustProxies(at: '*');

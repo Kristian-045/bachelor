@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\GroupRequest;
 use App\Http\Resources\GroupResource;
 use App\Models\Group;
 use App\Queries\GroupQuery;
@@ -45,7 +46,6 @@ class GroupController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $this->authorize('viewAny', Group::class);
 
         $groups = (new GroupQuery())
             ->query($request->all())
@@ -90,9 +90,10 @@ class GroupController extends Controller
      */
     public function store(Request $request): GroupResource|JsonResponse
     {
-        $this->authorize('create', Group::class);
-
         $result = $this->groupService->store($request->all());
+        if ($result->isSuccess()) {
+            $result->data->load(['users', 'roles']);
+        }
 
         return $result->toApiResponse(201, resource: $result->data ? new GroupResource($result->data) : null);
     }
@@ -103,7 +104,7 @@ class GroupController extends Controller
      * Update an existing group.
      *
      * @authenticated
-     * @bodyParam name string required The name of the group.
+     * @bodyParam name string optional The name of the group.
      * @bodyParam description string optional The group description.
      * @bodyParam is_public boolean optional Whether the group is public.
      * @bodyParam image file optional Group avatar/image.
@@ -117,9 +118,10 @@ class GroupController extends Controller
      */
     public function update(Request $request, Group $group): GroupResource|JsonResponse
     {
-        $this->authorize('update', $group);
-
         $result = $this->groupService->update($group, $request->all());
+        if ($result->isSuccess()) {
+            $result->data->load(['users', 'roles']);
+        }
 
         return $result->toApiResponse(resource: $result->data ? new GroupResource($result->data) : null);
     }
@@ -137,11 +139,7 @@ class GroupController extends Controller
      */
     public function destroy(Group $group): JsonResponse
     {
-        $this->authorize('delete', $group);
-
-        $result = $this->groupService->destroy($group);
-
-        return $result->toApiResponse();
+        return $this->groupService->destroy($group)->toApiResponse();
     }
 
     /**
@@ -157,8 +155,6 @@ class GroupController extends Controller
      */
     public function restore(Group $group): JsonResponse
     {
-        $result = $this->groupService->restore($group);
-
-        return $result->toApiResponse();
+        return $this->groupService->restore($group)->toApiResponse();
     }
 }
