@@ -60,8 +60,12 @@ class GroupPolicy
         return $user->canPerform('manage', 'group_user', $group);
     }
 
-    public function manage_roles(User $user, Group $group, array $permission_ids = []): bool
+    public function manage_roles(User $user, Group $group, ?array $permission_ids = []): bool
     {
+        if ($permission_ids === null) {
+            $permission_ids = [];
+        }
+
         // can manage global permissions
         $is_attaching_global = Permission::whereIn('id', $permission_ids)
             ->where('scope', 'global')

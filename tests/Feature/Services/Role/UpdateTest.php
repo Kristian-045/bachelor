@@ -47,14 +47,28 @@ describe('RoleService - update', function () {
 
     // Validation
 
-    it('fails validation when required field is missing', function (string $field) {
+    it('allows partial updates by omitting fields', function (string $field) {
         actingAs($this->admin);
 
         $data = validRoleData();
         unset($data[$field]);
 
-        assertValidationFails(fn () => $this->service->update($this->role, $data), $field);
-    })->with(['group_id', 'name']);
+        $result = $this->service->update($this->role, $data);
+
+        expect($result->isSuccess())->toBeTrue();
+    })->with(['group_id', 'name', 'permission_ids']);
+
+    it('preserves permissions when permission_ids is omitted', function () {
+        actingAs($this->admin);
+        $permissions = groupPermissions();
+        $this->role->permissions()->sync($permissions);
+
+        // Update name but omit permissions
+        $this->service->update($this->role, ['name' => 'New Name']);
+
+        expect($this->role->fresh()->permissions->pluck('id')->toArray())
+            ->toEqualCanonicalizing($permissions);
+    });
 
     it('fails validation with invalid permission data', function (array $data, string $expectedField) {
         actingAs($this->admin);

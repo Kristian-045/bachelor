@@ -52,7 +52,7 @@ class RoleController extends Controller
      * @bodyParam name string required The name of the role. Example: Administrator
      * @bodyParam description string optional The description of the role. Example: Full access to all features.
      * @bodyParam default boolean optional Whether this is the default role for new members. Example: false
-     * @bodyParam permission_ids int[] optional Array of permission IDs to assign to the role. Example: [1, 2, 3]
+     * @bodyParam permission_ids int[] optional Array of permission IDs to assign. Replaces existing permissions. Use [] to remove all; omit to keep current. Example: [1, 2, 3]
      *
      * @apiResource App\Http\Resources\RoleResource status=201
      * @apiResourceModel App\Models\Role with=permissions
@@ -64,6 +64,9 @@ class RoleController extends Controller
         $data['group_id'] = $group->id;
 
         $result = $this->roleService->store($data);
+        if ($result->isSuccess()) {
+            $result->data->load('permissions');
+        }
 
         return $result->toApiResponse(201, resource: $result->data ? new RoleResource($result->data) : null);
     }
@@ -77,7 +80,7 @@ class RoleController extends Controller
      * @bodyParam name string required The name of the role. Example: Administrator
      * @bodyParam description string optional The description of the role. Example: Full access to all features.
      * @bodyParam default boolean optional Whether this is the default role for new members. Example: false
-     * @bodyParam permission_ids int[] optional Array of permission IDs to assign to the role. Example: [1, 2, 3]
+     * @bodyParam permission_ids int[] optional Array of permission IDs to assign. Replaces existing permissions. Use [] to remove all; omit to keep current. Example: [1, 2, 3]
      *
      * @apiResource App\Http\Resources\RoleResource
      * @apiResourceModel App\Models\Role with=permissions
@@ -89,7 +92,10 @@ class RoleController extends Controller
             return response()->json(['message' => 'Role does not belong to this group.'], 404);
         }
 
-        $result = $this->roleService->update($role, $request->all());
+        $result = $this->roleService->update($role, [...$request->all(), 'group_id' => $group->id]);
+        if ($result->isSuccess()) {
+            $result->data->load('permissions');
+        }
 
         return $result->toApiResponse(resource: $result->data ? new RoleResource($result->data) : null);
     }

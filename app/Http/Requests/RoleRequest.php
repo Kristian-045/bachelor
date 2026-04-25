@@ -28,14 +28,17 @@ class RoleRequest extends FormRequest
 
     public function rules(): array
     {
+        $isUpdate = $this->roleId !== null || $this->route('role') !== null;
+        $required = $isUpdate ? 'sometimes' : 'required';
+
         return [
             'group_id' => [
-                'required',
+                $required,
                 'exists:groups,id',
-                Rule::in([$this->groupId]),
+                Rule::in([$this->groupId ?? $this->group_id]),
             ],
             'name' => [
-                'required',
+                $required,
                 'string',
                 'max:255',
                 Rule::unique('roles', 'name')

@@ -47,8 +47,10 @@ class RoleService extends BaseService
         $request = (new RoleRequest)
             ->setRoleId($role->id)
             ->setGroupId($role->group_id);
+
         $data = self::validateWithRequest($data, $request);
-        $permission_ids = $data['permission_ids'];
+
+        $permission_ids = $data['permission_ids'] ?? null;
 
         if (Gate::denies('manage_roles', [$role->group, $permission_ids])) {
             return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
@@ -65,11 +67,17 @@ class RoleService extends BaseService
                         ->where('default', true)
                         ->update(['default' => false]);
                 }
+
                 if (isset($data['default']) && ! $data['default'] && $role['default']) {
                     $data['default'] = true; // default cannot be unset
                 }
+
                 $role->update($data);
-                $role->permissions()->sync($permission_ids);
+
+                // Only sync if permissions were explicitly provided
+                if ($permission_ids !== null) {
+                    $role->permissions()->sync($permission_ids);
+                }
 
                 return $role;
             },
@@ -89,7 +97,10 @@ class RoleService extends BaseService
         }
 
         return self::tryAction(
-            static fn () => $role->delete(),
+            static function () use ($role) {
+                $role->delete();
+                return null;
+            },
             __('toast.role_deleted_successfully'),
             __('toast.failed_to_delete_role')
         );
