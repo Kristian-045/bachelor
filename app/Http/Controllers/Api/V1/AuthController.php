@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
@@ -33,6 +34,7 @@ class AuthController extends Controller
      * @bodyParam password string required The password (min 8 characters). Example: secret123
      * @bodyParam password_confirmation string required Must match the password. Example: secret123
      * @bodyParam device_name string optional A name for the device being used. Example: iPhone 15
+     * @bodyParam gdpr_agreement boolean required Must be true to register. Example: true
      * @response 201 {
      *  "token": "1|abcdef123456...",
      *  "user": {
@@ -42,15 +44,8 @@ class AuthController extends Controller
      *  }
      * }
      */
-    public function register(Request $request): JsonResponse
+    public function register(UserRequest $request): JsonResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|confirmed|min:8',
-            'device_name' => 'string',
-        ]);
-
         $user = User::create([
             'name' => $request->name,
             'email' => strtolower($request->email),

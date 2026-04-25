@@ -10,6 +10,11 @@ class UserRequest extends FormRequest
 {
     private ?int $updatingId = null;
 
+    public function authorize(): bool
+    {
+        return true;
+    }
+
     public function setUpdatingId(?int $id): void
     {
         $this->updatingId = $id;
@@ -17,7 +22,7 @@ class UserRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => [
                 'required',
                 'string',
@@ -35,11 +40,18 @@ class UserRequest extends FormRequest
                 'nullable',
                 'max:32',
             ],
-            'is_verified' => [
-                'sometimes',
-                'boolean',
-            ],
         ];
+
+        if ($this->updatingId === null) {
+            $rules['password'] = ['required', 'string', 'confirmed', 'min:8'];
+            $rules['device_name'] = ['nullable', 'string'];
+            $rules['gdpr_agreement'] = ['required', 'accepted'];
+        } else {
+            $rules['password'] = ['nullable', 'string', 'confirmed', 'min:8'];
+            $rules['is_verified'] = ['sometimes', 'boolean'];
+        }
+
+        return $rules;
     }
 
     public function validationAttributes(): array
@@ -48,6 +60,8 @@ class UserRequest extends FormRequest
             'name' => __('Name'),
             'email' => __('Email'),
             'phone' => __('Phone'),
+            'password' => __('Password'),
+            'gdpr_agreement' => __('legal.gdpr_agreement'),
         ];
     }
 }

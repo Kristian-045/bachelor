@@ -9,6 +9,7 @@ test('user can register via api', function () {
         'email' => 'john@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'gdpr_agreement' => true,
     ]);
 
     $response->assertStatus(201)
