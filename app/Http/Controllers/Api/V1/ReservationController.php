@@ -35,10 +35,12 @@ class ReservationController extends Controller
      *
      * Get a list of reservations with optional filtering and sorting.
      *
-     * @queryParam filter[sport_field_id] int Filter by sport field ID.
-     * @queryParam filter[upcoming] bool Filter only upcoming reservations.
-     * @queryParam filter[reserver_type] string Filter by reserver type.
-     * @queryParam filter[reserver_id] int Filter by reserver ID.
+     * @queryParam filter[sport_fields] string Filter by sport field IDs (comma-separated). Example: 1,2
+     * @queryParam filter[reservers] string Filter by reservers (Type:ID comma-separated). Example: User:1,Group:5
+     * @queryParam filter[type] string Filter by reservation type (Normal, Capacity, Unavailability). Example: Normal
+     * @queryParam filter[date_from] date Filter reservations starting from this date. Example: 2026-05-01
+     * @queryParam filter[date_to] date Filter reservations starting until this date. Example: 2026-05-31
+     * @queryParam filter[verified] string Filter by verification status (yes, no). Example: yes
      * @queryParam sort string Sort by start_time, created_at, etc. Example: -start_time
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
@@ -64,6 +66,11 @@ class ReservationController extends Controller
      * Get a list of the authenticated user's reservations.
      *
      * @authenticated
+     * @queryParam filter[sport_fields] string Filter by sport field IDs.
+     * @queryParam filter[type] string Filter by reservation type.
+     * @queryParam filter[date_from] date Filter by date.
+     * @queryParam filter[date_to] date Filter by date.
+     * @queryParam sort string Sort by start_time, created_at, etc.
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\ReservationResource

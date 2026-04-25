@@ -32,9 +32,11 @@ class ReservationTemplateController extends Controller
      * Get a list of reservation templates.
      *
      * @authenticated
-     * @queryParam filter[sport_field_id] int Filter by sport field ID.
-     * @queryParam filter[reserver_type] string Filter by reserver type.
-     * @queryParam filter[reserver_id] int Filter by reserver ID.
+     * @queryParam filter[sport_fields] string Filter by sport field IDs (comma-separated). Example: 1,2
+     * @queryParam filter[reservers] string Filter by reservers (Type:ID comma-separated). Example: User:1,Group:5
+     * @queryParam filter[from_date] string Filter by start date range. Example: >2026-05-01
+     * @queryParam filter[until_date] string Filter by end date range. Example: <2026-12-31
+     * @queryParam filter[type] string Filter by type. Example: Normal
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\ReservationTemplateResource

@@ -76,19 +76,18 @@ class GroupUserController extends Controller
      * Update a member's role within the group.
      *
      * @authenticated
-     * @urlParam member int required The ID of the GroupUser record. Example: 1
      * @bodyParam role_id int required The new role ID. Example: 2
      * @response {
      *  "message": "Role updated successfully."
      * }
      */
-    public function update(Request $request, Group $group, GroupUser $group_user): JsonResponse
+    public function update(Request $request, Group $group, GroupUser $member): JsonResponse
     {
-        if ($group_user->group_id !== $group->id) {
+        if ($member->group_id !== $group->id) {
             return response()->json(['message' => 'Member does not belong to this group.'], 404);
         }
 
-        $result = $this->groupUserService->updateRole($group_user, (int) $request->role_id);
+        $result = $this->groupUserService->updateRole($member, (int) $request->role_id);
 
         return $result->toApiResponse();
     }
@@ -99,18 +98,17 @@ class GroupUserController extends Controller
      * Remove a member from the group.
      *
      * @authenticated
-     * @urlParam member int required The ID of the GroupUser record. Example: 1
      * @response {
      *  "message": "User removed from group successfully."
      * }
      */
-    public function destroy(Group $group, GroupUser $group_user): JsonResponse
+    public function destroy(Group $group, GroupUser $member): JsonResponse
     {
-        if ($group_user->group_id !== $group->id) {
+        if ($member->group_id !== $group->id) {
             return response()->json(['message' => 'Member does not belong to this group.'], 404);
         }
 
-        $result = $this->groupUserService->destroyUserGroup($group_user);
+        $result = $this->groupUserService->destroyUserGroup($member);
 
         return $result->toApiResponse();
     }
