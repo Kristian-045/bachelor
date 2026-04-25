@@ -55,16 +55,10 @@ class SettingService extends BaseService
         Cache::forget(self::CACHE_KEY);
     }
 
-    public function update(string $key, mixed $value): ActionResult
+    public function update(Setting $setting, mixed $value): ActionResult
     {
-        if (Gate::denies('update', [Setting::class, $key])) {
+        if (Gate::denies('update', [Setting::class, $setting->key])) {
             return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
-        }
-
-        $setting = Setting::where('key', $key)->first();
-
-        if (! $setting) {
-            return ActionResult::error(__('toast.setting_not_found'));
         }
 
         // Validate value based on type

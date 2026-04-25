@@ -98,6 +98,6 @@ Route::prefix('v1')->name('api.')->group(function () {
 
         // Settings
         Route::get('settings', [SettingController::class, 'index']);
-        Route::put('settings', [SettingController::class, 'update']);
+        Route::put('settings/{setting}', [SettingController::class, 'update']);
     });
 });

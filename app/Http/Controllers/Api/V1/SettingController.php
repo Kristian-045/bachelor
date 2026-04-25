@@ -49,20 +49,19 @@ class SettingController extends Controller
      *
      * @authenticated
      *
-     * @bodyParam key string required The setting key.
+     * @urlParam setting int required The ID of the setting. Example: 1
      * @bodyParam value mixed required The new value.
      * @apiResource App\Http\Resources\SettingResource
      * @apiResourceModel App\Models\Setting
      * @apiResourceAdditional message="Setting updated successfully."
      */
-    public function update(Request $request): SettingResource|JsonResponse
+    public function update(Request $request, Setting $setting): SettingResource|JsonResponse
     {
         $request->validate([
-            'key' => 'required|string|exists:settings,key',
             'value' => 'required',
         ]);
 
-        $result = $this->settingService->update($request->key, $request->value);
+        $result = $this->settingService->update($setting, $request->value);
 
         return $result->toApiResponse(resource: $result->data ? new SettingResource($result->data) : null);
     }
