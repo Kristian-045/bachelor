@@ -22,14 +22,16 @@ describe('GuestService - store', function () {
         $this->assertUserDenied(fn () => $this->service->update($guest, defaultGuestData()));
     });
 
-    it('fails validation when required field is missing on update', function (string $field) {
+    it('allows partial updates by omitting fields', function (string $field) {
         actingAs($this->admin);
         $guest = Guest::factory()->create();
         $data = defaultGuestData();
         unset($data[$field]);
 
-        assertValidationFails(fn () => $this->service->update($guest, $data), $field);
-    })->with('guest update required fields');
+        $result = $this->service->update($guest, $data);
+
+        expect($result->isSuccess())->toBeTrue();
+    })->with(['name', 'email', 'phone']);
 
     it('updates guest with valid data', function () {
         actingAs($this->admin);

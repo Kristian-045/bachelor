@@ -18,26 +18,57 @@ class GuestRequest extends FormRequest
 
     public function rules(): array
     {
+        $isUpdate = $this->guestId !== null || $this->route('guest') !== null;
+        $required = $isUpdate ? 'sometimes' : 'required';
+
         return [
             'name' => [
-                'required',
+                $required,
                 'string',
                 'max:255',
             ],
 
             'email' => [
-                'required',
+                $required,
                 'email',
                 'max:255',
             ],
 
             'phone' => [
-                'required',
+                $required,
                 'string',
                 'max:20',
             ],
 
-            'gdpr_agreement' => Rule::when($this->guestId === null, ['required', 'accepted']),
+            'gdpr_agreement' => Rule::when(!$isUpdate, ['required', 'accepted']),
+        ];
+    }
+
+    public function bodyParameters(): array
+    {
+        $isPost = $this->isMethod('POST');
+
+        return [
+            'name' => [
+                'description' => 'The full name of the guest.',
+                'example' => 'John Doe',
+                'required' => $isPost,
+            ],
+            'email' => [
+                'description' => 'The email address of the guest.',
+                'example' => 'john.doe@example.com',
+                'required' => $isPost,
+            ],
+            'phone' => [
+                'description' => 'The contact phone number.',
+                'example' => '+420123456789',
+                'required' => $isPost,
+            ],
+            'gdpr_agreement' => [
+                'description' => 'Must be true for new guests.',
+                'example' => true,
+                'required' => $isPost,
+            ],
         ];
     }
 

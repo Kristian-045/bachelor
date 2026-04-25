@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * @group Guest Management
- * 
+ *
  * APIs for managing guests.
  */
 class GuestController extends Controller
@@ -44,7 +44,7 @@ class GuestController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Guest::class);
-        
+
         $queryInstance = new GuestQuery();
         $query = $queryInstance->query($request->all());
         $query = $queryInstance->applyPermissionScope($query, 'guest', null, 'id');
@@ -76,18 +76,17 @@ class GuestController extends Controller
      * Update an existing guest's information.
      *
      * @authenticated
-     * @bodyParam name string required The name of the guest. Example: John Doe
-     * @bodyParam email string required The email of the guest. Example: john@example.com
-     * @bodyParam phone string required The phone number of the guest. Example: +420123456789
+     * @bodyParam name string optional The name of the guest. Example: John Doe
+     * @bodyParam email string optional The email of the guest. Example: john@example.com
+     * @bodyParam phone string optional The phone number of the guest. Example: +420123456789
      * @apiResource App\Http\Resources\GuestResource
      * @apiResourceModel App\Models\Guest
      * @apiResourceAdditional message="Guest updated successfully."
      */
     public function update(Request $request, Guest $guest): GuestResource|JsonResponse
     {
-        $result = $this->guestService->update($guest, $request->all());
-
-        return $result->toApiResponse(resource: new GuestResource($guest));
+        return $this->guestService->update($guest, $request->all())
+            ->toApiResponse(resource: new GuestResource($guest));
     }
 
     /**
@@ -102,9 +101,7 @@ class GuestController extends Controller
      */
     public function destroy(Guest $guest): JsonResponse
     {
-        $result = $this->guestService->destroy($guest);
-
-        return $result->toApiResponse();
+        return $this->guestService->destroy($guest)->toApiResponse();
     }
 
     /**
@@ -120,8 +117,6 @@ class GuestController extends Controller
      */
     public function restore(Guest $guest): JsonResponse
     {
-        $result = $this->guestService->restore($guest);
-
-        return $result->toApiResponse();
+        return $this->guestService->restore($guest)->toApiResponse();
     }
 }
