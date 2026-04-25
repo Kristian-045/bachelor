@@ -31,7 +31,8 @@ new class extends component {
 
     public function update(string $key): void
     {
-        $result = app(SettingService::class)->update($key, $this->settings[$key]['value']);
+        $setting = Setting::where('key', $key)->firstOrFail();
+        $result = app(SettingService::class)->update($setting, $this->settings[$key]['value']);
         $result->dispatch();
     }
 }

@@ -256,13 +256,3 @@ class ReservationController extends Controller
         return response()->json($results);
     }
 }
-h);
-
-        return response()->json($results);
-    }
-}
-h);
-
-        return response()->json($results);
-    }
-}

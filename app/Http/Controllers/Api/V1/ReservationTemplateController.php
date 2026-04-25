@@ -88,7 +88,9 @@ class ReservationTemplateController extends Controller
      * @bodyParam reserver_type string required The type of reserver (User or Group). Example: User
      * @bodyParam reserver_id int required ID of the reserver.
      * @bodyParam type string required Normal, Capacity, or Unavailability.
-     * @bodyParam type_data object optional Specific data for the reservation type (e.g., max_people for Capacity).
+     * @bodyParam type_data object optional Data for specific reservation types.
+     * @bodyParam type_data.max_people int optional Required if type is Capacity. Maximum number of attendees. Example: 10
+     * @bodyParam type_data.reason string optional Available if type is Unavailability. The reason for the unavailability. Example: Maintenance
      * @apiResource App\Http\Resources\ReservationTemplateResource status=201
      * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator
      * @apiResourceAdditional message="Reservation template created successfully."
@@ -143,11 +145,6 @@ class ReservationTemplateController extends Controller
     public function destroy(ReservationTemplate $template): JsonResponse
     {
         $result = $this->templateService->destroy($template);
-
-        return $result->toApiResponse();
-    }
-}
-troy($template);
 
         return $result->toApiResponse();
     }

@@ -29,8 +29,7 @@ test('authorized user can update a setting', function () {
     $setting = Setting::factory()->create(['key' => 'test_setting', 'value' => 'old_value', 'value_type' => 'string']);
     $admin = $this->userWithGlobalPermissions('manage_setting_global');
 
-    $response = $this->actingAs($admin, 'sanctum')->putJson('/api/v1/settings', [
-        'key' => 'test_setting',
+    $response = $this->actingAs($admin, 'sanctum')->putJson("/api/v1/settings/{$setting->id}", [
         'value' => 'new_value'
     ]);
 
@@ -47,8 +46,7 @@ test('unauthorized user cannot update a setting', function () {
     $setting = Setting::factory()->create(['key' => 'test_setting', 'value' => 'old_value', 'value_type' => 'string']);
     $user = User::factory()->create();
 
-    $response = $this->actingAs($user, 'sanctum')->putJson('/api/v1/settings', [
-        'key' => 'test_setting',
+    $response = $this->actingAs($user, 'sanctum')->putJson("/api/v1/settings/{$setting->id}", [
         'value' => 'new_value'
     ]);
 
