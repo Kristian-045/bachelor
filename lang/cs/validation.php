@@ -171,6 +171,7 @@ return [
         'current_password' => 'aktuální heslo',
         'password' => 'heslo',
         'password_confirmation' => 'potvrzení hesla',
+        'reserver' => 'rezervující',
     ],
 
     'overlap_reservation' => 'Vybraný čas se překrývá s existující rezervací.',

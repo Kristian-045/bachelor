@@ -85,7 +85,7 @@ class ReservationTemplateController extends Controller
      * @bodyParam sport_field_id int required Sport field ID.
      * @bodyParam start_time string required Time (H:i). Example: 09:00
      * @bodyParam end_time string required Time (H:i). Example: 10:00
-     * @bodyParam reserver_type string required App\Models\User or App\Models\Group.
+     * @bodyParam reserver_type string required The type of reserver (User or Group). Example: User
      * @bodyParam reserver_id int required ID of the reserver.
      * @bodyParam type string required Normal, Capacity, or Unavailability.
      * @bodyParam type_data object optional Specific data for the reservation type (e.g., max_people for Capacity).
@@ -113,7 +113,7 @@ class ReservationTemplateController extends Controller
      * @bodyParam sport_field_id int required
      * @bodyParam start_time string required
      * @bodyParam end_time string required
-     * @bodyParam reserver_type string required
+     * @bodyParam reserver_type string required The type of reserver (User or Group). Example: User
      * @bodyParam reserver_id int required
      * @bodyParam type string required
      * @bodyParam type_data object optional

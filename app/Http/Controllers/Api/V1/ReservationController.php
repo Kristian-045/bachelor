@@ -116,9 +116,9 @@ class ReservationController extends Controller
      * @bodyParam start_time string required The start time (H:i). Example: 10:00
      * @bodyParam end_time string required The end time (H:i). Example: 11:00
      * @bodyParam type string required One of: Normal, Capacity, Unavailability. Example: Normal
-     * @bodyParam reserver_type string required App\Models\User, App\Models\Group, or App\Models\Guest. Example: App\Models\User
+     * @bodyParam reserver_type string required The type of reserver (User, Group, or Guest). Example: User
      * @bodyParam reserver_id int required The ID of the reserver. Example: 1
-     * @bodyParam guest_data object optional Required only if reserver_type is App\Models\Guest.
+     * @bodyParam guest_data object optional Required only if reserver_type is Guest.
      * @bodyParam guest_data.name string required for guest. Example: John Doe
      * @bodyParam guest_data.email string required for guest. Example: john@example.com
      * @bodyParam guest_data.phone string required for guest. Example: +420123456789
@@ -130,7 +130,10 @@ class ReservationController extends Controller
      */
     public function store(Request $request): ReservationResource|JsonResponse
     {
-        if ($request->input('reserver_type') === 'App\Models\Guest') {
+        $reserverType = $request->input('reserver_type');
+        $isGuest = $reserverType === 'Guest' || $reserverType === 'App\Models\Guest';
+        
+        if ($isGuest) {
             $result = $this->reservationService->storeAsGuest($request->all(), $request->input('guest_data', []));
         } else {
             $result = $this->reservationService->store($request->all());
@@ -150,7 +153,7 @@ class ReservationController extends Controller
      * @bodyParam start_time string required
      * @bodyParam end_time string required
      * @bodyParam type string required
-     * @bodyParam reserver_type string required
+     * @bodyParam reserver_type string required The type of reserver (User, Group, or Guest). Example: User
      * @bodyParam reserver_id int required
      * @bodyParam type_data object optional
      * @apiResource App\Http\Resources\ReservationResource

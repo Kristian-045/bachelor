@@ -23,6 +23,27 @@ class ReservationRequest extends FormRequest
         $this->updatingId = $id;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('reserver_type')) {
+            $type = $this->reserver_type;
+            if (! str_contains($type, '\\')) {
+                $type = "App\\Models\\$type";
+            }
+            // Normalize to proper casing if needed (e.g. app\models\user -> App\Models\User)
+            $map = [
+                'app\models\user' => User::class,
+                'app\models\group' => Group::class,
+                'app\models\guest' => Guest::class,
+            ];
+            $normalized = $map[strtolower($type)] ?? $type;
+
+            $this->merge([
+                'reserver_type' => $normalized,
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -31,14 +52,17 @@ class ReservationRequest extends FormRequest
                 'integer',
                 Rule::when(
                     in_array($this->reserver_type, [User::class, Group::class, Guest::class]),
-                    Rule::exists($this->reserver_type, 'id')
+                    function () {
+                        return Rule::exists($this->reserver_type, 'id');
+                    }
                 ),
             ],
-            'reserver_type' => ['required', 'string', Rule::in([
-                User::class,
-                Group::class,
-                Guest::class,
-            ])],
+            'reserver_type' => ['required', 'string', function ($attribute, $value, $fail) {
+                $allowed = [User::class, Group::class, Guest::class];
+                if (!in_array($value, $allowed)) {
+                    $fail(__('validation.exists', ['attribute' => $attribute]));
+                }
+            }],
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i', new StartTimeAfterNow],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
@@ -51,8 +75,8 @@ class ReservationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'reserver_id.required' => __('validation.required', ['attribute' => __('reserver')]),
-            'reserver_type.required' => __('validation.required', ['attribute' => __('reserver')]),
+            'reserver_id.required' => __('validation.required', ['attribute' => __('Reserver')]),
+            'reserver_type.required' => __('validation.required', ['attribute' => __('Reserver')]),
         ];
     }
 
@@ -64,6 +88,7 @@ class ReservationRequest extends FormRequest
             'start_time' => __('start time'),
             'end_time' => __('end time'),
             'notes' => __('notes'),
+            'reserver' => __('reserver'),
             'reserver_id' => __('reserver'),
             'reserver_type' => __('reserver type'),
             'type' => __('reservation type'),
