@@ -33,6 +33,19 @@ class SettingController extends Controller
      * @authenticated
      * @apiResourceCollection App\Http\Resources\SettingResource
      * @apiResourceModel App\Models\Setting
+     * @response {
+     *  "data": [
+     *    {
+     *      "id": 1,
+     *      "key": "reservation_cancel_window",
+     *      "description": "Čas v minutách, kdy uživatelé a hosté již nemohou upravovat nebo smazat rezervaci před jejím začátkem",
+     *      "value": "30",
+     *      "value_type": "integer",
+     *      "created_at": "2026-01-01T00:00:00.000000Z",
+     *      "updated_at": "2026-01-01T00:00:00.000000Z"
+     *    }
+     *  ]
+     * }
      */
     public function index(): AnonymousResourceCollection
     {
@@ -49,11 +62,19 @@ class SettingController extends Controller
      *
      * @authenticated
      *
-     * @urlParam setting int required The ID of the setting. Example: 1
-     * @bodyParam value mixed required The new value.
-     * @apiResource App\Http\Resources\SettingResource
-     * @apiResourceModel App\Models\Setting
-     * @apiResourceAdditional message="Setting updated successfully."
+     * @bodyParam value mixed required The new value. Example: 10
+     * @response {
+     *  "data": {
+     *    "id": 1,
+     *    "key": "reservation_cancel_window",
+     *    "description": "Čas v minutách, kdy uživatelé a hosté již nemohou upravovat nebo smazat rezervaci před jejím začátkem",
+     *    "value": "10",
+     *    "value_type": "integer",
+     *    "created_at": "2026-01-01T00:00:00.000000Z",
+     *    "updated_at": "2026-01-01T00:00:00.000000Z"
+     *  },
+     *  "message": "Setting updated successfully."
+     * }
      */
     public function update(Request $request, Setting $setting): SettingResource|JsonResponse
     {
