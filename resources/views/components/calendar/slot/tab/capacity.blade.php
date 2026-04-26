@@ -1,5 +1,5 @@
 @php
-    use App\Models\User;
+    use App\Models\CapacityReservation;use App\Models\User;
     if($reservation->reserver instanceof User) {
         $reservation->reserver->force_unmask = true;
     }
@@ -53,7 +53,19 @@
     </flux:menu.group>
 
     @auth
-        <livewire:components.calendar.attend :reservation="$reservation"/>
+        @php
+            $isAttending = $reservation->capacity->attendees->contains(auth()->id());
+            $isReserver = $reservation->reserver_type === User::class && $reservation->reserver_id === auth()->id();
+            $attendeePivot = $isAttending ? $reservation->capacity->attendees()->where('user_id', auth()->id())->first()?->pivot : null;
+
+            $canShowAttend = auth()->user()->can('manageAttendees', [CapacityReservation::class, $reservation])
+                || (!$isAttending && !$isReserver && auth()->user()->can('attend', [CapacityReservation::class, $reservation, auth()->user()]))
+                || ($isAttending && auth()->user()->can('removeAttend', [CapacityReservation::class, $attendeePivot, $reservation]));
+        @endphp
+
+        @if($canShowAttend)
+            <livewire:components.calendar.attend :reservation="$reservation"/>
+        @endif
     @endauth
 
     @canany(['edit', 'delete'], $reservation)

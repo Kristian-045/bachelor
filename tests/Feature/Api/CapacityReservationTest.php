@@ -10,7 +10,7 @@ test('user can attend a capacity reservation', function () {
     $user = User::factory()->create();
     $sportField = SportField::factory()->create();
 
-    $reservation = Reservation::factory()->create([
+    $reservation = Reservation::factory()->upcoming()->create([
         'sport_field_id' => $sportField->id,
         'type' => ReservationType::Capacity,
     ]);
@@ -35,7 +35,7 @@ test('user can attend on behalf of another user if they have permission', functi
     $user = User::factory()->create();
     $sportField = SportField::factory()->create();
 
-    $reservation = Reservation::factory()->create([
+    $reservation = Reservation::factory()->upcoming()->create([
         'sport_field_id' => $sportField->id,
         'type' => ReservationType::Capacity,
     ]);
@@ -61,7 +61,7 @@ test('user can cancel their attendance', function () {
     $user = User::factory()->create();
     $sportField = SportField::factory()->create();
 
-    $reservation = Reservation::factory()->create([
+    $reservation = Reservation::factory()->upcoming()->create([
         'sport_field_id' => $sportField->id,
         'type' => ReservationType::Capacity,
     ]);

@@ -73,9 +73,9 @@ new class extends Component {
 <span class="contents">
     @auth
         @php
-            $canManage = auth()->user()->can('manage-attendees', [CapacityReservation::class, $reservation]);
-            $showAttend = !$isAttending && !$isMyReservation;
-            $showCancel = $isAttending;
+            $canManage = auth()->user()->can('manageAttendees', [CapacityReservation::class, $reservation]);
+            $showAttend = !$isAttending && !$isMyReservation && auth()->user()->can('attend', [CapacityReservation::class, $reservation, auth()->user()]);
+            $showCancel = $isAttending && auth()->user()->can('removeAttend', [CapacityReservation::class, $attendeePivot, $reservation]);
         @endphp
 
         @if($canManage || $showAttend || $showCancel)

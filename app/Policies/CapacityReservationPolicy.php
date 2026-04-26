@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\BaseReservation;
 use App\Models\CapacityReservation;
 use App\Models\Group;
+use App\Models\Reservation;
 use App\Models\ReservationAttendee;
 use App\Models\User;
 
@@ -35,13 +36,26 @@ class CapacityReservationPolicy
         return true;
     }
 
+    public function viewAttendees(?User $user, CapacityReservation|BaseReservation $reservation): bool
+    {
+        return $this->canManageCapacityReservation($user, $reservation);
+    }
+
     public function manageAttendees(?User $user, CapacityReservation|BaseReservation $reservation): bool
     {
+        if ($this->isPastReservation($reservation) && ! $user?->canPerform('manage_old', 'reservation')) {
+            return false;
+        }
+
         return $this->canManageCapacityReservation($user, $reservation);
     }
 
     public function attend(User $login_user, CapacityReservation|BaseReservation $reservation, User $user): bool
     {
+        if ($this->isPastReservation($reservation) && ! $login_user->canPerform('manage_old', 'reservation')) {
+            return false;
+        }
+
         if ($login_user->id === $user->id) {
             return true;
         }
@@ -51,11 +65,24 @@ class CapacityReservationPolicy
 
     public function removeAttend(User $login_user, ReservationAttendee $attendee, CapacityReservation|BaseReservation $reservation): bool
     {
+        if ($this->isPastReservation($reservation) && ! $login_user->canPerform('manage_old', 'reservation')) {
+            return false;
+        }
+
         if ($login_user->id === $attendee->user_id) {
             return true;
         }
 
         return $this->canManageCapacityReservation($login_user, $reservation);
+    }
+
+    private function isPastReservation(CapacityReservation|BaseReservation $reservation): bool
+    {
+        $base = $reservation instanceof CapacityReservation
+            ? ($reservation->reservation ?? $reservation->reservationTemplate)
+            : $reservation;
+
+        return $base instanceof Reservation && $base->start_time->isPast();
     }
 
     private function canManageCapacityReservation(?User $user, BaseReservation|CapacityReservation|array|null $reservation): bool

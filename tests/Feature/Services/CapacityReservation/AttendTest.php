@@ -12,10 +12,10 @@ beforeEach(function () {
     $this->admin = $this->userWithPermissions('manage_capacity_reservation_global');
     $this->user = User::factory()->create();
 
-    $this->reservation = Reservation::factory()->capacity()->create();
+    $this->reservation = Reservation::factory()->upcoming()->capacity()->create();
     $this->capacityReservation = CapacityReservation::factory()->create([
         'reservation_id' => $this->reservation->id,
-        'max_people' => 5,
+        'max_people' => 10,
     ]);
 });
 
@@ -65,6 +65,8 @@ describe('CapacityReservationService - attend', function () {
 
     it('prevents attending when reservation is full', function () {
         actingAs($this->user);
+
+        $this->capacityReservation->update(['max_people' => 5]);
 
         $users = User::factory(5)->create();
         $users->each(fn ($u) => $this->capacityReservation->attendees()->attach($u->id));

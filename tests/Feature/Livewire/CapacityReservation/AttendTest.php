@@ -11,7 +11,7 @@ use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
-    $this->reservation = Reservation::factory()->capacity()->create();
+    $this->reservation = Reservation::factory()->upcoming()->capacity()->create();
     $this->capacityReservation = CapacityReservation::factory()
         ->forReservation($this->reservation)
         ->withMaxPeople(5)

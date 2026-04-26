@@ -46,7 +46,7 @@ class extends Component {
         <div class="grid box-padding gap-5 2xl:grid-cols-2 pt-2">
             @if($reservation->type === ReservationType::Capacity)
 
-                @can('manage-attendees', [CapacityReservation::class, $reservation])
+                @can('viewAttendees', [CapacityReservation::class, $reservation])
                     <x-card :scrollable="false">
                         <flux:heading class="text-[20px] px-4">{{__('Attendees')}}</flux:heading>
                         <flux:separator class="my-2"/>
