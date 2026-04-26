@@ -44,6 +44,7 @@ class ReservationController extends Controller
      * @queryParam filter[date_from] date Filter reservations starting from this date. Example: 2026-05-01
      * @queryParam filter[date_to] date Filter reservations starting until this date. Example: 2026-05-31
      * @queryParam filter[verified] string Filter by verification status (yes, no). Example: yes
+     * @queryParam include string Include related models (comma-separated). Options: reserver, sportField. Example: sportField
      * @queryParam sort string Sort by start_time, created_at, etc. Example: -start_time
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
@@ -74,6 +75,7 @@ class ReservationController extends Controller
      * @queryParam filter[type] string Filter by reservation type. Example: Normal
      * @queryParam filter[date_from] date Filter by date. Example: 2026-05-01
      * @queryParam filter[date_to] date Filter by date. Example: 2026-06-01
+     * @queryParam include string Include related models (comma-separated). Options: reserver, sportField. Example: sportField
      * @queryParam sort string Sort by start_time, created_at, etc. Example: -start_time
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
@@ -90,6 +92,7 @@ class ReservationController extends Controller
         $queryInstance = new ReservationQuery();
         $query = $queryInstance->query($params);
         $query = $queryInstance->applyPermissionScope($query, 'reservation');
+        $query->with(['capacity', 'unavailability']);
 
         $reservations = $query
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
