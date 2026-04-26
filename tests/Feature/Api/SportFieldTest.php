@@ -33,3 +33,24 @@ test('admin can create sport field', function () {
     $response->assertStatus(201);
     $this->assertDatabaseHas('sport_fields', ['name' => 'New Field']);
 });
+
+test('authorized user can partially update a sport field', function () {
+    $admin = $this->userWithGlobalPermissions('manage_sport_field_global');
+    $sportField = SportField::factory()->create([
+        'name' => 'Original Name',
+        'hourly_rate' => 100,
+    ]);
+
+    $data = [
+        'name' => 'Updated Name',
+    ];
+
+    $response = $this->actingAs($admin, 'sanctum')->putJson("/api/v1/sport-fields/{$sportField->id}", $data);
+
+    $response->assertStatus(200);
+    $this->assertDatabaseHas('sport_fields', [
+        'id' => $sportField->id,
+        'name' => 'Updated Name',
+        'hourly_rate' => 100, // Should remain unchanged
+    ]);
+});

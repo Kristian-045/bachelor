@@ -48,7 +48,7 @@ class SportFieldService extends BaseService
             return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
         }
 
-        $data = self::validateWithRequest($data, new SportFieldRequest);
+        $data = self::validateWithRequest($data, (new SportFieldRequest)->setUpdatingId($sportField->id));
 
         if (! $force && isset($data['opening_hours'])) {
             $conflictingIds = $this->getConflictingReservationIds($sportField, $data['opening_hours']);

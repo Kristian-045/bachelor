@@ -99,16 +99,16 @@ class SportFieldController extends Controller
     /**
      * Update Sport Field
      *
-     * Update an existing sport field.
+     * Update an existing sport field. Supports partial updates; omitted fields will retain their current values.
      *
      * @authenticated
      *
-     * @bodyParam name string required The name of the sport field. Example: Updated Court
+     * @bodyParam name string optional The name of the sport field. Example: Updated Court
      * @bodyParam description string optional Detailed description. Example: Updated description of the field.
      * @bodyParam capacity int optional Max capacity. Example: 25
-     * @bodyParam hourly_rate number required Price per hour. Example: 30.00
-     * @bodyParam min_booking_duration int required Min duration in minutes. Example: 30
-     * @bodyParam max_booking_duration int required Max duration in minutes. Example: 180
+     * @bodyParam hourly_rate number optional Price per hour. Example: 30.00
+     * @bodyParam min_booking_duration int optional Min duration in minutes. Example: 30
+     * @bodyParam max_booking_duration int optional Max duration in minutes. Example: 180
      * @bodyParam image file optional Field image.
      * @bodyParam opening_hours object optional Opening hours.
      * @bodyParam opening_hours.0.closed boolean optional Example: true

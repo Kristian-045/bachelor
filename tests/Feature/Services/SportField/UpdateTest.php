@@ -23,15 +23,6 @@ describe('SportFieldService - update', function () {
         $this->assertUserDenied(fn () => $this->service->update(defaultSportFieldData(), $this->sportField));
     });
 
-    it('fails validation when required field is missing', function (string $field) {
-        actingAs($this->admin);
-
-        $data = defaultSportFieldData();
-        unset($data[$field]);
-
-        assertValidationFails(fn () => $this->service->update($data, $this->sportField), $field);
-    })->with('sport-field required fields');
-
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
 
