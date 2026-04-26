@@ -88,7 +88,7 @@ describe('Browser test - Reservation Template Management Table', function () {
             'title' => 'Template with Reservations',
         ]);
 
-        Reservation::factory()->count(3)->create([
+        Reservation::factory()->upcoming()->count(3)->create([
             'template_id' => $template->id,
             'sport_field_id' => $template->sport_field_id,
         ]);
@@ -113,7 +113,7 @@ describe('Browser test - Reservation Template Management Table', function () {
             'title' => 'Bulk Template with Reservations',
         ]);
 
-        Reservation::factory()->count(3)->create([
+        Reservation::factory()->upcoming()->count(3)->create([
             'template_id' => $template->id,
             'sport_field_id' => $template->sport_field_id,
         ]);

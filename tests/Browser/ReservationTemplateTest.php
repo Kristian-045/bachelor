@@ -124,7 +124,7 @@ describe('Browser test - Reservation Template', function () {
         ]);
 
         // Create some reservations for this template
-        $reservation = Reservation::factory()->create([
+        $reservation = Reservation::factory()->upcoming()->create([
             'template_id' => $template->id,
             'reserver_id' => $this->group->id,
             'reserver_type' => Group::class,
