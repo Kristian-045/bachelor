@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReservationRequest;
 use App\Http\Resources\ReservationTemplateResource;
 use App\Models\ReservationTemplate;
 use App\Queries\ReservationTemplateQuery;
@@ -100,7 +101,10 @@ class ReservationTemplateController extends Controller
      */
     public function store(Request $request): ReservationTemplateResource|JsonResponse
     {
-        $result = $this->templateService->store($request->all());
+        $data = $request->all();
+        $data['reserver_type'] = ReservationRequest::normalizeReserverType($data['reserver_type'] ?? null);
+
+        $result = $this->templateService->store($data);
         if ($result->isSuccess()) {
             $result->data->load(['sportField', 'creator', 'capacity', 'unavailability']);
         }
@@ -124,9 +128,14 @@ class ReservationTemplateController extends Controller
      */
     public function update(Request $request, ReservationTemplate $template): ReservationTemplateResource|JsonResponse
     {
-        $result = $this->templateService->update($template, $request->all());
+        $data = $request->all();
+        if (isset($data['reserver_type'])) {
+            $data['reserver_type'] = ReservationRequest::normalizeReserverType($data['reserver_type']);
+        }
+
+        $result = $this->templateService->update($template, $data);
         if ($result->isSuccess()) {
-            $result->data->load(['creator', 'capacity', 'unavailability','sportField']);
+            $result->data->load(['creator', 'capacity', 'unavailability', 'sportField']);
         }
 
         return $result->toApiResponse(resource: $result->data ? new ReservationTemplateResource($result->data) : null);
@@ -160,8 +169,6 @@ class ReservationTemplateController extends Controller
      */
     public function destroyWithReservations(ReservationTemplate $reservation_template): JsonResponse
     {
-        $result = $this->templateService->destroyWithReservations($reservation_template);
-
-        return $result->toApiResponse();
+        return $this->templateService->destroyWithReservations($reservation_template)->toApiResponse();
     }
 }

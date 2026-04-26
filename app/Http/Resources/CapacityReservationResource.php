@@ -16,7 +16,11 @@ class CapacityReservationResource extends JsonResource
             'title' => $this->title,
             'max_people' => $this->max_people,
             'cost' => $this->cost,
-            'attendees' => UserResource::collection($this->whenLoaded('attendees')),
+            'attendees' => ReservationAttendeeResource::collection($this->whenLoaded('attendees', function () {
+                return $this->attendees->map(function ($user) {
+                    return $user->pivot->setRelation('user', $user);
+                });
+            })),
         ];
     }
 }

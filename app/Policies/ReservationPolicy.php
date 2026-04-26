@@ -8,6 +8,7 @@ use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\SettingService;
+use BackedEnum;
 use Illuminate\Support\Facades\Hash;
 
 class ReservationPolicy
@@ -19,6 +20,7 @@ class ReservationPolicy
         }
 
         return $user->canPerform('manage', 'reservation') ||
+            $user->canPerform('manage_old', 'reservation') ||
             $user->canPerformOnAnyGroup('manage', 'reservation');
     }
 
@@ -116,6 +118,8 @@ class ReservationPolicy
 
     public function update(?User $user, array $updated_reservation, Reservation $old_reservation, ?string $token = null): bool
     {
+        $merged_reservation = array_merge($old_reservation->toArray(), $updated_reservation);
+
         if ($old_reservation->start_time->isPast() &&
             ! $user?->canPerform('manage_old', 'reservation')) {
             return false;
@@ -125,7 +129,8 @@ class ReservationPolicy
             return false;
         }
 
-        $new_type = ReservationType::tryFrom($updated_reservation['type']);
+        $typeValue = $merged_reservation['type'] instanceof BackedEnum ? $merged_reservation['type']->value : $merged_reservation['type'];
+        $new_type = ReservationType::tryFrom($typeValue);
         if (! $new_type) {
             return true; // invalid type = allow (let validator handle it)
         }
@@ -143,12 +148,12 @@ class ReservationPolicy
             return false;
         }
 
-        if (! $this->canManageReservation($user, $updated_reservation) ||
+        if (! $this->canManageReservation($user, $merged_reservation) ||
             ! $this->canManageReservation($user, $old_reservation->toArray())) {
             return false;
         }
 
-        return $this->checkTypePolicy('update', $user, $updated_reservation, $old_reservation);
+        return $this->checkTypePolicy('update', $user, $merged_reservation, $old_reservation);
     }
 
     public function delete(?User $user, Reservation $reservation, ?string $token = null): bool
@@ -229,7 +234,8 @@ class ReservationPolicy
         $reservationData = $reservation instanceof Reservation ? $reservation->toArray() : $reservation;
 
         if (! empty($reservationData['type'])) {
-            $typeEnum = ReservationType::tryFrom($reservationData['type']);
+            $typeValue = $reservationData['type'] instanceof BackedEnum ? $reservationData['type']->value : $reservationData['type'];
+            $typeEnum = ReservationType::tryFrom($typeValue);
             if (! $typeEnum) {
                 return true; // invalid type = allow (let validator handle it)
             }
@@ -269,6 +275,6 @@ class ReservationPolicy
 
         // User can manage their own reservations
         return $reservation['reserver_type'] === User::class
-            && $reservation['reserver_id'] === $user->id;
+            && $reservation['reserver_id'] == $user->id;
     }
 }

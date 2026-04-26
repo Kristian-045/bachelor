@@ -16,7 +16,9 @@ class AuthenticateOptional
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->bearerToken()) {
-            if ($user = auth('sanctum')->user()) {
+            $user = auth('sanctum')->user();
+            if ($user) {
+                auth()->shouldUse('sanctum');
                 auth()->setUser($user);
             }
         }

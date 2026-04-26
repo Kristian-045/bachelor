@@ -22,19 +22,8 @@ class ReservationTemplateRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->has('reserver_type')) {
-            $type = $this->reserver_type;
-            if (! str_contains($type, '\\')) {
-                $type = "App\\Models\\$type";
-            }
-            $map = [
-                'app\models\user' => User::class,
-                'app\models\group' => Group::class,
-                'app\models\guest' => Guest::class,
-            ];
-            $normalized = $map[strtolower($type)] ?? $type;
-
             $this->merge([
-                'reserver_type' => $normalized,
+                'reserver_type' => ReservationRequest::normalizeReserverType($this->reserver_type),
             ]);
         }
     }

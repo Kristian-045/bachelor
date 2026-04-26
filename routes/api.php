@@ -68,17 +68,15 @@ Route::prefix('v1')->name('api.')->group(function () {
     // Reservations
     Route::middleware('auth.optional')->group(function () {
         Route::get('reservations', [ReservationController::class, 'index']);
-        Route::get('reservations/calendar', [ReservationController::class, 'calendar']);
         Route::get('reservations/{reservation}', [ReservationController::class, 'show']);
+        Route::get('search-reservers', [ReservationController::class, 'searchReservers']);
+        Route::post('reservations', [ReservationController::class, 'store']);
     });
-
-    Route::post('reservations', [ReservationController::class, 'store']);
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('my-reservations', [ReservationController::class, 'myReservations']);
         Route::put('reservations/{reservation}', [ReservationController::class, 'update']);
         Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy']);
-        Route::get('search-reservers', [ReservationController::class, 'searchReservers']);
 
         // Capacity Reservations
         Route::post('capacity-reservations/{capacity_reservation}/attend', [CapacityReservationController::class, 'attend']);

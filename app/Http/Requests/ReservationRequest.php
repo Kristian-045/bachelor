@@ -24,6 +24,26 @@ class ReservationRequest extends FormRequest
         $this->updatingId = $id;
     }
 
+    public static function normalizeReserverType(?string $type): ?string
+    {
+        if (!$type) return null;
+
+        if (! str_contains($type, '\\')) {
+            $type = "App\\Models\\$type";
+        }
+
+        $map = [
+            'app\models\user' => User::class,
+            'app\models\group' => Group::class,
+            'app\models\guest' => Guest::class,
+            'user' => User::class,
+            'group' => Group::class,
+            'guest' => Guest::class,
+        ];
+
+        return $map[strtolower($type)] ?? $type;
+    }
+
     protected function prepareForValidation(): void
     {
         $isUpdate = $this->updatingId !== null;
@@ -34,20 +54,8 @@ class ReservationRequest extends FormRequest
         }
 
         if ($this->has('reserver_type')) {
-            $type = $this->reserver_type;
-            if (! str_contains($type, '\\')) {
-                $type = "App\\Models\\$type";
-            }
-            // Normalize to proper casing if needed (e.g. app\models\user -> App\Models\User)
-            $map = [
-                'app\models\user' => User::class,
-                'app\models\group' => Group::class,
-                'app\models\guest' => Guest::class,
-            ];
-            $normalized = $map[strtolower($type)] ?? $type;
-
             $this->merge([
-                'reserver_type' => $normalized,
+                'reserver_type' => self::normalizeReserverType($this->reserver_type),
             ]);
         }
 

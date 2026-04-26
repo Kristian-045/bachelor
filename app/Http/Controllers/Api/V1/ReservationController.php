@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReservationRequest;
 use App\Http\Resources\ReservationResource;
+use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\SportField;
+use App\Models\User;
 use App\Queries\ReservationQuery;
 use App\Services\CalendarService;
 use App\Services\ReservationService;
@@ -52,6 +55,7 @@ class ReservationController extends Controller
         $queryInstance = new ReservationQuery();
         $query = $queryInstance->query($request->all());
         $query = $queryInstance->applyPermissionScope($query, 'reservation');
+        $query->with(['capacity', 'unavailability']);
 
         $reservations = $query
             ->paginate($request->input('page.size', 15), ['*'], 'page.number')
@@ -92,18 +96,20 @@ class ReservationController extends Controller
             ->withQueryString();
 
         return ReservationResource::collection($reservations);
-    }    /**
+    }
+
+    /**
      * View Reservation
      *
      * Get details of a specific reservation.
      * @apiResource App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user,capacity,unavailability
+     * @apiResourceModel App\Models\Reservation with=sportField,capacity.attendees,unavailability
      */
     public function show(Reservation $reservation): ReservationResource
     {
         $this->authorize('view', $reservation);
 
-        return new ReservationResource($reservation->load(['sportField', 'attendees.user']));
+        return new ReservationResource($reservation->load(['sportField', 'capacity.attendees', 'capacity', 'unavailability']));
     }
 
     /**
@@ -128,18 +134,22 @@ class ReservationController extends Controller
      * @bodyParam type_data.cost int optional Available if type is Capacity. The cost per person. Example: 150
      * @bodyParam type_data.reason string optional Available if type is Unavailability. Example: Maintenance
      * @apiResource App\Http\Resources\ReservationResource status=201
-     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user,capacity,unavailability
+     * @apiResourceModel App\Models\Reservation with=sportField,capacity.attendees,unavailability
      * @apiResourceAdditional message="Reservation created successfully."
      */
     public function store(Request $request): ReservationResource|JsonResponse
     {
-        $reserverType = $request->input('reserver_type');
-        $isGuest = $reserverType === 'Guest' || $reserverType === 'App\Models\Guest';
+        $data = $request->all();
+        $data['reserver_type'] = ReservationRequest::normalizeReserverType($data['reserver_type'] ?? null);
 
-        if ($isGuest) {
-            $result = $this->reservationService->storeAsGuest($request->all(), $request->input('guest_data', []));
+        if ($data['reserver_type'] === Guest::class) {
+            $result = $this->reservationService->storeAsGuest($data, $request->input('guest_data', []));
         } else {
-            $result = $this->reservationService->store($request->all());
+            $result = $this->reservationService->store($data);
+        }
+
+        if ($result->isSuccess()){
+            $result->data->load(['sportField', 'capacity.attendees', 'unavailability']);
         }
 
         return $result->toApiResponse(201, resource: $result->data ? new ReservationResource($result->data) : null);
@@ -151,24 +161,33 @@ class ReservationController extends Controller
      * Update an existing reservation.
      *
      * @authenticated
-     * @bodyParam sport_field_id int required
-     * @bodyParam date string required
-     * @bodyParam start_time string required
-     * @bodyParam end_time string required
-     * @bodyParam type string required
+     * @bodyParam sport_field_id int required The sport field ID. Example: 1
+     * @bodyParam date string required The date (Y-m-d). Example: 2026-05-01
+     * @bodyParam start_time string required The start time (H:i). Example: 10:00
+     * @bodyParam end_time string required The end time (H:i). Example: 11:00
+     * @bodyParam type string required One of: Normal, Capacity, Unavailability. Example: Normal
      * @bodyParam reserver_type string required The type of reserver (User, Group, or Guest). Example: User
-     * @bodyParam reserver_id int required
+     * @bodyParam reserver_id int required The ID of the reserver. Example: 1
      * @bodyParam type_data object optional Data for specific reservation types.
-     * @bodyParam type_data.max_people int optional Required if type is Capacity.
+     * @bodyParam type_data.max_people int optional Required if type is Capacity. Maximum number of attendees. Example: 10
      * @bodyParam type_data.cost int optional Available if type is Capacity. The cost per person. Example: 150
-     * @bodyParam type_data.reason string optional Available if type is Unavailability.
+     * @bodyParam type_data.reason string optional Available if type is Unavailability. Example: Maintenance
      * @apiResource App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation with=sportField,attendees.user,capacity,unavailability
+     * @apiResourceModel App\Models\Reservation with=sportField,capacity.attendees,unavailability
      * @apiResourceAdditional message="Reservation updated successfully."
      */
     public function update(Request $request, Reservation $reservation): ReservationResource|JsonResponse
     {
-        $result = $this->reservationService->update($reservation, $request->all());
+        $data = $request->all();
+        if (isset($data['reserver_type'])) {
+            $data['reserver_type'] = ReservationRequest::normalizeReserverType($data['reserver_type']);
+        }
+
+        $result = $this->reservationService->update($reservation, $data);
+
+        if ($result->isSuccess()){
+            $result->data->load(['sportField', 'capacity.attendees', 'unavailability']);
+        }
 
         return $result->toApiResponse(resource: $result->data ? new ReservationResource($result->data) : null);
     }
@@ -186,43 +205,6 @@ class ReservationController extends Controller
     public function destroy(Reservation $reservation): JsonResponse
     {
         return $this->reservationService->destroy($reservation)->toApiResponse();
-    }
-
-    /**
-     * Calendar Data
-     *
-     * Get calendar data for a sport field and date range.
-     *
-     * @queryParam sport_field_id int required.
-     * @queryParam start string required date (Y-m-d).
-     * @queryParam end string required date (Y-m-d).
-     * @response {
-     *  "2026-05-01": [
-     *    {
-     *      "id": 1,
-     *      "title": "FC Barcelona Training",
-     *      "start": "2026-05-01 10:00",
-     *      "end": "2026-05-01 11:00",
-     *      "type": "Normal"
-     *    }
-     *  ]
-     * }
-     */
-    public function calendar(Request $request, CalendarService $calendarService): JsonResponse
-    {
-        $request->validate([
-            'sport_field_id' => 'required|exists:sport_fields,id',
-            'start' => 'required|date',
-            'end' => 'required|date',
-        ]);
-
-        $sportField = SportField::find($request->sport_field_id);
-        $data = (new CalendarService(
-            sport_fields: [$sportField->id],
-            selected_date: Carbon::parse($request->start)
-        ))->getWeekReservations();
-
-        return response()->json($data);
     }
 
     /**

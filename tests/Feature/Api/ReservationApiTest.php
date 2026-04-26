@@ -281,20 +281,6 @@ test('authorized user can delete their reservation', function () {
     $this->assertDatabaseMissing('reservations', ['id' => $reservation->id]);
 });
 
-test('calendar returns data', function () {
-    $sportField = SportField::factory()->create();
-    Reservation::factory()->create([
-        'sport_field_id' => $sportField->id,
-        'start_time' => now()->addDay()->setTime(10, 0),
-        'end_time' => now()->addDay()->setTime(11, 0),
-    ]);
-
-    $response = $this->getJson("/api/v1/reservations/calendar?sport_field_id={$sportField->id}&start=" . now()->format('Y-m-d') . "&end=" . now()->addDays(7)->format('Y-m-d'));
-
-    $response->assertStatus(200);
-    expect($response->json())->toBeArray();
-});
-
 test('search reservers returns results', function () {
     $user = User::factory()->create(['name' => 'John Doe']);
     $admin = $this->userWithGlobalPermissions('manage_reservation_global');
