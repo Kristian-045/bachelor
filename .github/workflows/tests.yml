@@ -51,4 +51,4 @@ jobs:
         run: npm run build
 
       - name: Run Tests
-        run: ./vendor/bin/pest tests/Feature tests/Unit --parallel
+        run: ./vendor/bin/pest --parallel --exclude-group browser

@@ -28,6 +28,10 @@ pest()->extend(Tests\TestCase::class)
     })
     ->in('Feature', 'Browser');
 
+pest()
+    ->group('browser')
+    ->in('Browser');
+
 // add to group livewire so i can exclude livewire tests
 pest()
     ->beforeEach(function () {})->group('livewire')
