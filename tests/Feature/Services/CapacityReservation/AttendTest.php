@@ -75,4 +75,20 @@ describe('CapacityReservationService - attend', function () {
 
         expect($result->isSuccess())->toBeFalse();
     });
+
+    it('prevents attending a capacity reservation attached to a template', function () {
+        actingAs($this->user);
+
+        $template = \App\Models\ReservationTemplate::factory()->create();
+        $templateCapacity = CapacityReservation::create([
+            'reservation_template_id' => $template->id,
+            'max_people' => 10,
+        ]);
+
+        $result = $this->service->attend($templateCapacity, $this->user);
+
+        expect($result->isSuccess())->toBeFalse()
+            ->and($result->status)->toBe('warning')
+            ->and($result->message)->toBe(__('toast.cannot_attend_template'));
+    });
 });

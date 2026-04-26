@@ -12,6 +12,10 @@ class ValidateAttendReservation
         CapacityReservation $reservation,
         User $user
     ): ?ActionResult {
+        if ($reservation->reservation_template_id !== null) {
+            return ActionResult::warning(__('toast.cannot_attend_template'));
+        }
+
         if ($reservation->attendees()->where('user_id', $user->id)->exists()) {
             return ActionResult::warning(__('toast.already_attending_self'));
         }

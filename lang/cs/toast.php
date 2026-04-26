@@ -121,5 +121,5 @@ return [
     'attendee_no_user_selected' => 'Nebyl vybrán žádný uživatel.',
     'attendee_user_not_found' => 'Vybraný uživatel nebyl nalezen.',
     'capacity_reservation_full' => 'Tato rezervace je již plně obsazena.',
-
+    'cannot_attend_template' => 'Nemůžete se zúčastnit přímo šablony opakující se rezervace.',
 ];

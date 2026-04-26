@@ -121,5 +121,5 @@ return [
     'attendee_no_user_selected' => 'No user selected.',
     'attendee_user_not_found' => 'Selected user not found.',
     'capacity_reservation_full' => 'This reservation is already full.',
-
+    'cannot_attend_template' => 'You cannot attend a recurring reservation template directly.',
 ];
