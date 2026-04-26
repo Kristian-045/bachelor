@@ -165,6 +165,15 @@ return [
         'opening_hours.*.close' => [
             'after' => 'Pole :attribute musí být čas po otevírací době.',
         ],
+        'phone' => [
+            'regex' => 'Telefonní číslo má neplatný formát. Příklad: +421 123 123 123.',
+        ],
+        'contact_information.phone' => [
+            'regex' => 'Telefonní číslo má neplatný formát. Příklad: +421 123 123 123.',
+        ],
+        'guest_data.phone' => [
+            'regex' => 'Telefonní číslo má neplatný formát. Příklad: +421 123 123 123.',
+        ],
     ],
 
     'attributes' => [

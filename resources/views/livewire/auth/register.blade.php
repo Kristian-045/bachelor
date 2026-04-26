@@ -25,7 +25,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            'phone' => ['required'],
+            'phone' => ['required', 'string', 'min:6', 'max:32', 'regex:/^[+]?[\d\s\-\/\(\)]+$/'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
             'gdpr_agreement' => ['accepted'],
         ]);

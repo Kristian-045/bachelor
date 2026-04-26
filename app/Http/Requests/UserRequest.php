@@ -38,7 +38,10 @@ class UserRequest extends FormRequest
             ],
             'phone' => [
                 'required',
+                'string',
+                'min:6',
                 'max:32',
+                'regex:/^[+]?[\d\s\-\/\(\)]+$/',
             ],
         ];
 

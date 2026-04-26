@@ -33,7 +33,13 @@ class GroupRequest extends FormRequest
             'description' => 'nullable|string',
             'contact_information.name' => 'nullable|string|max:255',
             'contact_information.email' => 'nullable|email|max:255',
-            'contact_information.phone' => 'nullable|string|max:20',
+            'contact_information.phone' => [
+                'nullable',
+                'string',
+                'min:6',
+                'max:32',
+                'regex:/^[+]?[\d\s\-\/\(\)]+$/',
+            ],
         ];
     }
 

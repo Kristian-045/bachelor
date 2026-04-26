@@ -37,7 +37,9 @@ class GuestRequest extends FormRequest
             'phone' => [
                 $required,
                 'string',
-                'max:20',
+                'min:6',
+                'max:32',
+                'regex:/^[+]?[\d\s\-\/\(\)]+$/',
             ],
 
             'gdpr_agreement' => Rule::when(!$isUpdate, ['required', 'accepted']),

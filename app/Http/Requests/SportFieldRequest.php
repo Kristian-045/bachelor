@@ -33,7 +33,13 @@ class SportFieldRequest extends FormRequest
             ...$opening_hours_rules,
             'contact_information.name' => ['nullable', 'string', 'max:255'],
             'contact_information.email' => ['nullable', 'email', 'max:255'],
-            'contact_information.phone' => ['nullable', 'string', 'max:50'],
+            'contact_information.phone' => [
+                'nullable',
+                'string',
+                'min:6',
+                'max:32',
+                'regex:/^[+]?[\d\s\-\/\(\)]+$/',
+            ],
             'description' => ['nullable', 'string', 'max:5000'],
         ];
     }

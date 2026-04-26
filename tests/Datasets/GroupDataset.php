@@ -10,7 +10,12 @@ dataset('group invalid values', [
     ]],
     'contact phone too long' => [fn () => [
         'contact_information' => [
-            'phone' => str_repeat('1', 21),
+            'phone' => str_repeat('1', 33),
+        ],
+    ]],
+    'contact phone too short' => [fn () => [
+        'contact_information' => [
+            'phone' => '12345',
         ],
     ]],
     'image too large' => [fn () => [

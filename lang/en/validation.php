@@ -181,6 +181,15 @@ return [
         'attribute-name' => [
             'rule-name' => 'custom-message',
         ],
+        'phone' => [
+            'regex' => 'The phone number format is invalid. Example: +421 123 123 123.',
+        ],
+        'contact_information.phone' => [
+            'regex' => 'The phone number format is invalid. Example: +421 123 123 123.',
+        ],
+        'guest_data.phone' => [
+            'regex' => 'The phone number format is invalid. Example: +421 123 123 123.',
+        ],
     ],
 
     /*
