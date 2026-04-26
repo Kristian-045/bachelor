@@ -84,7 +84,6 @@ describe('CapacityReservation - update', function () {
             expect($result->isSuccess())->toBeTrue();
         }
     })->with([
-        [['title' => 'Test', 'cost' => 5.00], 'max_people'],
         [['max_people' => 0], 'max_people'],
         [['max_people' => 10, 'title' => null, 'cost' => 1], null],
     ]);

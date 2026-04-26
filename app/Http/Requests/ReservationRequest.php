@@ -69,6 +69,21 @@ class ReservationRequest extends FormRequest
                 'start_time' => $reservation->start_time->format('H:i'),
                 'end_time' => $reservation->end_time->format('H:i'),
             ]);
+
+            // Merge type_data if type is same
+            $newType = $this->input('type');
+            if ($newType === $reservation->type->value && $reservation->expansion) {
+                $existingTypeData = $reservation->expansion->toArray();
+                if ($this->has('type_data')) {
+                    $this->merge([
+                        'type_data' => array_merge($existingTypeData, $this->input('type_data')),
+                    ]);
+                } else {
+                    $this->merge([
+                        'type_data' => $existingTypeData,
+                    ]);
+                }
+            }
         }
     }
 

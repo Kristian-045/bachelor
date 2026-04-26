@@ -38,7 +38,7 @@ class ReservationService extends BaseService
         $type_request = $data['type']->requestInstance();
         if ($type_request) {
             $data['type_data'] = remapValidationErrors(
-                static fn() => self::validateWithRequest($data['type_data'], $type_request),
+                static fn() => self::validateWithRequest($data['type_data'] ?? [], $type_request),
                 'type_data'
             );
         }
@@ -138,7 +138,7 @@ class ReservationService extends BaseService
         $type_request = $data['type']->requestInstance();
         if ($type_request) {
             $data['type_data'] = remapValidationErrors(
-                static fn() => self::validateWithRequest($data['type_data'], $type_request),
+                static fn() => self::validateWithRequest($data['type_data'] ?? [], $type_request),
                 'type_data'
             );
         }

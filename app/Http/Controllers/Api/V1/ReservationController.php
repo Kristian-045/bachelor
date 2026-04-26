@@ -70,11 +70,11 @@ class ReservationController extends Controller
      * Get a list of the authenticated user's reservations.
      *
      * @authenticated
-     * @queryParam filter[sport_fields] string Filter by sport field IDs.
-     * @queryParam filter[type] string Filter by reservation type.
-     * @queryParam filter[date_from] date Filter by date.
-     * @queryParam filter[date_to] date Filter by date.
-     * @queryParam sort string Sort by start_time, created_at, etc.
+     * @queryParam filter[sport_fields] string Filter by sport field IDs. Example: 1,2
+     * @queryParam filter[type] string Filter by reservation type. Example: Normal
+     * @queryParam filter[date_from] date Filter by date. Example: 2026-05-01
+     * @queryParam filter[date_to] date Filter by date. Example: 2026-06-01
+     * @queryParam sort string Sort by start_time, created_at, etc. Example: -start_time
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\ReservationResource
@@ -158,20 +158,20 @@ class ReservationController extends Controller
     /**
      * Update Reservation
      *
-     * Update an existing reservation.
+     * Update an existing reservation. Supports partial updates; omitted fields will retain their current values.
      *
      * @authenticated
-     * @bodyParam sport_field_id int required The sport field ID. Example: 1
-     * @bodyParam date string required The date (Y-m-d). Example: 2026-05-01
-     * @bodyParam start_time string required The start time (H:i). Example: 10:00
-     * @bodyParam end_time string required The end time (H:i). Example: 11:00
-     * @bodyParam type string required One of: Normal, Capacity, Unavailability. Example: Normal
-     * @bodyParam reserver_type string required The type of reserver (User, Group, or Guest). Example: User
-     * @bodyParam reserver_id int required The ID of the reserver. Example: 1
-     * @bodyParam type_data object optional Data for specific reservation types.
-     * @bodyParam type_data.max_people int optional Required if type is Capacity. Maximum number of attendees. Example: 10
-     * @bodyParam type_data.cost int optional Available if type is Capacity. The cost per person. Example: 150
-     * @bodyParam type_data.reason string optional Available if type is Unavailability. Example: Maintenance
+     * @bodyParam sport_field_id int optional The sport field ID. Example: 1
+     * @bodyParam date string optional The date (Y-m-d). Example: 2026-05-01
+     * @bodyParam start_time string optional The start time (H:i). Example: 10:00
+     * @bodyParam end_time string optional The end time (H:i). Example: 11:00
+     * @bodyParam type string optional One of: Normal, Capacity, Unavailability. Example: Normal
+     * @bodyParam reserver_type string optional The type of reserver (User, Group, or Guest). Example: User
+     * @bodyParam reserver_id int optional The ID of the reserver. Example: 1
+     * @bodyParam type_data object optional Data for specific reservation types. Existing type data will be merged.
+     * @bodyParam type_data.max_people int optional Maximum number of attendees (for Capacity). Example: 10
+     * @bodyParam type_data.cost int optional The cost per person (for Capacity). Example: 150
+     * @bodyParam type_data.reason string optional The reason (for Unavailability). Example: Maintenance
      * @apiResource App\Http\Resources\ReservationResource
      * @apiResourceModel App\Models\Reservation with=sportField,capacity.attendees,unavailability
      * @apiResourceAdditional message="Reservation updated successfully."
@@ -214,7 +214,7 @@ class ReservationController extends Controller
      *
      * @authenticated
      *
-     * @queryParam search string required.
+     * @queryParam search string optional The search term. Example: John
      * @response {
      *  "results": [
      *    {

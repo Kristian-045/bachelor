@@ -292,3 +292,82 @@ test('search reservers returns results', function () {
     $results = collect($response->json());
     expect($results->pluck('name'))->toContain('John Doe');
 });
+
+test('authorized user can partially update their capacity reservation', function () {
+    setUserReservationDays(14);
+    $user = $this->userWithGlobalPermissions('manage_capacity_reservation_global');
+    $sportField1 = SportField::factory()->create();
+    $sportField2 = SportField::factory()->create();
+    
+    $reservation = Reservation::factory()->create([
+        'reserver_id' => $user->id,
+        'reserver_type' => User::class,
+        'sport_field_id' => $sportField1->id,
+        'type' => \App\Data\ReservationType::Capacity,
+        'start_time' => now()->addDay()->setTime(10, 0),
+        'end_time' => now()->addDay()->setTime(11, 0),
+    ]);
+
+    \App\Models\CapacityReservation::create([
+        'reservation_id' => $reservation->id,
+        'max_people' => 10,
+        'title' => 'Initial Title',
+        'cost' => 50,
+    ]);
+
+    // Partial update: only sport_field_id
+    $data = [
+        'sport_field_id' => $sportField2->id,
+    ];
+
+    $response = $this->actingAs($user, 'sanctum')->putJson("/api/v1/reservations/{$reservation->id}", $data);
+
+    $response->assertStatus(200);
+    $this->assertDatabaseHas('reservations', [
+        'id' => $reservation->id,
+        'sport_field_id' => $sportField2->id,
+    ]);
+    
+    $this->assertDatabaseHas('capacity_reservations', [
+        'reservation_id' => $reservation->id,
+        'max_people' => 10,
+    ]);
+});
+
+test('authorized user can partially update type_data', function () {
+    setUserReservationDays(14);
+    $user = $this->userWithGlobalPermissions('manage_capacity_reservation_global');
+    $sportField = SportField::factory()->create();
+    
+    $reservation = Reservation::factory()->create([
+        'reserver_id' => $user->id,
+        'reserver_type' => User::class,
+        'sport_field_id' => $sportField->id,
+        'type' => \App\Data\ReservationType::Capacity,
+        'start_time' => now()->addDay()->setTime(10, 0),
+        'end_time' => now()->addDay()->setTime(11, 0),
+    ]);
+
+    \App\Models\CapacityReservation::create([
+        'reservation_id' => $reservation->id,
+        'max_people' => 10,
+        'title' => 'Initial Title',
+        'cost' => 50,
+    ]);
+
+    // Partial update: only max_people in type_data
+    $data = [
+        'type_data' => [
+            'max_people' => 20,
+        ],
+    ];
+
+    $response = $this->actingAs($user, 'sanctum')->putJson("/api/v1/reservations/{$reservation->id}", $data);
+
+    $response->assertStatus(200);
+    $this->assertDatabaseHas('capacity_reservations', [
+        'reservation_id' => $reservation->id,
+        'max_people' => 20,
+        'title' => 'Initial Title', // Should remain unchanged
+    ]);
+});
