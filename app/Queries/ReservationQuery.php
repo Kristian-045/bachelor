@@ -149,7 +149,7 @@ class ReservationQuery extends BaseQuery
 
     public function allowedIncludes(): array
     {
-        return ['reserver', 'sportField'];
+        return ['reserver', 'sportField', 'capacity', 'unavailability', 'attendees'];
     }
 
     protected function appendExtraPermissionScopes(Builder $query, $user): void

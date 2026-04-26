@@ -20,16 +20,37 @@ class UserRequest extends FormRequest
         $this->updatingId = $id;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $isUpdate = $this->updatingId !== null || $this->route('user') !== null;
+        $user = $this->route('user');
+
+        if ($isUpdate && ! $user && $this->updatingId) {
+            $user = User::find($this->updatingId);
+        }
+
+        if ($isUpdate && $user) {
+            $this->mergeIfMissing([
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ]);
+        }
+    }
+
     public function rules(): array
     {
+        $isUpdate = $this->updatingId !== null || $this->isMethod('put') || $this->isMethod('patch');
+        $required = $isUpdate ? 'sometimes' : 'required';
+
         $rules = [
             'name' => [
-                'required',
+                $required,
                 'string',
                 'max:255',
             ],
             'email' => [
-                'required',
+                $required,
                 'string',
                 'lowercase',
                 'email',
@@ -37,7 +58,7 @@ class UserRequest extends FormRequest
                 Rule::unique(User::class, 'email')->ignore($this->updatingId),
             ],
             'phone' => [
-                'required',
+                $required,
                 'string',
                 'min:6',
                 'max:32',

@@ -58,6 +58,6 @@ class UserQuery extends BaseQuery
 
     public function allowedIncludes(): array
     {
-        return [];
+        return ['groups', 'roles'];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Group;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,9 +17,28 @@ class GroupRequest extends FormRequest
         return $this;
     }
 
-    public function rules(): array
+    protected function prepareForValidation(): void
     {
         $isUpdate = $this->groupId !== null || $this->route('group') !== null;
+        $group = $this->route('group');
+
+        if ($isUpdate && ! $group && $this->groupId) {
+            $group = Group::find($this->groupId);
+        }
+
+        if ($isUpdate && $group) {
+            $this->mergeIfMissing([
+                'name' => $group->name,
+                'description' => $group->description,
+                'is_public' => $group->is_public,
+                'contact_information' => $group->contact_information,
+            ]);
+        }
+    }
+
+    public function rules(): array
+    {
+        $isUpdate = $this->groupId !== null || $this->isMethod('PUT') || $this->isMethod('PATCH');
         $required = $isUpdate ? 'sometimes' : 'required';
 
         return [

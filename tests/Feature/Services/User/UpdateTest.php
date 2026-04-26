@@ -33,14 +33,6 @@ describe('UserService - update', function () {
     });
 
     // Validation
-    it('fails validation when required field is missing', function (string $field) {
-        actingAs($this->user);
-        $data = validUserData();
-        unset($data[$field]);
-
-        assertValidationFails(fn () => $this->service->update($this->user, $data), $field);
-    })->with(['name', 'email']);
-
     it('fails validation with invalid data', function (callable $overrides) {
         actingAs($this->admin);
 

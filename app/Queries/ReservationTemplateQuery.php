@@ -93,6 +93,8 @@ class ReservationTemplateQuery extends BaseQuery
             'reserver',
             'sportField',
             'creator',
+            'capacity',
+            'unavailability',
         ];
     }
 }

@@ -103,6 +103,44 @@ test('user can delete their own account', function () {
     $this->assertSoftDeleted('users', ['id' => $user->id]);
 });
 
+test('user can partially update their profile', function () {
+    $user = User::factory()->create([
+        'name' => 'Original Name',
+        'phone' => '+421900000000',
+    ]);
+
+    $data = [
+        'name' => 'Updated Name',
+    ];
+
+    $response = $this->actingAs($user, 'sanctum')->putJson("/api/v1/users/{$user->id}", $data);
+
+    $response->assertStatus(200);
+    $this->assertDatabaseHas('users', [
+        'id' => $user->id,
+        'name' => 'Updated Name',
+        'phone' => '+421900000000', // Should remain unchanged
+    ]);
+});
+
+test('user can update their password', function () {
+    $user = User::factory()->create([
+        'password' => \Illuminate\Support\Facades\Hash::make('old-password'),
+    ]);
+
+    $data = [
+        'password' => 'new-password-123',
+        'password_confirmation' => 'new-password-123',
+    ];
+
+    $response = $this->actingAs($user, 'sanctum')->putJson("/api/v1/users/{$user->id}", $data);
+
+    $response->assertStatus(200);
+    
+    $user->refresh();
+    expect(\Illuminate\Support\Facades\Hash::check('new-password-123', $user->password))->toBeTrue();
+});
+
 test('authorized user can restore a user', function () {
     $userToRestore = User::factory()->create();
     $userToRestore->delete();

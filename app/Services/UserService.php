@@ -34,7 +34,7 @@ class UserService extends BaseService
 
         $request = new UserRequest;
         $request->setUpdatingId($user->id);
-        self::validateWithRequest($data, $request);
+        $data = self::validateWithRequest($data, $request);
 
         return self::tryAction(
             static function () use ($user, $data) {
@@ -51,6 +51,10 @@ class UserService extends BaseService
                 }
 
                 unset($data['is_verified']);
+
+                if (empty($data['password'])) {
+                    unset($data['password']);
+                }
 
                 $user->update($data);
             },

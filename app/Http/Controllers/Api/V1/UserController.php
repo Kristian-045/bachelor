@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * @group User Management
- * 
+ *
  * APIs for managing users (admin and profile).
  */
 class UserController extends Controller
@@ -33,18 +33,19 @@ class UserController extends Controller
      *
      * @authenticated
      * @queryParam filter[id] string Filter by user IDs (comma-separated). Example: 1,2
-     * @queryParam filter[name] string Filter by name.
-     * @queryParam filter[email] string Filter by email.
+     * @queryParam filter[name] string Filter by name. Example: John
+     * @queryParam filter[email] string Filter by email. Example: john@example.com
      * @queryParam filter[trashed] string Filter deleted records. Allowed values: with, only. Example: with
+     * @queryParam include string Include related models (comma-separated). Options: groups, roles. Example: groups
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\UserResource
-     * @apiResourceModel App\Models\User
+     * @apiResourceModel App\Models\User states=withScribeRelations
      */
     public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', User::class);
-        
+
         $queryInstance = new UserQuery();
         $query = $queryInstance->query($request->all());
         $query = $queryInstance->applyPermissionScope($query, 'user', null, 'id');
@@ -61,31 +62,37 @@ class UserController extends Controller
      *
      * @authenticated
      * @apiResource App\Http\Resources\UserResource
-     * @apiResourceModel App\Models\User
+     * @apiResourceModel App\Models\User states=withScribeRelations
      */
     public function show(User $user): UserResource
     {
         $this->authorize('view', $user);
 
-        return new UserResource($user);
+        return new UserResource($user->loadMissing(['groups', 'roles']));
     }
 
     /**
      * Update User Profile
      *
-     * Update an existing user's profile.
+     * Update an existing user's profile. Supports partial updates; omitted fields will retain their current values.
      *
      * @authenticated
-     * @bodyParam name string required The name of the user. Example: John Doe
-     * @bodyParam email string required The email of the user. Example: john@example.com
+     * @bodyParam name string optional The name of the user. Example: John Doe
+     * @bodyParam email string optional The email of the user. Example: john@example.com
      * @bodyParam phone string optional The phone number of the user. Example: +420123456789
+     * @bodyParam password string optional The new password (min 8 characters).
+     * @bodyParam password_confirmation string optional Must match the password.
+     * @bodyParam is_verified boolean optional Manually mark email as verified (Admin only). Example: true
      * @apiResource App\Http\Resources\UserResource
-     * @apiResourceModel App\Models\User
+     * @apiResourceModel App\Models\User states=withScribeRelations
      * @apiResourceAdditional message="User updated successfully."
      */
     public function update(Request $request, User $user): UserResource|JsonResponse
     {
         $result = $this->userService->update($user, $request->all());
+        if ($result->isSuccess()) {
+            $user->load(['groups', 'roles']);
+        }
 
         return $result->toApiResponse(resource: new UserResource($user));
     }
@@ -102,9 +109,7 @@ class UserController extends Controller
      */
     public function destroy(User $user): JsonResponse
     {
-        $result = $this->userService->destroy($user);
-
-        return $result->toApiResponse();
+        return $this->userService->destroy($user)->toApiResponse();
     }
 
     /**
@@ -120,8 +125,6 @@ class UserController extends Controller
      */
     public function restore(User $user): JsonResponse
     {
-        $result = $this->userService->restore($user);
-
-        return $result->toApiResponse();
+        return $this->userService->restore($user)->toApiResponse();
     }
 }

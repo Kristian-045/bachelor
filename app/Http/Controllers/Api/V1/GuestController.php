@@ -33,8 +33,8 @@ class GuestController extends Controller
      *
      * @authenticated
      * @queryParam filter[id] string Filter by guest IDs (comma-separated). Example: 1,2
-     * @queryParam filter[name] string Filter by name.
-     * @queryParam filter[email] string Filter by email.
+     * @queryParam filter[name] string Filter by name. Example: John
+     * @queryParam filter[email] string Filter by email. Example: john@example.com
      * @queryParam filter[trashed] string Filter deleted records. Allowed values: with, only. Example: with
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
@@ -73,7 +73,7 @@ class GuestController extends Controller
     /**
      * Update Guest
      *
-     * Update an existing guest's information.
+     * Update an existing guest's information. Supports partial updates; omitted fields will retain their current values.
      *
      * @authenticated
      * @bodyParam name string optional The name of the guest. Example: John Doe
