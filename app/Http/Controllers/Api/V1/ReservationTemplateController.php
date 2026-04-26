@@ -38,10 +38,11 @@ class ReservationTemplateController extends Controller
      * @queryParam filter[from_date] string Filter by start date range. Example: >2026-05-01
      * @queryParam filter[until_date] string Filter by end date range. Example: <2026-12-31
      * @queryParam filter[type] string Filter by type. Example: Normal
+     * @queryParam include string Include related models (comma-separated). Options: reserver, sportField, creator. Example: sportField
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\ReservationTemplateResource
-     * @apiResourceModel App\Models\ReservationTemplate with=capacity,unavailability
+     * @apiResourceModel App\Models\ReservationTemplate with=reserver,capacity,unavailability
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -66,13 +67,13 @@ class ReservationTemplateController extends Controller
      *
      * @authenticated
      * @apiResource App\Http\Resources\ReservationTemplateResource
-     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator,capacity,unavailability
+     * @apiResourceModel App\Models\ReservationTemplate with=reserver,sportField,creator,capacity,unavailability
      */
     public function show(ReservationTemplate $template): ReservationTemplateResource
     {
         $this->authorize('view', $template);
 
-        return new ReservationTemplateResource($template->load(['sportField', 'creator', 'capacity', 'unavailability']));
+        return new ReservationTemplateResource($template->load(['reserver', 'sportField', 'creator', 'capacity', 'unavailability']));
     }
 
     /**
@@ -96,7 +97,7 @@ class ReservationTemplateController extends Controller
      * @bodyParam type_data.cost int optional Available if type is Capacity. The cost per person. Example: 150
      * @bodyParam type_data.reason string optional Available if type is Unavailability. The reason for the unavailability. Example: Maintenance
      * @apiResource App\Http\Resources\ReservationTemplateResource status=201
-     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator,capacity,unavailability
+     * @apiResourceModel App\Models\ReservationTemplate with=reserver,sportField,creator,capacity,unavailability
      * @apiResourceAdditional message="Reservation template created successfully."
      */
     public function store(Request $request): ReservationTemplateResource|JsonResponse
@@ -106,7 +107,7 @@ class ReservationTemplateController extends Controller
 
         $result = $this->templateService->store($data);
         if ($result->isSuccess()) {
-            $result->data->load(['sportField', 'creator', 'capacity', 'unavailability']);
+            $result->data->load(['reserver', 'sportField', 'creator', 'capacity', 'unavailability']);
         }
 
         return $result->toApiResponse(201, resource: $result->data ? new ReservationTemplateResource($result->data) : null);
@@ -123,7 +124,7 @@ class ReservationTemplateController extends Controller
      * @bodyParam until_date string optional End date (Y-m-d). Example: 2026-12-31
      * @bodyParam days_of_week int[] optional Array of days (0=Sun, 6=Sat). Example: [1, 3, 5]
      * @apiResource App\Http\Resources\ReservationTemplateResource
-     * @apiResourceModel App\Models\ReservationTemplate with=sportField,creator,capacity,unavailability
+     * @apiResourceModel App\Models\ReservationTemplate with=reserver,sportField,creator,capacity,unavailability
      * @apiResourceAdditional message="Reservation template updated successfully."
      */
     public function update(Request $request, ReservationTemplate $template): ReservationTemplateResource|JsonResponse
@@ -135,7 +136,7 @@ class ReservationTemplateController extends Controller
 
         $result = $this->templateService->update($template, $data);
         if ($result->isSuccess()) {
-            $result->data->load(['creator', 'capacity', 'unavailability', 'sportField']);
+            $result->data->load(['reserver', 'creator', 'capacity', 'unavailability', 'sportField']);
         }
 
         return $result->toApiResponse(resource: $result->data ? new ReservationTemplateResource($result->data) : null);

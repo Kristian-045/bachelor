@@ -49,7 +49,7 @@ class ReservationController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation with=capacity,unavailability
+     * @apiResourceModel App\Models\Reservation with=reserver,capacity,unavailability
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -80,7 +80,7 @@ class ReservationController extends Controller
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
      * @apiResourceCollection App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation with=capacity,unavailability
+     * @apiResourceModel App\Models\Reservation with=reserver,capacity,unavailability
      */
     public function myReservations(Request $request): AnonymousResourceCollection
     {
@@ -106,13 +106,13 @@ class ReservationController extends Controller
      *
      * Get details of a specific reservation.
      * @apiResource App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation with=sportField,capacity.attendees,unavailability
+     * @apiResourceModel App\Models\Reservation with=reserver,sportField,capacity.attendees,unavailability
      */
     public function show(Reservation $reservation): ReservationResource
     {
         $this->authorize('view', $reservation);
 
-        return new ReservationResource($reservation->load(['sportField', 'capacity.attendees', 'capacity', 'unavailability']));
+        return new ReservationResource($reservation->load(['reserver', 'sportField', 'capacity.attendees', 'capacity', 'unavailability']));
     }
 
     /**
@@ -137,7 +137,7 @@ class ReservationController extends Controller
      * @bodyParam type_data.cost int optional Available if type is Capacity. The cost per person. Example: 150
      * @bodyParam type_data.reason string optional Available if type is Unavailability. Example: Maintenance
      * @apiResource App\Http\Resources\ReservationResource status=201
-     * @apiResourceModel App\Models\Reservation with=sportField,capacity.attendees,unavailability
+     * @apiResourceModel App\Models\Reservation with=reserver,sportField,capacity.attendees,unavailability
      * @apiResourceAdditional message="Reservation created successfully."
      */
     public function store(Request $request): ReservationResource|JsonResponse
@@ -152,7 +152,7 @@ class ReservationController extends Controller
         }
 
         if ($result->isSuccess()){
-            $result->data->load(['sportField', 'capacity.attendees', 'unavailability']);
+            $result->data->load(['reserver', 'sportField', 'capacity.attendees', 'unavailability']);
         }
 
         return $result->toApiResponse(201, resource: $result->data ? new ReservationResource($result->data) : null);
@@ -176,7 +176,7 @@ class ReservationController extends Controller
      * @bodyParam type_data.cost int optional The cost per person (for Capacity). Example: 150
      * @bodyParam type_data.reason string optional The reason (for Unavailability). Example: Maintenance
      * @apiResource App\Http\Resources\ReservationResource
-     * @apiResourceModel App\Models\Reservation with=sportField,capacity.attendees,unavailability
+     * @apiResourceModel App\Models\Reservation with=reserver,sportField,capacity.attendees,unavailability
      * @apiResourceAdditional message="Reservation updated successfully."
      */
     public function update(Request $request, Reservation $reservation): ReservationResource|JsonResponse
@@ -189,7 +189,7 @@ class ReservationController extends Controller
         $result = $this->reservationService->update($reservation, $data);
 
         if ($result->isSuccess()){
-            $result->data->load(['sportField', 'capacity.attendees', 'unavailability']);
+            $result->data->load(['reserver', 'sportField', 'capacity.attendees', 'unavailability']);
         }
 
         return $result->toApiResponse(resource: $result->data ? new ReservationResource($result->data) : null);

@@ -2,6 +2,9 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Group;
+use App\Models\Guest;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +28,14 @@ class ReservationResource extends JsonResource
             'attendees' => ReservationAttendeeResource::collection($this->whenLoaded('attendees')),
             'capacity_reservation' => new CapacityReservationResource($this->whenLoaded('capacity')),
             'unavailability' => new UnavailabilityResource($this->whenLoaded('unavailability')),
+            'reserver' => $this->whenLoaded('reserver', function() {
+                return match(true) {
+                    $this->reserver instanceof User => new UserResource($this->reserver),
+                    $this->reserver instanceof Group => new GroupResource($this->reserver),
+                    $this->reserver instanceof Guest => new GuestResource($this->reserver),
+                    default => $this->reserver,
+                };
+            }),
         ];
     }
 }
