@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Data\ActionResult;
+use App\Data\ReservationType;
 use App\Models\Reservation;
 use App\Models\ReservationTemplate;
 use App\Models\SportField;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use DB;
+use Illuminate\Support\Str;
 use JetBrains\PhpStorm\ArrayShape;
 use Throwable;
 
@@ -48,77 +50,114 @@ class ReservationGeneratorService
     private function generateReservations(ReservationTemplate $template): array
     {
         $dates = $this->generateDates($template);
-        $dates_chunks = array_chunk($dates, 500);
+        if (empty($dates)) {
+            return ['generated' => 0, 'overlaps' => 0];
+        }
 
-        $totalOverlaps = 0;
+        $chunks = array_chunk($dates, 500);
+
         $totalGenerated = 0;
+        $totalOverlaps = 0;
 
-        // Precalculate cost once as it is the same for all generated reservations
-        $cost = Reservation::calculateCost(
-            $template->sport_field_id,
-            $template->start_time,
-            $template->end_time
-        );
+        $cost = $template->type === ReservationType::Unavailability
+            ? 0
+            : Reservation::calculateCost(
+                $template->sport_field_id,
+                $template->start_time,
+                $template->end_time
+            );
 
-        foreach ($dates_chunks as $date_chunk) {
-            DB::transaction(function () use (&$totalGenerated, &$totalOverlaps, $template, $date_chunk, $cost) {
-                $data = [];
-                $insertTimestamp = now();
-                foreach ($date_chunk as $date) {
-                    $data[$date] = [
+        foreach ($chunks as $chunk) {
+            DB::transaction(function () use (
+                $chunk,
+                $template,
+                $cost,
+                &$totalGenerated,
+                &$totalOverlaps
+            ) {
+                $now = now();
+                $batchId = (string) Str::uuid();
+
+                $startTimes = [];
+                $endTimes = [];
+
+                // Precompute times
+                foreach ($chunk as $date) {
+                    $startTimes[$date] = Carbon::parse("$date {$template->start_time->format('H:i:s')}");
+                    $endTimes[$date] = Carbon::parse("$date {$template->end_time->format('H:i:s')}");
+                }
+
+                $chunkStart = reset($startTimes);
+                $chunkEnd = end($endTimes);
+
+                // Lock sport field
+                SportField::lockForUpdate()->find($template->sport_field_id);
+
+                // Fetch all possible conflicts
+                $existing = Reservation::where('sport_field_id', $template->sport_field_id)
+                    ->where('start_time', '<', $chunkEnd)
+                    ->where('end_time', '>', $chunkStart)
+                    ->get(['start_time', 'end_time']);
+
+                // Build time intervals array
+                $intervals = $existing->map(fn ($r) => [
+                    $r->start_time->timestamp,
+                    $r->end_time->timestamp
+                ])->all();
+
+                $insertData = [];
+
+                foreach ($chunk as $date) {
+                    $start = $startTimes[$date]->timestamp;
+                    $end = $endTimes[$date]->timestamp;
+
+                    $overlap = false;
+
+                    foreach ($intervals as [$s, $e]) {
+                        if ($start < $e && $end > $s) {
+                            $overlap = true;
+                            break;
+                        }
+                    }
+
+                    if ($overlap) {
+                        $totalOverlaps++;
+                        continue;
+                    }
+
+                    $insertData[] = [
                         'template_id' => $template->id,
                         'sport_field_id' => $template->sport_field_id,
                         'reserver_type' => $template->reserver_type,
                         'reserver_id' => $template->reserver_id,
                         'type' => $template->type,
-                        'start_time' => Carbon::parse("$date {$template->start_time->format('H:i:s')}"),
-                        'end_time' => Carbon::parse("$date {$template->end_time->format('H:i:s')}"),
+                        'start_time' => $startTimes[$date],
+                        'end_time' => $endTimes[$date],
                         'total_cost' => $cost,
-                        'verified_at' => $insertTimestamp,
-                        'created_at' => $insertTimestamp,
-                        'updated_at' => $insertTimestamp,
+                        'batch_id' => $batchId,
+                        'verified_at' => $now,
+                        'created_at' => $now,
+                        'updated_at' => $now,
                     ];
                 }
 
-                // Lock sport_field
-                SportField::lockForUpdate()->find($template->sport_field_id);
-
-                // Find overlapping dates
-                $overlapping_dates = Reservation::where('sport_field_id', $template->sport_field_id)
-                    ->where(function ($query) use ($data) {
-                        foreach ($data as $row) {
-                            $query->orWhere(function ($q) use ($row) {
-                                $q->where('start_time', '<', $row['end_time'])
-                                    ->where('end_time', '>', $row['start_time']);
-                            });
-                        }
-                    })
-                    ->pluck('start_time')
-                    ->map(fn ($t) => Carbon::parse($t)->toDateString())
-                    ->unique()
-                    ->toArray();
-                $totalOverlaps += count($overlapping_dates);
-
-                // Remove overlapping dates
-                $valid = array_diff_key($data, array_flip($overlapping_dates));
-
-                if (empty($valid)) {
+                if (empty($insertData)) {
                     return;
                 }
 
-                Reservation::insert($valid);
+                Reservation::insert($insertData);
 
-                $totalGenerated += count($valid);
+                $totalGenerated += count($insertData);
 
-                $validStartTimes = array_column($valid, 'start_time');
-                $reservation_ids = Reservation::where('template_id', $template->id)
-                    ->whereIn('start_time', $validStartTimes)
+                $ids = Reservation::where('batch_id', $batchId)
                     ->pluck('id')
                     ->toArray();
 
-                $this->createReservationTypes($template, $reservation_ids);
+                $this->createReservationTypes($template, $ids);
 
-                $template->update(['generated_until_date' => $date_chunk[count($date_chunk) - 1]]);
+                $template->update([
+                    'generated_until_date' => end($chunk)
+                ]);
             });
         }
 
@@ -161,7 +200,7 @@ class ReservationGeneratorService
     private function generateDates(ReservationTemplate $template): array
     {
         // Convert string days to integers
-        $allowedDays = array_map('intval', $template->days_of_week);
+        $allowedDays = array_map('intval', (array) $template->days_of_week);
 
         $startDate = Carbon::now()->setTime(0, 0, 0);
 
@@ -177,7 +216,8 @@ class ReservationGeneratorService
             $startDate = $startDate->max($template->from_date);
         }
 
-        $max_generate_date = Carbon::now()->addDays(app(SettingService::class)->get('reservation_gen_days'));
+        $gen_days = app(SettingService::class)->get('reservation_gen_days', 60);
+        $max_generate_date = Carbon::now()->addDays($gen_days);
 
         $endDate = $template->until_date
             ? Carbon::parse($template->until_date)->min($max_generate_date)

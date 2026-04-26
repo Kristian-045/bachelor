@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignId('sport_field_id')->constrained()->cascadeOnDelete();
             $table->morphs('reserver');
             $table->string('type')->index();
+            $table->uuid('batch_id')->nullable()->index();
             $table->dateTime('start_time')->index();
             $table->dateTime('end_time')->index();
             $table->decimal('total_cost', 8, 2)->default(0);
