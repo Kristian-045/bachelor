@@ -41,19 +41,26 @@ describe('ReservationTemplate - deleteWithReservations', function () {
         assertDatabaseMissing('reservation_templates', ['id' => $this->template->id]);
     });
 
-    it('deletes all reservations associated with the template', function () {
+    it('deletes upcoming reservations associated with the template but keeps past ones', function () {
         actingAs($this->user);
 
-        $reservations = Reservation::factory()->count(3)->create([
+        $upcomingReservations = Reservation::factory()->upcoming()->count(2)->create([
+            'sport_field_id' => $this->sportField->id,
+            'template_id' => $this->template->id,
+        ]);
+
+        $pastReservation = Reservation::factory()->past()->create([
             'sport_field_id' => $this->sportField->id,
             'template_id' => $this->template->id,
         ]);
 
         $this->service->destroyWithReservations($this->template);
 
-        foreach ($reservations as $reservation) {
+        foreach ($upcomingReservations as $reservation) {
             assertDatabaseMissing('reservations', ['id' => $reservation->id]);
         }
+
+        assertDatabaseHas('reservations', ['id' => $pastReservation->id]);
     });
 
     it('does not delete reservations belonging to other templates', function () {

@@ -87,7 +87,7 @@ class ReservationTemplateService extends BaseService
 
         return self::tryTransactionalAction(
             static function () use ($template) {
-                $template->reservations()->delete();
+                $template->reservations()->where('start_time', '>', now())->delete();
                 $template->delete();
             },
             __('toast.reservation_template_deleted_successfully'),

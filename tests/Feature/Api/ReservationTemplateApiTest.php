@@ -163,7 +163,7 @@ test('authorized user can delete template with reservations', function () {
         'type' => 'Normal',
     ]);
     
-    $reservations = \App\Models\Reservation::factory()->count(2)->create([
+    $reservations = \App\Models\Reservation::factory()->upcoming()->count(2)->create([
         'template_id' => $template->id,
         'sport_field_id' => $template->sport_field_id,
     ]);
