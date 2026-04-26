@@ -31,7 +31,7 @@ class SportFieldController extends Controller
      *
      * Get a list of all sport fields with optional filtering and sorting.
      *
-     * @queryParam filter[name] string Filter by name.
+     * @queryParam filter[name] string Filter by name. Example: Court
      * @queryParam sort string Sort by name, created_at, etc. Example: -created_at
      * @queryParam page[number] int The page number. Example: 1
      * @queryParam page[size] int The number of items per page. Example: 15
@@ -58,7 +58,7 @@ class SportFieldController extends Controller
      */
     public function show(SportField $sportField): SportFieldResource
     {
-        return new SportFieldResource($sportField->load('unavailabilities'));
+        return new SportFieldResource($sportField);
     }
 
     /**
@@ -68,16 +68,17 @@ class SportFieldController extends Controller
      *
      * @authenticated
      * @bodyParam name string required The name of the sport field. Example: Main Court
-     * @bodyParam description string optional Detailed description of the field.
+     * @bodyParam description string optional Detailed description of the field. Example: A professional indoor tennis court.
      * @bodyParam capacity int optional Max capacity. Example: 20
      * @bodyParam hourly_rate number required Price per hour. Example: 25.50
      * @bodyParam min_booking_duration int required Min duration in minutes. Example: 60
      * @bodyParam max_booking_duration int required Max duration in minutes. Example: 120
      * @bodyParam image file optional Field image.
-     * @bodyParam opening_hours object[] required Array of 7 objects (0=Sunday to 6=Saturday).
-     * @bodyParam opening_hours.*.closed boolean required Whether closed on this day.
-     * @bodyParam opening_hours.*.open string required if closed=false. Format: H:i. Example: 08:00
-     * @bodyParam opening_hours.*.close string required if closed=false. Format: H:i. Example: 22:00
+     * @bodyParam opening_hours object required Opening hours for each day of the week (0=Sun, 6=Sat).
+     * @bodyParam opening_hours.0.closed boolean required Example: true
+     * @bodyParam opening_hours.1.closed boolean required Example: false
+     * @bodyParam opening_hours.1.open string required Format: H:i. Example: 08:00
+     * @bodyParam opening_hours.1.close string required Format: H:i. Example: 22:00
      * @bodyParam contact_information object optional Contact details.
      * @bodyParam contact_information.name string optional Contact person name. Example: Manager
      * @bodyParam contact_information.email string optional Contact email. Example: info@sportfield.com
@@ -102,18 +103,22 @@ class SportFieldController extends Controller
      *
      * @authenticated
      *
-     * @bodyParam name string required The name of the sport field.
-     * @bodyParam description string optional Detailed description.
-     * @bodyParam capacity int optional Max capacity.
-     * @bodyParam hourly_rate number required Price per hour.
-     * @bodyParam min_booking_duration int required Min duration in minutes.
-     * @bodyParam max_booking_duration int required Max duration in minutes.
+     * @bodyParam name string required The name of the sport field. Example: Updated Court
+     * @bodyParam description string optional Detailed description. Example: Updated description of the field.
+     * @bodyParam capacity int optional Max capacity. Example: 25
+     * @bodyParam hourly_rate number required Price per hour. Example: 30.00
+     * @bodyParam min_booking_duration int required Min duration in minutes. Example: 30
+     * @bodyParam max_booking_duration int required Max duration in minutes. Example: 180
      * @bodyParam image file optional Field image.
-     * @bodyParam opening_hours object[] required Array of 7 objects.
+     * @bodyParam opening_hours object optional Opening hours.
+     * @bodyParam opening_hours.0.closed boolean optional Example: true
+     * @bodyParam opening_hours.1.closed boolean optional Example: false
+     * @bodyParam opening_hours.1.open string optional Example: 07:00
+     * @bodyParam opening_hours.1.close string optional Example: 23:00
      * @bodyParam contact_information object optional Contact details.
-     * @bodyParam contact_information.name string optional Contact person name. Example: Manager
-     * @bodyParam contact_information.email string optional Contact email. Example: info@sportfield.com
-     * @bodyParam contact_information.phone string optional Contact phone number. Example: +420987654321
+     * @bodyParam contact_information.name string optional Contact person name. Example: New Manager
+     * @bodyParam contact_information.email string optional Contact email. Example: new@sportfield.com
+     * @bodyParam contact_information.phone string optional Contact phone number. Example: +420987654322
      * @apiResource App\Http\Resources\SportFieldResource
      * @apiResourceModel App\Models\SportField
      * @apiResourceAdditional message="Sport field updated successfully."
