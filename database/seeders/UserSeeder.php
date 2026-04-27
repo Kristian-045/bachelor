@@ -52,7 +52,7 @@ class UserSeeder extends Seeder
         $this->createUserWithReservations(self::$manager, $group1, 2, 4);
         $this->createUserWithReservations(self::$user, $group3, $group3->roles->first()?->id ?? 1, 4);
 
-        $users = User::factory()->withoutTwoFactor()->count(10)->create();
+        $users = User::factory()->count(10)->create();
 
         $allReservations = [];
         $groupUserPivot = [];
@@ -90,7 +90,6 @@ class UserSeeder extends Seeder
     private function createUserWithReservations(array $userData, ?Group $group, int $roleId, int $resCount): void
     {
         $user = User::factory()
-            ->withoutTwoFactor()
             ->when($group, fn ($f) => $f->hasAttached($group, ['role_id' => $roleId]))
             ->create($userData);
 

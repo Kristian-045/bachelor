@@ -18,8 +18,8 @@ describe('Browser test - Group Member Management', function () {
         $adminRole = $this->group->roles->where('name', __('Administrator'))->first();
         $this->group->users()->attach($this->admin, ['role_id' => $adminRole->id]);
 
-        $this->user1 = User::factory()->withoutTwoFactor()->create(['name' => 'jan_', 'email' => 'jan_@gmail.com']);
-        $this->user2 = User::factory()->withoutTwoFactor()->create(['name' => 'ema_', 'email' => 'ema_@gmail.com']);
+        $this->user1 = User::factory()->create(['name' => 'jan_', 'email' => 'jan_@gmail.com']);
+        $this->user2 = User::factory()->create(['name' => 'ema_', 'email' => 'ema_@gmail.com']);
     });
 
     it('can search users', function () {

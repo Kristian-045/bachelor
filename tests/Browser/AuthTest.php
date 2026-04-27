@@ -29,7 +29,7 @@ describe('Browser test - Auth', function () {
     });
 
     it('can log in a user', function () {
-        $user = User::factory()->withoutTwoFactor()->create();
+        $user = User::factory()->create();
 
         $this->visit(route('login'))
             ->fill('email', $user->email)
@@ -41,7 +41,7 @@ describe('Browser test - Auth', function () {
     });
 
     it('can log out a user', function () {
-        $user = User::factory()->withoutTwoFactor()->create();
+        $user = User::factory()->create();
 
         auth()->login($user);
 
@@ -55,7 +55,7 @@ describe('Browser test - Auth', function () {
     });
 
     it('can request a password reset link', function () {
-        $user = User::factory()->withoutTwoFactor()->create();
+        $user = User::factory()->create();
 
         $this->visit(route('password.request'))
             ->fill('email', $user->email)
@@ -64,7 +64,7 @@ describe('Browser test - Auth', function () {
     });
 
     it('can reset the password', function () {
-        $user = User::factory()->withoutTwoFactor()->create();
+        $user = User::factory()->create();
 
         $token = Password::createToken($user);
 
@@ -78,7 +78,7 @@ describe('Browser test - Auth', function () {
     });
 
     it('redirects unverified user to verification notice', function () {
-        $user = User::factory()->unverified()->withoutTwoFactor()->create();
+        $user = User::factory()->unverified()->create();
 
         auth()->login($user);
 
@@ -87,7 +87,7 @@ describe('Browser test - Auth', function () {
     });
 
     it('can verify email using signed link', function () {
-        $user = User::factory()->unverified()->withoutTwoFactor()->create();
+        $user = User::factory()->unverified()->create();
 
         auth()->login($user);
 
