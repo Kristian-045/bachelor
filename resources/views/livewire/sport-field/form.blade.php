@@ -43,7 +43,7 @@ new class extends Component {
     {
         return [
             TextInput::make('form_data.name', __('Name'))
-                ->placeholder(__('Football club'))
+                ->placeholder(__('Football field'))
                 ->required(),
             FileUpload::make('form_data.image', __('Image')),
             FormSection::make([
