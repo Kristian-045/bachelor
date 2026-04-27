@@ -31,28 +31,28 @@ z ktorých každá má špecifické prevádzkové požiadavky a spôsob využiti
 
 
 
-\section{Používateľské roly systému}
+\section{Aktéri systému}
 
 Z pohľadu analýzy požiadaviek vystupujú v systéme nasledujúci aktéri,
 ktorí reprezentujú základné typy používateľov pracujúcich so systémom.
-Tieto roly vyjadrujú účel a spôsob využívania systému,
+Títo aktéri vyjadrujú účel a spôsob využívania systému,
 nie konkrétnu implementáciu oprávnení.
 
 \begin{itemize}
-    \item \textbf{Neregistrovaný používateľ} – používateľ bez vytvoreného účtu,
+    \item \textbf{Neprihlásený používateľ} – aktér bez vytvoreného účtu,
     ktorý má prístup k verejne dostupným informáciám,
     najmä k prehľadu športovísk a ich dostupnosti.
     Zároveň má možnosť vytvoriť si rezerváciu bez nutnosti registrácie.
 
-    \item \textbf{Registrovaný používateľ} – používateľ s vytvoreným účtom,
+    \item \textbf{Registrovaný používateľ} – aktér s vytvoreným účtom,
     ktorý môže vytvárať, upravovať a rušiť vlastné rezervácie
     a prihlasovať sa na skupinové aktivity.
 
-    \item \textbf{Vedúci športovej skupiny} – používateľ zodpovedný za organizáciu aktivít
+    \item \textbf{Vedúci športovej skupiny} – aktér zodpovedný za organizáciu aktivít
     konkrétnej športovej skupiny,
     ktorý spravuje rezervácie, rozpisy a účastníkov skupinových aktivít.
 
-    \item \textbf{Administrátor} – používateľ s globálnymi oprávneniami,
+    \item \textbf{Administrátor} – aktér s globálnymi oprávneniami,
     zodpovedný za konfiguráciu systému,
     správu športovísk, používateľov a systémových nastavení.
 \end{itemize}
@@ -60,20 +60,17 @@ nie konkrétnu implementáciu oprávnení.
 \section{Funkčné požiadavky}
 
 Funkčné požiadavky definujú konkrétne funkcionality, ktoré musí navrhovaný systém
-poskytovať jednotlivým typom používateľov. Požiadavky sú rozdelené podľa aktérov
+poskytovať jednotlivým aktérom. Požiadavky sú rozdelené podľa aktérov
 systému, pričom každý aktér má určený rozsah operácií, ktoré môže v systéme vykonávať.
 
 \subsection{Neprihlásený používateľ}
 
-Neprihlásený používateľ predstavuje návštevníka webovej aplikácie, ktorý nie je
-registrovaný ani prihlásený do systému. Tento typ používateľa má prístup k verejne
-dostupným informáciám o športoviskách a skupinách a zároveň má možnosť vytvoriť rezerváciu
-bez nutnosti registrácie.
+Tento aktér reprezentuje neregistrovaného návštevníka webovej aplikácie. Systém mu sprístupňuje verejne dostupné informácie o športoviskách a skupinách a poskytuje možnosť vytvorenia rezervácie bez nutnosti registrácie.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth]{usecase/unregistered.png}
-    \caption{Diagram prípadov použitia pre neprihláseného používateľa}
+    \caption{Diagram prípadov použitia pre aktéra neprihlásený používateľ}
     \label{fig:usecase-unregistered}
 \end{figure}
 
@@ -82,18 +79,16 @@ Systém umožňuje neprihlásenému používateľovi prehliadať dostupnosť šp
 prostredníctvom kalendárneho zobrazenia.
 
 \paragraph{Vytvorenie rezervácie}
-Neprihlásený používateľ môže vytvoriť rezerváciu vyplnením rezervačného formulára,
-v ktorom zadáva základné kontaktné údaje, ako meno, e-mailová adresa a telefónne číslo.
+Systém umožňuje neprihlásenému používateľovi vytvoriť rezerváciu vyplnením rezervačného formulára
+so základnými kontaktnými údajmi (meno, e-mailová adresa, telefónne číslo).
 
 \paragraph{Potvrdenie rezervácie}
-Systém vyžaduje proces dodatočného potvrdenia, ktorý slúži na verifikáciu identity používateľa.
-Cieľom tohto kroku je validovať vytvorenú rezerváciu a predchádzať zneužitiu systému
-prostredníctvom automatizovaných útokov alebo zasielania nežiaducich požiadaviek (spamu).
+Systém vyžaduje proces dodatočného potvrdenia, ktorý slúži na verifikáciu identity používateľa a
+validáciu vytvorenej požiadavky.
 
 \paragraph{Správa rezervácie bez registrácie}
-Systém poskytuje nástroje na dodatočnú správu rezervácie bez nutnosti vytvorenia používateľského účtu.
-Používateľ má možnosť spätne pristupovať k detailom svojej rezervácie a vykonávať jej zmeny alebo zrušenie
-prostredníctvom bezpečného komunikačného kanála s využitím unikátneho identifikátora.
+Systém umožňuje dodatočnú správu rezervácie bez nutnosti vytvorenia používateľského účtu.
+Používateľ má prístup k detailom, zmenám alebo zrušeniu rezervácie prostredníctvom unikátneho odkazu.
 
 \paragraph{Vyhľadávanie v systéme}
 Systém umožňuje neprihlásenému používateľovi vyhľadávanie konkrétnych športovísk a športových skupín
@@ -103,23 +98,18 @@ na základe ich názvu.
 Pri prezeraní konkrétneho športoviska systém poskytuje informácie zahŕňajúce prevádzkovú dobu,
 hodinovú sadzbu a kapacitné či časové limity rezervácií.
 Súčasťou zobrazenia je aj interaktívny kalendár rezervácií pre dané športovisko,
-ktorý podporuje filtráciu zobrazených rezervácií podľa konkrétneho rezervujúceho.
+ktorý podporuje filtráciu zobrazených záznamov podľa konkrétnej športovej skupiny.
 
 \paragraph{Detail skupiny a jej kalendár}
 V prípade športových skupín systém zobrazuje údaje o skupine, najmä jej názov, popis a kontaktnú osobu.
 Súčasťou detailu skupiny je kalendár plánovaných aktivít a rezervácií danej skupiny,
 ktorý používateľovi umožňuje filtráciu zobrazených udalostí podľa konkrétneho športoviska.
 
-\paragraph{Anonymizácia údajov}
-Systém zabezpečuje ochranu súkromia používateľov tým,
-že vo verejných kalendároch nahrádza ich osobné údaje generickým označením.
-Používateľ tak vidí obsadenosť termínu, ale nemá prístup k identite rezervujúcej osoby.
-Skutočné údaje o rezervácii sú prístupné výhradne oprávneným osobám.
-
 \paragraph{Registrácia do systému}
-Neprihlásený používateľ má možnosť zaregistrovať sa do systému vytvorením používateľského
-účtu pomocou e-mailovej adresy a hesla. Po úspešnej registrácii získa prístup k
-rozšíreným funkcionalitám určeným pre registrovaných používateľov.
+Systém umožňuje neprihlásenému používateľovi registráciu do systému vytvorením používateľského
+účtu pomocou e-mailovej adresy a hesla.
+Po úspešnej registrácii získa používateľ prístup k rozšíreným funkcionalitám určeným pre registrovaných používateľov.
+
 
 \paragraph{Notifikácie o rezervácii}
 Systém informuje neprihláseného používateľa prostredníctvom e-mailovej notifikácie o vytvorení,
@@ -127,61 +117,69 @@ zmene alebo zrušení rezervácie.
 
 \subsection{Registrovaný používateľ}
 
-Registrovaný používateľ je osoba, ktorá si vytvorila účet v systéme. Má prístup
-ku všetkým funkciám neprihláseného používateľa a navyše k správe vlastného účtu
-a histórie rezervácií.
+Tento aktér reprezentuje osobu s vytvoreným používateľským účtom. Systém mu poskytuje prístup k rozšírenej funkcionalite, ktorá zahŕňa najmä správu osobných aktivít, účasť na kapacitných rezerváciách a vedenie histórie vlastných rezervácií. Aktér registrovaný používateľ dedí všetky oprávnenia neprihláseného používateľa.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth]{usecase/registered.png}
-    \caption{Diagram prípadov použitia pre registrovaného používateľa}
+    \caption{Diagram prípadov použitia pre aktéra registrovaný používateľ}
     \label{fig:usecase-registered}
 \end{figure}
 
 \paragraph{Prihlásenie a odhlásenie}
-Registrovaný používateľ sa môže bezpečne prihlásiť do systému pomocou e-mailovej adresy a hesla a následne sa z účtu aj odhlásiť.
+Systém umožňuje registrovanému používateľovi bezpečné prihlásenie pomocou e-mailovej adresy a hesla,
+ako aj následné odhlásenie z účtu.
 
 \paragraph{Verifikácia e-mailovej adresy}
-Systém disponuje mechanizmom na overenie e-mailovej adresy používateľa prostredníctvom aktivačného odkazu. Táto funkcionalita slúži na validáciu komunikačného kanála a v závislosti od konfigurácie systému môže byť vyžadovaná ako podmienka pre sprístupnenie funkcií spojených s vytváraním rezervácií.
+Systém overuje e-mailovú adresu používateľa prostredníctvom aktivačného odkazu zaslaného na uvedenú e-mailovú adresu.
+Po úspešnom potvrdení je e-mailová adresa označená ako overená.
+Overenie môže byť vyžadované pre plné využívanie funkcionalít systému.
 
 \paragraph{Správa používateľského profilu}
-Registrovaný používateľ môže upravovať údaje o svojom profile, čo zahŕňa zmenu kontaktných údajov (meno, e-mailová adresa, telefónne číslo), zmenu hesla a prípadne deaktivovanie účtu.
+Systém umožňuje používateľovi spravovať osobné údaje (meno, e-mailová adresa, telefónne číslo),
+meniť prístupové heslo a vykonávať deaktiváciu účtu.
 
 \paragraph{Obnova zabudnutého hesla}
-Systém poskytuje mechanizmus na bezpečné resetovanie hesla v prípade straty prístupových údajov. Používateľ môže požiadať o obnovu hesla prostredníctvom e-mailovej verifikácie.
+Systém poskytuje mechanizmus na bezpečné resetovanie hesla v prípade straty prístupových údajov
+prostredníctvom e-mailovej verifikácie.
 
 \paragraph{Vytvorenie rezervácie}
-Registrovaný používateľ môže vytvárať rezervácie športovísk bez potreby opakovaného
-zadávania kontaktných údajov.
+Systém umožňuje registrovanému používateľovi vytvárať rezervácie športovísk bez potreby opakovaného zadávania
+kontaktných údajov.
 
 \paragraph{Správa vlastných rezervácií}
-Systém umožňuje registrovanému používateľovi zobraziť prehľad svojich rezervácií,
-upravovať ich alebo ich zrušiť v súlade so storno podmienkami.
+Systém umožňuje používateľovi zobraziť prehľad svojich rezervácií,
+vykonávať ich úpravy alebo zrušenie v súlade so storno podmienkami.
 
 \paragraph{Účasť na kapacitných rezerváciách}
-Registrovaný používateľ sa môže prihlasovať na vypísané kapacitné rezervácie (napríklad kondičný tréning) a rovnako sa z nich odhlasovať. Systém pri prihlasovaní automaticky kontroluje dostupnosť voľných miest.
+Systém umožňuje používateľovi prihlasovanie na vypísané kapacitné rezervácie (napríklad kondičný tréning)
+a následné odhlasovanie, pričom automaticky kontroluje dostupnosť voľných miest.
 
 \paragraph{Osobný kalendár a história}
-Používateľ má k dispozícii osobný kalendár s prehľadom všetkých svojich aktivít (individuálne, kapacitné a skupinové rezervácie) a históriou minulých termínov. Kalendár umožňuje filtráciu zobrazených záznamov podľa dátumu, konkrétneho športoviska alebo rezervujúcej osoby.
+Systém poskytuje používateľovi osobný kalendár s prehľadom individuálnych,
+kapacitných a skupinových aktivít, vrátane histórie minulých rezervácií.
+Kalendár podporuje filtráciu podľa dátumu, športoviska alebo rezervujúcej osoby.
 
 \paragraph{Členstvo v skupinách}
-Registrovaný používateľ sa môže stať členom jednej alebo viacerých športových skupín, pričom pridanie do skupiny zabezpečuje vedúci skupiny alebo administrátor.
+Systém umožňuje registrovanému používateľovi byť členom športových skupín,
+pričom priradenie do skupiny zabezpečuje jej vedúci alebo administrátor.
 
 \paragraph{Opustenie skupiny}
-Ak je registrovaný používateľ členom skupiny, systém mu umožňuje zo skupiny dobrovoľne vystúpiť.
-Po opustení skupiny sa používateľovi nebudú zobrazovať skupinové rezervácie v osobnom kalendári.
+Systém umožňuje používateľovi dobrovoľné vystúpenie zo športovej skupiny,
+čo má za následok odstránenie skupinových udalostí z jeho osobného kalendára.
 
 
 \subsection{Vedúci športovej skupiny}
 
-Vedúci športovej skupiny predstavuje používateľa systému so špeciálnymi oprávneniami pre správu skupín.
-Táto rola dedí všetky funkcionality registrovaného používateľa a zároveň umožňuje
-pokročilé operácie súvisiace so skupinami a rezerváciami pre skupiny.
+Tento aktér disponuje rozšírenými oprávneniami pre správu konkrétnych športových skupín.
+Systém mu umožňuje vykonávať pokročilé operácie súvisiace s organizáciou aktivít,
+správou členov a koordináciou skupinových rezervácií.
+Aktér vedúci športovej skupiny dedí všetky funkcionality registrovaného používateľa.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth]{usecase/trainer.png}
-    \caption{Diagram prípadov použitia pre vedúceho športovej skupiny}
+    \caption{Diagram prípadov použitia pre aktéra vedúci športovej skupiny}
     \label{fig:usecase-trainer}
 \end{figure}
 
@@ -219,13 +217,12 @@ a vzťahuje sa výhradne na danú rezerváciu.
 
 \subsection{Administrátor}
 
-Administrátor predstavuje používateľa systému s najvyššími oprávneniami. Táto rola dedí všetky
-funkcionality vedúceho športovej skupiny a zároveň umožňuje plnú správu systému.
+Administrátor predstavuje aktéra s najvyššími oprávneniami v rámci systému. Systém mu poskytuje nástroje pre komplexnú správu používateľov, konfiguráciu športovísk a dohľad nad celkovou prevádzkou rezervačného systému. Aktér administrátor dedí všetky funkcionality vedúceho športovej skupiny.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth]{usecase/admin.png}
-    \caption{Diagram prípadov použitia pre administrátora}
+    \caption{Diagram prípadov použitia pre aktéra administrátor}
     \label{fig:usecase-admin}
 \end{figure}
 
@@ -473,6 +470,7 @@ a citlivých údajov pred neoprávneným prístupom.
 
 \subsubsection{Ochrana proti útokom}
 \begin{itemize}
+    \item Systém musí vyžadovať potvrdenie rezervácie za účelom predchádzania zneužitiu prostredníctvom automatizovaných útokov alebo zasielania nežiaducich požiadaviek (spamu).
     \item Systém musí byť chránený proti CSRF (Cross-Site Request Forgery) útokom.
     \item Všetky používateľské vstupy musia byť validované a sanitizované na prevenciu XSS (Cross-Site Scripting) útokov.
 \end{itemize}
@@ -492,6 +490,7 @@ nevyhnutnom pre realizáciu rezervácií.
 \begin{itemize}
     \item Systém musí zbierať iba nevyhnutné osobné údaje potrebné pre rezerváciu športovísk (meno, e-mail, telefónne číslo).
     \item Pri registrácii musí používateľ explicitne súhlasiť so spracovaním osobných údajov zaškrtnutím políčka súhlasu.
+    \item Systém musí zabezpečiť anonymizáciu osobných údajov vo všetkých verejne prístupných častiach aplikácie (napr. kalendáre), pričom plná identita rezervujúcej osoby smie byť zobrazená len oprávneným používateľom a administrátorom.
 \end{itemize}
 
 \subsubsection{Práva používateľov}
