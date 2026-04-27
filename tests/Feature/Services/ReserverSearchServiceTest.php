@@ -189,4 +189,52 @@ describe('ReserverSearchService', function () {
         expect($result['icon'])->toBe('o-user-plus')
             ->and($result['type'])->toBe(__('Guest'));
     });
+
+    it('sorts results correctly: current user first, then groups, other users, and guests', function () {
+        $user = User::factory()->create(['name' => 'Current User']);
+        $group = Group::factory()->create(['name' => 'A Group']); // Global group for manager
+        $permission = Permission::firstOrCreate(['code' => 'manage_reservation_global'], [
+            'name' => 'Manage Reservation',
+            'action' => 'manage',
+            'model' => 'reservation',
+            'scope' => 'global',
+        ]);
+        $role = Role::factory()->create(['group_id' => $group->id]);
+        $role->permissions()->attach($permission);
+        $user->roles()->attach($role, ['group_id' => $group->id]);
+
+        $otherUser = User::factory()->create(['name' => 'Other User']);
+        $otherGroup = Group::factory()->create(['name' => 'Other Group']);
+        $guest = Guest::factory()->create(['name' => 'Other Guest']);
+
+        $results = $this->service->search($user, '');
+
+        $ids = collect($results)->pluck('id')->toArray();
+
+        // Current user should be at index 0
+        expect($ids[0])->toBe("User:{$user->id}");
+
+        // Find indices
+        $indices = [
+            'User' => [],
+            'Group' => [],
+            'Guest' => [],
+        ];
+
+        foreach ($ids as $index => $id) {
+            [$type, $val] = explode(':', $id);
+            if ($id === "User:{$user->id}") continue;
+            $indices[$type][] = $index;
+        }
+
+        // Groups (priority 2) should be before Other Users (priority 3)
+        if (!empty($indices['Group']) && !empty($indices['User'])) {
+            expect(min($indices['Group']))->toBeLessThan(min($indices['User']));
+        }
+
+        // Other Users (priority 3) should be before Guests (priority 4)
+        if (!empty($indices['User']) && !empty($indices['Guest'])) {
+            expect(min($indices['User']))->toBeLessThan(min($indices['Guest']));
+        }
+    });
 });

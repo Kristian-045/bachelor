@@ -124,7 +124,28 @@ class ReserverSearchService extends BaseService
             $results = $results->merge($query->get()->map(fn ($i) => $this->formatResult($i, $short)));
         }
 
-        return $results->unique('id')->values();
+        $uniqueResults = $results->unique('id')->values();
+
+        if ($user) {
+            $userKey = "User:{$user->id}";
+
+            return $uniqueResults->sortBy(function ($item) use ($userKey) {
+                if ($item['id'] === $userKey) {
+                    return 1;
+                }
+
+                $typePrefix = explode(':', $item['id'])[0];
+
+                return match ($typePrefix) {
+                    'Group' => 2,
+                    'User' => 3,
+                    'Guest' => 4,
+                    default => 5,
+                };
+            })->values();
+        }
+
+        return $uniqueResults;
     }
 
     private function formatResult($item, string $typeLabel): array
