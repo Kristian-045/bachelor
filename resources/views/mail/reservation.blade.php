@@ -16,7 +16,7 @@
 </x-mail::panel>
 
 
-@if($action !== 'deleted')
+@if($action !== 'deleted' && $manageUrl)
 <x-mail::button :url="$manageUrl">
 {{ __('mail.manage_reservation') }}
 </x-mail::button>

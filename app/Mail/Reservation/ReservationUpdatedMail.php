@@ -3,6 +3,7 @@
 namespace App\Mail\Reservation;
 
 use App\Models\Group;
+use App\Models\Guest;
 use App\Models\Reservation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -14,7 +15,7 @@ class ReservationUpdatedMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public string $manageUrl;
+    public ?string $manageUrl = null;
 
     public string $action = 'updated';
 
@@ -23,10 +24,14 @@ class ReservationUpdatedMail extends Mailable
      */
     public function __construct(public Reservation $reservation, public ?string $plain_token = null)
     {
-        $this->manageUrl = route('reservation.view', [
-            'reservation' => $this->reservation,
-            'token' => $this->plain_token,
-        ]);
+        if ($this->reservation->reserver instanceof Guest && ! $this->plain_token) {
+            $this->manageUrl = null;
+        } else {
+            $this->manageUrl = route('reservation.view', [
+                'reservation' => $this->reservation,
+                'token' => $this->plain_token,
+            ]);
+        }
     }
 
     /**

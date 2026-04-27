@@ -16,7 +16,7 @@
 - **{{ __('mail.end_time') }}:** {{ Carbon::parse($reservation->end_time)->format('H:i') }}
 </x-mail::panel>
 
-@if($action !== 'deleted')
+@if($action !== 'deleted' && $manageUrl)
 <x-mail::button :url="$manageUrl">
 {{ __('mail.manage_reservation') }}
 </x-mail::button>
