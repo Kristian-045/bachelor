@@ -79,10 +79,16 @@ RUN if [ "$APP_ENV" = "production" ]; then \
     fi
 
 # Create fake Playwright cache for Chromium on Alpine
-# Note: chromium-1217 is what Playwright 1.59.1 expects (detected via dry-run)
+# We create a wrapper script to report the version Playwright expects
+# We also match the exact directory structure Playwright 1.59.1 expects for linux-x64
 RUN if [ "$APP_ENV" != "production" ]; then \
-        mkdir -p /root/.cache/ms-playwright/chromium-1217/chrome-linux && \
-        ln -s /usr/bin/chromium-browser /root/.cache/ms-playwright/chromium-1217/chrome-linux/chrome; \
+        printf '#!/bin/sh\nif [ "$1" = "--version" ] || [ "$1" = "-v" ]; then\n  echo "Version 147.0.7727.15"\nelse\n  exec /usr/bin/chromium-browser "$@"\nfi' > /usr/bin/playwright-chromium && \
+        chmod +x /usr/bin/playwright-chromium && \
+        mkdir -p /root/.cache/ms-playwright/chromium-1217/chrome-linux64 && \
+        ln -s /usr/bin/playwright-chromium /root/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome && \
+        mkdir -p /root/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64 && \
+        ln -s /usr/bin/playwright-chromium /root/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell && \
+        touch .env; \
     fi
 
 # Final permissions and config
@@ -98,7 +104,7 @@ RUN chmod +x /entrypoint.sh
 
 # Environment variables to help Playwright find Chromium on Alpine
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium-browser
+ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/playwright-chromium
 ENV PLAYWRIGHT_SKIP_BROWSER_CHECK=1
 
 EXPOSE 80
