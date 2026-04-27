@@ -32,6 +32,7 @@ RUN apk add --no-cache \
         pcntl \
         opcache \
         pdo_sqlite \
+        sockets \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && apk del .build-deps
