@@ -44,7 +44,11 @@ class AuthController extends Controller
 
         event(new Registered($user));
 
-        $token = $user->createToken($request->device_name ?? 'api-token')->plainTextToken;
+        $token = $user->createToken(
+            $request->device_name ?? 'api-token',
+            ['*'],
+            now()->addMinutes(config('sanctum.expiration'))
+        )->plainTextToken;
 
         $user->force_unmask = true;
 
@@ -82,7 +86,11 @@ class AuthController extends Controller
             ]);
         }
 
-        $token = $user->createToken($request->device_name ?? 'api-token')->plainTextToken;
+        $token = $user->createToken(
+            $request->device_name ?? 'api-token',
+            ['*'],
+            now()->addMinutes(config('sanctum.expiration'))
+        )->plainTextToken;
 
         $user->force_unmask = true;
 
