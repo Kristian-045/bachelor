@@ -74,4 +74,9 @@ class Guest extends Model
     {
         return $this->morphMany(Reservation::class, 'reserver');
     }
+
+    public function reservationTemplates(): MorphMany
+    {
+        return $this->morphMany(ReservationTemplate::class, 'reserver');
+    }
 }
