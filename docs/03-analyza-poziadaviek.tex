@@ -77,28 +77,44 @@ bez nutnosti registrácie.
     \label{fig:usecase-unregistered}
 \end{figure}
 
-\paragraph{Dostupnosti športovísk}
+\paragraph{Dostupnosť športovísk}
 Systém umožňuje neprihlásenému používateľovi prehliadať dostupnosť športovísk
 prostredníctvom kalendárneho zobrazenia.
 
-\paragraph{Filtrovanie rezervácií}
-Systém umožňuje neprihlásenému používateľovi filtrovať zobrazenie rezervácií v kalendári podľa dátumu
-rezervácie, rezervujúceho a zvoleného športoviska.
-
-\paragraph{Vytvorenie rezervácie bez registrácie}
+\paragraph{Vytvorenie rezervácie}
 Neprihlásený používateľ môže vytvoriť rezerváciu vyplnením rezervačného formulára,
 v ktorom zadáva základné kontaktné údaje, ako meno, e-mailová adresa a telefónne číslo.
 
-\paragraph{Správa rezervácie prostredníctvom e-mailového odkazu}
-Po vytvorení rezervácie systém zašle neprihlásenému používateľovi e-mail s unikátnym odkazom, prostredníctvom
-ktorého môže používateľ zobraziť detail svojej rezervácie, prípadne ju upraviť alebo zrušiť.
+\paragraph{Potvrdenie rezervácie}
+Systém vyžaduje proces dodatočného potvrdenia, ktorý slúži na verifikáciu identity používateľa.
+Cieľom tohto kroku je validovať vytvorenú rezerváciu a predchádzať zneužitiu systému
+prostredníctvom automatizovaných útokov alebo zasielania nežiaducich požiadaviek (spamu).
 
-\paragraph{Vyhľadávanie a zobrazenie informácií}
-Systém umožňuje neprihlásenému používateľovi vyhľadávať športoviská a skupiny podľa názvu. Zároveň má
-neprihlásený používateľ možnosť zobraziť detailné informácie o konkrétnom športovisku,
-vrátane jeho kapacity, dostupného vybavenia a cenníka.
-Súčasťou verejne dostupných informácií sú aj základné údaje o skupinách, ako
-názov, popis, prevádzkové pravidlá a kontaktná osoba.
+\paragraph{Správa rezervácie bez registrácie}
+Systém poskytuje nástroje na dodatočnú správu rezervácie bez nutnosti vytvorenia používateľského účtu.
+Používateľ má možnosť spätne pristupovať k detailom svojej rezervácie a vykonávať jej zmeny alebo zrušenie
+prostredníctvom bezpečného komunikačného kanála s využitím unikátneho identifikátora.
+
+\paragraph{Vyhľadávanie v systéme}
+Systém umožňuje neprihlásenému používateľovi vyhľadávanie konkrétnych športovísk a športových skupín
+na základe ich názvu.
+
+\paragraph{Detail športoviska a jeho kalendár}
+Pri prezeraní konkrétneho športoviska systém poskytuje informácie zahŕňajúce prevádzkovú dobu,
+hodinovú sadzbu a kapacitné či časové limity rezervácií.
+Súčasťou zobrazenia je aj interaktívny kalendár rezervácií pre dané športovisko,
+ktorý podporuje filtráciu zobrazených rezervácií podľa konkrétneho rezervujúceho.
+
+\paragraph{Detail skupiny a jej kalendár}
+V prípade športových skupín systém zobrazuje údaje o skupine, najmä jej názov, popis a kontaktnú osobu.
+Súčasťou detailu skupiny je kalendár plánovaných aktivít a rezervácií danej skupiny,
+ktorý používateľovi umožňuje filtráciu zobrazených udalostí podľa konkrétneho športoviska.
+
+\paragraph{Anonymizácia údajov}
+Systém zabezpečuje ochranu súkromia používateľov tým,
+že vo verejných kalendároch nahrádza ich osobné údaje generickým označením.
+Používateľ tak vidí obsadenosť termínu, ale nemá prístup k identite rezervujúcej osoby.
+Skutočné údaje o rezervácii sú prístupné výhradne oprávneným osobám.
 
 \paragraph{Registrácia do systému}
 Neprihlásený používateľ má možnosť zaregistrovať sa do systému vytvorením používateľského
@@ -106,8 +122,8 @@ Neprihlásený používateľ má možnosť zaregistrovať sa do systému vytvore
 rozšíreným funkcionalitám určeným pre registrovaných používateľov.
 
 \paragraph{Notifikácie o rezervácii}
-Systém informuje neprihláseného používateľa prostredníctvom e-mailovej notifikácie o vytvorení, zmene alebo zrušení
-rezervácie.
+Systém informuje neprihláseného používateľa prostredníctvom e-mailovej notifikácie o vytvorení,
+zmene alebo zrušení rezervácie.
 
 \subsection{Registrovaný používateľ}
 
@@ -125,36 +141,41 @@ a histórie rezervácií.
 \paragraph{Prihlásenie a odhlásenie}
 Registrovaný používateľ sa môže bezpečne prihlásiť do systému pomocou e-mailovej adresy a hesla a následne sa z účtu aj odhlásiť.
 
+\paragraph{Verifikácia e-mailovej adresy}
+Systém disponuje mechanizmom na overenie e-mailovej adresy používateľa prostredníctvom aktivačného odkazu. Táto funkcionalita slúži na validáciu komunikačného kanála a v závislosti od konfigurácie systému môže byť vyžadovaná ako podmienka pre sprístupnenie funkcií spojených s vytváraním rezervácií.
+
 \paragraph{Správa používateľského profilu}
-Registrovaný používateľ môže upravovať údaje o svojom profile. Systém umožňuje zmenu hesla a prípadne deaktivovanie účtu.
+Registrovaný používateľ môže upravovať údaje o svojom profile, čo zahŕňa zmenu kontaktných údajov (meno, e-mailová adresa, telefónne číslo), zmenu hesla a prípadne deaktivovanie účtu.
+
+\paragraph{Obnova zabudnutého hesla}
+Systém poskytuje mechanizmus na bezpečné resetovanie hesla v prípade straty prístupových údajov. Používateľ môže požiadať o obnovu hesla prostredníctvom e-mailovej verifikácie.
 
 \paragraph{Vytvorenie rezervácie}
-Prihlásený používateľ môže vytvárať rezervácie športovísk bez potreby opakovaného
+Registrovaný používateľ môže vytvárať rezervácie športovísk bez potreby opakovaného
 zadávania kontaktných údajov.
 
 \paragraph{Správa vlastných rezervácií}
-Systém umožňuje prihlásenému používateľovi zobraziť prehľad svojich rezervácií,
+Systém umožňuje registrovanému používateľovi zobraziť prehľad svojich rezervácií,
 upravovať ich alebo ich zrušiť v súlade so storno podmienkami.
 
-\paragraph{Osobný rozvrh}
-Registrovaný používateľ má k dispozícii osobný rozvrh, kde sa zobrazujú všetky rezervácie,
-ktoré si vytvoril sám, ako aj rezervácie vytvorené skupinou, ktorých je členom.
+\paragraph{Účasť na kapacitných rezerváciách}
+Registrovaný používateľ sa môže prihlasovať na vypísané kapacitné rezervácie (napríklad kondičný tréning) a rovnako sa z nich odhlasovať. Systém pri prihlasovaní automaticky kontroluje dostupnosť voľných miest.
 
-\paragraph{História rezervácií}
-Registrovaný používateľ má k dispozícii kompletnú históriu svojich rezervácií.
+\paragraph{Osobný kalendár a história}
+Používateľ má k dispozícii osobný kalendár s prehľadom všetkých svojich aktivít (individuálne, kapacitné a skupinové rezervácie) a históriou minulých termínov. Kalendár umožňuje filtráciu zobrazených záznamov podľa dátumu, konkrétneho športoviska alebo rezervujúcej osoby.
 
 \paragraph{Členstvo v skupinách}
-Registrovaný používateľ môže byť členom jednej alebo viacerých skupín.
+Registrovaný používateľ sa môže stať členom jednej alebo viacerých športových skupín, pričom pridanie do skupiny zabezpečuje vedúci skupiny alebo administrátor.
 
 \paragraph{Opustenie skupiny}
-Ak je prihlásený používateľ členom skupiny, systém mu umožňuje zo skupiny vystúpiť.
-Po opustení skupiny sa používateľovi nebudú zobrazovať skupinové rezervácie v osobnom rozvrhu.
+Ak je registrovaný používateľ členom skupiny, systém mu umožňuje zo skupiny dobrovoľne vystúpiť.
+Po opustení skupiny sa používateľovi nebudú zobrazovať skupinové rezervácie v osobnom kalendári.
 
 
 \subsection{Vedúci športovej skupiny}
 
 Vedúci športovej skupiny predstavuje používateľa systému so špeciálnymi oprávneniami pre správu skupín.
-Táto rola dedí všetky funkcionality prihláseného používateľa a zároveň umožňuje
+Táto rola dedí všetky funkcionality registrovaného používateľa a zároveň umožňuje
 pokročilé operácie súvisiace so skupinami a rezerváciami pre skupiny.
 
 \begin{figure}[H]
@@ -168,7 +189,7 @@ pokročilé operácie súvisiace so skupinami a rezerváciami pre skupiny.
 Vedúci športovej skupiny môže vytvoriť novú skupinu, určiť jej názov, popis a ďalšie informácie.
 
 \paragraph{Správa informácií o skupine}
-Vedúci športovej skupiny môže upravovať informácie o skupine, vrátane popisu, pravidiel a ďalších údajov,
+Vedúci športovej skupiny môže upravovať informácie o skupine, vrátane popisu a ďalších údajov,
 napríklad obrázkov alebo špecifických poznámok.
 
 \paragraph{Správa členov skupiny}
@@ -214,7 +235,7 @@ a nastavovať oprávnenia a roly používateľov.
 
 \paragraph{Správa športovísk}
 Administrátor môže pridávať, upravovať alebo odstraňovať športoviská a spravovať ich
-vlastnosti, vrátane vybavenia, kapacity, cenníka a prevádzkových hodín a pravidiel.
+vlastnosti, vrátane kapacity, cenníka a prevádzkových hodín.
 
 \paragraph{Správa nedostupnosti športovísk}
 Administrátor môže vytvárať a spravovať nedostupnosť športovísk,
@@ -259,8 +280,11 @@ by systém neplnil svoj účel.
 \begin{itemize}
 \item zobrazenie dostupnosti športovísk
 \item vytvorenie rezervácie
-\item správa rezervácie prostredníctvom e-mailového odkazu
-\item vyhľadávanie a zobrazenie informácií o športoviskách a skupinách
+\item potvrdenie rezervácie
+\item správa rezervácie bez registrácie
+\item vyhľadávanie v systéme
+\item detail športoviska a jeho kalendár
+\item detail skupiny a jej kalendár
 \item registrácia do systému
 \end{itemize}
 
@@ -268,6 +292,10 @@ by systém neplnil svoj účel.
 \begin{itemize}
 \item prihlásenie a odhlásenie
 \item správa používateľského profilu
+\item obnova zabudnutého hesla
+\item vytvorenie rezervácie
+\item správa vlastných rezervácií
+\item účasť na kapacitných rezerváciách
 \item členstvo v skupine
 \item opustenie skupiny
 \end{itemize}
@@ -300,7 +328,7 @@ a podporujú efektívnejšiu správu, avšak nie sú kritické pre jeho základn
 
 \textbf{Registrovaný používateľ}
 \begin{itemize}
-\item osobný rozvrh používateľa
+\item osobný kalendár a história používateľa
 \end{itemize}
 
 \textbf{Vedúci športovej skupiny}
@@ -417,7 +445,7 @@ Systém má byť spoľahlivý počas bežnej prevádzkovej doby športového cen
 
 \subsubsection{Integrita dát}
 \begin{itemize}
-    \item V prípade výpadku systému nesmie dôjsť k strate dát rezervácií vytvorených.
+    \item V prípade výpadku systému nesmie dôjsť k strate dát o vytvorených rezerváciách.
 \end{itemize}
 
 \subsubsection{Odolnosť voči chybám}
@@ -434,7 +462,7 @@ a citlivých údajov pred neoprávneným prístupom.
 \subsubsection{Autentifikácia a autorizácia}
 \begin{itemize}
     \item Heslá používateľov musia byť uložené výhradne v hashovanej forme pomocou moderného hashovacieho algoritmu (bcrypt, argon2 alebo podobný) s minimálne 10 iteráciami saltingu.
-    \item Minimálna dĺžka hesla musí byť 8 znakov, heslo.
+    \item Minimálna dĺžka hesla musí byť 8 znakov.
 \end{itemize}
 
 \subsubsection{Komunikačná bezpečnosť}
