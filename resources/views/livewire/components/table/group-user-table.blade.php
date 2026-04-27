@@ -16,7 +16,7 @@ new class extends Component {
 
     public array $filter = [];
     public array $headers = [];
-    public array $sortBy = ['column' => 'name', 'direction' => 'desc'];
+    public array $sortBy = ['column' => 'user_name', 'direction' => 'desc'];
 
     public function mount($filter): void
     {
