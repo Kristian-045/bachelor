@@ -101,4 +101,22 @@ describe('ReservationGenerator', function () {
         expect($dates)->not->toContain('2026-01-05');
     });
 
+    it('returns empty generated and overlaps when no dates can be generated', function () {
+
+        $template = makeTemplate([
+            'from_date' => '2026-01-05',
+            'until_date' => '2026-01-06',
+            'days_of_week' => [3], // Wednesday
+        ]);
+
+        $result = $this->service->generate($template);
+
+        expect($result->isSuccess())->toBeTrue()
+            ->and($result->data['generated'])->toBe(0)
+            ->and($result->data['overlaps'])->toBe(0);
+
+        $reservations = Reservation::where('template_id', $template->id)->get();
+        expect($reservations)->toBeEmpty();
+    });
+
 });

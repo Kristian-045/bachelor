@@ -83,4 +83,21 @@ describe('ReservationGenerator', function () {
 
     });
 
+    it('creates reservations with 0 cost for Unavailability type', function () {
+
+        $template = makeTemplate([
+            'type' => ReservationType::Unavailability,
+        ]);
+
+        $this->service->generate($template);
+
+        $reservations = Reservation::where('template_id', $template->id)->get();
+
+        expect($reservations)->not->toBeEmpty();
+
+        foreach ($reservations as $reservation) {
+            expect($reservation->total_cost)->toEqual(0);
+        }
+    });
+
 });
