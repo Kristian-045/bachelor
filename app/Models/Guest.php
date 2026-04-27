@@ -19,6 +19,11 @@ class Guest extends Model
 
     protected $guarded = ['id'];
 
+    public function routeNotificationForMail($notification = null): string
+    {
+        return $this->getRawOriginal('email');
+    }
+
     /**
      * Determine if the guest's sensitive data should be masked for the current viewer.
      */

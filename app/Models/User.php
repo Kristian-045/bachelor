@@ -48,6 +48,21 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->notify(new ResetPassword($token));
     }
 
+    public function getEmailForPasswordReset(): string
+    {
+        return $this->getRawOriginal('email');
+    }
+
+    public function getEmailForVerification(): string
+    {
+        return $this->getRawOriginal('email');
+    }
+
+    public function routeNotificationForMail($notification = null): string
+    {
+        return $this->getRawOriginal('email');
+    }
+
     protected $fillable = [
         'name',
         'email',
