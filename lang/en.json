@@ -288,7 +288,6 @@
     "Max people": "Max people",
     "max people": "max people",
     "reservation type": "reservation type",
-    "Are you sure you want to deactivate this group?": "Are you sure you want to deactivate this group?",
     "Do you really want to deactivate this group?": "Do you really want to deactivate this group?",
     "Delete sport field": "Delete sport field",
     "Do you really want to delete this sport field?": "Are you sure you want to delete this sport field?",
@@ -301,7 +300,6 @@
     "You do not have permission to view guest details.": "You do not have permission to view guest details.",
     "Edit guest": "Edit guest",
     "Deactivate guest": "Deactivate guest",
-    "Are you sure you want to deactivate this guest?": "Are you sure you want to deactivate this guest?",
     "From": "From",
     "To": "To",
     "Date range": "Date range",
@@ -424,11 +422,6 @@
     "Please confirm access to your account by entering one of your emergency recovery codes.": "Please confirm access to your account by entering one of your emergency recovery codes.",
     "This is a secure area of the application. Please confirm your password before continuing.": "This is a secure area of the application. Please confirm your password before continuing.",
     "Yes": "Yes",
-    "No": "No",
     "All": "All",
-    "auth.deactivated": "This account is deactivated. Please contact an administrator.",
-    "settings.reservation_cancel_window": "Cancellation window (minutes)",
-    "User": "User",
-    "Guest": "Guest",
     "No results found.": "No results found."
-}
+    }

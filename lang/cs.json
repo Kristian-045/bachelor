@@ -287,7 +287,6 @@
     "Max people": "Maximální počet lidí",
     "max people": "maximální počet lidí",
     "reservation type": "typ rezervace",
-    "Are you sure you want to deactivate this group?": "Opravdu chcete tuto skupinu deaktivovat?",
     "Do you really want to deactivate this group?": "Opravdu chcete deaktivovat tuto skupinu?",
     "Delete sport field": "Smazat sportovní hřiště",
     "Do you really want to delete this sport field?": "Opravdu chcete toto sportovní hřiště smazat?",
@@ -424,12 +423,6 @@
     "Please confirm access to your account by entering one of your emergency recovery codes.": "Potvrďte prosím přístup k účtu zadáním jednoho z vašich nouzových kódů pro obnovení.",
     "This is a secure area of the application. Please confirm your password before continuing.": "Toto je zabezpečená oblast aplikace. Před pokračováním prosím potvrďte své heslo.",
     "Yes": "Ano",
-    "No": "Ne",
     "All": "Vše",
-    "auth.deactivated": "Tento účet je deaktivován. Kontaktujte prosím administrátora.",
-    "settings.reservation_cancel_window": "Časové okno pro zrušení (minuty)",
-    "User": "Uživatel",
-    "Guest": "Host",
-    "Too many requests. Please try again later.": "Příliš mnoho požadavků. Zkuste to prosím později.",
     "No results found.": "Nenalezeny žádné výsledky."
-}
+    }

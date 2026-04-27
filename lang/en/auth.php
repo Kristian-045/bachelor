@@ -22,5 +22,5 @@ return [
     'invalid_verification_link' => 'Invalid verification link.',
     'email_verified_successfully' => 'Email verified successfully.',
     'unauthenticated' => 'Unauthenticated.',
-
+    'deactivated' => 'This account is deactivated. Please contact an administrator.',
 ];

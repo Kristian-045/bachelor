@@ -62,16 +62,19 @@ new class extends component {
                             <flux:switch
                                 wire:model="settings.{{ $key }}.value"
                                 wire:change="update('{{ $key }}')"
+                                data-test="setting-switch-{{ $key }}"
                             />
                         </div>
                     @else
                         <form wire:submit.prevent="update('{{ $key }}')">
                             <x-mary-input
                                 wire:model.defer="settings.{{ $key }}.value"
-                                :placeholder="__('Enter value')">
+                                :placeholder="__('Enter value')"
+                                data-test="setting-input-{{ $key }}">
                                 <x-slot:append>
                                     <x-mary-button :label="__('Edit')" class="join-item"
                                                    wire:click="update('{{$key}}')"
+                                                   data-test="setting-button-{{ $key }}"
                                     />
                                 </x-slot:append>
                             </x-mary-input>

@@ -10,4 +10,5 @@ return [
     'reservation_user_days' => 'Users can create reservations into the future (days)',
     'email_verification_enabled' => 'Require email verification',
     'guest_email_verification_enabled' => 'Require email verification for guests',
+    'reservation_cancel_window' => 'Cancellation window (minutes)',
 ];

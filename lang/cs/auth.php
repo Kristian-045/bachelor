@@ -10,4 +10,5 @@ return [
     'invalid_verification_link' => 'Neplatný odkaz na ověření.',
     'email_verified_successfully' => 'E-mail byl úspěšně ověřen.',
     'unauthenticated' => 'Nejste přihlášen(a).',
+    'deactivated' => 'Tento účet je deaktivován. Kontaktujte prosím administrátora.',
 ];
