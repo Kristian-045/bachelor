@@ -425,5 +425,6 @@
     "This is a secure area of the application. Please confirm your password before continuing.": "Toto je zabezpečená oblast aplikace. Před pokračováním prosím potvrďte své heslo.",
     "Yes": "Ano",
     "All": "Vše",
-    "No results found.": "Nenalezeny žádné výsledky."
-    }
+    "No results found.": "Nenalezeny žádné výsledky.",
+    "settings.cleanup_reservations_months": "Počet měsíců, po kterých budou staré rezervace trvale smazány"
+}

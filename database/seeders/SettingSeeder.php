@@ -44,6 +44,12 @@ class SettingSeeder extends Seeder
                 'value_type' => SettingType::INT,
                 'description' => 'Čas v minutách, kdy uživatelé a hosté již nemohou upravovat nebo smazat rezervaci před jejím začátkem',
             ],
+            [
+                'key' => 'cleanup_reservations_months',
+                'value' => 12,
+                'value_type' => SettingType::INT,
+                'description' => 'Počet měsíců, po kterých budou staré rezervace trvale smazány',
+            ],
         ];
 
         foreach ($settings as $setting) {
