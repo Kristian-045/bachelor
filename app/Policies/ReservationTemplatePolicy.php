@@ -43,7 +43,7 @@ class ReservationTemplatePolicy
             return true;
         }
 
-        if (empty($reserver)) {
+        if (empty($reserver) || ! isset($reserver['reserver_type'])) {
             return $user->canPerformOnAnyGroup('manage', 'reservation_template');
         }
 
@@ -92,7 +92,7 @@ class ReservationTemplatePolicy
             return true;
         }
 
-        if (empty($reserver)) {
+        if (empty($reserver) || ! isset($reserver['reserver_type'])) {
             return $user->canPerformOnAnyGroup('manage', 'reservation_template');
         }
 
@@ -136,20 +136,11 @@ class ReservationTemplatePolicy
         return $policy->{$action}($user, $template, $oldTemplate);
     }
 
-    // Global permission OR group permission for the specific group OR user is the reserver.
+    // Global permission OR group permission for the specific group.
     private function canManageTemplate(User $user, array $data): bool
     {
         // global permission
         if ($user->canPerform('manage', 'reservation_template')) {
-            return true;
-        }
-
-        // user is the reserver
-        if (
-            isset($data['reserver_type'], $data['reserver_id']) &&
-            $data['reserver_type'] === User::class &&
-            (int) $data['reserver_id'] === $user->id
-        ) {
             return true;
         }
 

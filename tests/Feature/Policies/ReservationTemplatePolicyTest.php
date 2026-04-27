@@ -30,7 +30,7 @@ describe('ReservationTemplatePolicy', function () {
         }],
     ]);
 
-    it('allows self management', function () {
+    it('denies self management without global permission', function () {
         $user = User::factory()->create();
         $template = ReservationTemplate::factory()->create([
             'reserver_type' => User::class,
@@ -38,8 +38,13 @@ describe('ReservationTemplatePolicy', function () {
             'type' => ReservationType::Normal->value,
         ]);
 
-        expect($this->policy->edit($user, $template))->toBeTrue();
-        expect($this->policy->delete($user, $template))->toBeTrue();
+        expect($this->policy->edit($user, $template))->toBeFalse();
+        expect($this->policy->delete($user, $template))->toBeFalse();
+
+        // With global permission
+        $admin = $this->userWithGlobalPermissions(['manage_reservation_template_global']);
+        expect($this->policy->edit($admin, $template))->toBeTrue();
+        expect($this->policy->delete($admin, $template))->toBeTrue();
     });
 
     it('handles complex authorization', function () {

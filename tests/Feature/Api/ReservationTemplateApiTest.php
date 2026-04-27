@@ -60,7 +60,7 @@ test('authorized user can see a specific reservation template', function () {
         ->assertJsonPath('data.id', $template->id);
 });
 
-test('user can create a reservation template for themselves', function () {
+test('regular user cannot create a reservation template', function () {
     $user = User::factory()->create();
     $sportField = SportField::factory()->create();
 
@@ -79,16 +79,33 @@ test('user can create a reservation template for themselves', function () {
 
     $response = $this->actingAs($user, 'sanctum')->postJson('/api/v1/reservation-templates', $data);
 
-    $response->assertStatus(201);
-    $this->assertDatabaseHas('reservation_templates', [
-        'reserver_id' => $user->id,
-        'reserver_type' => User::class,
-        'title' => 'Weekly Training',
-    ]);
+    $response->assertStatus(403);
 });
 
-test('user can update their reservation template', function () {
-    $user = User::factory()->create();
+test('admin user can create a reservation template', function () {
+    $user = $this->userWithGlobalPermissions('manage_reservation_template_global');
+    $sportField = SportField::factory()->create();
+
+    $data = [
+        'sport_field_id' => $sportField->id,
+        'title' => 'Weekly Training',
+        'from_date' => now()->format('Y-m-d'),
+        'until_date' => now()->addMonths(3)->format('Y-m-d'),
+        'days_of_week' => [1, 3], // Mon, Wed
+        'start_time' => '10:00',
+        'end_time' => '11:00',
+        'type' => 'Normal',
+        'reserver_type' => User::class,
+        'reserver_id' => $user->id,
+    ];
+
+    $response = $this->actingAs($user, 'sanctum')->postJson('/api/v1/reservation-templates', $data);
+
+    $response->assertStatus(201);
+});
+
+test('admin can update a reservation template', function () {
+    $user = $this->userWithGlobalPermissions('manage_reservation_template_global');
     $template = ReservationTemplate::factory()->create([
         'reserver_id' => $user->id,
         'reserver_type' => User::class,
@@ -140,7 +157,7 @@ test('user cannot update someone else template', function () {
 });
 
 test('authorized user can delete their reservation template', function () {
-    $user = User::factory()->create();
+    $user = $this->userWithGlobalPermissions('manage_reservation_template_global');
     $template = ReservationTemplate::factory()->create([
         'reserver_id' => $user->id,
         'reserver_type' => User::class,
@@ -155,7 +172,7 @@ test('authorized user can delete their reservation template', function () {
 });
 
 test('authorized user can delete template with reservations', function () {
-    $user = User::factory()->create();
+    $user = $this->userWithGlobalPermissions('manage_reservation_template_global');
     $template = ReservationTemplate::factory()->create([
         'reserver_id' => $user->id,
         'reserver_type' => User::class,
