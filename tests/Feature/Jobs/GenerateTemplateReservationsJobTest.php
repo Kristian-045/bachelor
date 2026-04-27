@@ -33,11 +33,15 @@ describe('GenerateTemplateReservationsJob', function () {
             'until_date' => now()->addWeek(),
             'generated_until_date' => now()->addWeek(),
         ]);
+        $infiniteTemplate = makeTemplate([
+            'until_date' => null,
+            'generated_until_date' => now()->addDays(59), // 1 day before gen_days (60)
+        ]);
 
         $mock = $this->mock(ReservationGeneratorService::class);
 
         $mock->shouldReceive('generate')
-            ->twice()
+            ->times(3)
             ->andReturn(ActionResult::success('ok', ['generated' => 1, 'overlaps' => 0]));
 
         (new GenerateTemplateReservationsJob)->handle();

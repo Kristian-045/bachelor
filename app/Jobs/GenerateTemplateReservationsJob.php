@@ -34,11 +34,18 @@ class GenerateTemplateReservationsJob implements ShouldQueue
     {
         Log::info('Starting template reservation generation');
 
+        $genDays = app(\App\Services\SettingService::class)->get('reservation_gen_days', 60);
+        $maxGenerateDate = now()->addDays($genDays);
+
         // Get templates that need generation
         $templates = ReservationTemplate::query()
-            ->where(function ($query) {
+            ->where(function ($query) use ($maxGenerateDate) {
                 $query->whereNull('generated_until_date') // Never generated
-                    ->orWhereColumn('generated_until_date', '<', 'until_date'); // Not fully generated
+                    ->orWhereColumn('generated_until_date', '<', 'until_date') // Not fully generated
+                    ->orWhere(function ($q) use ($maxGenerateDate) {
+                        $q->whereNull('until_date')
+                            ->whereDate('generated_until_date', '<', $maxGenerateDate->toDateString());
+                    });
             })
             ->get();
 
