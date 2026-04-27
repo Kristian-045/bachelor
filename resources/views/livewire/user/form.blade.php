@@ -40,6 +40,13 @@ new class extends Component {
 
         if (auth()->user()->canPerform('manage', 'user')) {
             $fields[] = SwitchInput::make('form_data.is_verified', __('Email verified'));
+
+            if (auth()->id() !== $this->user->id) {
+                $fields[] = TextInput::make('form_data.password', __('Password'))
+                    ->type('password');
+                $fields[] = TextInput::make('form_data.password_confirmation', __('Confirm password'))
+                    ->type('password');
+            }
         }
 
         return $fields;

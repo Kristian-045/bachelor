@@ -17,6 +17,10 @@ class UserForm extends Form
 
     public bool $is_verified = false;
 
+    public ?string $password = null;
+
+    public ?string $password_confirmation = null;
+
     public function setDefaults(?User $user): void
     {
         $this->resetErrorBag();

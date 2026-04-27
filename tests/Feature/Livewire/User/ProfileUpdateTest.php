@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Volt\Volt;
 
 test('profile page is displayed', function () {
@@ -74,7 +75,40 @@ test('admin can toggle email verification status', function () {
     expect($user->refresh()->email_verified_at)->toBeNull();
 });
 
-// todo move to other file these are tests from starter kit
+test('admin can update user password', function () {
+    $admin = $this->userWithGlobalPermissions('manage_user_global');
+    $user = User::factory()->create([
+        'password' => Hash::make('original-password'),
+    ]);
+
+    $this->actingAs($admin);
+
+    Volt::test('user.form', ['user' => $user])
+        ->set('form_data.password', 'new-secure-password')
+        ->set('form_data.password_confirmation', 'new-secure-password')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Hash::check('new-secure-password', $user->refresh()->password))->toBeTrue();
+});
+
+test('admin does not change password when password field is empty', function () {
+    $admin = $this->userWithGlobalPermissions('manage_user_global');
+    $user = User::factory()->create([
+        'password' => Hash::make('original-password'),
+    ]);
+
+    $this->actingAs($admin);
+
+    Volt::test('user.form', ['user' => $user])
+        ->set('form_data.password', '')
+        ->set('form_data.password_confirmation', '')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Hash::check('original-password', $user->refresh()->password))->toBeTrue();
+});
+
 test('user can delete their account', function () {
     $user = User::factory()->create();
 
