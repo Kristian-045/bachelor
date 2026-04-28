@@ -56,6 +56,14 @@ class extends Component {
                             data-test="sport-field-filter"
                         />
 
+                        <livewire:components.filters.template-filter
+                            wire:key="filter-templates"
+                            target="update-filter-reservation-table"
+                            filter-key="template_id"
+                            :label="__('Reservation templates')"
+                            data-test="template-filter"
+                        />
+
                         <livewire:components.filters.type-filter
                             wire:key="filter-type"
                             target="update-filter-reservation-table"

@@ -120,6 +120,25 @@ test('it filters by sport_fields with array and handles blank', function () {
     expect($results->pluck('id'))->toContain($res1->id, $res2->id);
 });
 
+test('it filters by template_id', function () {
+    $template1 = \App\Models\ReservationTemplate::factory()->create();
+    $template2 = \App\Models\ReservationTemplate::factory()->create();
+
+    $res1 = Reservation::factory()->create(['template_id' => $template1->id]);
+    $res2 = Reservation::factory()->create(['template_id' => $template2->id]);
+    $res3 = Reservation::factory()->create(['template_id' => null]);
+
+    $queryHelper = new ReservationQuery;
+
+    // Single ID
+    $results = $queryHelper->query(['filter' => ['template_id' => $template1->id]])->get();
+    expect($results->pluck('id'))->toContain($res1->id)->not->toContain($res2->id, $res3->id);
+
+    // Array of IDs
+    $results = $queryHelper->query(['filter' => ['template_id' => [$template1->id, $template2->id]]])->get();
+    expect($results->pluck('id'))->toContain($res1->id, $res2->id)->not->toContain($res3->id);
+});
+
 test('it handles blank in type and date filters', function () {
     $res1 = Reservation::factory()->create(['type' => ReservationType::Normal, 'start_time' => '2026-01-01 10:00:00']);
     $queryHelper = new ReservationQuery;

@@ -157,6 +157,7 @@ function toggleGuestVerification(bool $enabled): void
 function validTemplateData(array $overrides = []): array
 {
     return array_merge([
+        'title' => 'Test Template',
         'sport_field_id' => test()->sportField->id,
         'reserver_id' => test()->group->id,
         'reserver_type' => Group::class,

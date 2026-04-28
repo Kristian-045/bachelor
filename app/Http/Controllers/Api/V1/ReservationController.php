@@ -39,6 +39,7 @@ class ReservationController extends Controller
      * Get a list of reservations with optional filtering and sorting.
      *
      * @queryParam filter[sport_fields] string Filter by sport field IDs (comma-separated). Example: 1,2
+     * @queryParam filter[template_id] string Filter by reservation template IDs (comma-separated). Example: 1,2
      * @queryParam filter[reservers] string Filter by reservers (Type:ID comma-separated). Example: User:1,Group:5
      * @queryParam filter[type] string Filter by reservation type (Normal, Capacity, Unavailability). Example: Normal
      * @queryParam filter[date_from] date Filter reservations starting from this date. Example: 2026-05-01
@@ -72,6 +73,7 @@ class ReservationController extends Controller
      *
      * @authenticated
      * @queryParam filter[sport_fields] string Filter by sport field IDs. Example: 1,2
+     * @queryParam filter[template_id] string Filter by reservation template IDs. Example: 1,2
      * @queryParam filter[type] string Filter by reservation type. Example: Normal
      * @queryParam filter[date_from] date Filter by date. Example: 2026-05-01
      * @queryParam filter[date_to] date Filter by date. Example: 2026-06-01

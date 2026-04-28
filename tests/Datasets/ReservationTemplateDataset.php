@@ -4,6 +4,7 @@ use App\Models\User;
 use Carbon\Carbon;
 
 dataset('reservation template required fields', [
+    'title',
     'days_of_week',
     'start_time',
     'end_time',

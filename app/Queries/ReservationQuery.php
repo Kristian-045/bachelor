@@ -23,6 +23,7 @@ class ReservationQuery extends BaseQuery
     {
         return [
             AllowedFilter::exact('id'),
+            AllowedFilter::exact('template_id'),
             AllowedFilter::callback('reservers', function (Builder $query, $value) {
                 if (blank($value)) {
                     return;
