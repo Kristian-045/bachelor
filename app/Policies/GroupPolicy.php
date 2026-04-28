@@ -32,6 +32,10 @@ class GroupPolicy
             return false;
         }
 
+        if ($group->users()->where('users.id', $user->id)->exists()) {
+            return true;
+        }
+
         return $user->canPerform('view_hidden', 'group', $group);
     }
 
