@@ -87,7 +87,6 @@ prostredníctvom kalendárneho zobrazenia.
 Systém umožňuje neprihlásenému používateľovi vytvoriť rezerváciu vyplnením rezervačného formulára
 so základnými kontaktnými údajmi (meno, e-mail, telefónne číslo).
 
-
 \paragraph{FP:N3 Potvrdenie rezervácie}\label{fp:n3}
 Systém vyžaduje proces dodatočného potvrdenia, ktorý slúži na verifikáciu identity používateľa a
 validáciu vytvorenej požiadavky.
@@ -116,6 +115,11 @@ Systém umožňuje neprihlásenému používateľovi registráciu do systému vy
 účtu pomocou e-mailovej adresy a hesla.
 Po úspešnej registrácii získa používateľ prístup k rozšíreným funkcionalitám určeným pre registrovaných používateľov.
 
+\paragraph{FP:N10 Pokročilá interakcia s kalendárom}\label{fp:n10}
+Systém poskytuje interaktívny kalendár, ktorý umožňuje používateľovi potiahnutím kurzora (drag-and-drop)
+cez prázdne časové úseky v kalendári automaticky otvoriť a predvyplniť rezervačný formulár pre nový termín.
+Kliknutím na už existujúcu rezerváciu sa priamo v kalendári zobrazí vyskakovacie okno s jej detailnými informáciami
+bez nutnosti prechodu na inú stránku.
 
 \subsection{Registrovaný používateľ}
 
@@ -173,6 +177,12 @@ pričom priradenie do skupiny zabezpečuje jej vedúci alebo administrátor.
 \paragraph{FP:R10 Opustenie skupiny}\label{fp:r10}
 Systém umožňuje používateľovi dobrovoľné vystúpenie zo športovej skupiny,
 čo má za následok odstránenie skupinových udalostí z jeho osobného kalendára.
+
+\paragraph{FP:R11 Jednostranná synchronizácia s externým kalendárom}\label{fp:r11}
+Systém umožňuje registrovanému používateľovi prepojiť prehľad svojich potvrdených rezervácií
+s externými kalendárovými aplikáciami (napr. Google kalendár, Outlook).
+Táto funkcionalita je realizovaná prostredníctvom unikátnej URL adresy (calendar feed),
+ktorá zabezpečuje automatickú jednostrannú synchronizáciu a preberanie zmien bez nutnosti manuálneho importu súborov.
 
 
 \subsection{Vedúci športovej skupiny}
@@ -277,6 +287,12 @@ ako sú časové limity pre vytváranie rezervácií, pravidlá pre ich rušenie
 nastavenia overovania e-mailových adries a obdobie uchovávania historických dát či automatického čistenia databázy.
 Administrátor môže meniť hodnoty existujúcich parametrov,
 avšak nedisponuje oprávnením na pridávanie nových alebo odstraňovanie systémových nastavení.
+
+\paragraph{FP:A10 Pokročilá filtrácia modelov}\label{fp:a10}
+Systém poskytuje administrátorovi pokročilé nástroje na vyhľadávanie a filtráciu naprieč entitami
+systému (ako napríklad používatelia, rezervácie, skupiny).
+Administrátor môže kombinovať viaceré kritériá a atribúty modelov pre efektívnu správu dát a rýchly prístup
+k špecifickým informáciám bez nutnosti manuálneho prehľadávania rozsiahlych zoznamov.
 
 \subsection{Systém}
 
@@ -412,9 +428,20 @@ Požiadavky v tejto kategórii predstavujú nadštandardné funkcionality,
 ktoré zvyšujú flexibilitu a používateľský komfort, no nie sú potrebné
 pre plnohodnotnú prevádzku systému.
 
+\textbf{Neprihlásený používateľ}
+\begin{itemize}
+    \item \hyperref[fp:n10]{FP:N10 Pokročilá interakcia s kalendárom}
+\end{itemize}
+
+\textbf{Registrovaný používateľ}
+\begin{itemize}
+    \item \hyperref[fp:r11]{FP:R11 Jednostranná synchronizácia s externým kalendárom}
+\end{itemize}
+
 \textbf{Administrátor}
 \begin{itemize}
     \item \hyperref[fp:a9]{FP:A9 Správa systémových nastavení}
+    \item \hyperref[fp:a10]{FP:A10 Pokročilá filtrácia modelov}
 \end{itemize}
 }
 
@@ -470,6 +497,11 @@ ktoré umožní jednoduchú orientáciu aj používateľom bez technických znal
     \item Používateľské rozhranie musí byť plne funkčné a použiteľné na zariadeniach s minimálnou šírkou displeja 350px (malé mobilné telefóny).
     \item Na mobilných zariadeniach musia byť všetky interaktívne prvky dostatočne veľké pre pohodlné ovládanie prstom.
     \item Rozhranie musí korektne fungovať v aktuálnych verziách prehliadačov Chrome, Firefox, Safari a Edge.
+\end{itemize}
+
+\subsubsection{Vizuálna prispôsobiteľnosť}
+\begin{itemize}
+    \item Systém poskytuje používateľovi možnosť prepnutia do tmavého vizuálneho motívu (Dark mode), čo predstavuje estetickú preferenciu a zvyšuje vizuálny komfort používateľa pri práci v prostredí s nízkou intenzitou osvetlenia.
 \end{itemize}
 
 \subsection{Požiadavky na výkon a odozvu systému}

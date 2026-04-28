@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CalendarFeedController;
 use App\Models\CapacityReservation;
 use App\Models\Group;
 use App\Models\GroupUser;
@@ -115,7 +116,7 @@ Route::prefix('setting')->name('setting.')->middleware(['auth', 'verified.settin
 Volt::route('/privacy-policy', 'legal.privacy-policy')->name('privacy-policy');
 Volt::route('/terms', 'legal.terms')->name('terms');
 
-Route::get('/calendar/feed/{token}.ics', [\App\Http\Controllers\CalendarFeedController::class, 'show'])->name('calendar.feed');
+Route::get('/calendar/feed/{token}.ics', [CalendarFeedController::class, 'show'])->name('calendar.feed');
 
 if (app()->isLocal()) {
     //    Volt::route('test/', 'test.test');
