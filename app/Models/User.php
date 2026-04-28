@@ -68,12 +68,26 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'phone',
         'password',
+        'calendar_token',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'calendar_token',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            $user->calendar_token = Str::random(60);
+        });
+    }
+
+    public function getCalendarFeedUrl(): string
+    {
+        return route('calendar.feed', ['token' => $this->calendar_token]);
+    }
 
     protected function casts(): array
     {

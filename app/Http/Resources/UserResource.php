@@ -17,6 +17,10 @@ class UserResource extends JsonResource
             'email_verified_at' => $this->email_verified_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'calendar_feed_url' => $this->when(
+                auth()->id() === $this->id,
+                fn () => $this->getCalendarFeedUrl()
+            ),
             'groups' => GroupResource::collection($this->whenLoaded('groups')),
             'roles' => RoleResource::collection($this->whenLoaded('roles')),
         ];

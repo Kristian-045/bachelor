@@ -1,0 +1,80 @@
+<?php
+
+use App\Models\User;
+use App\Models\Reservation;
+use App\Models\SportField;
+use App\Data\ReservationType;
+use Illuminate\Support\Str;
+
+test('calendar feed is accessible via token', function () {
+    $user = User::factory()->create();
+    
+    // Ensure token is generated
+    expect($user->calendar_token)->not->toBeNull();
+
+    $response = $this->get(route('calendar.feed', ['token' => $user->calendar_token]));
+
+    $response->assertStatus(200);
+    $response->assertHeader('Content-Type', 'text/calendar; charset=utf-8');
+    $response->assertSee('BEGIN:VCALENDAR');
+});
+
+test('calendar feed returns 404 for invalid token', function () {
+    $response = $this->get(route('calendar.feed', ['token' => 'invalid-token']));
+
+    $response->assertStatus(404);
+});
+
+test('calendar feed includes user reservations', function () {
+    $user = User::factory()->create();
+    $sportField = SportField::factory()->create(['name' => 'Tennis Court']);
+    
+    $reservation = Reservation::factory()->create([
+        'reserver_id' => $user->id,
+        'reserver_type' => User::class,
+        'sport_field_id' => $sportField->id,
+        'start_time' => now()->addDay()->setTime(10, 0),
+        'end_time' => now()->addDay()->setTime(11, 0),
+        'type' => ReservationType::Normal,
+    ]);
+
+    $response = $this->get(route('calendar.feed', ['token' => $user->calendar_token]));
+
+    $response->assertStatus(200);
+    $response->assertSee('SUMMARY:Reservation: Tennis Court');
+    $response->assertSee('DESCRIPTION:Sport Field: Tennis Court');
+});
+
+test('calendar feed does not include old reservations beyond 3 months', function () {
+    $user = User::factory()->create();
+    $sportField = SportField::factory()->create(['name' => 'Old Court']);
+    
+    $reservation = Reservation::factory()->create([
+        'reserver_id' => $user->id,
+        'reserver_type' => User::class,
+        'sport_field_id' => $sportField->id,
+        'start_time' => now()->subMonths(4),
+        'end_time' => now()->subMonths(4)->addHour(),
+        'type' => ReservationType::Normal,
+    ]);
+
+    $response = $this->get(route('calendar.feed', ['token' => $user->calendar_token]));
+
+    $response->assertStatus(200);
+    $response->assertDontSee('SUMMARY:Reservation: Old Court');
+});
+
+test('regenerating token invalidates old link', function () {
+    $user = User::factory()->create();
+    $oldToken = $user->calendar_token;
+
+    // Simulate regeneration (similar to Livewire component logic)
+    $user->calendar_token = Str::random(60);
+    $user->save();
+
+    // Old token should now 404
+    $this->get(route('calendar.feed', ['token' => $oldToken]))->assertStatus(404);
+    
+    // New token should work
+    $this->get(route('calendar.feed', ['token' => $user->calendar_token]))->assertStatus(200);
+});

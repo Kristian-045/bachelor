@@ -21,6 +21,7 @@
         "livewire/livewire": "^3.6",
         "livewire/volt": "^1.7",
         "robsontenorio/mary": "^2.4",
+        "spatie/icalendar-generator": "^3.3",
         "spatie/laravel-query-builder": "^6.3"
     },
     "require-dev": {

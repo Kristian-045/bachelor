@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('calendar_token', 60)->nullable()->unique();
             $table->rememberToken();
             $table->softDeletes()->index();
             $table->timestamps();

@@ -61,6 +61,7 @@ class extends Component {
                             <livewire:components.reservation-template.form-modal/>
                             <livewire:components.reservation-template.manage-templates
                                 :filter="$this->template_filter"/>
+                            <livewire:components.calendar.export-modal />
                         </div>
                     </x-universal.accordion.item>
                 @endif

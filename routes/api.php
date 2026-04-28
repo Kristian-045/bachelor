@@ -87,6 +87,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::delete('reservation-templates/{reservation_template}/with-reservations', [ReservationTemplateController::class, 'destroyWithReservations']);
 
         // User Management
+        Route::post('users/calendar-token/regenerate', [UserController::class, 'regenerateCalendarToken']);
         Route::apiResource('users', UserController::class)->except(['store']);
         Route::post('users/{user}/restore', [UserController::class, 'restore'])->withTrashed();
 

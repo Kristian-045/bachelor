@@ -127,4 +127,31 @@ class UserController extends Controller
     {
         return $this->userService->restore($user)->toApiResponse();
     }
+
+    /**
+     * Regenerate Calendar Token
+     *
+     * Regenerate the unique iCal feed token for the authenticated user.
+     *
+     * @authenticated
+     * @response {
+     *  "message": "Calendar token regenerated successfully.",
+     *  "data": {
+     *    "calendar_feed_url": "https://..."
+     *  }
+     * }
+     */
+    public function regenerateCalendarToken(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->calendar_token = \Illuminate\Support\Str::random(60);
+        $user->save();
+
+        return response()->json([
+            'message' => __('Calendar token regenerated successfully.'),
+            'data' => [
+                'calendar_feed_url' => $user->getCalendarFeedUrl(),
+            ],
+        ]);
+    }
 }
