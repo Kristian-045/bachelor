@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\UserService;
 use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Illuminate\Support\Str;
@@ -22,19 +23,17 @@ new class extends Component {
     public function regenerateToken(): void
     {
         $user = auth()->user();
-        $user->calendar_token = Str::random(60);
-        $user->save();
+        $result = app(UserService::class)->regenerateCalendarToken($user);
 
-        $this->updateFeedUrl();
-        
-        Flux::toast(
-            text: __('Calendar link has been regenerated.'),
-            variant: 'success',
-        );
+        if ($result->isSuccess()) {
+            $this->updateFeedUrl();
+        }
+
+        $result->dispatch();
     }
 }; ?>
 
-<div>
+<div class="contents">
     <flux:modal name="export-calendar-modal" class="min-w-[min(100%,450px)]">
         <div class="space-y-6">
             <div>
@@ -46,14 +45,14 @@ new class extends Component {
                 <div class="space-y-2">
                     <flux:label>{{ __('Your iCal Feed URL') }}</flux:label>
                     <div class="flex gap-2">
-                        <flux:input 
-                            readonly 
-                            value="{{ $feedUrl }}" 
+                        <flux:input
+                            readonly
+                            value="{{ $feedUrl }}"
                             class="flex-1"
                             x-on:click="$el.select()"
                         />
-                        <flux:button 
-                            icon="clipboard" 
+                        <flux:button
+                            icon="clipboard"
                             x-on:click="navigator.clipboard.writeText('{{ $feedUrl }}'); $flux.toast({ text: '{{ __('Copied to clipboard') }}', variant: 'success' })"
                         >
                             {{ __('Copy') }}
@@ -89,7 +88,7 @@ new class extends Component {
                             {{ __('Regenerate Link') }}
                         </flux:button>
                     </x-universal.confirm-action>
-                    
+
                     <flux:modal.close>
                         <flux:button variant="primary">{{ __('Done') }}</flux:button>
                     </flux:modal.close>
@@ -97,12 +96,11 @@ new class extends Component {
             </div>
         </div>
     </flux:modal>
-    
-    <flux:button 
-        icon="calendar-days" 
+
+    <flux:button
+        icon="calendar-days"
         x-on:click="$flux.modal('export-calendar-modal').show()"
-        variant="ghost"
-        class="border border-zinc-200 dark:border-zinc-700 w-full"
+        class="w-full"
     >
         {{ __('Add to calendar') }}
     </flux:button>

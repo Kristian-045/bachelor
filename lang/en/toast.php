@@ -76,6 +76,8 @@ return [
     'user_not_deactivated' => 'User is not deactivated',
     'user_restored_successfully' => 'User restored successfully',
     'failed_to_restore_user' => 'Failed to restore user',
+    'calendar_token_regenerated_successfully' => 'Calendar link has been regenerated',
+    'failed_to_regenerate_calendar_token' => 'Failed to regenerate calendar link',
 
     // SportFieldUnavailabilityService
     'sport_field_unavailability_created_successfully' => 'Sport field unavailability created successfully',

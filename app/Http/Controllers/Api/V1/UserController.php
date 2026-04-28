@@ -135,23 +135,23 @@ class UserController extends Controller
      *
      * @authenticated
      * @response {
-     *  "message": "Calendar token regenerated successfully.",
      *  "data": {
-     *    "calendar_feed_url": "https://..."
-     *  }
+     *    "id": 15,
+     *    "name": "Jan Novák",
+     *    "email": "jan.novak@example.com",
+     *    "phone": "+420123456789",
+     *    "email_verified_at": "2026-04-28T18:12:01.000000Z",
+     *    "calendar_feed_url": "http://localhost:8000/calendar/feed/secure-token.ics",
+     *    "created_at": "2026-04-28T18:12:01.000000Z",
+     *    "updated_at": "2026-04-28T18:12:01.000000Z"
+     *  },
+     *  "message": "Calendar token regenerated successfully."
      * }
      */
-    public function regenerateCalendarToken(Request $request): JsonResponse
+    public function regenerateCalendarToken(Request $request): UserResource|JsonResponse
     {
         $user = $request->user();
-        $user->calendar_token = \Illuminate\Support\Str::random(60);
-        $user->save();
-
-        return response()->json([
-            'message' => __('Calendar token regenerated successfully.'),
-            'data' => [
-                'calendar_feed_url' => $user->getCalendarFeedUrl(),
-            ],
-        ]);
+        return $this->userService->regenerateCalendarToken($user)
+            ->toApiResponse(resource: new UserResource($user));
     }
 }

@@ -76,6 +76,8 @@ return [
     'user_not_deactivated' => 'Uživatel není deaktivován',
     'user_restored_successfully' => 'Uživatel byl úspěšně obnoven',
     'failed_to_restore_user' => 'Nepodařilo se obnovit uživatele',
+    'calendar_token_regenerated_successfully' => 'Odkaz na kalendář byl úspěšně vygenerován',
+    'failed_to_regenerate_calendar_token' => 'Nepodařilo se vygenerovat nový odkaz na kalendář',
 
     // SportFieldUnavailabilityService
     'sport_field_unavailability_created_successfully' => 'Nedostupnost sportoviště byla úspěšně vytvořena',

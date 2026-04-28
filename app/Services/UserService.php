@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Traits\HasServiceCache;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class UserService extends BaseService
 {
@@ -103,6 +104,22 @@ class UserService extends BaseService
             },
             __('toast.user_restored_successfully'),
             __('toast.failed_to_restore_user')
+        );
+    }
+
+    public function regenerateCalendarToken(User $user): ActionResult
+    {
+        if (auth()->id() !== $user->id) {
+            return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
+        }
+
+        return self::tryAction(
+            static function () use ($user) {
+                $user->calendar_token = \Illuminate\Support\Str::random(60);
+                $user->save();
+            },
+            __('toast.calendar_token_regenerated_successfully'),
+            __('toast.failed_to_regenerate_calendar_token')
         );
     }
 }

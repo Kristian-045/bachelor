@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Group;
 use App\Models\Reservation;
+use App\Data\ReservationType;
 use App\Services\GroupService;
 use App\Queries\ReservationQuery;
 use Illuminate\Http\Response;
@@ -30,9 +32,10 @@ class CalendarFeedController extends Controller
             'filter' => [
                 'reservers' => $reservers,
                 'start_time' => '>=' . $threeMonthsAgo->toDateTimeString(),
+                'type' => implode(',', [ReservationType::Normal->name, ReservationType::Capacity->name]),
             ],
         ])
-        ->with(['sportField'])
+        ->with(['sportField', 'capacity'])
         ->get();
 
         Reservation::eagerLoadReservers($reservations);
@@ -40,7 +43,13 @@ class CalendarFeedController extends Controller
         $calendar = Calendar::create(__('Reservations for :name', ['name' => $user->getRawOriginal('name')]));
 
         foreach ($reservations as $reservation) {
-            $event = Event::create(__('Reservation: :field', ['field' => $reservation->sportField->name]))
+            $title = __('Reservation: :field', ['field' => $reservation->sportField->name]);
+            
+            if ($reservation->type === ReservationType::Capacity && $reservation->capacity?->title) {
+                $title = $reservation->capacity->title . ' - ' . $reservation->sportField->name;
+            }
+
+            $event = Event::create($title)
                 ->startsAt($reservation->start_time)
                 ->endsAt($reservation->end_time)
                 ->description($this->generateDescription($reservation));
@@ -56,8 +65,10 @@ class CalendarFeedController extends Controller
     private function generateDescription(Reservation $reservation): string
     {
         $description = __('Sport Field: :name', ['name' => $reservation->sportField->name]) . "\n";
-        $description .= __('Reserver: :name', ['name' => $reservation->reserver->name]) . "\n";
-        $description .= __('Type: :type', ['type' => $reservation->type->name]) . "\n";
+        
+        if ($reservation->reserver_type === Group::class) {
+            $description .= __('Reserver: :name', ['name' => $reservation->reserver->name]) . "\n";
+        }
         
         if ($reservation->total_cost > 0) {
             $description .= __('Price: :price', ['price' => $reservation->total_cost]) . "\n";

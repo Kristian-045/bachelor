@@ -123,8 +123,18 @@ class AuthController extends Controller
      * Get the currently authenticated user's details.
      *
      * @authenticated
-     * @apiResource App\Http\Resources\UserResource
-     * @apiResourceModel App\Models\User
+     * @response {
+     *  "data": {
+     *    "id": 15,
+     *    "name": "Jan Novák",
+     *    "email": "jan.novak@example.com",
+     *    "phone": "+420123456789",
+     *    "email_verified_at": "2026-04-28T18:12:01.000000Z",
+     *    "calendar_feed_url": "http://localhost:8000/calendar/feed/secure-token.ics",
+     *    "created_at": "2026-04-28T18:12:01.000000Z",
+     *    "updated_at": "2026-04-28T18:12:01.000000Z"
+     *  }
+     * }
      */
     public function me(Request $request): UserResource
     {

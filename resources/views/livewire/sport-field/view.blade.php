@@ -53,7 +53,7 @@ class extends Component {
 
                             @can('update', SportField::class)
                                 <flux:button href="{{route('sport-field.edit',$sport_field)}}" class="w-full">
-                                    {{__('Edit group information')}}
+                                    {{__('Edit sport field')}}
                                 </flux:button>
                             @endcan
                             @can('delete', SportField::class)
