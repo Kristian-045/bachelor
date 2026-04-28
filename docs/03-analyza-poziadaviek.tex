@@ -79,38 +79,39 @@ rezervácie prostredníctvom unikátneho e-mailového odkazu.
     \label{fig:usecase-unregistered}
 \end{figure}
 
-\paragraph{Zobrazenie dostupnosti športovísk}
+\paragraph{FP:N1 Zobrazenie dostupnosti športovísk}\label{fp:n1}
 Systém umožňuje neprihlásenému používateľovi prehliadať dostupnosť športovísk
 prostredníctvom kalendárneho zobrazenia.
 
-\paragraph{Vytvorenie rezervácie}
+\paragraph{FP:N2 Vytvorenie rezervácie}\label{fp:n2}
 Systém umožňuje neprihlásenému používateľovi vytvoriť rezerváciu vyplnením rezervačného formulára
 so základnými kontaktnými údajmi (meno, e-mail, telefónne číslo).
 
-\paragraph{Potvrdenie rezervácie}
+
+\paragraph{FP:N3 Potvrdenie rezervácie}\label{fp:n3}
 Systém vyžaduje proces dodatočného potvrdenia, ktorý slúži na verifikáciu identity používateľa a
 validáciu vytvorenej požiadavky.
 
-\paragraph{Správa rezervácie bez registrácie}
+\paragraph{FP:N4 Správa rezervácie bez registrácie}\label{fp:n4}
 Systém umožňuje dodatočnú správu rezervácie bez nutnosti vytvorenia používateľského účtu.
 Používateľ má prístup k detailom, zmenám alebo zrušeniu rezervácie prostredníctvom unikátneho odkazu.
 
-\paragraph{Vyhľadávanie v systéme}
+\paragraph{FP:N5 Vyhľadávanie v systéme}\label{fp:n5}
 Systém umožňuje neprihlásenému používateľovi vyhľadávanie konkrétnych športovísk a športových skupín
 na základe ich názvu.
 
-\paragraph{Detail športoviska a jeho kalendár}
+\paragraph{FP:N6 Detail športoviska a jeho kalendár}\label{fp:n6}
 Pri prezeraní konkrétneho športoviska systém poskytuje informácie zahŕňajúce prevádzkovú dobu,
 hodinovú sadzbu a kapacitné či časové limity rezervácií.
 Súčasťou zobrazenia je aj interaktívny kalendár rezervácií pre dané športovisko,
 ktorý podporuje filtráciu zobrazených záznamov podľa konkrétnej športovej skupiny.
 
-\paragraph{Detail skupiny a jej kalendár}
+\paragraph{FP:N7 Detail skupiny a jej kalendár}\label{fp:n7}
 V prípade športových skupín systém zobrazuje údaje o skupine, najmä jej názov, popis a kontaktnú osobu.
 Súčasťou detailu skupiny je kalendár plánovaných aktivít a rezervácií danej skupiny,
 ktorý používateľovi umožňuje filtráciu zobrazených udalostí podľa konkrétneho športoviska.
 
-\paragraph{Registrácia do systému}
+\paragraph{FP:N8 Registrácia do systému}\label{fp:n8}
 Systém umožňuje neprihlásenému používateľovi registráciu do systému vytvorením používateľského
 účtu pomocou e-mailovej adresy a hesla.
 Po úspešnej registrácii získa používateľ prístup k rozšíreným funkcionalitám určeným pre registrovaných používateľov.
@@ -130,46 +131,46 @@ Aktér registrovaný používateľ dedí všetky oprávnenia neprihláseného po
     \label{fig:usecase-registered}
 \end{figure}
 
-\paragraph{Prihlásenie a odhlásenie}
+\paragraph{FP:R1 Prihlásenie a odhlásenie}\label{fp:r1}
 Systém umožňuje registrovanému používateľovi bezpečné prihlásenie pomocou e-mailovej adresy a hesla,
 ako aj následné odhlásenie z účtu.
 
-\paragraph{Verifikácia e-mailovej adresy}
+\paragraph{FP:R2 Verifikácia e-mailovej adresy}\label{fp:r2}
 Systém overuje e-mailovú adresu používateľa prostredníctvom aktivačného odkazu zaslaného na túto adresu.
 Po úspešnom potvrdení je e-mailová adresa označená ako overená.
 Overenie môže byť vyžadované pre plné využívanie funkcionalít systému.
 
-\paragraph{Správa používateľského profilu}
+\paragraph{FP:R3 Správa používateľského profilu}\label{fp:r3}
 Systém umožňuje používateľovi spravovať osobné údaje (meno, e-mail, telefónne číslo),
 meniť prístupové heslo a vykonávať deaktiváciu účtu.
 
-\paragraph{Obnova zabudnutého hesla}
+\paragraph{FP:R4 Obnova zabudnutého hesla}\label{fp:r4}
 Systém poskytuje mechanizmus na bezpečné resetovanie hesla v prípade straty prístupových údajov
 prostredníctvom e-mailovej verifikácie.
 
-\paragraph{Vytvorenie rezervácie}
+\paragraph{FP:R5 Vytvorenie rezervácie}\label{fp:r5}
 Systém umožňuje registrovanému používateľovi vytvárať rezervácie športovísk bez potreby opakovaného zadávania
 kontaktných údajov.
 
-\paragraph{Správa vlastných rezervácií}
+\paragraph{FP:R6 Správa vlastných rezervácií}\label{fp:r6}
 Systém umožňuje používateľovi zobraziť prehľad svojich rezervácií,
 vykonávať ich úpravy alebo zrušenie v súlade so storno podmienkami.
 
-\paragraph{Účasť na kapacitných rezerváciách}
+\paragraph{FP:R7 Účasť na kapacitných rezerváciách}\label{fp:r7}
 Systém umožňuje používateľovi prihlasovanie na vypísané kapacitné rezervácie (napríklad kondičný tréning)
 a následné odhlasovanie, pričom automaticky kontroluje dostupnosť voľných miest.
 
-\paragraph{Osobný kalendár a história}
+\paragraph{FP:R8 Osobný kalendár a história}\label{fp:r8}
 Systém poskytuje používateľovi osobný kalendár s prehľadom individuálnych,
 kapacitných a skupinových aktivít, vrátane histórie minulých rezervácií.
 Kalendár podporuje filtráciu podľa dátumu, športoviska alebo rezervujúceho
 (napríklad športová skupina, ktorej je používateľ členom).
 
-\paragraph{Členstvo v skupinách}
+\paragraph{FP:R9 Členstvo v skupinách}\label{fp:r9}
 Systém umožňuje registrovanému používateľovi byť členom športových skupín,
 pričom priradenie do skupiny zabezpečuje jej vedúci alebo administrátor.
 
-\paragraph{Opustenie skupiny}
+\paragraph{FP:R10 Opustenie skupiny}\label{fp:r10}
 Systém umožňuje používateľovi dobrovoľné vystúpenie zo športovej skupiny,
 čo má za následok odstránenie skupinových udalostí z jeho osobného kalendára.
 
@@ -188,28 +189,28 @@ Aktér vedúci športovej skupiny dedí všetky funkcionality registrovaného po
     \label{fig:usecase-trainer}
 \end{figure}
 
-\paragraph{Správa informácií o skupine}
+\paragraph{FP:V1 Správa informácií o skupine}\label{fp:v1}
 Systém umožňuje vedúcemu športovej skupiny správu údajov ním spravovanej skupiny, čo zahŕňa úpravu názvu,
 kontaktnej osoby, popisu, ako aj definovanie jej verejnej viditeľnosti v rámci systému.
 
-\paragraph{Správa členov skupiny}
+\paragraph{FP:V2 Správa členov skupiny}\label{fp:v2}
 Systém umožňuje vedúcemu zobraziť zoznam členov skupiny, pridávať nových členov a odstraňovať existujúcich.
 Vedúci má zároveň oprávnenie priraďovať členom konkrétne skupinové roly a meniť ich priradenie.
 
-\paragraph{Správa skupinových rolí}
+\paragraph{FP:V3 Správa skupinových rolí}\label{fp:v3}
 Systém umožňuje vedúcemu vytvárať, upravovať a odstraňovať roly pre členov
 skupiny a definovať ich oprávnenia v rámci danej skupiny (napríklad právo na správu rezervácií).
 
-\paragraph{Správa skupinových rezervácií}
+\paragraph{FP:V4 Správa skupinových rezervácií}\label{fp:v4}
 Systém umožňuje vedúcemu zobraziť prehľad všetkých rezervácií skupiny,
 vytvárať nové termíny, upravovať existujúce alebo ich rušiť pre celú skupinu.
 
-\paragraph{Správa opakujúcich sa rezervácií}
+\paragraph{FP:V5 Správa opakujúcich sa rezervácií}\label{fp:v5}
 Systém umožňuje vedúcemu automatizovanú tvorbu rezervácií pre pravidelne sa opakujúce aktivity.
 Na základe zvolených pravidiel systém vygeneruje príslušné termíny do kalendára a
 poskytuje prostriedky na ich následnú hromadnú úpravu alebo odstránenie.
 
-\paragraph{Správa kapacitných rezervácií}
+\paragraph{FP:V6 Správa kapacitných rezervácií}\label{fp:v6}
 Systém umožňuje vedúcemu vytvárať a spravovať kapacitné rezervácie (špecifický typ rezervácie)
 pre skupinové aktivity (napr. kondičný tréning).
 Vedúci definuje maximálnu kapacitu účastníkov a časový rozsah aktivity,
@@ -230,47 +231,47 @@ Aktér administrátor dedí všetky funkcionality vedúceho športovej skupiny.
     \label{fig:usecase-admin}
 \end{figure}
 
-\paragraph{Správa používateľov a hostí}
+\paragraph{FP:A1 Správa používateľov a hostí}\label{fp:a1}
 Systém umožňuje administrátorovi zobraziť a upravovať účty registrovaných používateľov a hostí
 (neregistrovaných používateľov s vytvorenou rezerváciou).
 Administrátor nemá oprávnenie na trvalé odstránenie týchto účtov,
 môže ich však deaktivovať a následne v prípade potreby obnoviť.
 
-\paragraph{Správa systémových rolí a oprávnení}
+\paragraph{FP:A2 Správa systémových rolí a oprávnení}\label{fp:a2}
 Systém umožňuje administrátorovi vytvárať, upravovať a odstraňovať globálne roly a priraďovať k nim systémové oprávnenia,
 čím definuje prístup k jednotlivým častiam systému.
 
-\paragraph{Správa športovísk}
+\paragraph{FP:A3 Správa športovísk}\label{fp:a3}
 Systém umožňuje administrátorovi pridávať, upravovať a odstraňovať športoviská vrátane ich vlastností,
 ako sú kapacita, cena a prevádzkové hodiny.
 
-\paragraph{Globálna správa športových skupín}
+\paragraph{FP:A4 Globálna správa športových skupín}\label{fp:a4}
 Systém umožňuje administrátorovi vytvárať a upravovať športové skupiny.
 Administrátor nemá oprávnenie na trvalé odstránenie skupín,
 môže ich však deaktivovať a následne v prípade potreby obnoviť.
 
-\paragraph{Globálny dohľad nad členstvom v skupinách}
+\paragraph{FP:A5 Globálny dohľad nad členstvom v skupinách}\label{fp:a5}
 Systém umožňuje administrátorovi zobrazovať členstvo v skupinách a vykonávať administratívne zásahy do členstva,
 napríklad odstránenie člena alebo úpravu jeho roly v prípade porušenia pravidiel.
 
-\paragraph{Globálna správa rezervácií}
+\paragraph{FP:A6 Globálna správa rezervácií}\label{fp:a6}
 Systém umožňuje administrátorovi komplexný dohľad a plnú správu rezervácií (bežných aj kapacitných) a ich účastníkov.
 Administrátor má právo vytvárať nové rezervácie, upravovať alebo rušiť existujúce a spravovať historické záznamy,
 ktoré sú pre ostatných aktérov uzamknuté.
 Zároveň disponuje oprávnením na manuálnu správu účastníkov kapacitných aktivít bez obmedzení.
 
-\paragraph{Správa nedostupnosti športovísk}
+\paragraph{FP:A7 Správa nedostupnosti športovísk}\label{fp:a7}
 Systém umožňuje administrátorovi definovať a spravovať technickú nedostupnosť športovísk.
 Na rozdiel od bežných rezervácií je tento koncept viazaný primárne na prevádzkový stav
 športoviska (napr. údržba, rekonštrukcia), pričom blokuje možnosť vytvárania akýchkoľvek iných rezervácií v danom čase.
 Administrátor môže vytvárať jednorazové aj opakované blokácie dostupnosti.
 
-\paragraph{Globálna správa opakujúcich sa rezervácií}
+\paragraph{FP:A8 Globálna správa opakujúcich sa rezervácií}\label{fp:a8}
 Systém umožňuje administrátorovi dohľad nad všetkými rezervačnými šablónami a automaticky generovanými termínmi.
 Má oprávnenie upravovať pravidlá opakovania,
 meniť parametre šablón a hromadne spravovať vygenerované rezervácie pre akúkoľvek skupinu alebo športovisko.
 
-\paragraph{Správa systémových nastavení}
+\paragraph{FP:A9 Správa systémových nastavení}\label{fp:a9}
 Systém umožňuje administrátorovi aktualizáciu globálnych konfiguračných parametrov aplikácie,
 ako sú časové limity pre vytváranie rezervácií, pravidlá pre ich rušenie,
 nastavenia overovania e-mailových adries a obdobie uchovávania historických dát či automatického čistenia databázy.
@@ -289,23 +290,23 @@ Zabezpečuje informačný servis a údržbu integrity dát v rámci aplikácie.
     \label{fig:usecase-system}
 \end{figure}
 
-\paragraph{Rezervačné notifikácie}
+\paragraph{FP:S1 Rezervačné notifikácie}\label{fp:s1}
 Systém automaticky zasiela e-mailové notifikácie rezervujúcemu (používateľovi alebo hosťovi)
 pri každej dôležitej zmene stavu jeho rezervácie, najmä pri jej vytvorení, zmene termínu alebo zrušení.
 
-\paragraph{Skupinové notifikácie}
+\paragraph{FP:S2 Skupinové notifikácie}\label{fp:s2}
 V prípade zmien v skupinových rezerváciách systém zabezpečuje hromadné informovanie všetkých členov
 danej športovej skupiny.
 
-\paragraph{Notifikácie o členstve}
+\paragraph{FP:S3 Notifikácie o členstve}\label{fp:s3}
 Systém automaticky informuje používateľov o zmenách v ich vzťahu k športovým skupinám,
 konkrétne pri pridaní do novej skupiny, zmene ich roly alebo odstránení zo skupiny.
 
-\paragraph{Automatické generovanie termínov}
+\paragraph{FP:S4 Automatické generovanie termínov}\label{fp:s4}
 Systém v pravidelných intervaloch vyhodnocuje rezervačné šablóny a automaticky generuje
 jednotlivé termíny rezervácií do kalendára na stanovené obdobie dopredu.
 
-\paragraph{Automatické čistenie a údržba dát}
+\paragraph{FP:S5 Automatické čistenie a údržba dát}\label{fp:s5}
 Systém zabezpečuje pravidelnú údržbu databázy, ktorá zahŕňa automatické odstraňovanie nepotvrdených rezervácií hostí po uplynutí časového limitu a trvalé odstraňovanie neaktuálnych záznamov. Súčasťou procesov je aj čistenie expirovaných autentifikačných tokenov a žiadostí o obnovu hesla, čím sa predchádza hromadeniu neplatných prístupových údajov a zvyšuje sa celková bezpečnosť systému.
 
 \section{Prioritizácia funkčných požiadaviek}
@@ -321,6 +322,9 @@ Metóda rozdeľuje požiadavky do štyroch kategórií:
 \textbf{Could have} – požiadavky zvyšujúce komfort používania systému
 a \textbf{Won't have} – požiadavky, ktoré nebudú implementované v rámci tejto práce.
 
+{
+\hypersetup{linkcolor=black}
+
 \subsection{Must have}
 Požiadavky v tejto kategórii predstavujú kľúčové funkcionality,
 ktoré sú nevyhnutné pre základnú prevádzku systému a bez ich realizácie
@@ -328,56 +332,34 @@ by systém neplnil svoj účel.
 
 \textbf{Neprihlásený používateľ}
 \begin{itemize}
-\item zobrazenie dostupnosti športovísk
-\item vytvorenie rezervácie
-\item potvrdenie rezervácie
-\item správa rezervácie bez registrácie
-\item vyhľadávanie v systéme
-\item detail športoviska a jeho kalendár
-\item detail skupiny a jej kalendár
-\item registrácia do systému
+    \item \hyperref[fp:n1]{FP:N1 Zobrazenie dostupnosti športovísk}
+    \item \hyperref[fp:n2]{FP:N2 Vytvorenie rezervácie}
+    \item \hyperref[fp:n3]{FP:N3 Potvrdenie rezervácie}
+    \item \hyperref[fp:n4]{FP:N4 Správa rezervácie bez registrácie}
+    \item \hyperref[fp:n8]{FP:N8 Registrácia do systému}
 \end{itemize}
 
 \textbf{Registrovaný používateľ}
 \begin{itemize}
-\item prihlásenie a odhlásenie
-\item správa používateľského profilu
-\item obnova zabudnutého hesla
-\item vytvorenie rezervácie
-\item správa vlastných rezervácií
-\item účasť na kapacitných rezerváciách
-\item členstvo v skupine
-\item opustenie skupiny
-\end{itemize}
-
-\textbf{Vedúci športovej skupiny}
-\begin{itemize}
-\item správa informácií o skupine
-\item zobrazenie zoznamu členov a rezervácií skupiny
-\item pridávanie a odstraňovanie členov skupiny
-\item zmena rolí členov v rámci skupiny
-\item správa skupinových rolí a ich oprávnení
-\item vytváranie a správa skupinových rezervácií
-\item správa kapacitných rezervácií a zoznamov účastníkov
+    \item \hyperref[fp:r1]{FP:R1 Prihlásenie a odhlásenie}
+    \item \hyperref[fp:r2]{FP:R2 Verifikácia e-mailovej adresy}
+    \item \hyperref[fp:r3]{FP:R3 Správa používateľského profilu}
+    \item \hyperref[fp:r4]{FP:R4 Obnova zabudnutého hesla}
+    \item \hyperref[fp:r5]{FP:R5 Vytvorenie rezervácie}
+    \item \hyperref[fp:r6]{FP:R6 Správa vlastných rezervácií}
 \end{itemize}
 
 \textbf{Administrátor}
 \begin{itemize}
-\item správa používateľov a hostí
-\item hromadné operácie a obnova dát
-\item dohľad nad identitou rezervujúcich
-\item správa historických rezervácií
-\item správa športovísk
-\item vytváranie, deaktivácia a obnova športových skupín
-\item globálna správa športových skupín a rezervácií
+    \item \hyperref[fp:a1]{FP:A1 Správa používateľov a hostí}
+    \item \hyperref[fp:a2]{FP:A2 Správa systémových rolí a oprávnení}
+    \item \hyperref[fp:a3]{FP:A3 Správa športovísk}
+    \item \hyperref[fp:a6]{FP:A6 Globálna správa rezervácií}
 \end{itemize}
 
 \textbf{Systém}
 \begin{itemize}
-\item rezervačné a skupinové notifikácie
-\item notifikácie o členstve
-\item automatické generovanie termínov
-\item automatické čistenie a údržba dát
+    \item \hyperref[fp:s1]{FP:S1 Rezervačné notifikácie}
 \end{itemize}
 
 \subsection{Should have}
@@ -386,23 +368,43 @@ a podporujú efektívnejšiu správu, avšak nie sú kritické pre jeho základn
 
 \textbf{Neprihlásený používateľ}
 \begin{itemize}
-\item detail športoviska a jeho kalendár
+    \item \hyperref[fp:n5]{FP:N5 Vyhľadávanie v systéme}
+    \item \hyperref[fp:n6]{FP:N6 Detail športoviska a jeho kalendár}
+    \item \hyperref[fp:n7]{FP:N7 Detail skupiny a jej kalendár}
 \end{itemize}
 
 \textbf{Registrovaný používateľ}
 \begin{itemize}
-\item osobný kalendár a história používateľa
+    \item \hyperref[fp:r7]{FP:R7 Účasť na kapacitných rezerváciách}
+    \item \hyperref[fp:r8]{FP:R8 Osobný kalendár a história}
+    \item \hyperref[fp:r9]{FP:R9 Členstvo v skupinách}
+    \item \hyperref[fp:r10]{FP:R10 Opustenie skupiny}
 \end{itemize}
 
 \textbf{Vedúci športovej skupiny}
 \begin{itemize}
-\item správa opakujúcich sa rezervácií
+    \item \hyperref[fp:v1]{FP:V1 Správa informácií o skupine}
+    \item \hyperref[fp:v2]{FP:V2 Správa členov skupiny}
+    \item \hyperref[fp:v3]{FP:V3 Správa skupinových rolí}
+    \item \hyperref[fp:v4]{FP:V4 Správa skupinových rezervácií}
+    \item \hyperref[fp:v5]{FP:V5 Správa opakujúcich sa rezervácií}
+    \item \hyperref[fp:v6]{FP:V6 Správa kapacitných rezervácií}
 \end{itemize}
 
 \textbf{Administrátor}
 \begin{itemize}
-\item správa nedostupnosti športovísk
-\item správa kalendárnych pravidiel
+    \item \hyperref[fp:a4]{FP:A4 Globálna správa športových skupín}
+    \item \hyperref[fp:a5]{FP:A5 Globálny dohľad nad členstvom v skupinách}
+    \item \hyperref[fp:a7]{FP:A7 Správa nedostupnosti športovísk}
+    \item \hyperref[fp:a8]{FP:A8 Globálna správa opakujúcich sa rezervácií}
+\end{itemize}
+
+\textbf{Systém}
+\begin{itemize}
+    \item \hyperref[fp:s2]{FP:S2 Skupinové notifikácie}
+    \item \hyperref[fp:s3]{FP:S3 Notifikácie o členstve}
+    \item \hyperref[fp:s4]{FP:S4 Automatické generovanie termínov}
+    \item \hyperref[fp:s5]{FP:S5 Automatické čistenie a údržba dát}
 \end{itemize}
 
 \subsection{Could have}
@@ -410,15 +412,11 @@ Požiadavky v tejto kategórii predstavujú nadštandardné funkcionality,
 ktoré zvyšujú flexibilitu a používateľský komfort, no nie sú potrebné
 pre plnohodnotnú prevádzku systému.
 
-\textbf{Vedúci športovej skupiny}
-\begin{itemize}
-\item kapacitné rezervácie
-\end{itemize}
-
 \textbf{Administrátor}
 \begin{itemize}
-\item pokročilé systémové nastavenia
+    \item \hyperref[fp:a9]{FP:A9 Správa systémových nastavení}
 \end{itemize}
+}
 
 
 \subsection{Won't have}
@@ -443,8 +441,6 @@ Medzi funkcionality nezahrnuté do realizácie patria najmä:
 
 Tieto požiadavky môžu byť predmetom budúceho rozšírenia systému,
 ak sa ukáže ich praktická potreba zo strany športového centra.
-
-
 
 
 \section{Nefunkčné požiadavky}
