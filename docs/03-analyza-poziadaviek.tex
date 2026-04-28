@@ -29,8 +29,6 @@ z ktorých každá má špecifické prevádzkové požiadavky a spôsob využiti
         Prevádzka haly sa vyznačuje organizovanými skupinovými lekciami s pevným rozpisom a kapacitným obmedzením.
 \end{itemize}
 
-
-
 \section{Aktéri systému}
 
 Z pohľadu analýzy požiadaviek vystupujú v systéme nasledujúci aktéri,
@@ -55,6 +53,9 @@ nie konkrétnu implementáciu oprávnení.
     \item \textbf{Administrátor} – aktér s globálnymi oprávneniami,
     zodpovedný za konfiguráciu systému,
     správu športovísk, používateľov a systémových nastavení.
+
+    \item \textbf{Systém} – aktér reprezentujúci automatizované procesy prebiehajúce na pozadí,
+    ktoré zabezpečujú informačný servis a údržbu integrity dát v rámci aplikácie.
 \end{itemize}
 
 \section{Funkčné požiadavky}
@@ -65,7 +66,11 @@ systému, pričom každý aktér má určený rozsah operácií, ktoré môže v
 
 \subsection{Neprihlásený používateľ}
 
-Tento aktér reprezentuje neregistrovaného návštevníka webovej aplikácie. Systém mu sprístupňuje verejne dostupné informácie o športoviskách a skupinách a poskytuje možnosť vytvorenia rezervácie bez nutnosti registrácie.
+Tento aktér reprezentuje neregistrovaného návštevníka webovej aplikácie.
+S cieľom minimalizovať bariéry pre príležitostných záujemcov systém umožňuje vytvorenie
+rezervácie aj bez nutnosti registrácie.
+Riziko zneužitia systému falošnými požiadavkami je eliminované mechanizmom povinného potvrdenia
+rezervácie prostredníctvom unikátneho e-mailového odkazu.
 
 \begin{figure}[H]
     \centering
@@ -74,13 +79,13 @@ Tento aktér reprezentuje neregistrovaného návštevníka webovej aplikácie. S
     \label{fig:usecase-unregistered}
 \end{figure}
 
-\paragraph{Dostupnosť športovísk}
+\paragraph{Zobrazenie dostupnosti športovísk}
 Systém umožňuje neprihlásenému používateľovi prehliadať dostupnosť športovísk
 prostredníctvom kalendárneho zobrazenia.
 
 \paragraph{Vytvorenie rezervácie}
 Systém umožňuje neprihlásenému používateľovi vytvoriť rezerváciu vyplnením rezervačného formulára
-so základnými kontaktnými údajmi (meno, e-mailová adresa, telefónne číslo).
+so základnými kontaktnými údajmi (meno, e-mail, telefónne číslo).
 
 \paragraph{Potvrdenie rezervácie}
 Systém vyžaduje proces dodatočného potvrdenia, ktorý slúži na verifikáciu identity používateľa a
@@ -111,13 +116,12 @@ Systém umožňuje neprihlásenému používateľovi registráciu do systému vy
 Po úspešnej registrácii získa používateľ prístup k rozšíreným funkcionalitám určeným pre registrovaných používateľov.
 
 
-\paragraph{Notifikácie o rezervácii}
-Systém informuje neprihláseného používateľa prostredníctvom e-mailovej notifikácie o vytvorení,
-zmene alebo zrušení rezervácie.
-
 \subsection{Registrovaný používateľ}
 
-Tento aktér reprezentuje osobu s vytvoreným používateľským účtom. Systém mu poskytuje prístup k rozšírenej funkcionalite, ktorá zahŕňa najmä správu osobných aktivít, účasť na kapacitných rezerváciách a vedenie histórie vlastných rezervácií. Aktér registrovaný používateľ dedí všetky oprávnenia neprihláseného používateľa.
+Tento aktér reprezentuje osobu s vytvoreným používateľským účtom.
+Systém mu poskytuje prístup k rozšírenej funkcionalite, ktorá zahŕňa najmä správu osobných aktivít,
+účasť na kapacitných rezerváciách a vedenie histórie vlastných rezervácií.
+Aktér registrovaný používateľ dedí všetky oprávnenia neprihláseného používateľa.
 
 \begin{figure}[H]
     \centering
@@ -131,12 +135,12 @@ Systém umožňuje registrovanému používateľovi bezpečné prihlásenie pomo
 ako aj následné odhlásenie z účtu.
 
 \paragraph{Verifikácia e-mailovej adresy}
-Systém overuje e-mailovú adresu používateľa prostredníctvom aktivačného odkazu zaslaného na uvedenú e-mailovú adresu.
+Systém overuje e-mailovú adresu používateľa prostredníctvom aktivačného odkazu zaslaného na túto adresu.
 Po úspešnom potvrdení je e-mailová adresa označená ako overená.
 Overenie môže byť vyžadované pre plné využívanie funkcionalít systému.
 
 \paragraph{Správa používateľského profilu}
-Systém umožňuje používateľovi spravovať osobné údaje (meno, e-mailová adresa, telefónne číslo),
+Systém umožňuje používateľovi spravovať osobné údaje (meno, e-mail, telefónne číslo),
 meniť prístupové heslo a vykonávať deaktiváciu účtu.
 
 \paragraph{Obnova zabudnutého hesla}
@@ -158,7 +162,8 @@ a následné odhlasovanie, pričom automaticky kontroluje dostupnosť voľných 
 \paragraph{Osobný kalendár a história}
 Systém poskytuje používateľovi osobný kalendár s prehľadom individuálnych,
 kapacitných a skupinových aktivít, vrátane histórie minulých rezervácií.
-Kalendár podporuje filtráciu podľa dátumu, športoviska alebo rezervujúcej osoby.
+Kalendár podporuje filtráciu podľa dátumu, športoviska alebo rezervujúceho
+(napríklad športová skupina, ktorej je používateľ členom).
 
 \paragraph{Členstvo v skupinách}
 Systém umožňuje registrovanému používateľovi byť členom športových skupín,
@@ -183,41 +188,39 @@ Aktér vedúci športovej skupiny dedí všetky funkcionality registrovaného po
     \label{fig:usecase-trainer}
 \end{figure}
 
-\paragraph{Vytvorenie skupiny}
-Vedúci športovej skupiny môže vytvoriť novú skupinu, určiť jej názov, popis a ďalšie informácie.
-
 \paragraph{Správa informácií o skupine}
-Vedúci športovej skupiny môže upravovať informácie o skupine, vrátane popisu a ďalších údajov,
-napríklad obrázkov alebo špecifických poznámok.
+Systém umožňuje vedúcemu športovej skupiny správu údajov ním spravovanej skupiny, čo zahŕňa úpravu názvu,
+kontaktnej osoby, popisu, ako aj definovanie jej verejnej viditeľnosti v rámci systému.
 
 \paragraph{Správa členov skupiny}
-Vedúci športovej skupiny môže pridávať a odstraňovať členov skupiny a priraďovať im rolu.
+Systém umožňuje vedúcemu zobraziť zoznam členov skupiny, pridávať nových členov a odstraňovať existujúcich.
+Vedúci má zároveň oprávnenie priraďovať členom konkrétne skupinové roly a meniť ich priradenie.
 
-\paragraph{Správa rolí v skupine}
-Vedúci športovej skupiny môže vytvárať, upravovať a mazať role pre skupinu a definovať oprávnenia,
-ktoré jednotlivé role poskytujú (napr. právo vytvárať rezervácie pre skupinu).
+\paragraph{Správa skupinových rolí}
+Systém umožňuje vedúcemu vytvárať, upravovať a odstraňovať roly pre členov
+skupiny a definovať ich oprávnenia v rámci danej skupiny (napríklad právo na správu rezervácií).
 
-\paragraph{Vytvorenie rezervácií pre skupinu}
-Vedúci športovej skupiny môže vytvoriť rezerváciu za celú skupinu, pričom všetci členovia sú automaticky zahrnutí.
+\paragraph{Správa skupinových rezervácií}
+Systém umožňuje vedúcemu zobraziť prehľad všetkých rezervácií skupiny,
+vytvárať nové termíny, upravovať existujúce alebo ich rušiť pre celú skupinu.
 
-\paragraph{Správa rezervácií skupiny}
-Vedúci športovej skupiny môže upravovať alebo zrušiť existujúce rezervácie vytvorené pre skupinu.
+\paragraph{Správa opakujúcich sa rezervácií}
+Systém umožňuje vedúcemu automatizovanú tvorbu rezervácií pre pravidelne sa opakujúce aktivity.
+Na základe zvolených pravidiel systém vygeneruje príslušné termíny do kalendára a
+poskytuje prostriedky na ich následnú hromadnú úpravu alebo odstránenie.
 
-\paragraph{Vytvorenie a správa opakujúcich sa rezervácií}
-Vedúci športovej skupiny môže vytvárať pravidelné rezervácie pre skupinu (napr. každý pondelok o 18:00)
-a upravovať alebo rušiť tieto opakujúce sa rezervácie.
-
-\paragraph{Kapacitné rezervácie skupinových aktivít}
-Vedúci športovej skupiny môže vytvárať kapacitné rezervácie pre skupinové aktivity,
-pri ktorých je definovaný maximálny počet účastníkov a časový rozsah aktivity.
-Systém automaticky kontroluje naplnenie kapacity a zabraňuje prekročeniu povoleného limitu.
-V prípade kapacitných rezervácií môže vedúci športovej skupiny definovať cenu za účasť
-na konkrétnej aktivite, ktorá je nezávislá od základnej jednotkovej ceny športoviska
-a vzťahuje sa výhradne na danú rezerváciu.
+\paragraph{Správa kapacitných rezervácií}
+Systém umožňuje vedúcemu vytvárať a spravovať kapacitné rezervácie (špecifický typ rezervácie) pre skupinové aktivity (napr. kondičný tréning).
+Vedúci definuje maximálnu kapacitu účastníkov a časový rozsah aktivity,
+pričom má prístup k zoznamu prihlásených osôb a
+disponuje oprávnením na manuálnu správu účastníkov (pridávanie a odstraňovanie osôb zo zoznamu).
 
 \subsection{Administrátor}
 
-Administrátor predstavuje aktéra s najvyššími oprávneniami v rámci systému. Systém mu poskytuje nástroje pre komplexnú správu používateľov, konfiguráciu športovísk a dohľad nad celkovou prevádzkou rezervačného systému. Aktér administrátor dedí všetky funkcionality vedúceho športovej skupiny.
+Administrátor predstavuje aktéra s najvyššími oprávneniami v rámci systému.
+Systém mu poskytuje nástroje pre komplexnú správu používateľov, športovísk, skupín a rezervácií,
+ako aj pre konfiguráciu systémových nastavení.
+Aktér administrátor dedí všetky funkcionality vedúceho športovej skupiny.
 
 \begin{figure}[H]
     \centering
@@ -226,34 +229,68 @@ Administrátor predstavuje aktéra s najvyššími oprávneniami v rámci systé
     \label{fig:usecase-admin}
 \end{figure}
 
-\paragraph{Správa používateľov}
-Administrátor môže deaktivovať alebo aktivovať účty
-a nastavovať oprávnenia a roly používateľov.
+\paragraph{Správa používateľov a hostí}
+Systém umožňuje administrátorovi zobraziť a upravovať účty registrovaných používateľov a hostí (neregistrovaných používateľov s vytvorenou rezerváciou).
+Administrátor nemá oprávnenie na trvalé odstránenie týchto účtov, môže ich však deaktivovať a následne v prípade potreby obnoviť.
+
+\paragraph{Správa systémových rolí a oprávnení}
+Systém umožňuje administrátorovi vytvárať, upravovať a odstraňovať globálne roly a priraďovať k nim systémové oprávnenia, čím definuje prístup k jednotlivým častiam systému.
 
 \paragraph{Správa športovísk}
-Administrátor môže pridávať, upravovať alebo odstraňovať športoviská a spravovať ich
-vlastnosti, vrátane kapacity, cenníka a prevádzkových hodín.
+Systém umožňuje administrátorovi pridávať, upravovať a odstraňovať športoviská vrátane ich vlastností, ako sú kapacita, cena a prevádzkové hodiny.
+
+\paragraph{Globálna správa športových skupín}
+Systém umožňuje administrátorovi vytvárať a upravovať športové skupiny.
+Administrátor nemá oprávnenie na trvalé odstránenie skupín, môže ich však deaktivovať a následne v prípade potreby obnoviť.
+
+\paragraph{Globálny dohľad nad členstvom v skupinách}
+Systém umožňuje administrátorovi zobrazovať členstvo v skupinách a vykonávať administratívne zásahy do členstva, napríklad odstránenie člena alebo úpravu jeho roly v prípade porušenia pravidiel.
+
+\paragraph{Globálna správa rezervácií}
+Systém umožňuje administrátorovi komplexný dohľad a plnú správu všetkých typov rezervácií (bežné, kapacitné, nedostupnosti) a šablón. Administrátor má právo vytvárať nové rezervácie, upravovať alebo rušiť existujúce a spravovať historické záznamy, ktoré sú pre ostatných aktérov uzamknuté. Zároveň má prístup k plným, neanonymizovaným údajom o všetkých rezervujúcich osobách.
 
 \paragraph{Správa nedostupnosti športovísk}
-Administrátor môže vytvárať a spravovať nedostupnosť športovísk,
-napríklad z dôvodu údržby, rekonštrukcie alebo iných plánovaných udalostí.
-Má tiež možnosť definovať opakujúcu sa nedostupnosť
-(napr. každú sobotu od 12:00 do 14:00),
-ktorá sa automaticky aplikuje v kalendári rezervácií.
+Systém umožňuje administrátorovi definovať a spravovať nedostupnosť športovísk (špecifický typ rezervácie) z dôvodu údržby, rekonštrukcie alebo iných prevádzkových obmedzení, vrátane jednorazových aj opakovaných nedostupností.
 
-\paragraph{Globálna správa športových skupín a rezervácií}
-Administrátor môže globálne spravovať športové skupiny a ich rezervácie,
-vrátane možnosti zasahovať do rezervácií vytvorených vedúcimi športových skupín
-alebo jednotlivými používateľmi.
-Administrátor má oprávnenie rezervácie upravovať, rušiť alebo presúvať
-z organizačných a prevádzkových dôvodov.
+\paragraph{Globálna správa opakujúcich sa rezervácií}
+Systém umožňuje administrátorovi dohľad nad všetkými rezervačnými šablónami a automaticky generovanými termínmi.
+Má oprávnenie upravovať pravidlá opakovania, meniť parametre šablón a hromadne spravovať vygenerované rezervácie pre akúkoľvek skupinu alebo športovisko.
 
-\paragraph{Systémové nastavenia}
-Administrátor môže spravovať globálne nastavenia systému,
-ako sú storno podmienky, notifikačné pravidlá,
-časové obmedzenia rezervácií
-a základné konfiguračné parametre aplikácie.
+\paragraph{Globálna správa kapacitných rezervácií}
+Systém umožňuje administrátorovi komplexnú správu kapacitných aktivít naprieč celým systémom.
+Administrátor môže zasahovať do zoznamov účastníkov, meniť kapacitné limity a spravovať prihlásenia používateľov.
 
+\paragraph{Správa systémových nastavení}
+Systém umožňuje administrátorovi aktualizáciu globálnych konfiguračných parametrov aplikácie,
+ako sú storno podmienky, notifikačné pravidlá alebo limity pre generovanie budúcich termínov.
+Administrátor môže meniť hodnoty existujúcich parametrov,
+avšak nedisponuje oprávnením na pridávanie nových alebo odstraňovanie systémových nastavení.
+
+\subsection{Systém}
+
+Aktér systém reprezentuje automatizované procesy prebiehajúce na pozadí, ktoré nevyžadujú priamy zásah používateľa.
+Zabezpečuje informačný servis a údržbu integrity dát v rámci aplikácie.
+
+\paragraph{Rezervačné notifikácie}
+Systém automaticky zasiela e-mailové notifikácie rezervujúcemu (používateľovi alebo hosťovi)
+pri každej dôležitej zmene stavu jeho rezervácie, najmä pri jej vytvorení, zmene termínu alebo zrušení.
+
+\paragraph{Skupinové notifikácie}
+V prípade zmien v skupinových rezerváciách systém zabezpečuje hromadné informovanie všetkých členov
+danej športovej skupiny.
+
+\paragraph{Notifikácie o členstve}
+Systém automaticky informuje používateľov o zmenách v ich vzťahu k športovým skupinám,
+konkrétne pri pridaní do novej skupiny, zmene ich roly alebo odstránení zo skupiny.
+
+\paragraph{Automatické generovanie termínov}
+Systém v pravidelných intervaloch vyhodnocuje rezervačné šablóny a automaticky generuje
+jednotlivé termíny rezervácií do kalendára na stanovené obdobie dopredu.
+
+\paragraph{Automatické čistenie a údržba dát}
+Systém zabezpečuje pravidelnú údržbu databázy,
+ktorá zahŕňa automatické odstraňovanie nepotvrdených rezervácií hostí po uplynutí časového limitu a
+trvalé odstraňovanie starých alebo neaktuálnych záznamov.
 
 \section{Prioritizácia funkčných požiadaviek}
 
@@ -299,19 +336,32 @@ by systém neplnil svoj účel.
 
 \textbf{Vedúci športovej skupiny}
 \begin{itemize}
-\item vytvorenie skupiny
 \item správa informácií o skupine
-\item správa členov skupiny
-\item správa rolí v skupine
-\item vytváranie rezervácií pre skupinu
-\item správa skupinových rezervácií
+\item zobrazenie zoznamu členov a rezervácií skupiny
+\item pridávanie a odstraňovanie členov skupiny
+\item zmena rolí členov v rámci skupiny
+\item správa skupinových rolí a ich oprávnení
+\item vytváranie a správa skupinových rezervácií
+\item správa kapacitných rezervácií a zoznamov účastníkov
 \end{itemize}
 
 \textbf{Administrátor}
 \begin{itemize}
-\item správa používateľov
+\item správa používateľov a hostí
+\item hromadné operácie a obnova dát
+\item dohľad nad identitou rezervujúcich
+\item správa historických rezervácií
 \item správa športovísk
+\item vytváranie, deaktivácia a obnova športových skupín
 \item globálna správa športových skupín a rezervácií
+\end{itemize}
+
+\textbf{Systém}
+\begin{itemize}
+\item rezervačné a skupinové notifikácie
+\item notifikácie o členstve
+\item automatické generovanie termínov
+\item automatické čistenie a údržba dát
 \end{itemize}
 
 \subsection{Should have}
@@ -320,7 +370,7 @@ a podporujú efektívnejšiu správu, avšak nie sú kritické pre jeho základn
 
 \textbf{Neprihlásený používateľ}
 \begin{itemize}
-\item e-mailové notifikácie o rezervácii
+\item detail športoviska a jeho kalendár
 \end{itemize}
 
 \textbf{Registrovaný používateľ}
@@ -330,7 +380,7 @@ a podporujú efektívnejšiu správu, avšak nie sú kritické pre jeho základn
 
 \textbf{Vedúci športovej skupiny}
 \begin{itemize}
-\item vytváranie a správa opakujúcich sa rezervácií
+\item správa opakujúcich sa rezervácií
 \end{itemize}
 
 \textbf{Administrátor}
@@ -346,7 +396,7 @@ pre plnohodnotnú prevádzku systému.
 
 \textbf{Vedúci športovej skupiny}
 \begin{itemize}
-\item kapacitné rezervácie skupinových aktivít
+\item kapacitné rezervácie
 \end{itemize}
 
 \textbf{Administrátor}
@@ -589,14 +639,14 @@ z pohľadu bežných používateľov aj administrátorov.
     \item Musí obsahovať popis administrátorských funkcií (správa športovísk, používateľov, skupín).
 \end{itemize}
 
-\section{Záver kapitoly}
+\section{Prioritizácia funkčných požiadaviek}
 
 Táto kapitola predstavila komplexnú analýzu požiadaviek na rezervačný systém športového centra TJ Ochoz u Brna.
 Na základe identifikovaných nedostatkov súčasného riešenia a špecifických potrieb prevádzky boli systematicky definované
 funkčné aj nefunkčné požiadavky, ktoré budú slúžiť ako základ pre návrh a implementáciu vlastného riešenia.
 
-V rámci funkčných požiadaviek boli identifikované štyri hlavné používateľské roly -- neprihlásený používateľ,
-registrovaný používateľ, vedúci športovej skupiny a administrátor. Pre každého aktéra bol presne vymedzený rozsah operácií
+V rámci funkčných požiadaviek bolo identifikovaných päť hlavných aktérov -- neprihlásený používateľ,
+registrovaný používateľ, vedúci športovej skupiny, administrátor a systém. Pre každého aktéra bol presne vymedzený rozsah operácií
 a funkcionalít. Pomocou metódy MoSCoW boli požiadavky prioritizované do kategórií Must have, Should have, Could have
 a Won't have, čo umožňuje riadiť rozsah implementácie podľa dostupných zdrojov.
 
