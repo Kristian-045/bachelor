@@ -52,7 +52,8 @@ new class extends Component {
                             x-on:click="$el.select()"
                         />
                         <flux:button
-                            icon="clipboard"
+                            icon="clipboard-document"
+                            icon-variant="outline"
                             x-on:click="navigator.clipboard.writeText('{{ $feedUrl }}'); $flux.toast({ text: '{{ __('Copied to clipboard') }}', variant: 'success' })"
                         >
                             {{ __('Copy') }}
