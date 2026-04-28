@@ -210,7 +210,8 @@ Na základe zvolených pravidiel systém vygeneruje príslušné termíny do kal
 poskytuje prostriedky na ich následnú hromadnú úpravu alebo odstránenie.
 
 \paragraph{Správa kapacitných rezervácií}
-Systém umožňuje vedúcemu vytvárať a spravovať kapacitné rezervácie (špecifický typ rezervácie) pre skupinové aktivity (napr. kondičný tréning).
+Systém umožňuje vedúcemu vytvárať a spravovať kapacitné rezervácie (špecifický typ rezervácie)
+pre skupinové aktivity (napr. kondičný tréning).
 Vedúci definuje maximálnu kapacitu účastníkov a časový rozsah aktivity,
 pričom má prístup k zoznamu prihlásených osôb a
 disponuje oprávnením na manuálnu správu účastníkov (pridávanie a odstraňovanie osôb zo zoznamu).
@@ -230,39 +231,49 @@ Aktér administrátor dedí všetky funkcionality vedúceho športovej skupiny.
 \end{figure}
 
 \paragraph{Správa používateľov a hostí}
-Systém umožňuje administrátorovi zobraziť a upravovať účty registrovaných používateľov a hostí (neregistrovaných používateľov s vytvorenou rezerváciou).
-Administrátor nemá oprávnenie na trvalé odstránenie týchto účtov, môže ich však deaktivovať a následne v prípade potreby obnoviť.
+Systém umožňuje administrátorovi zobraziť a upravovať účty registrovaných používateľov a hostí
+(neregistrovaných používateľov s vytvorenou rezerváciou).
+Administrátor nemá oprávnenie na trvalé odstránenie týchto účtov,
+môže ich však deaktivovať a následne v prípade potreby obnoviť.
 
 \paragraph{Správa systémových rolí a oprávnení}
-Systém umožňuje administrátorovi vytvárať, upravovať a odstraňovať globálne roly a priraďovať k nim systémové oprávnenia, čím definuje prístup k jednotlivým častiam systému.
+Systém umožňuje administrátorovi vytvárať, upravovať a odstraňovať globálne roly a priraďovať k nim systémové oprávnenia,
+čím definuje prístup k jednotlivým častiam systému.
 
 \paragraph{Správa športovísk}
-Systém umožňuje administrátorovi pridávať, upravovať a odstraňovať športoviská vrátane ich vlastností, ako sú kapacita, cena a prevádzkové hodiny.
+Systém umožňuje administrátorovi pridávať, upravovať a odstraňovať športoviská vrátane ich vlastností,
+ako sú kapacita, cena a prevádzkové hodiny.
 
 \paragraph{Globálna správa športových skupín}
 Systém umožňuje administrátorovi vytvárať a upravovať športové skupiny.
-Administrátor nemá oprávnenie na trvalé odstránenie skupín, môže ich však deaktivovať a následne v prípade potreby obnoviť.
+Administrátor nemá oprávnenie na trvalé odstránenie skupín,
+môže ich však deaktivovať a následne v prípade potreby obnoviť.
 
 \paragraph{Globálny dohľad nad členstvom v skupinách}
-Systém umožňuje administrátorovi zobrazovať členstvo v skupinách a vykonávať administratívne zásahy do členstva, napríklad odstránenie člena alebo úpravu jeho roly v prípade porušenia pravidiel.
+Systém umožňuje administrátorovi zobrazovať členstvo v skupinách a vykonávať administratívne zásahy do členstva,
+napríklad odstránenie člena alebo úpravu jeho roly v prípade porušenia pravidiel.
 
 \paragraph{Globálna správa rezervácií}
-Systém umožňuje administrátorovi komplexný dohľad a plnú správu všetkých typov rezervácií (bežné, kapacitné, nedostupnosti) a šablón. Administrátor má právo vytvárať nové rezervácie, upravovať alebo rušiť existujúce a spravovať historické záznamy, ktoré sú pre ostatných aktérov uzamknuté. Zároveň má prístup k plným, neanonymizovaným údajom o všetkých rezervujúcich osobách.
+Systém umožňuje administrátorovi komplexný dohľad a plnú správu rezervácií (bežných aj kapacitných) a ich účastníkov.
+Administrátor má právo vytvárať nové rezervácie, upravovať alebo rušiť existujúce a spravovať historické záznamy,
+ktoré sú pre ostatných aktérov uzamknuté.
+Zároveň disponuje oprávnením na manuálnu správu účastníkov kapacitných aktivít bez obmedzení.
 
 \paragraph{Správa nedostupnosti športovísk}
-Systém umožňuje administrátorovi definovať a spravovať nedostupnosť športovísk (špecifický typ rezervácie) z dôvodu údržby, rekonštrukcie alebo iných prevádzkových obmedzení, vrátane jednorazových aj opakovaných nedostupností.
+Systém umožňuje administrátorovi definovať a spravovať technickú nedostupnosť športovísk.
+Na rozdiel od bežných rezervácií je tento koncept viazaný primárne na prevádzkový stav
+športoviska (napr. údržba, rekonštrukcia), pričom blokuje možnosť vytvárania akýchkoľvek iných rezervácií v danom čase.
+Administrátor môže vytvárať jednorazové aj opakované blokácie dostupnosti.
 
 \paragraph{Globálna správa opakujúcich sa rezervácií}
 Systém umožňuje administrátorovi dohľad nad všetkými rezervačnými šablónami a automaticky generovanými termínmi.
-Má oprávnenie upravovať pravidlá opakovania, meniť parametre šablón a hromadne spravovať vygenerované rezervácie pre akúkoľvek skupinu alebo športovisko.
-
-\paragraph{Globálna správa kapacitných rezervácií}
-Systém umožňuje administrátorovi komplexnú správu kapacitných aktivít naprieč celým systémom.
-Administrátor môže zasahovať do zoznamov účastníkov, meniť kapacitné limity a spravovať prihlásenia používateľov.
+Má oprávnenie upravovať pravidlá opakovania,
+meniť parametre šablón a hromadne spravovať vygenerované rezervácie pre akúkoľvek skupinu alebo športovisko.
 
 \paragraph{Správa systémových nastavení}
 Systém umožňuje administrátorovi aktualizáciu globálnych konfiguračných parametrov aplikácie,
-ako sú storno podmienky, notifikačné pravidlá alebo limity pre generovanie budúcich termínov.
+ako sú časové limity pre vytváranie rezervácií, pravidlá pre ich rušenie,
+nastavenia overovania e-mailových adries a obdobie uchovávania historických dát či automatického čistenia databázy.
 Administrátor môže meniť hodnoty existujúcich parametrov,
 avšak nedisponuje oprávnením na pridávanie nových alebo odstraňovanie systémových nastavení.
 
@@ -270,6 +281,13 @@ avšak nedisponuje oprávnením na pridávanie nových alebo odstraňovanie syst
 
 Aktér systém reprezentuje automatizované procesy prebiehajúce na pozadí, ktoré nevyžadujú priamy zásah používateľa.
 Zabezpečuje informačný servis a údržbu integrity dát v rámci aplikácie.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{usecase/system.png}
+    \caption{Diagram prípadov použitia pre aktéra systém}
+    \label{fig:usecase-system}
+\end{figure}
 
 \paragraph{Rezervačné notifikácie}
 Systém automaticky zasiela e-mailové notifikácie rezervujúcemu (používateľovi alebo hosťovi)
@@ -288,9 +306,7 @@ Systém v pravidelných intervaloch vyhodnocuje rezervačné šablóny a automat
 jednotlivé termíny rezervácií do kalendára na stanovené obdobie dopredu.
 
 \paragraph{Automatické čistenie a údržba dát}
-Systém zabezpečuje pravidelnú údržbu databázy,
-ktorá zahŕňa automatické odstraňovanie nepotvrdených rezervácií hostí po uplynutí časového limitu a
-trvalé odstraňovanie starých alebo neaktuálnych záznamov.
+Systém zabezpečuje pravidelnú údržbu databázy, ktorá zahŕňa automatické odstraňovanie nepotvrdených rezervácií hostí po uplynutí časového limitu a trvalé odstraňovanie neaktuálnych záznamov. Súčasťou procesov je aj čistenie expirovaných autentifikačných tokenov a žiadostí o obnovu hesla, čím sa predchádza hromadeniu neplatných prístupových údajov a zvyšuje sa celková bezpečnosť systému.
 
 \section{Prioritizácia funkčných požiadaviek}
 
