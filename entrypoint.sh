@@ -23,48 +23,49 @@ mkdir -p /var/www/html/storage/framework/sessions
 mkdir -p /var/www/html/storage/framework/views
 mkdir -p /var/www/html/storage/framework/cache/data
 mkdir -p /var/www/html/storage/app/public
+mkdir -p /var/www/html/storage/app/private
 mkdir -p /var/www/html/storage/logs
+mkdir -p /var/www/html/public/docs
 
 # Ensure the public/storage symlink exists
 php artisan storage:link --force
 
-chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
-chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public/docs
+chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public/docs
 
-# Only cache in production
 if [ "$APP_ENV" = "production" ]; then
-    echo "==> Caching config, routes and views..."
+    echo "==> Production: Caching assets..."
     php artisan config:cache
     php artisan route:cache
     php artisan view:cache
 else
-    echo "==> Clearing cached config (Dev/Test mode)..."
+    echo "==> Development: Clearing cache..."
     php artisan config:clear
     php artisan route:clear
     php artisan view:clear
 fi
 
+is_database_empty() {
+    TABLE_COUNT=$(php artisan tinker --execute="echo count(\Illuminate\Support\Facades\Schema::getTables());" 2>/dev/null | grep -E '^[0-9]+$' || echo "0")
+    if [ "$TABLE_COUNT" = "0" ]; then return 0; else return 1; fi
+}
 
-echo "==> Running migrations..."
-php artisan migrate --force
-
-echo "==> Checking if seeding is needed..."
-
-USER_COUNT=$(php artisan tinker --execute="echo User::count();" 2>/dev/null | tail -1)
-
-if [ "$APP_ENV" = "production" ]; then
-    if [ "$USER_COUNT" = "0" ]; then
-        echo "==> Fresh production database detected, running migrations and seeders..."
-        php artisan migrate --force
-        php artisan db:seed --force
-    else
-        echo "==> Production database already seeded, skipping..."
-    fi
+if is_database_empty; then
+    echo "==> Empty database detected. Running migrations and seeding..."
+    php artisan migrate --force
+    php artisan db:seed --force
 else
-    echo "==> Non-production environment, forcing fresh migrate and seed..."
-    php artisan migrate:fresh --seed --force
+    echo "==> Existing tables detected. Attempting to migrate..."
+    if ! php artisan migrate --force; then
+        if [ "$APP_ENV" != "production" ]; then
+            echo "==> Development: Migration failed, forcing refresh..."
+            php artisan migrate:fresh --seed --force
+        else
+            echo "==> Production: Migration failed. Manual intervention required."
+            exit 1
+        fi
+    fi
 fi
-
 
 echo "==> Starting services..."
 exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
