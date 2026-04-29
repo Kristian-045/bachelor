@@ -1,12 +1,86 @@
 \chapter{Návrh systému}
 
-Táto kapitola sa venuje návrhu rezervačného systému
-na základe požiadaviek definovaných v predchádzajúcej kapitole.
-Cieľom kapitoly je predstaviť architektúru systému,
-zdôvodniť výber použitých technológií
-a popísať návrh kľúčových častí riešenia,
-ktoré budú ďalej rozpracované v implementačnej časti práce.
+Na základe požiadaviek definovaných v predchádzajúcej kapitole táto kapitola predstavuje
+návrh rezervačného systému pre športové centrum TJ Ochoz u Brna.
+Najprv je predstavený výber technológií, ktoré ovplyvňujú výslednú architektúru systému,
+následne je popísaný návrh architektúry systému vychádzajúci z princípov MVC,
+dátový model, používateľské rozhranie a kľúčové algoritmy.
+Záverečná časť kapitoly sa zameriava na návrh bezpečnostných mechanizmov a systému prístupových práv.
+Výsledkom je ucelený technický základ, ktorý bude priamo využitý v implementačnej časti práce.
 
+\section{Výber technológií}
+
+Výber technológií vychádzal predovšetkým z nefunkčných požiadaviek definovaných
+v predchádzajúcej kapitole, konkrétne z požiadaviek na udržateľnosť a jednoduchosť
+nasadenia systému. Keďže rezervačný systém tohto rozsahu by bolo možné implementovať
+vo väčšine moderných webových frameworkov, rozhodujúcim faktorom nebola popularita
+ani novosť technológií, ale ich vzájomná súdržnosť, kvalita dokumentácie, čitateľnosť
+a udržateľnosť kódu.
+
+Pre backend bol zvolený framework Laravel\cite{laravel} spolu s jeho ekosystémom tvoriacim
+tzv. TALL stack (Tailwind CSS\cite{tailwindcss}, Alpine.js\cite{alpinejs}, Laravel a Livewire\cite{livewire}).
+Tento stack predstavuje ucelené riešenie pokrývajúce všetky vrstvy webovej aplikácie
+a umožňuje vývoj interaktívnych používateľských rozhraní bez potreby samostatnej
+frontendovej aplikácie, čím sa znižuje komplexnosť projektu a uľahčuje jeho správa.
+
+\paragraph{Laravel}
+Framework Laravel\cite{laravel} bol zvolený pre svoju prehľadnú štruktúru, kvalitnú dokumentáciu
+a bohatý ekosystém nástrojov a balíčkov, ktoré urýchľujú vývoj a správu aplikácie.
+
+\paragraph{Livewire}
+Livewire\cite{livewire} umožňuje vytváranie dynamických a reaktívnych používateľských rozhraní
+bez potreby písania rozsiahleho množstva JavaScriptu.
+Logika komponentov je spracovávaná na strane servera,
+pričom komunikácia medzi klientom a serverom prebieha asynchrónne,
+čo umožňuje dosiahnuť používateľský zážitok podobný SPA aplikáciám
+pri zachovaní jednoduchej architektúry.
+
+\paragraph{Alpine.js}
+Alpine.js\cite{alpinejs} slúži na realizáciu jednoduchých interakcií na strane klienta,
+ako sú modálne okná, prepínače alebo rozbaľovacie menu.
+Dopĺňa Livewire o ľahkú frontendovú logiku bez potreby nasadenia plnohodnotného
+JavaScriptového frameworku.
+
+
+\paragraph{Tailwind CSS}
+Tailwind CSS\cite{tailwindcss} bol zvolený pre svoj utility-first prístup,
+ktorý umožňuje rýchle a konzistentné vytváranie používateľského rozhrania.
+Zároveň poskytuje vstavanú podporu pre responzívny dizajn,
+čo je dôležité pre použiteľnosť systému na rôznych zariadeniach.
+
+\paragraph{Pest a Playwright}
+Na testovanie systému bol zvolený framework Pest\cite{pest},
+ktorý poskytuje jednoduchú a čitateľnú syntax a rýchle spúšťanie testov.
+Pre realizáciu end-to-end testov je využívaný nástroj Playwright\cite{playwright},
+ktorý je integrovaný do testovacieho prostredia prostredníctvom pluginu pre Pest.
+Táto kombinácia umožňuje efektívne simulovať reálne používateľské scenáre
+v prehliadači a zároveň testovať jednotlivé Livewire komponenty.
+Zvolený prístup zároveň podporuje požiadavky na vysoké pokrytie testami
+definované v predchádzajúcej kapitole.
+
+\paragraph{UI knižnice}
+Tieto knižnice boli zvolené pre svoju kompatibilitu s Tailwind CSS a Livewire.
+Pre tvorbu používateľského rozhrania budú použité knižnice Flux UI\cite{fluxui} a Mary UI\cite{maryui}.
+Flux UI je súčasťou Laravel Starter Kits\cite{laravel_starter_kits} a poskytuje základné komponenty pre rýchly vývoj.
+Mary UI je zadarmo dostupná knižnica s bohatšou sadou komponentov, ktorá dopĺňa Flux UI,
+a umožňuje flexibilnejšie a estetickejšie návrhy rozhraní. Kombinácia týchto knižníc zabezpečí
+jednotný a moderný vzhľad aplikácie s minimalizáciou vývoja vlastných komponentov.
+
+\paragraph{Databáza}
+Laravel a jeho ORM Eloquent\cite{eloquent} umožňujú pracovať s rôznymi databázovými
+systémami bez potreby zmeny aplikačnej logiky.
+Pre potreby lokálneho vývoja a automatizovaného testovania je zvolená databáza SQLite\cite{sqlite}
+vďaka jej jednoduchosti a nulovým nárokom na konfiguráciu.
+V produkčnom prostredí sa predpokladá využitie MySQL\cite{mysql} alebo PostgreSQL\cite{postgresql} pre ich vysokú spoľahlivosť,
+bezpečnosť a schopnosť efektívne spracovávať súbežné požiadavky viacerých používateľov.
+Systém je navrhnutý tak, aby bol plne kompatibilný s týmito systémami bez nutnosti úpravy zdrojového kódu.
+
+\paragraph{Docker}
+Docker\cite{docker} bude použitý na nasadenie a prevádzku systému.
+Umožňuje spustenie aplikácie v izolovanom prostredí a zabezpečuje konzistentnosť
+medzi vývojovým a produkčným prostredím.
+Zároveň výrazne zjednodušuje proces nasadenia systému,
+ktorý je možné realizovať jedným príkazom bez potreby manuálnej konfigurácie.
 
 \section{Architektúra systému}
 
@@ -25,80 +99,6 @@ Schéma systému obsahuje tri hlavné vrstvy:
 \end{itemize}
 
 Takéto rozdelenie umožňuje modulárnosť, jednoduchšiu údržbu a prípravu systému na budúce rozšírenia.
-
-
-\section{Výber technológií}
-
-Výber technológií nebol založený na hľadaní „najmodernejšieho“ alebo „najlepšieho“ frameworku,
-keďže daný rezervačný systém by bolo možné implementovať vo väčšine moderných webových frameworkov
-ako napríklad Django, Node.js alebo .NET. Hlavným kritériom bolo zvoliť stack, ktorý umožní rýchly vývoj,
-jednoduchú údržbu a budúcu rozšíriteľnosť aplikácie, pričom zároveň spĺňa nefunkčné kritérium zadania:
-\emph{udržateľnosť a jednoduchosť nasadenia systému}.
-
-Tento cieľ je splnený použitím TALL stacku, ktorý pozostáva z Laravel\cite{laravel}, Alpine.js\cite{alpinejs}, Tailwind CS\cite{tailwindcss}S a Livewire\cite{livewire}.
-Laravel poskytuje čistú štruktúru MVC, prehľadný routing, Eloquent ORM a jasné oddelenie vrstiev, čo umožňuje jednoduchú údržbu a rozšírenie systému. Livewire a Alpine udržiavajú interaktivitu na frontende bez zbytočného množstva JavaScriptu, takže kód zostáva čitateľný a ľahko udržiavateľný. Tailwind CSS prináša jednotný a prehľadný spôsob tvorby používateľského rozhrania.
-
-\paragraph{Laravel}
-Framework Laravel\cite{laravel} bol zvolený pre svoju prehľadnú štruktúru, kvalitnú dokumentáciu
-a bohatý ekosystém nástrojov a balíčkov, ktoré urýchľujú vývoj a správu aplikácie.
-
-\paragraph{Livewire}
-Livewire\cite{livewire} umožňuje jednoduché vytváranie interaktívnych komponentov bez potreby písania veľkého množstva JavaScriptu,
-čo urýchľuje vývoj a uľahčuje údržbu používateľského rozhrania.
-
-\paragraph{Alpine.js}
-Alpine.js\cite{alpinejs} dopĺňa Livewire a umožňuje jednoduchú manipuláciu s frontendom,
-pričom zachováva nízku zložitosť a prehľadnosť kódu.
-
-\paragraph{Tailwind CSS}
-Tailwind\cite{tailwindcss} CSS bol vybraný pre svoju flexibilitu, čistú syntax a široké využitie v modernom webovom vývoji,
-čo umožňuje rýchle a jednotné vytváranie responzívneho používateľského rozhrania.
-
-\paragraph{Pest a Playwright}
-Na testovanie systému bol zvolený framework Pest\cite{pest},
-ktorý poskytuje jednoduchú a čitateľnú syntax a rýchle spúšťanie testov.
-Pre realizáciu end-to-end testov je využívaný nástroj Playwright\cite{playwright},
-ktorý je integrovaný do testovacieho prostredia prostredníctvom pluginu pre Pest.
-Táto kombinácia umožňuje efektívne simulovať reálne používateľské scenáre
-v prehliadači a zároveň testovať jednotlivé Livewire komponenty.
-
-\paragraph{UI knižnice}
-Pre tvorbu používateľského rozhrania budú použité knižnice Flux UI\cite{fluxui} a Mary UI\cite{maryui}.
-Flux UI je súčasťou Laravel StarterKit a poskytuje základné komponenty pre rýchly vývoj.
-Mary UI je zadarmo dostupná knižnica s bohatšou sadou komponentov, ktorá dopĺňa Flux UI,
-a umožňuje flexibilnejšie a estetickejšie návrhy rozhraní. Kombinácia týchto knižníc zabezpečí
-jednotný a moderný vzhľad aplikácie s minimalizáciou vývoja vlastných komponentov.
-
-\paragraph{Databáza}
-Laravel a jeho ORM Eloquent umožňujú transparentnú prácu s rôznymi databázovými systémami.
-Pre potreby lokálneho vývoja a automatizovaného testovania je zvolená databáza SQLite\cite{sqlite}
-vďaka jej jednoduchosti a nulovým nárokom na konfiguráciu.
-V produkčnom prostredí sa predpokladá využitie MySQL\cite{mysql} alebo PostgreSQL pre ich vysokú spoľahlivosť,
-bezpečnosť a schopnosť efektívne spracovávať súbežné požiadavky viacerých používateľov.
-Systém je navrhnutý tak, aby bol plne kompatibilný s týmito systémami bez nutnosti úpravy zdrojového kódu.
-
-\paragraph{Laravel Scheduler}
-Pre spúšťanie pravidelných úloh, ako je automatické generovanie termínov (FP:S4)
-a čistenie neaktuálnych dát (FP:S5), systém využíva Laravel Scheduler.
-Tento nástroj umožňuje definovať harmonogram úloh priamo v kóde aplikácie,
-pričom na úrovni operačného systému vyžaduje iba jeden záznam v plánovači úloh (Cron).
-
-\paragraph{E-mailová komunikácia}
-Informačný servis a notifikácie sú zabezpečené prostredníctvom e-mailovej komunikácie.
-Systém využíva zabudované poštové služby Laravelu, ktoré sú konfigurovateľné
-na prácu s rôznymi SMTP servermi alebo externými doručovacími službami (napr. Mailgun, Postmark).
-To zabezpečuje spoľahlivé doručovanie potvrdení rezervácií a systémových upozornení.
-
-\paragraph{Docker}
-Docker\cite{docker} bude použitý na nasadenie a prevádzku systému,
-umožňuje jednoduché spustenie aplikácie v izolovanom prostredí
-a zabezpečuje konzistentnosť medzi vývojovým a produkčným prostredím.
-
-\bigskip
-\noindent
-Takto zvolený stack umožňuje efektívny vývoj, jednoduchú údržbu a budúce rozšírenia systému,
-pričom zachováva moderné štandardy webového vývoja, vysoký komfort pre používateľov
-a spĺňa požiadavky zadania na udržateľnosť a jednoduché nasadenie.
 
 
 \begin{landscape}
