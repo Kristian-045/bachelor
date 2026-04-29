@@ -54,12 +54,13 @@ pričom zachováva nízku zložitosť a prehľadnosť kódu.
 Tailwind\cite{tailwindcss} CSS bol vybraný pre svoju flexibilitu, čistú syntax a široké využitie v modernom webovom vývoji,
 čo umožňuje rýchle a jednotné vytváranie responzívneho používateľského rozhrania.
 
-\paragraph{Pest}
+\paragraph{Pest a Playwright}
 Na testovanie systému bol zvolený framework Pest\cite{pest},
-ktorý poskytuje jednoduchú a čitateľnú syntax, rýchle spúšťanie testov
-a podporuje end-to-end testovanie scenárov aplikácie.
-Okrem toho umožňuje testovať aj jednotlivé Livewire komponenty, čo zabezpečuje
-spoľahlivé overenie funkčnosti interaktívnych častí používateľského rozhrania.
+ktorý poskytuje jednoduchú a čitateľnú syntax a rýchle spúšťanie testov.
+Pre realizáciu end-to-end testov je využívaný nástroj Playwright\cite{playwright},
+ktorý je integrovaný do testovacieho prostredia prostredníctvom pluginu pre Pest.
+Táto kombinácia umožňuje efektívne simulovať reálne používateľské scenáre
+v prehliadači a zároveň testovať jednotlivé Livewire komponenty.
 
 \paragraph{UI knižnice}
 Pre tvorbu používateľského rozhrania budú použité knižnice Flux UI\cite{fluxui} a Mary UI\cite{maryui}.
@@ -69,8 +70,24 @@ a umožňuje flexibilnejšie a estetickejšie návrhy rozhraní. Kombinácia tý
 jednotný a moderný vzhľad aplikácie s minimalizáciou vývoja vlastných komponentov.
 
 \paragraph{Databáza}
-Laravel umožňuje pracovať s rôznymi databázami bez zmeny logiky aplikácie.
-Pre vývoj bude použitá SQLite\cite{sqlite}, ktorá je jednoduchá na nastavenie, a v produkcii sa predpokladá MySQL\cite{mysql} pre vyššiu spoľahlivosť a škálovateľnosť.
+Laravel a jeho ORM Eloquent umožňujú transparentnú prácu s rôznymi databázovými systémami.
+Pre potreby lokálneho vývoja a automatizovaného testovania je zvolená databáza SQLite\cite{sqlite}
+vďaka jej jednoduchosti a nulovým nárokom na konfiguráciu.
+V produkčnom prostredí sa predpokladá využitie MySQL\cite{mysql} alebo PostgreSQL pre ich vysokú spoľahlivosť,
+bezpečnosť a schopnosť efektívne spracovávať súbežné požiadavky viacerých používateľov.
+Systém je navrhnutý tak, aby bol plne kompatibilný s týmito systémami bez nutnosti úpravy zdrojového kódu.
+
+\paragraph{Laravel Scheduler}
+Pre spúšťanie pravidelných úloh, ako je automatické generovanie termínov (FP:S4)
+a čistenie neaktuálnych dát (FP:S5), systém využíva Laravel Scheduler.
+Tento nástroj umožňuje definovať harmonogram úloh priamo v kóde aplikácie,
+pričom na úrovni operačného systému vyžaduje iba jeden záznam v plánovači úloh (Cron).
+
+\paragraph{E-mailová komunikácia}
+Informačný servis a notifikácie sú zabezpečené prostredníctvom e-mailovej komunikácie.
+Systém využíva zabudované poštové služby Laravelu, ktoré sú konfigurovateľné
+na prácu s rôznymi SMTP servermi alebo externými doručovacími službami (napr. Mailgun, Postmark).
+To zabezpečuje spoľahlivé doručovanie potvrdení rezervácií a systémových upozornení.
 
 \paragraph{Docker}
 Docker\cite{docker} bude použitý na nasadenie a prevádzku systému,
@@ -97,7 +114,7 @@ a spĺňa požiadavky zadania na udržateľnosť a jednoduché nasadenie.
 \subsection{Koncept návrhu}
 
 Databázový model rezervačného systému bol navrhnutý s dôrazom na flexibilitu, rozšíriteľnosť a podporu rôznych scenárov používania športovísk.
-Cieľom návrhu bolo umožniť rezervácie nielen jednotlivcom, ale aj skupinám a neregistrovaným používateľom,
+Cieľom návrhu bolo umožniť rezervácie nielen jednotlivcom, ale aj skupinám a neprihláseným používateľom,
 pričom systém musí zároveň podporovať opakované rezervácie, blokovanie športovísk a kapacitné udalosti.
 
 Model je navrhnutý ako relačný,
@@ -109,11 +126,11 @@ aby sa zabránilo nadmernému zvyšovaniu počtu stĺpcov v základných entitá
 V systéme vystupujú tri základné typy subjektov, ktoré môžu vystupovať v roli rezervujúceho.
 V databáze je tento vzťah realizovaný polymorfne pomocou stĺpcov \texttt{reserver\_id} a \texttt{reserver\_type} v tabuľke \texttt{reservations}.
 
-\subsubsection{Registrovaní používatelia (\texttt{users})}
+\subsubsection{Prihlásení používatelia (\texttt{users})}
 
-Registrovaný používateľ (\texttt{users}) predstavuje základnú identitu v systéme. Môže samostatne vytvárať rezervácie,
+Prihlásený používateľ (\texttt{users}) predstavuje základnú identitu v systéme. Môže samostatne vytvárať rezervácie,
 prihlásiť sa na kapacitné rezervácie a spravovať svoje existujúce rezervácie.
-Registrovaný používateľ môže tiež byť členom jednej alebo viacerých skupín (\texttt{group\_user}),
+Prihlásený používateľ môže tiež byť členom jednej alebo viacerých skupín (\texttt{group\_user}),
 v rámci ktorých mu môže byť pridelená konkrétna rola (\texttt{roles}) s definovanými oprávneniami (\texttt{permissions}).
 
 \subsubsection{Skupiny používateľov (\texttt{groups})}
@@ -122,11 +139,11 @@ Skupiny (\texttt{groups}) predstavujú organizačné celky, napríklad športov�
 oprávnenia a role medzi viacerými používateľmi a vystupovať ako samostatný rezervujúci subjekt.
 Každá skupina môže mať definované vlastné roly (\texttt{roles}) a oprávnenia (\texttt{permissions}), ktoré určujú, ktoré akcie môžu jej členovia vykonávať.
 
-\subsubsection{Neregistrovaní používatelia (\texttt{guests})}
+\subsubsection{Neprihlásení používatelia (\texttt{guests})}
 
-Neregistrovaní používatelia sú v systéme reprezentovaní entitou hosťa (\texttt{guests}). Táto entita umožňuje vytváranie rezervácií bez potreby registrácie,
+Neprihlásení používatelia sú v systéme reprezentovaní entitou hosťa (\texttt{guests}). Táto entita umožňuje vytváranie rezervácií bez potreby registrácie,
 avšak s obmedzeným rozsahom funkcionalít a bez možnosti spravovať rezervácie iných používateľov alebo skupín.
-Hostia nemôžu byť členmi skupín ani získavať roly a oprávnenia, ktoré sú viazané na registrovaných používateľov.
+Hostia nemôžu byť členmi skupín ani získavať roly a oprávnenia, ktoré sú viazané na prihlásených používateľov.
 
 \subsection{Role a oprávnenia}
 
