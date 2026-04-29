@@ -33,13 +33,16 @@ new #[Layout('components.layouts.app')] class extends Component {
                 <li>{{ __('legal.purpose_reservations') }}</li>
                 <li>{{ __('legal.purpose_communication') }}</li>
                 <li>{{ __('legal.purpose_auth') }}</li>
+                <li>{{ __('legal.purpose_security') }}</li>
                 <li>{{ __('legal.purpose_notifications') }}</li>
             </ul>
         </section>
 
         <section>
             <flux:heading size="lg" class="mb-2">4. {{ __('legal.data_retention') }}</flux:heading>
-            <p>{{ __('legal.privacy_policy_retention') }}</p>
+            <p>{{ __('legal.privacy_policy_retention_1') }}</p>
+            <p>{{ __('legal.privacy_policy_retention_2') }}</p>
+            <p>{{ __('legal.privacy_policy_retention_3') }}</p>
         </section>
 
         <section>

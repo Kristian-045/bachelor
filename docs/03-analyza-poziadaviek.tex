@@ -1,4 +1,3 @@
-
 \chapter{Analýza požiadaviek športového centra}
 
 Na základe vykonanej analýzy existujúcich rezervačných systémov a identifikovaných nedostatkov súčasného riešenia využívaného v TJ Ochoz u Brna
@@ -23,11 +22,12 @@ z ktorých každá má špecifické prevádzkové požiadavky a spôsob využiti
 
 \begin{itemize}
     \item \textbf{Trávnaté ihrisko} je primárne využívané futbalovým klubom na pravidelné tréningy a zápasy.
-        Rezervácie na tomto športovisku majú opakujúci sa charakter, pričom prevádzka vyžaduje koordináciu medzi jednotlivými vekovými kategóriami.
+    Rezervácie na tomto športovisku majú opakujúci sa charakter, pričom prevádzka vyžaduje koordináciu medzi jednotlivými vekovými kategóriami.
     \item \textbf{Multifunkčné ihrisko} slúži predovšetkým na tenis, no vďaka svojej konštrukcii je vhodné aj pre ďalšie športové aktivity.
     \item \textbf{Športová hala} poskytuje priestor pre pravidelné cvičebné aktivity ako aerobik, 4P cvičenie a kondičné cvičenia.
-        Prevádzka haly sa vyznačuje organizovanými skupinovými lekciami s pevným rozpisom a kapacitným obmedzením.
+    Prevádzka haly sa vyznačuje organizovanými skupinovými lekciami s pevným rozpisom a kapacitným obmedzením.
 \end{itemize}
+
 
 \section{Aktéri systému}
 
@@ -42,7 +42,7 @@ nie konkrétnu implementáciu oprávnení.
     najmä k prehľadu športovísk a ich dostupnosti.
     Zároveň má možnosť vytvoriť si rezerváciu bez nutnosti registrácie.
 
-    \item \textbf{Registrovaný používateľ} – aktér s vytvoreným účtom,
+    \item \textbf{Prihlásený používateľ} – aktér s vytvoreným účtom,
     ktorý môže vytvárať, upravovať a rušiť vlastné rezervácie
     a prihlasovať sa na skupinové aktivity.
 
@@ -58,6 +58,7 @@ nie konkrétnu implementáciu oprávnení.
     ktoré zabezpečujú informačný servis a údržbu integrity dát v rámci aplikácie.
 \end{itemize}
 
+
 \section{Funkčné požiadavky}
 
 Funkčné požiadavky definujú konkrétne funkcionality, ktoré musí navrhovaný systém
@@ -66,7 +67,7 @@ systému, pričom každý aktér má určený rozsah operácií, ktoré môže v
 
 \subsection{Neprihlásený používateľ}
 
-Tento aktér reprezentuje neregistrovaného návštevníka webovej aplikácie.
+Tento aktér reprezentuje neprihláseného návštevníka webovej aplikácie.
 S cieľom minimalizovať bariéry pre príležitostných záujemcov systém umožňuje vytvorenie
 rezervácie aj bez nutnosti registrácie.
 Riziko zneužitia systému falošnými požiadavkami je eliminované mechanizmom povinného potvrdenia
@@ -113,7 +114,7 @@ ktorý používateľovi umožňuje filtráciu zobrazených udalostí podľa konk
 \paragraph{FP:N8 Registrácia do systému}\label{fp:n8}
 Systém umožňuje neprihlásenému používateľovi registráciu do systému vytvorením používateľského
 účtu pomocou e-mailovej adresy a hesla.
-Po úspešnej registrácii získa používateľ prístup k rozšíreným funkcionalitám určeným pre registrovaných používateľov.
+Po úspešnej registrácii získa používateľ prístup k rozšíreným funkcionalitám určeným pre prihlásených používateľov.
 
 \paragraph{FP:N10 Pokročilá interakcia s kalendárom}\label{fp:n10}
 Systém poskytuje interaktívny kalendár, ktorý umožňuje používateľovi potiahnutím kurzora (drag-and-drop)
@@ -121,22 +122,22 @@ cez prázdne časové úseky v kalendári automaticky otvoriť a predvyplniť re
 Kliknutím na už existujúcu rezerváciu sa priamo v kalendári zobrazí vyskakovacie okno s jej detailnými informáciami
 bez nutnosti prechodu na inú stránku.
 
-\subsection{Registrovaný používateľ}
+\subsection{Prihlásený používateľ}
 
 Tento aktér reprezentuje osobu s vytvoreným používateľským účtom.
 Systém mu poskytuje prístup k rozšírenej funkcionalite, ktorá zahŕňa najmä správu osobných aktivít,
 účasť na kapacitných rezerváciách a vedenie histórie vlastných rezervácií.
-Aktér registrovaný používateľ dedí všetky oprávnenia neprihláseného používateľa.
+Aktér prihlásený používateľ dedí všetky oprávnenia neprihláseného používateľa.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth]{usecase/registered.png}
-    \caption{Diagram prípadov použitia pre aktéra registrovaný používateľ}
+    \caption{Diagram prípadov použitia pre aktéra prihlásený používateľ}
     \label{fig:usecase-registered}
 \end{figure}
 
 \paragraph{FP:R1 Prihlásenie a odhlásenie}\label{fp:r1}
-Systém umožňuje registrovanému používateľovi bezpečné prihlásenie pomocou e-mailovej adresy a hesla,
+Systém umožňuje prihlásenému používateľovi bezpečné prihlásenie pomocou e-mailovej adresy a hesla,
 ako aj následné odhlásenie z účtu.
 
 \paragraph{FP:R2 Verifikácia e-mailovej adresy}\label{fp:r2}
@@ -153,7 +154,7 @@ Systém poskytuje mechanizmus na bezpečné resetovanie hesla v prípade straty 
 prostredníctvom e-mailovej verifikácie.
 
 \paragraph{FP:R5 Vytvorenie rezervácie}\label{fp:r5}
-Systém umožňuje registrovanému používateľovi vytvárať rezervácie športovísk bez potreby opakovaného zadávania
+Systém umožňuje prihlásenému používateľovi vytvárať rezervácie športovísk bez potreby opakovaného zadávania
 kontaktných údajov.
 
 \paragraph{FP:R6 Správa vlastných rezervácií}\label{fp:r6}
@@ -171,7 +172,7 @@ Kalendár podporuje filtráciu podľa dátumu, športoviska alebo rezervujúceho
 (napríklad športová skupina, ktorej je používateľ členom).
 
 \paragraph{FP:R9 Členstvo v skupinách}\label{fp:r9}
-Systém umožňuje registrovanému používateľovi byť členom športových skupín,
+Systém umožňuje prihlásenému používateľovi byť členom športových skupín,
 pričom priradenie do skupiny zabezpečuje jej vedúci alebo administrátor.
 
 \paragraph{FP:R10 Opustenie skupiny}\label{fp:r10}
@@ -179,18 +180,17 @@ Systém umožňuje používateľovi dobrovoľné vystúpenie zo športovej skupi
 čo má za následok odstránenie skupinových udalostí z jeho osobného kalendára.
 
 \paragraph{FP:R11 Jednostranná synchronizácia s externým kalendárom}\label{fp:r11}
-Systém umožňuje registrovanému používateľovi prepojiť prehľad svojich potvrdených rezervácií
+Systém umožňuje prihlásenému používateľovi prepojiť prehľad svojich potvrdených rezervácií
 s externými kalendárovými aplikáciami (napr. Google kalendár, Outlook).
 Táto funkcionalita je realizovaná prostredníctvom unikátnej URL adresy (calendar feed),
 ktorá zabezpečuje automatickú jednostrannú synchronizáciu a preberanie zmien bez nutnosti manuálneho importu súborov.
-
 
 \subsection{Vedúci športovej skupiny}
 
 Tento aktér disponuje rozšírenými oprávneniami pre správu konkrétnych športových skupín.
 Systém mu umožňuje vykonávať pokročilé operácie súvisiace s organizáciou aktivít,
 správou členov a koordináciou skupinových rezervácií.
-Aktér vedúci športovej skupiny dedí všetky funkcionality registrovaného používateľa.
+Aktér vedúci športovej skupiny dedí všetky funkcionality prihláseného používateľa.
 
 \begin{figure}[H]
     \centering
@@ -242,8 +242,8 @@ Aktér administrátor dedí všetky funkcionality vedúceho športovej skupiny.
 \end{figure}
 
 \paragraph{FP:A1 Správa používateľov a hostí}\label{fp:a1}
-Systém umožňuje administrátorovi zobraziť a upravovať účty registrovaných používateľov a hostí
-(neregistrovaných používateľov s vytvorenou rezerváciou).
+Systém umožňuje administrátorovi zobraziť a upravovať účty prihlásených používateľov a hostí
+(neprihlásených používateľov s vytvorenou rezerváciou).
 Administrátor nemá oprávnenie na trvalé odstránenie týchto účtov,
 môže ich však deaktivovať a následne v prípade potreby obnoviť.
 
@@ -325,6 +325,7 @@ jednotlivé termíny rezervácií do kalendára na stanovené obdobie dopredu.
 \paragraph{FP:S5 Automatické čistenie a údržba dát}\label{fp:s5}
 Systém zabezpečuje pravidelnú údržbu databázy, ktorá zahŕňa automatické odstraňovanie nepotvrdených rezervácií hostí po uplynutí časového limitu a trvalé odstraňovanie neaktuálnych záznamov. Súčasťou procesov je aj čistenie expirovaných autentifikačných tokenov a žiadostí o obnovu hesla, čím sa predchádza hromadeniu neplatných prístupových údajov a zvyšuje sa celková bezpečnosť systému.
 
+
 \section{Prioritizácia funkčných požiadaviek}
 
 Na základe analýzy požiadaviek športového centra TJ Ochoz u Brna boli
@@ -338,113 +339,112 @@ Metóda rozdeľuje požiadavky do štyroch kategórií:
 \textbf{Could have} – požiadavky zvyšujúce komfort používania systému
 a \textbf{Won't have} – požiadavky, ktoré nebudú implementované v rámci tejto práce.
 
-{
-\hypersetup{linkcolor=black}
+    {
+    \hypersetup{linkcolor=black}
 
-\subsection{Must have}
-Požiadavky v tejto kategórii predstavujú kľúčové funkcionality,
-ktoré sú nevyhnutné pre základnú prevádzku systému a bez ich realizácie
-by systém neplnil svoj účel.
+    \subsection{Must have}
+    Požiadavky v tejto kategórii predstavujú kľúčové funkcionality,
+    ktoré sú nevyhnutné pre základnú prevádzku systému a bez ich realizácie
+    by systém neplnil svoj účel.
 
-\textbf{Neprihlásený používateľ}
-\begin{itemize}
-    \item \hyperref[fp:n1]{FP:N1 Zobrazenie dostupnosti športovísk}
-    \item \hyperref[fp:n2]{FP:N2 Vytvorenie rezervácie}
-    \item \hyperref[fp:n3]{FP:N3 Potvrdenie rezervácie}
-    \item \hyperref[fp:n4]{FP:N4 Správa rezervácie bez registrácie}
-    \item \hyperref[fp:n8]{FP:N8 Registrácia do systému}
-\end{itemize}
+    \textbf{Neprihlásený používateľ}
+    \begin{itemize}
+        \item \hyperref[fp:n1]{FP:N1 Zobrazenie dostupnosti športovísk}
+        \item \hyperref[fp:n2]{FP:N2 Vytvorenie rezervácie}
+        \item \hyperref[fp:n3]{FP:N3 Potvrdenie rezervácie}
+        \item \hyperref[fp:n4]{FP:N4 Správa rezervácie bez registrácie}
+        \item \hyperref[fp:n8]{FP:N8 Registrácia do systému}
+    \end{itemize}
 
-\textbf{Registrovaný používateľ}
-\begin{itemize}
-    \item \hyperref[fp:r1]{FP:R1 Prihlásenie a odhlásenie}
-    \item \hyperref[fp:r2]{FP:R2 Verifikácia e-mailovej adresy}
-    \item \hyperref[fp:r3]{FP:R3 Správa používateľského profilu}
-    \item \hyperref[fp:r4]{FP:R4 Obnova zabudnutého hesla}
-    \item \hyperref[fp:r5]{FP:R5 Vytvorenie rezervácie}
-    \item \hyperref[fp:r6]{FP:R6 Správa vlastných rezervácií}
-\end{itemize}
+    \textbf{Prihlásený používateľ}
+    \begin{itemize}
+        \item \hyperref[fp:r1]{FP:R1 Prihlásenie a odhlásenie}
+        \item \hyperref[fp:r2]{FP:R2 Verifikácia e-mailovej adresy}
+        \item \hyperref[fp:r3]{FP:R3 Správa používateľského profilu}
+        \item \hyperref[fp:r4]{FP:R4 Obnova zabudnutého hesla}
+        \item \hyperref[fp:r5]{FP:R5 Vytvorenie rezervácie}
+        \item \hyperref[fp:r6]{FP:R6 Správa vlastných rezervácií}
+    \end{itemize}
 
-\textbf{Administrátor}
-\begin{itemize}
-    \item \hyperref[fp:a1]{FP:A1 Správa používateľov a hostí}
-    \item \hyperref[fp:a2]{FP:A2 Správa systémových rolí a oprávnení}
-    \item \hyperref[fp:a3]{FP:A3 Správa športovísk}
-    \item \hyperref[fp:a6]{FP:A6 Globálna správa rezervácií}
-\end{itemize}
+    \textbf{Administrátor}
+    \begin{itemize}
+        \item \hyperref[fp:a1]{FP:A1 Správa používateľov a hostí}
+        \item \hyperref[fp:a2]{FP:A2 Správa systémových rolí a oprávnení}
+        \item \hyperref[fp:a3]{FP:A3 Správa športovísk}
+        \item \hyperref[fp:a6]{FP:A6 Globálna správa rezervácií}
+    \end{itemize}
 
-\textbf{Systém}
-\begin{itemize}
-    \item \hyperref[fp:s1]{FP:S1 Rezervačné notifikácie}
-\end{itemize}
+    \textbf{Systém}
+    \begin{itemize}
+        \item \hyperref[fp:s1]{FP:S1 Rezervačné notifikácie}
+    \end{itemize}
 
-\subsection{Should have}
-Ide o funkcionality, ktoré významne zvyšujú komfort používania systému
-a podporujú efektívnejšiu správu, avšak nie sú kritické pre jeho základnú prevádzku.
+    \subsection{Should have}
+    Ide o funkcionality, ktoré významne zvyšujú komfort používania systému
+    a podporujú efektívnejšiu správu, avšak nie sú kritické pre jeho základnú prevádzku.
 
-\textbf{Neprihlásený používateľ}
-\begin{itemize}
-    \item \hyperref[fp:n5]{FP:N5 Vyhľadávanie v systéme}
-    \item \hyperref[fp:n6]{FP:N6 Detail športoviska a jeho kalendár}
-    \item \hyperref[fp:n7]{FP:N7 Detail skupiny a jej kalendár}
-\end{itemize}
+    \textbf{Neprihlásený používateľ}
+    \begin{itemize}
+        \item \hyperref[fp:n5]{FP:N5 Vyhľadávanie v systéme}
+        \item \hyperref[fp:n6]{FP:N6 Detail športoviska a jeho kalendár}
+        \item \hyperref[fp:n7]{FP:N7 Detail skupiny a jej kalendár}
+    \end{itemize}
 
-\textbf{Registrovaný používateľ}
-\begin{itemize}
-    \item \hyperref[fp:r7]{FP:R7 Účasť na kapacitných rezerváciách}
-    \item \hyperref[fp:r8]{FP:R8 Osobný kalendár a história}
-    \item \hyperref[fp:r9]{FP:R9 Členstvo v skupinách}
-    \item \hyperref[fp:r10]{FP:R10 Opustenie skupiny}
-\end{itemize}
+    \textbf{Prihlásený používateľ}
+    \begin{itemize}
+        \item \hyperref[fp:r7]{FP:R7 Účasť na kapacitných rezerváciách}
+        \item \hyperref[fp:r8]{FP:R8 Osobný kalendár a história}
+        \item \hyperref[fp:r9]{FP:R9 Členstvo v skupinách}
+        \item \hyperref[fp:r10]{FP:R10 Opustenie skupiny}
+    \end{itemize}
 
-\textbf{Vedúci športovej skupiny}
-\begin{itemize}
-    \item \hyperref[fp:v1]{FP:V1 Správa informácií o skupine}
-    \item \hyperref[fp:v2]{FP:V2 Správa členov skupiny}
-    \item \hyperref[fp:v3]{FP:V3 Správa skupinových rolí}
-    \item \hyperref[fp:v4]{FP:V4 Správa skupinových rezervácií}
-    \item \hyperref[fp:v5]{FP:V5 Správa opakujúcich sa rezervácií}
-    \item \hyperref[fp:v6]{FP:V6 Správa kapacitných rezervácií}
-\end{itemize}
+    \textbf{Vedúci športovej skupiny}
+    \begin{itemize}
+        \item \hyperref[fp:v1]{FP:V1 Správa informácií o skupine}
+        \item \hyperref[fp:v2]{FP:V2 Správa členov skupiny}
+        \item \hyperref[fp:v3]{FP:V3 Správa skupinových rolí}
+        \item \hyperref[fp:v4]{FP:V4 Správa skupinových rezervácií}
+        \item \hyperref[fp:v5]{FP:V5 Správa opakujúcich sa rezervácií}
+        \item \hyperref[fp:v6]{FP:V6 Správa kapacitných rezervácií}
+    \end{itemize}
 
-\textbf{Administrátor}
-\begin{itemize}
-    \item \hyperref[fp:a4]{FP:A4 Globálna správa športových skupín}
-    \item \hyperref[fp:a5]{FP:A5 Globálny dohľad nad členstvom v skupinách}
-    \item \hyperref[fp:a7]{FP:A7 Správa nedostupnosti športovísk}
-    \item \hyperref[fp:a8]{FP:A8 Globálna správa opakujúcich sa rezervácií}
-\end{itemize}
+    \textbf{Administrátor}
+    \begin{itemize}
+        \item \hyperref[fp:a4]{FP:A4 Globálna správa športových skupín}
+        \item \hyperref[fp:a5]{FP:A5 Globálny dohľad nad členstvom v skupinách}
+        \item \hyperref[fp:a7]{FP:A7 Správa nedostupnosti športovísk}
+        \item \hyperref[fp:a8]{FP:A8 Globálna správa opakujúcich sa rezervácií}
+    \end{itemize}
 
-\textbf{Systém}
-\begin{itemize}
-    \item \hyperref[fp:s2]{FP:S2 Skupinové notifikácie}
-    \item \hyperref[fp:s3]{FP:S3 Notifikácie o členstve}
-    \item \hyperref[fp:s4]{FP:S4 Automatické generovanie termínov}
-    \item \hyperref[fp:s5]{FP:S5 Automatické čistenie a údržba dát}
-\end{itemize}
+    \textbf{Systém}
+    \begin{itemize}
+        \item \hyperref[fp:s2]{FP:S2 Skupinové notifikácie}
+        \item \hyperref[fp:s3]{FP:S3 Notifikácie o členstve}
+        \item \hyperref[fp:s4]{FP:S4 Automatické generovanie termínov}
+        \item \hyperref[fp:s5]{FP:S5 Automatické čistenie a údržba dát}
+    \end{itemize}
 
-\subsection{Could have}
-Požiadavky v tejto kategórii predstavujú nadštandardné funkcionality,
-ktoré zvyšujú flexibilitu a používateľský komfort, no nie sú potrebné
-pre plnohodnotnú prevádzku systému.
+    \subsection{Could have}
+    Požiadavky v tejto kategórii predstavujú nadštandardné funkcionality,
+    ktoré zvyšujú flexibilitu a používateľský komfort, no nie sú potrebné
+    pre plnohodnotnú prevádzku systému.
 
-\textbf{Neprihlásený používateľ}
-\begin{itemize}
-    \item \hyperref[fp:n10]{FP:N10 Pokročilá interakcia s kalendárom}
-\end{itemize}
+    \textbf{Neprihlásený používateľ}
+    \begin{itemize}
+        \item \hyperref[fp:n10]{FP:N10 Pokročilá interakcia s kalendárom}
+    \end{itemize}
 
-\textbf{Registrovaný používateľ}
-\begin{itemize}
-    \item \hyperref[fp:r11]{FP:R11 Jednostranná synchronizácia s externým kalendárom}
-\end{itemize}
+    \textbf{Prihlásený používateľ}
+    \begin{itemize}
+        \item \hyperref[fp:r11]{FP:R11 Jednostranná synchronizácia s externým kalendárom}
+    \end{itemize}
 
-\textbf{Administrátor}
-\begin{itemize}
-    \item \hyperref[fp:a9]{FP:A9 Správa systémových nastavení}
-    \item \hyperref[fp:a10]{FP:A10 Pokročilá filtrácia modelov}
-\end{itemize}
+    \textbf{Administrátor}
+    \begin{itemize}
+        \item \hyperref[fp:a9]{FP:A9 Správa systémových nastavení}
+        \item \hyperref[fp:a10]{FP:A10 Pokročilá filtrácia modelov}
+    \end{itemize}
 }
-
 
 \subsection{Won't have}
 
@@ -480,7 +480,6 @@ a z reálnych potrieb menšieho športového centra TJ Ochoz u Brna.
 Systém nie je kritickou infraštruktúrou, preto sú nefunkčné požiadavky
 navrhnuté primerane rozsahu a charakteru prevádzky.
 
-
 \subsection{Požiadavky na použiteľnosť}
 
 Systém musí poskytovať intuitívne a prehľadné používateľské rozhranie,
@@ -489,14 +488,14 @@ ktoré umožní jednoduchú orientáciu aj používateľom bez technických znal
 \subsubsection{Intuitívnosť rozhrania}
 \begin{itemize}
     \item Rozhranie by malo byť navrhnuté tak, aby nový používateľ dokázal vytvoriť svoju prvú rezerváciu bez potreby externej pomoci alebo podrobného návodu.
-    \item Základné operácie (zobrazenie kalendára, výber termínu, vytvorenie rezervácie) musia byť dostupné maximálne do 4 kliknutí od hlavnej stránky.
+    \item Prístup k základným funkcionalitám (napr. zobrazenie kalendára, vytvorenie rezervácie) musí byť možný maximálne do 4 interakcií od hlavnej stránky.
 \end{itemize}
 
 \subsubsection{Responzívnosť rozhrania}
 \begin{itemize}
     \item Používateľské rozhranie musí byť plne funkčné a použiteľné na zariadeniach s minimálnou šírkou displeja 350px (malé mobilné telefóny).
     \item Na mobilných zariadeniach musia byť všetky interaktívne prvky dostatočne veľké pre pohodlné ovládanie prstom.
-    \item Rozhranie musí korektne fungovať v aktuálnych verziách prehliadačov Chrome, Firefox, Safari a Edge.
+    \item Rozhranie musí korektne fungovať v aktuálnych verziách prehliadačov Chrome, Firefox, Safari.
 \end{itemize}
 
 \subsubsection{Vizuálna prispôsobiteľnosť}
@@ -511,16 +510,16 @@ a zabezpečiť plynulú prácu s aplikáciou.
 
 \subsubsection{Časy odozvy}
 \begin{itemize}
-    \item Zobrazenie kalendára dostupnosti športovísk nesmie trvať dlhšie ako 2 sekundy pri štandardnom internetovom pripojení (5 Mbps a viac).
-    \item Vytvorenie, úprava alebo zrušenie rezervácie musí byť potvrdené do 3 sekúnd od odoslania formulára.
+    \item Prvé zobrazenie kalendára dostupnosti športovísk nesmie trvať dlhšie ako 2,5 sekundy, pričom každé následné načítanie alebo zmena zobrazenia v rámci jednej používateľskej relácie (počas jednej návštevy aplikácie) nesmie presiahnuť 2 sekundy pri štandardnom internetovom pripojení (10 Mbps a viac).
+    \item Vytvorenie, úprava alebo zrušenie rezervácie musí byť spracované a používateľovi potvrdené (napr. zobrazením notifikácie) do 2 sekúnd od odoslania formulára.
     \item Prihlásenie používateľa do systému nesmie trvať dlhšie ako 2 sekundy.
-    \item Vyhľadávanie športovísk a skupín musí zobrazovať výsledky do 1 sekundy od zadania vyhľadávacieho dotazu.
+    \item Vyhľadávanie športovísk a skupín musí zobrazovať výsledky do 1 sekundy od odoslania vyhľadávacieho dotazu alebo po ukončení zadávania (napr. po uplynutí debounce intervalu).
 \end{itemize}
 
 \subsubsection{Súbežní používatelia}
 \begin{itemize}
-    \item Systém musí podporovať minimálne 50 súbežných používateľov bez výrazného zníženia výkonu.
-    \item Pri súbežnom vytváraní rezervácií na rovnaký termín musí systém korektne ošetriť konflikty a zabezpečiť, že sa nevytvorí duplicitná rezervácia.
+    \item Systém musí podporovať minimálne 10 súbežných aktívnych používateľov bez výrazného nárastu odozvy.
+    \item Systém musí zabezpečiť správne spracovanie súbežných požiadaviek (concurrency control) tak, aby bola zachovaná integrita dát a nevznikali duplicitné rezervácie na rovnaký termín a športovisko.
 \end{itemize}
 
 \subsection{Požiadavky na spoľahlivosť a dostupnosť}
@@ -530,19 +529,20 @@ Systém má byť spoľahlivý počas bežnej prevádzkovej doby športového cen
 \subsubsection{Dostupnosť systému}
 \begin{itemize}
     \item Systém by mal byť dostupný minimálne 95\% času.
-    \item Krátkodobý výpadok systému nepredstavuje kritický problém, avšak systém by nemal vykazovať časté chyby alebo nekonzistentné správanie.
+    \item Krátkodobé výpadky sú prípustné, avšak systém nesmie vykazovať časté chyby ani nekonzistentné správanie.
 
 \end{itemize}
 
 \subsubsection{Integrita dát}
 \begin{itemize}
-    \item V prípade výpadku systému nesmie dôjsť k strate dát o vytvorených rezerváciách.
+    \item Systém musí zabezpečiť zachovanie konzistencie dát aj v prípade neočakávaného výpadku alebo ukončenia procesu.
+    \item Vytvorené rezervácie nesmú byť stratené ani duplikované v dôsledku chýb systému alebo jeho výpadku.
 \end{itemize}
 
 \subsubsection{Odolnosť voči chybám}
 \begin{itemize}
-    \item Chyba v jednej časti systému (napr. odosielanie e-mailov) nesmie zablokovať funkčnosť ostatných častí (napr. vytváranie rezervácií).
-    \item Systém musí logovať všetky kritické chyby a ukladať ich pre neskoršiu analýzu.
+    \item Zlyhanie jednej funkčnej časti systému nesmie ovplyvniť dostupnosť ostatných funkcií systému.
+    \item Systém musí zaznamenávať kritické chyby do logov pre potreby neskoršej analýzy a diagnostiky.
 \end{itemize}
 
 \subsection{Bezpečnostné požiadavky}
@@ -552,14 +552,14 @@ a citlivých údajov pred neoprávneným prístupom.
 
 \subsubsection{Autentifikácia a autorizácia}
 \begin{itemize}
-    \item Heslá používateľov musia byť uložené výhradne v hashovanej forme pomocou moderného hashovacieho algoritmu (bcrypt, argon2 alebo podobný) s minimálne 10 iteráciami saltingu.
+    \item Heslá používateľov musia byť uložené výhradne v hashovanej forme pomocou moderného hashovacieho algoritmu (napr. bcrypt alebo argon2).
     \item Minimálna dĺžka hesla musí byť 8 znakov.
 \end{itemize}
 
 \subsubsection{Komunikačná bezpečnosť}
 \begin{itemize}
-    \item Všetka komunikácia medzi klientom a serverom musí byť šifrovaná pomocou HTTPS.
-    \item Systém nesmie akceptovať nešifrované HTTP požiadavky, všetky musia byť automaticky presmerované na HTTPS.
+    \item Všetka komunikácia medzi klientom a serverom musí prebiehať cez zabezpečený protokol HTTPS.
+    \item Nezabezpečené HTTP požiadavky musia byť automaticky presmerované na HTTPS.
 \end{itemize}
 
 \subsubsection{Ochrana proti útokom}
@@ -571,8 +571,8 @@ a citlivých údajov pred neoprávneným prístupom.
 
 \subsubsection{Prístupové práva}
 \begin{itemize}
-    \item Systém musí zabezpečiť, že používatelia majú prístup výhradne k funkciám a dátam, na ktoré majú oprávnenie podľa svojej roly.
-    \item E-mailové odkazy na správu rezervácií musia obsahovať unikátny, neopakujúci sa token.
+    \item Systém musí zabezpečiť, že používatelia majú prístup iba k funkciám a dátam zodpovedajúcim ich oprávneniam.
+    \item E-mailové odkazy na správu rezervácií musia obsahovať unikátny a jednorazový autentifikačný token.
 \end{itemize}
 
 \subsection{Požiadavky na ochranu osobných údajov}
@@ -582,39 +582,40 @@ nevyhnutnom pre realizáciu rezervácií.
 
 \subsubsection{Súlad s GDPR}
 \begin{itemize}
-    \item Systém musí zbierať iba nevyhnutné osobné údaje potrebné pre rezerváciu športovísk (meno, e-mail, telefónne číslo).
-    \item Pri registrácii musí používateľ explicitne súhlasiť so spracovaním osobných údajov zaškrtnutím políčka súhlasu.
-    \item Systém musí zabezpečiť anonymizáciu osobných údajov vo všetkých verejne prístupných častiach aplikácie (napr. kalendáre), pričom plná identita rezervujúcej osoby smie byť zobrazená len oprávneným používateľom a administrátorom.
+    \item Systém musí zhromažďovať iba nevyhnutné osobné údaje potrebné pre fungovanie rezervačného systému, konkrétne meno, e-mail, telefónne číslo, IP adresu a informácie o prehliadači.
+    \item IP adresa a údaje o prehliadači sa spracúvajú výhradne na účely bezpečnosti, detekcie zneužitia a zabezpečenia stability systému.
+    \item Pri registrácii musí používateľ explicitne súhlasiť so spracovaním osobných údajov zaškrtnutím súhlasného políčka.
+    \item Systém musí zabezpečiť, že osobné údaje sú v neverejných častiach systému dostupné len oprávneným používateľom (napr. administrátorom), pričom v verejných zobrazeniach sú anonymizované.
 \end{itemize}
 
-\subsubsection{Práva používateľov}
+\subsubsection{Správa používateľského účtu a uchovávanie údajov}
 \begin{itemize}
-    \item Používateľ musí mať možnosť kedykoľvek zobraziť, upraviť alebo vymazať svoje osobné údaje.
+    \item Rezervácie sú uchovávané po dobu 1 roka od ich vytvorenia, následne sú automaticky odstránené z dôvodu optimalizácie a správy dát.
+    \item Používateľ môže svoj účet deaktivovať, pričom deaktivovaný účet je uchovávaný po dobu 30 dní.
+    \item Používateľský účet je automaticky odstránený po 30 dňoch od deaktivácie, ak používateľ nemá žiadne priradené rezervácie.
 \end{itemize}
 
 \subsection{Požiadavky na udržiavateľnosť a rozšíriteľnosť}
 
-Jedným z hlavných nefunkčných kritérií systému
-je udržiavateľnosť a jednoduchosť nasadenia,
-čo vyplýva zo zadania bakalárskej práce.
+Jedným z hlavných nefunkčných kritérií systému je jeho udržiavateľnosť a schopnosť jednoduchého rozširovania, čo vyplýva zo zadania bakalárskej práce.
 
 \subsubsection{Modularita kódu}
 \begin{itemize}
-    \item Systém musí byť navrhnutý modulárne s jasným oddelením frontend, backend a databázovej vrstvy.
-    \item Znovupoužiteľné komponenty v UI musia byť izolované.
+    \item Systém musí byť navrhnutý modulárne s jasným oddelením aplikačnej logiky, prezentačnej vrstvy a dátovej vrstvy.
+    \item Používateľské rozhranie musí byť tvorené z opakovane použiteľných komponentov.
 \end{itemize}
 
 \subsubsection{Kvalita a čitateľnosť kódu}
 \begin{itemize}
-    \item Zdrojový kód musí dodržiavať štandardné konvencie pomenovávania pre zvolený programovací jazyk.
-    \item Komplexné funkcie a metódy musia obsahovať komentáre vysvetľujúce ich účel a použitie.
+    \item Zdrojový kód musí dodržiavať štandardné konvencie pomenovávania a štruktúry pre zvolený programovací jazyk.
+    \item Kód musí byť prehľadný a udržiavateľný tak, aby umožňoval jednoduché pochopenie a úpravy bez potreby rozsiahleho refaktoringu.
 \end{itemize}
 
 \subsubsection{Rozšíriteľnosť}
 \begin{itemize}
-    \item Architektúra systému musí umožňovať jednoduché pridávanie nových typov športovísk bez zásadných zmien v existujúcom kóde.
+    \item Architektúra systému musí umožňovať pridávanie nových typov športovísk bez zásadných zásahov do existujúcej logiky.
     \item Systém musí umožňovať pridanie nových používateľských rolí s vlastnými oprávneniami bez potreby refaktorovania existujúcej logiky.
-    \item Databázová schéma musí byť navrhnutá s ohľadom na budúce rozšírenia (napr. pridanie platieb, permanentiek).
+    \item Databázová štruktúra musí byť navrhnutá tak, aby podporovala budúce rozšírenia funkcií, ako napríklad platby alebo permanentky.
 \end{itemize}
 
 \subsection{Požiadavky na nasadenie a prevádzku}
@@ -633,64 +634,73 @@ a nevyžadovalo zložité manuálne zásahy.
 \subsubsection{Konfigurovateľnosť}
 \begin{itemize}
     \item Všetky kritické nastavenia systému (databázové pripojenie, SMTP server, tajné kľúče) musia byť konfigurovateľné pomocou environment variables.
-    \item Systém nesmie obsahovať hardkódované prihlasovacie údaje alebo API kľúče v zdrojovom kóde.
     \item Musí existovať konfiguračný súbor s príkladom nastavenia (napr. .env.example).
 \end{itemize}
 
 \subsubsection{Hardvérové požiadavky}
 \begin{itemize}
-    \item Systém musí byť schopný fungovať na serveri s minimálne 2 GB RAM a 2 CPU jadrami.
+      \item Systém by mal byť schopný prevádzky na zariadení triedy Raspberry Pi 4 alebo ekvivalentnom hardvéri  s minimálne 4 GB operačnej pamäte.
 \end{itemize}
 
 \subsection{Požiadavky na testovanie}
 
-Systém musí obsahovať automatické testy, ktoré overujú správnosť kľúčových častí aplikácie.
-Testovanie má slúžiť na ukážku reálneho procesu testovania softvéru.
-
-\subsubsection{Pokrytie testami}
-\begin{itemize}
-    \item Systém musí mať implementované automatické testy pre všetky kritické funkcionality (vytvorenie rezervácie, prihlásenie, správa športovísk, správa skupín).
-    \item Testy musia byť spustiteľné jedným príkazom z príkazového riadku.
-\end{itemize}
+Systém musí obsahovať automatizované testy, ktoré overujú správnosť a stabilitu kľúčových častí aplikácie. Testovanie slúži na overenie funkčnosti systému počas vývoja a jeho následných úprav.
 
 \subsubsection{Typy testov}
+
 \begin{itemize}
-    \item Systém musí obsahovať unit testy pre kľúčové komponenty a business logiku.
-    \item Systém musí obsahovať integračné testy overujúce spoluprácu medzi komponentmi.
-    \item Systém musí obsahovať E2E testy simulujúce reálne používateľské scenáre.
+    \item Systém musí obsahovať feature testy, ktoré tvoria hlavnú časť testovania aplikácie.
+    \item Feature testy sa delia na:
+    \begin{itemize}
+        \item testy business logiky aplikácie v kombinácii s databázovou vrstvou,
+        \item čiastočné integračné testy overujúce spoluprácu viacerých komponentov systému.
+    \end{itemize}
+    \item Systém musí obsahovať end-to-end (E2E) testy simulujúce reálne používateľské správanie v prehliadači.
+    \item Systém môže obsahovať aj API testy na overenie správnosti HTTP rozhraní.
 \end{itemize}
 
-\subsubsection{Automatizácia a dokumentácia}
+\subsubsection{Pokrytie testami}
+
 \begin{itemize}
-    \item Všetky testy musia byť zahrnuté do repozitára a zdokumentované.
-    \item Výsledky testov musia byť prehľadné a obsahovať informácie o úspešných aj neúspešných testoch.
+    \item Business logika systému musí byť pokrytá testami s minimálnym pokrytím 90\% riadkového kódu (line coverage).
+\end{itemize}
+
+\subsubsection{Automatizácia testovania}
+
+\begin{itemize}
+    \item Všetky testy musia byť spustiteľné jedným príkazom z príkazového riadku.
+    \item Výsledky testov musia jasne indikovať úspešné aj neúspešné testy.
 \end{itemize}
 
 \subsection{Požiadavky na dokumentáciu}
 
 Súčasťou riešenia musí byť používateľská dokumentácia,
-ktorá popisuje spôsob práce so systémom
-z pohľadu bežných používateľov aj administrátorov.
+ktorá popisuje spôsob práce so systémom z pohľadu bežných používateľov aj administrátorov.
 
-\subsubsection{Používateľská príručka}
+\subsubsection{Používateľská dokumentácia}
 \begin{itemize}
-    \item Dokumentácia musí obsahovať návod na základné operácie (registrácia, vytvorenie rezervácie, správa profilu).
+    \item Dokumentácia musí obsahovať návod na základné používateľské operácie, ako sú registrácia, prihlásenie, vytvorenie rezervácie a správa používateľského profilu.
 \end{itemize}
 
-\subsubsection{Administrátorská príručka}
+\subsubsection{Administrátorská dokumentácia}
 \begin{itemize}
-    \item Dokumentácia musí obsahovať návod na inštaláciu a nasadenie systému.
-    \item Musí obsahovať popis administrátorských funkcií (správa športovísk, používateľov, skupín).
+    \item Dokumentácia musí obsahovať popis administrátorských funkcií, ako je správa športovísk, používateľov a skupín.
 \end{itemize}
 
-\section{Prioritizácia funkčných požiadaviek}
+\subsubsection{Nasadenie a inštalácia systému}
+\begin{itemize}
+    \item Dokumentácia musí obsahovať návod na inštaláciu a nasadenie systému v produkčnom prostredí.
+\end{itemize}
+
+
+\section{Zhrnutie kapitoly}
 
 Táto kapitola predstavila komplexnú analýzu požiadaviek na rezervačný systém športového centra TJ Ochoz u Brna.
 Na základe identifikovaných nedostatkov súčasného riešenia a špecifických potrieb prevádzky boli systematicky definované
 funkčné aj nefunkčné požiadavky, ktoré budú slúžiť ako základ pre návrh a implementáciu vlastného riešenia.
 
-V rámci funkčných požiadaviek bolo identifikovaných päť hlavných aktérov -- neprihlásený používateľ,
-registrovaný používateľ, vedúci športovej skupiny, administrátor a systém. Pre každého aktéra bol presne vymedzený rozsah operácií
+V rámci funkčných požiadaviek bolo identifikovaných päť hlavných aktérov - neprihlásený používateľ,
+prihlásený používateľ, vedúci športovej skupiny, administrátor a systém. Pre každého aktéra bol presne vymedzený rozsah operácií
 a funkcionalít. Pomocou metódy MoSCoW boli požiadavky prioritizované do kategórií Must have, Should have, Could have
 a Won't have, čo umožňuje riadiť rozsah implementácie podľa dostupných zdrojov.
 
