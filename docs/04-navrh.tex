@@ -133,18 +133,7 @@ Na úrovni komponentov a šablón sa autorizácia
 využíva na riadenie viditeľnosti jednotlivých akcií
 v používateľskom rozhraní.
 
-
-\begin{landscape}
-    \section{Návrh databázoveho modelu}
-    \begin{figure}[H]
-        \centering
-        \includegraphics[width=1.1\textwidth]{er/er-diagram.png}
-        \caption{Entitno-relačný diagram databázy}
-        \label{fig:er-diagram}
-    \end{figure}
-\end{landscape}
-
-\subsection{Koncept návrhu}
+\section{Návrh databázoveho modelu}
 
 Databázový model rezervačného systému bol navrhnutý s dôrazom na flexibilitu, rozšíriteľnosť a podporu rôznych scenárov používania športovísk.
 Cieľom návrhu bolo umožniť rezervácie nielen jednotlivcom, ale aj skupinám a neprihláseným používateľom,
@@ -153,6 +142,29 @@ pričom systém musí zároveň podporovať opakované rezervácie, blokovanie �
 Model je navrhnutý ako relačný,
 pričom využíva polymorfné väzby na zjednotenie práce s rôznymi typmi rezervujúcich subjektov a samostatné tabuľky pre rozšírenia rezervácií,
 aby sa zabránilo nadmernému zvyšovaniu počtu stĺpcov v základných entitách.
+
+\begin{landscape}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1.1\textwidth]{er/er-diagram.png}
+        \caption{Entitno-relačný diagram databázy (celý)}
+        \label{fig:er-diagram-full}
+    \end{figure}
+\end{landscape}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{er/er-diagram-left.png}
+    \caption{Entitno-relačný diagram databázy (1. časť)}
+    \label{fig:er-diagram-left}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{er/er-diagram-right.png}
+    \caption{Entitno-relačný diagram databázy (2. časť)}
+    \label{fig:er-diagram-right}
+\end{figure}
 
 \subsection{Subjekty vystupujúce v systéme}
 
@@ -165,34 +177,49 @@ Prihlásený používateľ (\texttt{users}) predstavuje základnú identitu v sy
 prihlásiť sa na kapacitné rezervácie a spravovať svoje existujúce rezervácie.
 Prihlásený používateľ môže tiež byť členom jednej alebo viacerých skupín (\texttt{group\_user}),
 v rámci ktorých mu môže byť pridelená konkrétna rola (\texttt{roles}) s definovanými oprávneniami (\texttt{permissions}).
+Každý používateľ má možnosť vygenerovať jedinečný token (\texttt{calendar\_token}),
+ktorý slúži na jednostrannú synchronizáciu jeho rezervácií
+s externými kalendárovými aplikáciami.
+Všetky používateľské kontá podporujú mechanizmus mäkkého mazania (\emph{Soft Deletes}),
+čo umožňuje deaktiváciu konta pri zachovaní historických údajov o rezerváciách.
 
 \subsubsection{Skupiny používateľov (\texttt{groups})}
 
-Skupiny (\texttt{groups}) predstavujú organizačné celky, napríklad športové kluby, tímy alebo oddiely. Skupiny umožňujú zdieľať rezervácie,
+Skupiny (\texttt{groups}) predstavujú organizačné celky, napríklad športové kluby,
+tímy alebo oddiely. Skupiny umožňujú zdieľať rezervácie,
 oprávnenia a role medzi viacerými používateľmi a vystupovať ako samostatný rezervujúci subjekt.
 Každá skupina môže mať definované vlastné roly (\texttt{roles}) a oprávnenia (\texttt{permissions}), ktoré určujú, ktoré akcie môžu jej členovia vykonávať.
+Stĺpec \texttt{is\_public} určuje viditeľnosť skupiny v systéme,
+vďaka čomu môžu existovať aj privátne alebo systémové skupiny, ktoré nie sú prístupné bežným používateľom.
+Kontaktné informácie skupiny (\texttt{contact\_information}) sú uložené vo formáte JSON,
+čo umožňuje zachytiť komplexnú štruktúru týchto údajov bez potreby zavádzania ďalších tabuliek.
+Rovnako ako pri používateľoch, aj pri skupinách je implementované mäkké mazanie pre bezpečnú správu dát.
 
 \subsubsection{Neprihlásení používatelia (\texttt{guests})}
 
 Neprihlásení používatelia sú v systéme reprezentovaní entitou hosťa (\texttt{guests}). Táto entita umožňuje vytváranie rezervácií bez potreby registrácie,
 avšak s obmedzeným rozsahom funkcionalít a bez možnosti spravovať rezervácie iných používateľov alebo skupín.
 Hostia nemôžu byť členmi skupín ani získavať roly a oprávnenia, ktoré sú viazané na prihlásených používateľov.
+Aj pri hosťoch je využívaný mechanizmus mäkkého mazania, ktorý zabezpečuje integritu historických záznamov rezervácií aj po odstránení hosťa zo systému.
 
 \subsection{Role a oprávnenia}
 
 Systém využíva flexibilný model riadenia prístupových práv založený na rolách (\texttt{roles}) a oprávneniach (\texttt{permissions}).
 Roly sú viazané na konkrétnu skupinu (\texttt{group\_id}) a definujú množinu oprávnení,
-ktoré má používateľ k dispozícii v kontexte danej skupiny alebo v rámci celého systému,
-v závislosti od rozsahu jednotlivých oprávnení.
+ktoré má používateľ k dispozícii v kontexte danej skupiny alebo v rámci celého systému.
+
+Vzťah medzi rolami a oprávneniami je typu mnoho-k-mnohým (M:N), čo je v databáze realizované prostredníctvom spojovacej tabuľky \texttt{permission\_role}.
+Tento prístup umožňuje, aby jedno oprávnenie (napr. „upraviť rezerváciu“) bolo priradené viacerým rolám a zároveň jedna rola mohla obsahovať ľubovoľný počet oprávnení.
+Tým sa dosahuje vysoká modularita - správca systému môže definovať nové roly jednoduchým vyskladaním z existujúcich oprávnení bez nutnosti meniť zdrojový kód.
+
+Priradenie konkrétnej role používateľovi sa realizuje prostredníctvom pivotnej tabuľky \texttt{group\_user}, kde stĺpec \texttt{role\_id} definuje jeho funkciu v rámci danej skupiny.
+Vzhľadom na unikátny index nad dvojicou \texttt{group\_id} a \texttt{user\_id} môže mať používateľ v jednej skupine pridelenú práve jednu rolu.
+Vďaka M:N vzťahu medzi rolami a oprávneniami však táto jediná pridelená rola môže obsahovať komplexnú sadu práv potrebnú pre výkon danej funkcie.
 
 Oprávnenia (\texttt{permissions}) reprezentujú konkrétnu akciu (\texttt{action}) nad určitým typom objektu (\texttt{model}), napríklad úpravu rezervácie alebo správu športoviska.
 Súčasťou každého oprávnenia je informácia o jeho rozsahu platnosti (\texttt{scope}),
 ktorá umožňuje rozlíšiť oprávnenia obmedzené na konkrétnu skupinu od oprávnení platných globálne v celom systéme,
 napríklad vymazávanie rezervácií v rámci celého systému.
-
-Navrhnutý model umožňuje flexibilne kombinovať oprávnenia podľa potrieb konkrétneho športového centra.
-Hoci v analytickej časti boli definovaní základní aktéri systému,
-návrh nie je na tieto roly pevne viazaný a umožňuje vytváranie ďalších rolí bez nutnosti úprav databázovej štruktúry.
 
 \subsection{Rezervácie (\texttt{reservations})}
 
@@ -205,6 +232,11 @@ Tento vzťah je realizovaný polymorfným spôsobom pomocou stĺpcov \texttt{res
 
 Rezervácia obsahuje aj informáciu o type rezervácie (\texttt{type}), ktorá určuje, akým spôsobom je rezervácia ďalej rozšírená.
 
+Súčasťou entity rezervácie je aj verifikačný mechanizmus reprezentovaný stĺpcami \texttt{token} a \texttt{verified\_at}.
+Tento mechanizmus je kľúčový najmä pre neprihlásených používateľov (hostí),
+u ktorých systém vyžaduje potvrdenie platnosti rezervácie (napríklad prostredníctvom e-mailovej verifikácie).
+Tým sa zabezpečuje integrita dát a predchádza sa vytváraniu fiktívnych rezervácií.
+
 \subsection{Typy rezervácií a ich rozšírenia}
 
 Základná tabuľka rezervácií (\texttt{reservations}) obsahuje len spoločné údaje platné pre všetky typy rezervácií.
@@ -213,15 +245,34 @@ Základná tabuľka rezervácií (\texttt{reservations}) obsahuje len spoločné
 Rezervácia typu \emph{nedostupnosť} (\texttt{unavailability}) slúži na blokovanie športoviska, napríklad z dôvodu údržby alebo obedovej prestávky.
 Tento typ rezervácie obsahuje doplňujúci popis dôvodu nedostupnosti (\texttt{reason}).
 
-\emph{Kapacitná rezervácia} (\texttt{capacity\_reservations}) umožňuje viacerým používateľom prihlásiť sa na jednu rezerváciu s definovaným maximálnym počtom účastníkov (\texttt{max\_people}).
-Tento typ rezervácie obsahuje informácie o kapacite a cene za účasť (\texttt{cost}). Účastníci sú evidovaní v samostatnej spojovacej tabuľke (\texttt{reservation\_attendees}),
+\emph{Kapacitná rezervácia} (\texttt{capacity\_reservations}) umožňuje viacerým
+používateľom prihlásiť sa na jednu rezerváciu s definovaným maximálnym počtom
+účastníkov (\texttt{max\_people}).
+Tento typ rezervácie obsahuje informácie o kapacite a cene za účasť (\texttt{cost}).
+Účastníci sú evidovaní v samostatnej spojovacej tabuľke (\texttt{reservation\_attendees}),
 ktorá umožňuje sledovať obsadenosť rezervácie.
+Z dôvodu zabezpečenia identity a následnej komunikácie je prihlásenie
+na kapacitnú rezerváciu umožnené výhradne registrovaným používateľom.
+
+Rovnaká rozšírená logika platí aj pre šablóny rezervácií.
+Tabuľky \texttt{unavailabilities} a \texttt{capacity\_reservations} obsahujú väzbu
+nielen na \texttt{reservation\_id}, ale aj na \texttt{reservation\_\allowbreak template\_id}.
+Vďaka tomu je správanie kapacitných rezervácií a nedostupností
+konzistentné bez ohľadu na to, či ide o konkrétnu rezerváciu alebo šablónu,
+čo eliminuje duplicitu logiky v aplikačnej vrstve.
 
 \subsection{Športoviská (\texttt{sport\_fields})}
 
-Entita \emph{športovisko} (\texttt{sport\_fields}) reprezentuje fyzický priestor, v ktorom sa realizujú rezervácie.
-Obsahuje základné informácie, ako je kapacita (\texttt{capacity}), cenové podmienky (\texttt{hourly\_rate}), časové obmedzenia (\texttt{opening\_hours}) a pravidlá používania (\texttt{rules}).
-Každé športovisko môže byť prepojené s rezerváciami a šablónami rezervácií, čo umožňuje evidenciu a správu obsadenosti a plánovania jednotlivých priestorov.
+Entita \emph{športovisko} (\texttt{sport\_fields}) reprezentuje fyzický priestor,
+v ktorom sa realizujú rezervácie.
+Obsahuje základné informácie ako kapacita (\texttt{capacity}),
+hodinová sadzba (\texttt{hourly\_\allowbreak rate}) a časové obmedzenia rezervácií
+(\texttt{min\_booking\_duration}, \texttt{max\_booking\_duration} uložené v minútach),
+ktoré slúžia na validáciu dĺžky rezervácie pri jej vytváraní.
+Otváracie hodiny (\texttt{opening\_hours}) a kontaktné informácie
+(\texttt{contact\_information}) sú uložené vo formáte JSON,
+čo umožňuje zachytiť komplexnú štruktúru týchto údajov
+bez potreby zavádzania ďalších tabuliek.
 
 \subsection{Šablóny rezervácií (\texttt{reservation\_templates})}
 
@@ -229,13 +280,25 @@ Každé športovisko môže byť prepojené s rezerváciami a šablónami rezerv
 napríklad pravidelnej prestávky alebo tréningu.
 Na základe týchto šablón sú automaticky generované konkrétne rezervácie na definované obdobie dopredu.
 
-Šablóny sú navrhnuté tak, aby zdieľali rovnakú štruktúru a typy rozšírení (\texttt{unavailability}, \texttt{capacity\_reservations}) ako bežné rezervácie,
-čo zabezpečuje konzistentné správanie systému.
+Kľúčovým prvkom šablóny sú stĺpce \texttt{start\_time} a \texttt{end\_time},
+ktoré definujú fixné časové okno pre každú vygenerovanú rezerváciu.
+Logika opakovania je určená stĺpcom \texttt{days\_of\_week} uloženým vo formáte JSON,
+ktorý obsahuje zoznam dní v týždni, v ktorých sa má daný vzor aplikovať.
+
+Šablóna ďalej obsahuje stĺpce \texttt{from\_date} a \texttt{until\_date}, ktoré ohraničujú celkové obdobie platnosti šablóny.
+Proces generovania rezervácií je riadený stĺpcom \texttt{generated\_until\_date},
+ktorý uchováva informáciu o tom, dokedy boli rezervácie naposledy vygenerované.
+
+Šablóny sú navrhnuté tak, aby zdieľali rovnakú štruktúru a typy rozšírení (\texttt{unavailability}, \texttt{capacity\_reservations}) ako bežné rezervácie.
 
 \subsection{Globálne nastavenia (\texttt{settings})}
 
 Globálne nastavenia systému sú uložené v samostatnej entite (\texttt{settings}),
-ktorá umožňuje meniť správanie systému bez potreby zásahu do aplikačnej logiky pomocou kľúčov (\texttt{key}) a hodnôt (\texttt{value}).
+ktorá umožňuje meniť správanie systému bez potreby zásahu do aplikačnej logiky.
+Každé nastavenie je reprezentované dvojicou kľúč (\texttt{key}) a hodnota (\texttt{value}).
+Stĺpec \texttt{value\_type} definuje očakávaný dátový typ hodnoty
+(napríklad \texttt{boolean}, \texttt{integer} alebo \texttt{string}),
+čo umožňuje aplikačnej vrstve správne pretypovať a validovať hodnoty.
 Tento prístup zvyšuje flexibilitu systému a uľahčuje jeho administráciu.
 
 
