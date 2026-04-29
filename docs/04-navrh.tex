@@ -84,28 +84,61 @@ ktorý je možné realizovať jedným príkazom bez potreby manuálnej konfigur�
 
 \section{Architektúra systému}
 
-Rezervačný systém je navrhnutý ako webová aplikácia so štandardnou klient-server architektúrou\cite{client_server}.
-Klient predstavuje používateľské rozhranie bežiace v prehliadači,
-zatiaľ čo server spracováva požiadavky, vykonáva biznis logiku a komunikuje s databázou.
+\subsection{Klient-server architektúra}
 
-Systém využíva MVC princíp\cite{mvc_pattern} (Model-View-Controller), ktorý umožňuje oddeliť dátovú logiku,
-zobrazenie a spracovanie požiadaviek. Tým sa dosahuje lepšia čitateľnosť a udržiavateľnosť kódu.
+Rezervačný systém je navrhnutý ako webová aplikácia so štandardnou
+klient-server architektúrou\cite{client_server}. Klient predstavuje používateľské rozhranie
+bežiace v prehliadači, zatiaľ čo server spracováva požiadavky, vykonáva
+biznis logiku a komunikuje s databázou. Systém rozlišuje dva typy
+klientskych rozhraní – webové rozhranie pre koncových používateľov
+a REST API pre prípadnú integráciu s externými systémami.
 
-Schéma systému obsahuje tri hlavné vrstvy:
-\begin{itemize}
-    \item \textbf{Prezentačná vrstva (frontend)} – zabezpečuje zobrazenie dát používateľovi a jeho interakciu so systémom.
-    \item \textbf{Aplikačná vrstva (backend)} – implementuje biznis logiku systému a spracúva požiadavky používateľov.
-    \item \textbf{Databázová vrstva} – uchováva informácie o používateľoch, skupinách, športoviskách a rezerváciách, pričom databáza je prístupná iba cez aplikačnú vrstvu.
-\end{itemize}
+\subsection{MVC a servisná vrstva}
 
-Takéto rozdelenie umožňuje modulárnosť, jednoduchšiu údržbu a prípravu systému na budúce rozšírenia.
+Systém vychádza z architektonického vzoru MVC (Model-View-Controller)\cite{mvc_pattern},
+ktorý oddeľuje dátovú logiku, prezentačnú vrstvu a spracovanie požiadaviek.
+Tento vzor je rozšírený o servisnú vrstvu\cite{service_layer}, ktorá extrahuje biznis logiku
+z kontrolérov a Livewire komponentov do samostatných tried.
+Kontroléry a Livewire komponenty tak zostávajú krátke a zodpovedajú
+iba za prijatie požiadavky a odovzdanie odpovede,
+zatiaľ čo celá biznis logika, validácia dát a autorizácia
+sú sústredené v servisnej vrstve.
+Výhodou tohto prístupu je zdieľanie rovnakej biznis logiky
+medzi webovým rozhraním aj REST API bez duplicity kódu.
+
+\subsection{Tok požiadaviek}
+
+Systém spracováva požiadavky dvoma spôsobmi podľa ich zdroja.
+
+\textbf{Webové rozhranie} je postavené na Livewire komponentoch.
+Pri načítaní stránky smerovač (router) odovzdá požiadavku priamo Livewire komponentu,
+ktorý zabezpečí načítanie a zobrazenie dát.
+Pri používateľskej akcii (napríklad vytvorenie rezervácie)
+Livewire komponent zavolá príslušnú metódu servisnej vrstvy,
+ktorá vykoná validáciu, autorizáciu a samotnú operáciu.
+Výsledok akcie je používateľovi prezentovaný napríklad formou oznámenia
+alebo aktualizáciou komponentu.
+
+\textbf{REST API} využíva štandardný MVC tok.
+Smerovač (router) odovzdá požiadavku kontroléru,
+ktorý zavolá príslušnú metódu servisnej vrstvy.
+Výsledok je následne zabalený do triedy Resource
+a vrátený klientovi ako štruktúrovaná JSON odpoveď.
+
+\medskip\noindent
+Autorizácia prebieha na dvoch úrovniach.
+Na úrovni servisnej vrstvy sa overuje,
+či má používateľ oprávnenie vykonať danú operáciu.
+Na úrovni komponentov a šablón sa autorizácia
+využíva na riadenie viditeľnosti jednotlivých akcií
+v používateľskom rozhraní.
 
 
 \begin{landscape}
     \section{Návrh databázoveho modelu}
     \begin{figure}[H]
         \centering
-        \includegraphics[width=1.1\textwidth]{er-diagram.png}
+        \includegraphics[width=1.1\textwidth]{er/er-diagram.png}
         \caption{Entitno-relačný diagram databázy}
         \label{fig:er-diagram}
     \end{figure}
