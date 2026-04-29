@@ -8,6 +8,7 @@ dátový model, používateľské rozhranie a kľúčové algoritmy.
 Záverečná časť kapitoly sa zameriava na návrh bezpečnostných mechanizmov a systému prístupových práv.
 Výsledkom je ucelený technický základ, ktorý bude priamo využitý v implementačnej časti práce.
 
+
 \section{Výber technológií}
 
 Výber technológií vychádzal predovšetkým z nefunkčných požiadaviek definovaných
@@ -40,7 +41,6 @@ Alpine.js\cite{alpinejs} slúži na realizáciu jednoduchých interakcií na str
 ako sú modálne okná, prepínače alebo rozbaľovacie menu.
 Dopĺňa Livewire o ľahkú frontendovú logiku bez potreby nasadenia plnohodnotného
 JavaScriptového frameworku.
-
 
 \paragraph{Tailwind CSS}
 Tailwind CSS\cite{tailwindcss} bol zvolený pre svoj utility-first prístup,
@@ -81,6 +81,7 @@ Umožňuje spustenie aplikácie v izolovanom prostredí a zabezpečuje konzisten
 medzi vývojovým a produkčným prostredím.
 Zároveň výrazne zjednodušuje proces nasadenia systému,
 ktorý je možné realizovať jedným príkazom bez potreby manuálnej konfigurácie.
+
 
 \section{Architektúra systému}
 
@@ -132,6 +133,7 @@ Na úrovni servisnej vrstvy sa overuje,
 Na úrovni komponentov a šablón sa autorizácia
 využíva na riadenie viditeľnosti jednotlivých akcií
 v používateľskom rozhraní.
+
 
 \section{Návrh databázoveho modelu}
 
@@ -300,6 +302,131 @@ Stĺpec \texttt{value\_type} definuje očakávaný dátový typ hodnoty
 (napríklad \texttt{boolean}, \texttt{integer} alebo \texttt{string}),
 čo umožňuje aplikačnej vrstve správne pretypovať a validovať hodnoty.
 Tento prístup zvyšuje flexibilitu systému a uľahčuje jeho administráciu.
+
+
+\section{Návrh používateľského rozhrania}
+
+Návrh používateľského rozhrania vychádza z požiadaviek na jednoduchosť,
+prehľadnosť a efektívnu prácu so systémom.
+Pri návrhu boli použité wireframy\cite{ixdf_wireframes} vytvorené v nástroji Figma\cite{figma}, ktoré definujú základné rozloženie prvkov
+a tok používateľských interakcií, pričom detailné vizuálne spracovanie
+a mikrointerakcie budú riešené až v implementačnej fáze.
+
+Používateľské rozhranie je navrhnuté ako jednotné a konzistentné naprieč
+celým systémom. Väčšina obrazoviek zdieľa rovnaké rozloženie
+pozostávajúce z hornej navigačnej lišty, bočného panelu a hlavnej obsahovej časti.
+Niektoré obrazovky, ako napríklad prihlasovací formulár, túto štruktúru nevyžadujú
+a sú navrhnuté bez bočného panelu.
+
+\subsection{Základná štruktúra rozhrania}
+
+Horná navigačná lišta obsahuje základnú navigáciu medzi hlavnými časťami systému.
+Prihlásenému používateľovi sú dostupné sekcie Moje rezervácie, Športoviská a Skupiny.
+Administrátor má navyše prístup k sekcii Správa, ktorá poskytuje prístup
+k administrátorskému rozhraniu systému.
+Lišta zároveň poskytuje prístup k používateľskému účtu.
+
+Bočný panel (sidebar) slúži na kontextové akcie, filtrovanie dát
+a zobrazenie doplnkových informácií.
+Je rozdelený do viacerých sekcií vo forme rozbaľovacích (accordion) panelov,
+čo umožňuje zachovať prehľadnosť aj pri väčšom množstve obsahu.
+Okrem akcií a filtrov môže panel obsahovať aj informatívne sekcie,
+napríklad kontaktné údaje správcu športoviska alebo detailné údaje
+konkrétnej entity pri jej zobrazení.
+
+Hlavná obsahová časť je dynamická a mení sa v závislosti od aktuálne zobrazenej funkcionality,
+pričom najčastejšie obsahuje kalendár alebo tabuľkový prehľad dát.
+
+\subsection{Kalendárové zobrazenie rezervácií}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=1\textwidth]{ui/calendar-wireframe.png}}
+    \caption{Wireframe kalendárového zobrazenia rezervácií}
+\end{figure}
+
+Kalendárové zobrazenie predstavuje hlavnú obrazovku systému a slúži na prácu s rezerváciami.
+Tento typ rozhrania je použitý pre rôzne kontexty (napr. osobné rezervácie,
+rezervácie športoviska alebo skupiny), pričom jednotlivé varianty sa líšia
+nielen obsahom zobrazených dát, ale aj dostupnými akciami.
+Napríklad v kontexte skupiny je možné priamo upraviť jej nastavenia,
+čo v zobrazení osobných rezervácií nie je relevantné.
+
+V ľavej časti sa nachádza bočný panel obsahujúci:
+
+\begin{itemize}
+    \item výber časového obdobia (napr. konkrétny týždeň),
+    \item sekciu akcií (napr. vytvorenie rezervácie alebo šablóny),
+    \item sekciu filtrov (napr. podľa rezervujúcich subjektov alebo športovísk),
+    \item doplnkové informačné panely (napr. detail športoviska alebo skupiny).
+\end{itemize}
+
+Hlavná časť obrazovky obsahuje týždenný kalendár,
+v ktorom sú rezervácie zobrazené ako časové bloky.
+Tento prístup umožňuje používateľovi rýchlo identifikovať voľné a obsadené termíny
+a intuitívne pracovať s časovým rozvrhom.
+
+\subsection{Administrátorské rozhranie}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=1\textwidth]{ui/admin-table-wireframe.png}}
+    \caption{Wireframe administrátorskej tabuľky}
+\end{figure}
+
+Administrátorská časť systému je navrhnutá vo forme tabuľkových prehľadov jednotlivých entít,
+ako sú používatelia, skupiny alebo rezervácie.
+
+Rozhranie zachováva rovnakú štruktúru ako kalendárové zobrazenie,
+pričom bočný panel obsahuje:
+
+\begin{itemize}
+    \item akciu na vytvorenie novej entity,
+    \item filtre pre vyhľadávanie a obmedzenie zobrazených dát.
+\end{itemize}
+
+Hlavná časť obsahuje tabuľku so záznamami,
+ktorá umožňuje:
+
+\begin{itemize}
+    \item zobrazenie základných atribútov entít,
+    \item výber viacerých záznamov pre hromadné operácie,
+    \item vykonávanie akcií nad jednotlivými záznamami (napr. zobrazenie, úprava, deaktivácia).
+\end{itemize}
+
+Akcie nad konkrétnym záznamom sú dostupné prostredníctvom kontextového menu.
+
+\subsection{Formuláre a interakcie}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.8\textwidth]{ui/form-wireframe.png}}
+    \caption{Wireframe formulára pre vytvorenie rezervácie}
+\end{figure}
+
+Wireframe znázorňuje formulár pre vytvorenie rezervácie ako príklad návrhu
+vstupných formulárov používaných v systéme.
+Formuláre sú navrhnuté tak, aby logicky kopírovali proces vykonávanej akcie
+a minimalizovali počet potrebných krokov.
+
+V závislosti od kontextu môže byť formulár zobrazený buď ako modálne okno
+nad aktuálnym obsahom, čo umožňuje používateľovi vykonávať akcie
+bez opustenia aktuálnej stránky (napríklad vytvorenie rezervácie priamo z kalendára),
+alebo ako samostatná stránka, čo je vhodné pre rozsiahlejšie formuláre
+(napríklad vytvorenie alebo úprava skupiny).
+Napriek rozdielu v spôsobe zobrazenia oba prípady vychádzajú z rovnakého návrhu
+štruktúry formulára.
+
+\subsection{Zhrnutie návrhu rozhrania}
+
+Navrhnuté používateľské rozhranie kladie dôraz na konzistentnosť,
+prehľadnosť a efektívnu prácu s dátami.
+Použitie jednotného rozloženia naprieč rôznymi časťami systému
+znižuje náročnosť na učenie sa ovládania a zlepšuje používateľský zážitok.
+
+Wireframy definujú základnú štruktúru a správanie rozhrania,
+pričom finálne vizuálne spracovanie a interaktívne prvky
+budú implementované s využitím technológií TALL stacku.
 
 
 \section{Zhrnutie návrhu}
