@@ -1,1 +1,178 @@
 \chapter{Implementácia systému}
+
+
+\section{Štruktúra projektu}
+
+Vzhľadom na rozsah a komplexnosť implementovaného systému je projekt organizovaný do dvoch hlavných častí.
+Prvou je koreňový adresár projektu (Obrázok \ref{fig:root-structure}),
+ktorý zahŕňa infraštruktúrne a konfiguračné súbory,
+nástroje pre zostavenie a nasadenie aplikácie, ako aj základné systémové priečinky.
+Druhú časť tvorí adresár \texttt{app/} (Obrázok \ref{fig:app-structure}),
+ktorý predstavuje aplikačné jadro systému a obsahuje implementovanú biznis logiku
+spolu s komponentmi zabezpečujúcimi spracovanie požiadaviek a interné fungovanie aplikácie.
+
+\begin{figure}[H]
+    \centering
+    \begin{forest}
+        pic dir tree,
+        where level=0{}{directory},
+        [\fname{bachelor/}{Koreňový adresár projektu}
+        [\fname{.github/}{Definícia CI/CD procesov (GitHub Actions)}]
+        [\fname{app/}{Jadro aplikácie – modely, služby, kontroléry, komponenty}]
+        [\fname{bootstrap/}{Zavádzacie skripty a optimalizačné súbory systému}]
+        [\fname{config/}{Konfiguračné súbory jednotlivých služieb a balíčkov}]
+        [\fname{database/}{Migrácie, seedery a factories}]
+        [\fname{docker/}{Špecifická konfigurácia pre Nginx a Supervisor v Docker prostredí}]
+        [\fname{docs/}{Zdrojové súbory bakalárskej práce}]
+        [\fname{lang/}{Lokalizačné súbory pre české a anglické rozhranie}]
+        [\fname{public/}{Verejne dostupné súbory a vstupný bod aplikácie (\texttt{index.php})}]
+        [\fname{resources/}{Blade šablóny, Livewire komponenty a CSS, JS zdrojové súbory}]
+        [\fname{routes/}{Definície smerovacích pravidiel pre Web, API a konzolu}]
+        [\fname{storage/}{Systémové logy, dočasné súbory a nahrané dáta}]
+        [\fname{tests/}{Kompletná sada automatizovaných testov (Feature, Browser, Unit)}]
+        [\fname{.env.*.example}{Vzorové konfigurácie prostredia (dev, prod, local)}, file]
+        [\fname{compose.yaml}{Definícia služieb v rámci Docker Compose}, file]
+        [\fname{Dockerfile}{Inštrukcie pre zostavenie systémového obrazu kontajnera}, file]
+        [\fname{entrypoint.sh}{Inicializačný skript spúšťaný pri štarte kontajnera}, file]
+        [\fname{phpunit.xml}{Konfigurácia testovacieho prostredia}, file]
+        ]
+    \end{forest}
+    \caption{Štruktúra koreňového adresára projektu}
+    \label{fig:root-structure}
+\end{figure}
+
+
+Nasledujúca časť detailne popisuje štruktúru aplikačného jadra (\texttt{app/}),
+ktoré obsahuje hlavnú implementačnú logiku systému.
+
+\begin{figure}[H]
+    \centering
+    \begin{forest}
+        pic dir tree,
+        where level=0{}{directory},
+        [\fname{app/}{Jadro aplikácie}
+        [\fname{Console/}{Vlastné CLI príkazy}]
+        [\fname{Data/}{Enumerácie a výsledky akcií (\texttt{ActionResult})}]
+        [\fname{Events/}{Aplikačné udalosti pre asynchrónne spracovanie a notifikácie}]
+        [\fname{Form/}{Objekty reprezentujúce komponenty, z ktorých je skladaný formulár}]
+        [\fname{Http/}{Spracovanie HTTP požiadaviek}
+        [\fname{Controllers/}{Kontroléry riadiace spracovanie API požiadaviek}, directory]
+        [\fname{Middleware/}{Spracovanie HTTP požiadaviek pred vstupom do aplikácie}, directory]
+        [\fname{Requests/}{Defunujú pravidlá a spracovanie vstupných dát}, directory]
+        [\fname{Resources/}{Transformácia modelov na JSON reprezentáciu pre API}, directory]
+        ]
+        [\fname{Jobs/}{Asynchrónne úlohy vykonávané na pozadí systému}, directory]
+        [\fname{Listeners/}{Komponenty reagujúce na udalosti a vykonávajúce následné akcie}, directory]
+        [\fname{Livewire/}{Vrstva formulárov, akcií a zdieľanej logiky pre Livewire komponenty}, directory]
+        [\fname{Mail/}{Triedy reprezentujúce e-mailové notifikácie systému}, directory]
+        [\fname{Models/}{Dátové modely reprezentujúce databázové entity a ich vzťahy}, directory]
+        [\fname{Policies/}{Pravidlá autorizácie definujúce prístup k entitám systému}, directory]
+        [\fname{Providers/}{Registrácia a inicializácia služieb aplikácie}, directory]
+        [\fname{Queries/}{Objekty pre Eloquent dopyty s filtrami a sortovaním}]
+        [\fname{Services/}{Vrstva obsahujúca hlavnú biznis logiku aplikácie}, directory]
+        [\fname{Support/}{Pomocné triedy a všeobecné rozšírenia funkcionality systému}]
+        ]
+    \end{forest}
+    \caption{Detailný rozbor štruktúry adresára \texttt{app/}}
+    \label{fig:app-structure}
+\end{figure}
+
+Implementovaná štruktúra projektu vychádza zo štandardnej organizácie Laravel aplikácií
+s rozšírením o vlastné adresárové členenie reflektujúce servisnú vrstvu a oddelenie biznis logiky.
+Takéto rozdelenie zabezpečuje prehľadnosť kódu, jednoduchšiu orientáciu v projekte
+a zároveň podporuje jeho rozšíriteľnosť a dlhodobú udržateľnosť.
+
+
+\section{Implementácia dátového modelu}
+
+\subsection{Eloquent modely a polymorfizmus}
+% Realizácia polymorfných väzieb pre rezervujúce subjekty (User, Group, Guest).
+
+\subsection{Databázové migrácie a Seedery}
+% Proces inicializácie databázy a príprava testovacích dát.
+
+\subsection{Query Scopes?}
+% Implementácia znovupoužiteľných filtrov pre databázové dopyty.
+
+
+\section{Implementácia biznis logiky (Service Layer)}
+
+\subsection{Architektúra servisnej vrstvy}
+% Zdôvodnenie vzoru a štruktúra servisnej triedy.
+
+\subsection{Validácia a spracovanie dát}
+% Použitie FormRequest alebo manuálnej validácie vnútri servisu.
+
+\subsection{Autorizačné politiky (Policies)}
+% Prepojenie biznis logiky s kontrolou oprávnení.
+
+\subsection{Sekvenčný diagram: Spracovanie požiadavky v servise}
+% TU VLOŽIŤ DIAGRAM: Volanie funkcie -> authorize() -> Policy -> Validácia -> DB transakcia -> Návrat.
+
+
+\section{Zabezpečenie a autentifikácia}
+
+\subsection{Webová autentifikácia (Laravel Fortify)}
+% Implementácia relácií (sessions), registrácie a overovania e-mailov.
+
+\subsection{API autentifikácia (Laravel Sanctum)}
+% Správa osobných prístupových tokenov pre externé rozhrania.
+
+\subsection{Globálna vs. skupinová autorizácia}
+% Rozlíšenie medzi rolu v rámci klubu a globálnym administrátorom v kóde.
+
+
+\section{Používateľské rozhranie systému (TALL Stack)}
+
+\subsection{Komponenty Livewire}
+% Rozdelenie logiky medzi PHP triedu komponentu a Blade šablónu.
+
+\subsection{Reaktivita a Alpine.js}
+% Riešenie klientskych interakcií (modálne okná, prepínače).
+
+\subsection{Sekvenčný diagram: Webová interakcia}
+% TU VLOŽIŤ DIAGRAM: Používateľ -> Livewire -> ReservationService -> Aktualizácia DOMu.
+
+\subsection{Vizuálna stránka a Mary UI}
+% Využitie Tailwind CSS a hotových komponentov.
+
+
+\section{Notifikácie}
+
+
+\section{Programové rozhranie (REST API)}
+
+\subsection{Návrh endpointov a smerovanie}
+% Prehľad dostupných API trás.
+
+\subsection{Transformácia dát (JSON Resources)}
+% Anonymizácia citlivých údajov a formátovanie odpovedí.
+
+\subsection{Sekvenčný diagram: API požiadavka}
+% TU VLOŽIŤ DIAGRAM: Klient -> API Controller -> ReservationService -> JSON Resource.
+
+
+\section{Synchronizácia s externými kalendármi}
+
+\subsection{Generovanie iCal feedu}
+% Implementácia RFC 5545 štandardu.
+
+\subsection{Zabezpečenie feedu}
+% Použitie unikátnych tokenov.
+
+\subsection{Automatizované procesy}
+
+
+\section{Nasadenie a konfigurácia prostredia}
+
+\subsection{Dockerizácia aplikácie}
+% Popis Dockerfile a docker-compose.yml.
+
+\subsection{Produkčná konfigurácia}
+% Správa tajných kľúčov a optimalizácia výkonu.
+
+
+\section{Zhrnutie kapitoly}
+zhrnutie
+
+
