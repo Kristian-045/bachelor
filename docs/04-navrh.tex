@@ -179,7 +179,7 @@ Prihlásený používateľ (\texttt{users}) predstavuje základnú identitu v sy
 prihlásiť sa na kapacitné rezervácie a spravovať svoje existujúce rezervácie.
 Prihlásený používateľ môže tiež byť členom jednej alebo viacerých skupín (\texttt{group\_user}),
 v rámci ktorých mu môže byť pridelená konkrétna rola (\texttt{roles}) s definovanými oprávneniami (\texttt{permissions}).
-Každý používateľ má možnosť vygenerovať jedinečný token (\texttt{calendar\_token}),
+Každý používateľ má možnosť vygenerovať jedinečný token (\texttt{calendar\_\allowbreak token}),
 ktorý slúži na jednostrannú synchronizáciu jeho rezervácií
 s externými kalendárovými aplikáciami.
 Všetky používateľské kontá podporujú mechanizmus mäkkého mazania (\emph{Soft Deletes}),
@@ -226,7 +226,7 @@ napríklad vymazávanie rezervácií v rámci celého systému.
 \subsection{Rezervácie (\texttt{reservations})}
 
 Entita rezervácia (\texttt{reservations}) predstavuje základný stavebný prvok systému.
-Každá rezervácia je viazaná na konkrétne športovisko (\texttt{sport\_field\_id}) a časový interval (\texttt{start\_time}, \texttt{end\_time}).
+Každá rezervácia je viazaná na konkrétne športovisko (\texttt{sport\_field\_\allowbreak id}) a časový interval (\texttt{start\_time}, \texttt{end\_time}).
 Zároveň je prepojená s rezervujúcim subjektom, ktorým môže byť používateľ, skupina alebo hosť.
 
 Tento vzťah je realizovaný polymorfným spôsobom pomocou stĺpcov \texttt{reserver\_id} a \texttt{reserver\_type},
