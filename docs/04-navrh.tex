@@ -3,7 +3,7 @@
 Na základe požiadaviek definovaných v predchádzajúcej kapitole táto kapitola predstavuje
 návrh rezervačného systému pre športové centrum TJ Ochoz u Brna.
 Najprv je predstavený výber technológií, ktoré ovplyvňujú výslednú architektúru systému,
-následne je popísaný návrh architektúry systému vychádzajúci z princípov MVC,
+následne je popísaný návrh architektúry systému vychádzajúci z rozšíreného vzoru MVC,
 dátový model, používateľské rozhranie a kľúčové algoritmy.
 Záverečná časť kapitoly sa zameriava na návrh bezpečnostných mechanizmov a systému prístupových práv.
 Výsledkom je ucelený technický základ, ktorý bude priamo využitý v implementačnej časti práce.
@@ -135,7 +135,7 @@ využíva na riadenie viditeľnosti jednotlivých akcií
 v používateľskom rozhraní.
 
 
-\section{Návrh databázoveho modelu}
+\section{Návrh databázového modelu}
 
 Databázový model rezervačného systému bol navrhnutý s dôrazom na flexibilitu, rozšíriteľnosť a podporu rôznych scenárov používania športovísk.
 Cieľom návrhu bolo umožniť rezervácie nielen jednotlivcom, ale aj skupinám a neprihláseným používateľom,
@@ -212,7 +212,7 @@ ktoré má používateľ k dispozícii v kontexte danej skupiny alebo v rámci c
 
 Vzťah medzi rolami a oprávneniami je typu mnoho-k-mnohým (M:N), čo je v databáze realizované prostredníctvom spojovacej tabuľky \texttt{permission\_role}.
 Tento prístup umožňuje, aby jedno oprávnenie (napr. „upraviť rezerváciu“) bolo priradené viacerým rolám a zároveň jedna rola mohla obsahovať ľubovoľný počet oprávnení.
-Tým sa dosahuje vysoká modularita - správca systému môže definovať nové roly jednoduchým vyskladaním z existujúcich oprávnení bez nutnosti meniť zdrojový kód.
+Tým sa dosahuje vysoká modularita \textendash správca systému môže definovať nové roly jednoduchým vyskladaním z existujúcich oprávnení bez nutnosti meniť zdrojový kód.
 
 Priradenie konkrétnej role používateľovi sa realizuje prostredníctvom pivotnej tabuľky \texttt{group\_user}, kde stĺpec \texttt{role\_id} definuje jeho funkciu v rámci danej skupiny.
 Vzhľadom na unikátny index nad dvojicou \texttt{group\_id} a \texttt{user\_id} môže mať používateľ v jednej skupine pridelenú práve jednu rolu.
@@ -429,24 +429,187 @@ pričom finálne vizuálne spracovanie a interaktívne prvky
 budú implementované s využitím technológií TALL stacku.
 
 
-\section{Zhrnutie návrhu}
+\section{Návrh kľúčových algoritmov}
 
-V tejto kapitole bol predstavený návrh rezervačného systému vychádzajúci z požiadaviek definovaných v analytickej časti práce.
-Pozornosť bola venovaná najmä návrhu architektúry systému, výberu vhodných technológií a návrhu databázového modelu,
-ktorý tvorí základ pre následnú implementáciu.
+V tejto sekcii sú popísané kľúčové algoritmy systému, ktoré zabezpečujú integritu dát
+a automatizáciu správy rezervácií. Návrh algoritmov kladie dôraz na riešenie
+konkurenčného prístupu k zdieľaným zdrojom (športoviskám) a efektivitu spracovania
+veľkého množstva dát pri generovaní opakovaných rezervácií.
 
-Navrhnutá architektúra systému využíva štandardný klient-server model a princíp MVC,
-čo umožňuje jasné oddelenie jednotlivých vrstiev aplikácie, zvyšuje prehľadnosť riešenia
-a uľahčuje jeho údržbu a budúce rozširovanie.
-Zvolený technologický stack založený na TALL stacku predstavuje jednu z možných implementačných alternatív,
-ktorá umožňuje efektívny vývoj, jednoduchú údržbu a nasadenie webovej aplikácie.
+\subsection{Vytváranie rezervácií a riešenie race conditions}
 
-Databázový model bol navrhnutý s ohľadom na flexibilitu a podporu rôznych typov používateľov a rezervačných scenárov.
-Využitie polymorfných väzieb a oddelených rozšírení rezervácií umožňuje jednotnú prácu s rezerváciami
-a zároveň jednoduché rozšírenie systému o nové typy funkcionalít bez zásadných zmien v databázovej štruktúre.
-Model riadenia prístupových práv založený na rolách a oprávneniach poskytuje dostatočnú variabilitu
-na prispôsobenie systému potrebám rôznych športových centier.
+Pri vytváraní rezervácie môže nastať situácia, kedy sa dvaja používatelia pokúsia
+rezervovať rovnaké športovisko v rovnakom čase.
+Ak by systém nekontroloval tieto požiadavky v rámci izolovanej transakcie,
+mohlo by dôjsť k vytvoreniu prekrývajúcich sa rezervácií.
+Navrhnutý algoritmus využíva databázové transakcie a explicitné uzamykanie
+riadkov (\emph{Row-level locking}) modelu športoviska.
 
-Navrhnuté riešenie vytvára pevný základ pre implementačnú časť práce,
-v ktorej budú jednotlivé navrhnuté komponenty detailne rozpracované a implementované
-do funkčného rezervačného systému.
+Uzamknutím záznamu športoviska pomocou \texttt{FOR UPDATE} v rámci transakcie
+systém zabezpečí, že akýkoľvek iný proces pokúšajúci sa o rezerváciu rovnakého
+športoviska musí počkať na dokončenie aktuálnej transakcie. Tým je zabezpečené,
+že počas kontroly dostupnosti termínu nemôže dôjsť k súbežnej zmene dát inou transakciou,
+čo umožňuje bezpečné vytvorenie rezervácie.
+
+\begin{lstlisting}[caption={Algoritmus pre bezpečné vytvorenie rezervácie}, label={alg:create-reservation}]
+ZACAT TRANSAKCIU
+    VYHLADAT sportovisko PODLA id A UZAMKNUT PRE AKTUALIZACIU
+
+    OVERIT existujuce rezervacie pre dane sportovisko v case
+    AK existuje konflikt (prekrytie casov) POTOM
+        ZRUSIT TRANSAKCIU
+        VRATIT chybu "Termin je uz obsadeny"
+    KONIEC AK
+
+    VYTVORIT zaznam v tabulke reservations
+    VYTVORIT zaznam v rozsirujucej tabulke (podla typu rezervacie)
+POTVRDIT TRANSAKCIU
+\end{lstlisting}
+
+\subsection{Generovanie rezervácií zo šablón}
+
+Šablóny rezervácií slúžia na automatické vytváranie pravidelných udalostí
+na športoviskách. Algoritmus generovania musí byť efektívny, aby nespôsoboval
+dlhé blokovanie databázy, a zároveň musí rešpektovať existujúce rezervácie,
+ktoré boli vytvorené manuálne a môžu byť v konflikte so šablónou.
+
+Proces generovania prebieha v dávkach (chunks), čím sa predchádza preťaženiu pamäte
+a dlhotrvajúcim transakciám pri spracovaní dlhých časových období.
+Pri každej dávke algoritmus najprv načíta existujúce rezervácie pre dané obdobie
+a následne v pamäti vykoná porovnanie so šablónou. Platné rezervácie sú následne
+vložené do databázy hromadným zápisom (\emph{Bulk Insert}).
+Aby sa predišlo konfliktom vzniknutým medzi načítaním existujúcich rezervácií
+a ich vložením, je celý proces realizovaný v rámci transakcie
+s uzamknutím príslušného športoviska.
+
+\begin{lstlisting}[caption={Algoritmus pre hromadné generovanie rezervácií}, label={alg:generate-reservations}]
+Datumy = VYPOCITAT_DATUMY(sablona, nastavenie_systemu)
+Davky = ROZDELIT(Datumy, velkost_davky)
+
+PRE KAZDU davku V Davky ROB
+    ZACAT TRANSAKCIU
+        VYHLADAT sportovisko A UZAMKNUT PRE AKTUALIZACIU
+        Existujuce = NACITAT_REZERVACIE(sportovisko, interval_davky)
+
+        NoveRezervacie = []
+        PRE KAZDY datum V davke ROB
+            AK datum NEKOLIDUJE S Existujuce POTOM
+                PRIDAT DO NoveRezervacie
+            KONIEC AK
+        KONIEC PRE
+
+        HROMADNE_VLOZIT(NoveRezervacie)
+        HROMADNE_VLOZIT_ROZSIRENIA(sablona, NoveRezervacie)
+        AKTUALIZOVAT sablona.generated_until_date
+    POTVRDIT TRANSAKCIU
+KONIEC PRE
+\end{lstlisting}
+
+\subsection{Kontrola kapacity rezervácií}
+
+Kontrola kapacity kapacitných rezervácií je riešená analogickým spôsobom
+ako vytváranie rezervácií.
+Namiesto uzamykania športoviska je však v rámci transakcie uzamknutý
+záznam konkrétnej kapacitnej rezervácie.
+
+Tým sa zabezpečí, že počas overovania aktuálneho počtu prihlásených používateľov
+nemôže dôjsť k jeho súbežnej zmene inou transakciou.
+Ak je maximálna kapacita dosiahnutá, prihlásenie ďalšieho účastníka je zamietnuté,
+inak je účastník bezpečne pridaný.
+
+
+\section{Návrh bezpečnostných mechanizmov a prístupových práv}
+
+Bezpečnostný model systému je zameraný na ochranu dát a riadenie prístupu k jednotlivým častiam systému.
+Zahŕňa mechanizmy autentifikácie používateľov, autorizácie operácií a pravidlá pre správu životného cyklu dát.
+
+\subsection{Autentifikácia používateľov}
+
+Systém podporuje dva nezávislé mechanizmy autentifikácie v závislosti od typu rozhrania.
+
+Pre webové rozhranie je využívaný autentifikačný systém založený na Laravel Fortify\cite{laravel_fortify},
+ktorý je súčasťou Laravel Starter Kitov\cite{laravel_starter_kits}.
+Tento mechanizmus zabezpečuje správu používateľských relácií prostredníctvom session-based autentifikácie.
+
+Pre REST API je použitý Laravel Sanctum\cite{laravel_sanctum},
+ktorý umožňuje token-based autentifikáciu.
+Každý používateľ môže generovať osobné prístupové tokeny,
+ktoré sú následne použité na autorizovaný prístup k API endpointom bez potreby udržiavania session.
+
+Týmto spôsobom je zabezpečené oddelenie autentifikačných mechanizmov pre webové a API rozhranie pri zachovaní
+jednotného používateľského modelu.
+
+\subsection{Autorizácia a kontrola prístupu}
+
+Autorizácia v systéme je implementovaná na viacerých úrovniach aplikačnej architektúry.
+Hlavná logika kontroly oprávnení je sústredená v servisnej vrstve, kde sa pred vykonaním každej operácie overuje,
+či má aktuálne prihlásený používateľ dostatočné oprávnenie.
+
+Druhá úroveň autorizácie sa nachádza v používateľskom rozhraní, konkrétne v Livewire komponentoch,
+kde sa na základe oprávnení dynamicky určuje viditeľnosť jednotlivých prvkov rozhrania.
+Tento prístup však slúži iba na zlepšenie používateľskej skúsenosti a nenahrádza serverovú kontrolu prístupových práv.
+
+\subsection{Model prístupových práv}
+
+Systém využíva kombinovaný model prístupových práv založený na skupinových a globálnych oprávneniach.
+
+\paragraph{Skupinové oprávnenia}
+Skupinové oprávnenia sú viazané na konkrétnu skupinu používateľov a definujú práva v rámci daného kontextu.
+Používateľ môže napríklad upravovať nastavenia skupiny, spravovať jej členov alebo vytvárať rezervácie v mene skupiny.
+Tieto oprávnenia sú vždy obmedzené na rozsah danej skupiny a neplatia mimo nej.
+
+\paragraph{Globálne oprávnenia}
+Globálne oprávnenia sú rovnako priradené k používateľovi v rámci konkrétnej skupiny,
+avšak ich rozsah nie je obmedzený iba na túto skupinu.
+Na rozdiel od skupinových oprávnení majú celosystémový dosah a umožňujú vykonávať operácie
+naprieč celou aplikáciou bez ohľadu na kontext skupiny.
+
+Tento typ oprávnení je určený najmä pre administratívne role a
+zahŕňa napríklad správu všetkých skupín, športovísk alebo používateľov v systéme.
+
+\medskip\noindent
+Kombináciou týchto dvoch úrovní je zabezpečená flexibilná a zároveň bezpečná správa prístupových práv.
+
+\subsection{Ochrana dát a životný cyklus entít}
+
+Systém využíva mechanizmus mäkkého mazania (\emph{soft deletes}) na ochranu historických dát a
+zachovanie integrity vzťahov medzi entitami.
+Pri odstránení hosťa, používateľa alebo skupiny nedochádza k okamžitému fyzickému vymazaniu z databázy,
+ale iba k ich označeniu ako deaktivovaných.
+
+Tento prístup zabezpečuje, že historické rezervácie zostávajú konzistentné aj po
+deaktivácii používateľa alebo skupiny, ktorá ich vytvorila.
+
+Fyzické odstránenie dát je realizované až po splnení definovaných podmienok:
+\begin{itemize}
+    \item všetky rezervácie daného subjektu sú mimo definovanej retenčnej doby uchovávania
+    \item uplynie definovaná ochranná lehota (napr. 30 dní od deaktivácie)
+\end{itemize}
+
+Doba uchovávania historických rezervácií je definovaná v systémových nastaveniach (štandardne jeden rok) a
+slúži na zabezpečenie dohľadateľnosti a auditu systému.
+
+Týmto spôsobom je zabezpečená rovnováha medzi ochranou historických dát a
+dodržaním princípov minimalizácie uchovávaných osobných údajov.
+
+
+\section{Zhrnutie návrhu systému}
+
+V tejto kapitole bol predstavený návrh rezervačného systému pre športové centrum TJ Ochoz u Brna.
+Najprv boli zdôvodnené použité technológie, ktoré tvoria základ implementácie systému,
+následne bola popísaná jeho architektúra založená na klient-server princípe a rozšírenom MVC modeli so servisnou vrstvou.
+
+Ďalej bol navrhnutý databázový model systému, ktorý pokrýva potreby práce s rôznymi typmi rezervácií.
+Model umožňuje reprezentáciu individuálnych, skupinových aj kapacitných rezervácií,
+vrátane ich špecifických rozšírení a väzieb na ďalšie entity systému.
+
+Súčasťou návrhu bolo aj používateľské rozhranie, ktoré je navrhnuté s dôrazom na konzistentnosť,
+prehľadnosť a efektívnu prácu s dátami prostredníctvom kalendárového a tabuľkového zobrazenia.
+
+V závere kapitoly boli opísané kľúčové algoritmy systému,
+ktoré riešia súbežný prístup k dátam, generovanie opakovaných rezervácií a kontrolu kapacity.
+Posledná časť sa venovala návrhu bezpečnostných mechanizmov,
+ktoré zahŕňajú autentifikáciu, autorizáciu a pravidlá pre správu životného cyklu dát.
+
+Navrhnuté riešenie tvorí ucelený technický základ systému,
+ktorý bude priamo implementovaný v nasledujúcej kapitole.
