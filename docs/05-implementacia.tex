@@ -21,7 +21,7 @@ spolu s komponentmi zabezpečujúcimi spracovanie požiadaviek a interné fungov
         [\fname{app/}{Jadro aplikácie – modely, služby, kontroléry, komponenty}]
         [\fname{bootstrap/}{Zavádzacie skripty a optimalizačné súbory systému}]
         [\fname{config/}{Konfiguračné súbory jednotlivých služieb a balíčkov}]
-        [\fname{database/}{Migrácie, seedery a factories}]
+        [\fname{database/}{Migrácie, seedery a modelové továrne (Factories)}]
         [\fname{docker/}{Špecifická konfigurácia pre Nginx a Supervisor v Docker prostredí}]
         [\fname{docs/}{Zdrojové súbory bakalárskej práce}]
         [\fname{lang/}{Lokalizačné súbory pre české a anglické rozhranie}]
@@ -118,20 +118,24 @@ Schema::create('reservations', function (Blueprint $table) {
 });
 \end{lstlisting}
 
-V nasledujúcej časti sú bližšie vysvetlené vybrané metódy používané v migráciách.
+Niektoré metódy využívané v migráciách si zaslúžia bližšie vysvetlenie.
+
 Metóda \texttt{timestamps()} automaticky pridá stĺpce \texttt{created\_at}
 a \texttt{updated\_at}, ktoré Laravel udržiava pri každej zmene záznamu.
+
 Metóda \texttt{softDeletes()} pridá stĺpec \texttt{deleted\_at} --
 záznamy sú pri odstránení len označené časovou značkou namiesto fyzického
-vymazania z databázy. Metóda \texttt{morphs('reserver')} vytvorí dvojicu
+vymazania z databázy.
+
+Metóda \texttt{morphs('reserver')} vytvorí dvojicu
 stĺpcov \texttt{reserver\_id} a \texttt{reserver\_type}, ktoré slúžia
 na realizáciu polymorfných väzieb.
 
 \subsection{Eloquent modely}
 Väčšina databázových tabuliek je reprezentovaná príslušným Eloquent modelom
 uloženým v adresári \texttt{app/Models/}. Každý model definuje vzťahy medzi
-entitami, pretypovanie atribútov (\emph{casts}), scope filtre a prístupové
-metódy (\emph{accessors}). Pivot tabuľky ako \texttt{permission\_role}
+entitami, pretypovanie atribútov (\emph{casts}), scope filtre, prístupové
+metódy (\emph{Accessors}) a modifikačné metódy (\emph{Mutators}). Pivot tabuľky ako \texttt{permission\_role}
 vlastný model nevyžadujú, keďže ich správu zabezpečuje Eloquent priamo
 cez relácie nadradeného modelu.
 
@@ -154,9 +158,11 @@ ako \texttt{belongsTo}, \texttt{hasMany} či \texttt{morphMany} pre polymorfné 
 Scope metódy umožňujú zapuzdriť opakovane použiteľné podmienky dopytov,
 napríklad filtrovanie skupín viditeľných pre aktuálneho používateľa.
 
-Accessory umožňujú definovať odvodené alebo upravené atribúty modelu
-bez zmeny hodnoty v databáze. Ako príklad možno uviesť accessor pre názov
-skupiny, ktorý zabezpečuje že prvé písmeno názvu je vždy veľké.
+Prístupové metódy (\emph{Accessors}) umožňujú definovať odvodené alebo upravené
+atribúty modelu bez zmeny hodnoty v databáze, zatiaľ čo modifikačné metódy
+(\emph{Mutators}) umožňujú transformovať hodnotu atribútu pred jej uložením
+do databázy. Ako príklad možno uviesť prístupovú metódu (\emph{Accessor}) pre názov
+skupiny, ktorá zabezpečuje, že prvé písmeno názvu je vždy veľké.
 
 Nasledujúca ukážka ilustruje čiastočnú štruktúru modelu \texttt{Group}:
 
@@ -207,16 +213,16 @@ Medzi tieto dáta patria napríklad testovacie skupiny, používatelia,
 športoviská a rezervácie.
 
 \subsection{Modelové továrne (Factories)}
-Factories slúžia na generovanie náhodných, ale realistických testovacích dát
+Modelové továrne slúžia na generovanie náhodných, ale realistických testovacích dát
 pre jednotlivé modely a sú uložené v adresári \texttt{database/factories/}.
 Využívajú sa primárne v automatizovaných testoch a v seedroch pre vývojové
-prostredie. Okrem toho sú factories využívané pri generovaní dokumentácie
+prostredie. Okrem toho sú využívané pri generovaní dokumentácie
 REST API prostredníctvom nástroja Scribe\cite{scribe}, ktorý je podrobnejšie
 opísaný v sekcii~\ref{sec:rest-api}.
 
-Každá factory definuje metódu \texttt{definition()}, ktorá pomocou knižnice
+Každá továreň definuje metódu \texttt{definition()}, ktorá pomocou knižnice
 Faker\cite{faker} generuje náhodné hodnoty atribútov modelu. Okrem základného stavu
-môžu factories obsahovať aj dodatočné stavové metódy umožňujúce
+môžu obsahovať aj dodatočné stavové metódy umožňujúce
 prispôsobiť generované dáta konkrétnej situácii -- napríklad priradiť
 rezerváciu konkrétnemu používateľovi, skupine alebo hosťovi,
 alebo určiť či ide o minulú či budúcu rezerváciu.
@@ -231,30 +237,28 @@ public function definition(): array {
 }
 \end{lstlisting}
 
-\subsection{Filtrovanie a zoraďovanie dopytov (Query objekty)}
+\subsection{Filtrovanie a zoraďovanie dopytov (query objekty)}
 Pre oddelenie logiky filtrovania, zoraďovania a načítavania vzťahov databázových dopytov
-je využívaný balíček \texttt{spatie/laravel-query-builder}\cite{spatie_query_builder}.
+je využívaná vrstva query objektov, implementovaná prostredníctvom
+balíčka \texttt{spatie/\allowbreak laravel-query-builder}\cite{spatie_query_builder}.
 
-Väčšina modelov má vlastnú Query triedu uloženú v adresári \texttt{app/Queries/},
+Väčšina modelov má vlastnú query triedu uloženú v adresári \texttt{app/Queries/},
 ktorá definuje povolené filtre, zoraďovanie a načítavanie relácií.
 
-Všetky Query triedy dedia od abstraktnej triedy \texttt{BaseQuery},
+Všetky query triedy dedia od abstraktnej triedy \texttt{BaseQuery},
 ktorá poskytuje spoločnú logiku pre zostavovanie dopytov a kontrolu oprávnení.
-Každá konkrétna Query trieda implementuje abstraktné metódy
+Každá konkrétna query trieda implementuje abstraktné metódy
 \texttt{allowedFilters()}, \texttt{allowedSorts()} a \texttt{allowedIncludes()},
-ktoré definujú, čo je možné pre daný model filtrovať a zoraďovať.
+ktoré definujú, čo je možné pre daný model filtrovať, zoraďovať a aké vzťahy je možné do dopytu zahrnúť.
 
 Trieda \texttt{BaseQuery} obsahuje metódu \texttt{applyPermissionScope()},
 ktorá aplikuje obmedzenia nad dopytmi na základe oprávnení aktuálneho používateľa.
 
-Vďaka tejto architektúre zostávajú kontroléry, Livewire komponenty
-aj servisné triedy jednoduché -- namiesto zostavovania komplexných dopytov
-priamo odovzdajú parametre príslušnej Query triede,
-ktorá sa postará o filtrovanie, zoraďovanie aj kontrolu oprávnení.
-
-Pridanie nového filtra alebo zoraďovania nevyžaduje zásah do ostatných častí aplikácie,
-čo zvyšuje jej rozšíriteľnosť a udržiavateľnosť.
-
+Táto architektúra zabezpečuje, že kontroléry, Livewire komponenty a servisné triedy zostávajú jednoduché,
+keďže logika práce s dopytmi je centralizovaná v query vrstve.
+Namiesto zostavovania komplexných dopytov priamo v týchto komponentoch sú parametre
+odovzdané príslušnej query triede, ktorá sa postará o filtrovanie,
+zoraďovanie aj kontrolu oprávnení.
 
 \begin{lstlisting}[language=PHP, caption={Čiastočná ukážka ReservationTemplateQuery}]
 public function allowedFilters(): array {
@@ -273,6 +277,9 @@ public function allowedIncludes(): array {
     return ['reserver', 'sportField', 'creator'];
 }
 \end{lstlisting}
+
+Pridanie nového filtra alebo zoraďovania nevyžaduje zásah do ostatných častí aplikácie,
+čo výrazne zvyšuje jej rozšíriteľnosť a dlhodobú udržateľnosť.
 
 \section{Implementácia biznis logiky (Service layer)}
 
@@ -569,6 +576,10 @@ kontrolu časových obmedzení či delegovanie na typ-špecifické policy.
 
 
 \section{Zhrnutie kapitoly}
+zhrnutie
+
+
+nutie kapitoly}
 zhrnutie
 
 
