@@ -118,7 +118,7 @@ Schema::create('reservations', function (Blueprint $table) {
 });
 \end{lstlisting}
 
-Niektoré metódy využívané v migráciách si zaslúžia bližšie vysvetlenie.
+V nasledujúcej časti sú bližšie vysvetlené vybrané metódy používané v migráciách.
 Metóda \texttt{timestamps()} automaticky pridá stĺpce \texttt{created\_at}
 a \texttt{updated\_at}, ktoré Laravel udržiava pri každej zmene záznamu.
 Metóda \texttt{softDeletes()} pridá stĺpec \texttt{deleted\_at} --
@@ -127,88 +127,64 @@ vymazania z databázy. Metóda \texttt{morphs('reserver')} vytvorí dvojicu
 stĺpcov \texttt{reserver\_id} a \texttt{reserver\_type}, ktoré slúžia
 na realizáciu polymorfných väzieb.
 
-\subsection{Realizácia Eloquent modelov}
+\subsection{Eloquent modely}
+Väčšina databázových tabuliek je reprezentovaná príslušným Eloquent modelom
+uloženým v adresári \texttt{app/Models/}. Každý model definuje vzťahy medzi
+entitami, pretypovanie atribútov (\emph{casts}), scope filtre a prístupové
+metódy (\emph{accessors}). Pivot tabuľky ako \texttt{permission\_role}
+vlastný model nevyžadujú, keďže ich správu zabezpečuje Eloquent priamo
+cez relácie nadradeného modelu.
 
-Väčšina databázových tabuliek je reprezentovaná príslušným Eloquent modelom,
-ktorý definuje vzťahy medzi entitami, automatické pretypovanie atribútov
-(\emph{casts}), globálne a lokálne scope filtre a prístupové metódy (\emph{accessors}).
-Modely sú uložené v adresári \texttt{app/Models/}.
-Pivot tabuľky ako \texttt{permission\_role} vlastný model nevyžadujú,
-keďže ich správu zabezpečuje Eloquent priamo cez relácie nadradeného modelu.
+Modely sú rozšírené traitmi ako \texttt{SoftDeletes}, ktorý zabezpečuje
+mäkké mazanie záznamov, alebo \texttt{HasFactory} pre podporu generovania testovacích dát.
 
+Hromadné priraďovanie atribútov (\emph{mass assignment}) je v modeloch riadené
+prostredníctvom vlastností \texttt{\$fillable} a \texttt{\$guarded}.
+V závislosti od konkrétneho modelu je použitý buď prístup explicitného
+definovania povolených atribútov (\texttt{\$fillable}), alebo definovania
+chránených atribútov (\texttt{\$guarded}).
 
-Nasledujúca ukážka ilustruje skrátenú verziu modelu \texttt{Group},
-ktorý reprezentuje športovú skupinu v systéme.
-Pre účely ilustrácie sú zobrazené len kľúčové časti modelu –
-jednoduché relácie ako \texttt{roles()}, \texttt{creator()}
-alebo \texttt{groupUsers()} sú vynechané,
-keďže sa štruktúrou nelíšia od štandardných Eloquent relácií:
+Pretypovanie atribútov (\emph{casts}) zabezpečuje automatickú konverziu hodnôt
+pri čítaní z databázy -- napríklad \texttt{is\_public} je automaticky
+konvertované na \texttt{boolean}.
 
+Vzťahy medzi modelmi sú definované prostredníctvom Eloquent relácií
+ako \texttt{belongsTo}, \texttt{hasMany} či \texttt{morphMany} pre polymorfné väzby.
 
-\begin{lstlisting}[language=PHP, caption={Eloquent model Group}]
-class Group extends Model
+Scope metódy umožňujú zapuzdriť opakovane použiteľné podmienky dopytov,
+napríklad filtrovanie skupín viditeľných pre aktuálneho používateľa.
+
+Accessory umožňujú definovať odvodené alebo upravené atribúty modelu
+bez zmeny hodnoty v databáze. Ako príklad možno uviesť accessor pre názov
+skupiny, ktorý zabezpečuje že prvé písmeno názvu je vždy veľké.
+
+Nasledujúca ukážka ilustruje čiastočnú štruktúru modelu \texttt{Group}:
+
+\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka modelu Group}]
+use HasFactory, SoftDeletes;
+
+protected $guarded = ['id'];
+protected $casts = ['is_public' => 'boolean'];
+
+public function reservations(): MorphMany
 {
-    // Traity rozsirujuce model o dodatocnu funkcionalitu
-    use HasFactory, SoftDeletes;
+    return $this->morphMany(Reservation::class, 'reserver');
+}
 
-    // Vsetky stlpce okrem id su hromadne priraditelne
-    protected $guarded = ['id'];
+// ilustracny priklad pre accessor
+protected function name(): Attribute
+{
+    return Attribute::make(
+        get: fn (string $value) => ucfirst($value),
+    );
+}
 
-    // Automaticke pretypovanie atributov pri citani z databazy
-    protected $casts = [
-        'is_public'           => 'boolean',
-        'contact_information' => 'array',
-        'deleted_at'          => 'datetime',
-    ];
-
-    // Polymorfna relacia - skupina moze byt rezervujucim subjektom
-    public function reservations(): MorphMany
-    {
-        return $this->morphMany(Reservation::class, 'reserver');
-    }
-
-    // Clenovia skupiny cez pivot tabulku group_user
-    public function users(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class)
-            ->withPivot('role_id')
-            ->withTimestamps();
-    }
-
-    // Globalny scope - filtruje skupiny viditelne pre aktualneho pouzivatela
-    #[Scope]
-    protected function visibleToUser(Builder $query): void
-    {
-        $user = auth()->user();
-
-        if ($user?->can('view_hidden_group_global')) {
-            return; // Administratori vidia vsetky skupiny
-        }
-
-        $query->where(function ($q) use ($user) {
-            $q->where('is_public', true);
-            if ($user) {
-                $q->orWhereHas('users',
-                    fn ($qu) => $qu->where('users.id', $user->id)
-                );
-            }
-        });
-    }
+#[Scope] // ilustracny priklad scope filtra
+protected function isPublic(Builder $query): void
+{
+    $query->where('is_public', true);
 }
 \end{lstlisting}
-
-Model demonštruje niekoľko kľúčových konceptov využívaných naprieč celým projektom.
-Trait \texttt{SoftDeletes} rozširuje model o mäkké mazanie,
-vďaka čomu sú záznamy pri odstránení len označené ako deaktivované.
-Automatické pretypovanie (\emph{casts}) zabezpečuje,
-že atribúty sú pri čítaní z databázy automaticky konvertované
-na správny dátový typ bez potreby manuálnej konverzie.
-Polymorfná relácia \texttt{reservations()} umožňuje skupine
-vystupovať ako rezervujúci subjekt, rovnako ako používateľ alebo hosť.
-Scope \texttt{visibleToUser()} filtruje výsledky dopytov
-podľa oprávnení aktuálneho používateľa priamo na úrovni databázového dopytu.
-Eloquent ORM umožňuje tieto scope filtre reťaziť s ďalšími dopytmi,
-napríklad \texttt{Group::visibleToUser()->withCount('users')->get()}.
 
 \subsection{Inicializácia dát (Seedery)}
 
