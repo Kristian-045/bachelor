@@ -289,7 +289,7 @@ Pridanie nového filtra alebo zoraďovania nevyžaduje zásah do ostatných čas
 Servisná vrstva tvorí jadro biznis logiky aplikácie a je implementovaná v adresári \texttt{app/\allowbreak Services/}.
 Každá doménová oblasť je reprezentovaná samostatnou servisnou triedou, napríklad \texttt{SportFieldService} alebo \texttt{GroupService}.
 Väčšina servisných tried dedí od abstraktnej triedy \texttt{BaseService},
-ktorá poskytuje spoločnú funkcionalitu:
+ktorá zapuzdruje opakovane využívanú logiku.
 
 Metódy \texttt{tryAction()} a \texttt{tryTransactionalAction()}
 obalia operáciu do bloku try/catch a vrátia príslušný \texttt{ActionResult},
@@ -311,7 +311,7 @@ pre vrátenie štruktúrovanej JSON odpovede.
 Vybrané servisné triedy sú rozšírené o trait \texttt{HasServiceCache},
 ktorý poskytuje jednoduchú in-memory cache v rámci jedného HTTP požiadavku.
 Pri Livewire komponentoch môže jeden požiadavok spustiť viaceré komponenty,
-ktoré každý samostatne načítavajú rovnaké dáta.
+pričom každý z nich samostatne načítava rovnaké dáta.
 Trait zabezpečí, že databázový dopyt sa vykoná len raz
 a každé ďalšie volanie vráti výsledok z pamäte.
 

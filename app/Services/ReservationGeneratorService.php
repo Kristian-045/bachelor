@@ -32,7 +32,7 @@ class ReservationGeneratorService
                     'skipped' => $result['overlaps'],
                 ]);
 
-                return ActionResult::warning($message, $result);
+                return ActionResult::warning($message, $result, httpCode: 200);
             }
 
             $message = __('toast.reservations_generated_successfully', [
