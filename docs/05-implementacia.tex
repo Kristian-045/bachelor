@@ -282,66 +282,54 @@ public function allowedIncludes(): array {
 Pridanie nového filtra alebo zoraďovania nevyžaduje zásah do ostatných častí aplikácie,
 čo výrazne zvyšuje jej rozšíriteľnosť a dlhodobú udržateľnosť.
 
+
 \section{Implementácia biznis logiky (Service layer)}
 
 \subsection{Architektúra servisnej vrstvy}
-
-Servisná vrstva tvorí jadro biznis logiky aplikácie a je sústredená
-v adresári \texttt{app/Services/}.
-Každá doménová oblasť má vlastnú servisnú triedu,
-napríklad \texttt{SportFieldService} alebo \texttt{GroupService}.
-Všetky servisné triedy dedia od abstraktnej triedy \texttt{BaseService},
+Servisná vrstva tvorí jadro biznis logiky aplikácie a je implementovaná v adresári \texttt{app/\allowbreak Services/}.
+Každá doménová oblasť je reprezentovaná samostatnou servisnou triedou, napríklad \texttt{SportFieldService} alebo \texttt{GroupService}.
+Väčšina servisných tried dedí od abstraktnej triedy \texttt{BaseService},
 ktorá poskytuje spoločnú funkcionalitu:
-\begin{itemize}
-    \item \texttt{tryAction} – obalí vykonanú operáciu do bloku try/catch
-    a vráti príslušný \texttt{ActionResult},
-    \item \texttt{tryTransactionalAction} – to isté, avšak operácia
-    prebieha v rámci databázovej transakcie,
-    \item \texttt{validateWithRequest} – validuje vstupné dáta
-    pomocou príslušnej \texttt{FormRequest} triedy,
-    \item \texttt{validateAfterWithRequest} – spustí after validátory
-    registrované v metóde \texttt{after()} príslušnej \texttt{FormRequest} triedy.
-\end{itemize}
+
+Metódy \texttt{tryAction()} a \texttt{tryTransactionalAction()}
+obalia operáciu do bloku try/catch a vrátia príslušný \texttt{ActionResult},
+pričom druhá z nich navyše vykoná operáciu v rámci databázovej transakcie.
+Metódy \texttt{validateWithRequest()} a \texttt{validateAfterWithRequest()}
+zabezpečujú validáciu vstupných dát pomocou príslušnej \texttt{FormRequest} triedy.
 
 Výsledkom väčšiny servisných metód je objekt \texttt{ActionResult},
 ktorý slúži ako jednotný prenosový objekt medzi servisnou vrstvou
-a jej volajúcim – či už ide o Livewire komponent alebo API kontrolér.
-Objekt nesie informáciu o stave operácie (\texttt{success}, \texttt{warning}, \texttt{error}),
+a jej volajúcim. Objekt nesie informáciu o stave operácie
+(\texttt{success}, \texttt{warning}, \texttt{error}),
 správu pre používateľa, voliteľné dáta a HTTP kód.
-Vďaka tomu môžu webové rozhranie aj REST API zdieľať rovnakú servisnú logiku
-bez potreby duplikácie kódu – Livewire komponent zavolá \texttt{dispatch()}
-pre zobrazenie toast notifikácie, zatiaľ čo API kontrolér zavolá
-\texttt{toApiResponse()} pre vrátenie štruktúrovanej JSON odpovede.
+Vďaka zdieľaniu rovnakej servisnej logiky môžu webové rozhranie aj
+REST API využívať jednotnú implementáciu operácií.
+Livewire komponent zavolá \texttt{dispatch()}
+pre zobrazenie toast notifikácie, API kontrolér zas \texttt{toApiResponse()}
+pre vrátenie štruktúrovanej JSON odpovede.
 
-Niektoré servisné triedy sú rozšírené o trait \texttt{HasServiceCache},
-ktorý poskytuje jednoduchú in-memory cache v rámci jedného HTTP požiadavky.
+Vybrané servisné triedy sú rozšírené o trait \texttt{HasServiceCache},
+ktorý poskytuje jednoduchú in-memory cache v rámci jedného HTTP požiadavku.
 Pri Livewire komponentoch môže jeden požiadavok spustiť viaceré komponenty,
 ktoré každý samostatne načítavajú rovnaké dáta.
 Trait zabezpečí, že databázový dopyt sa vykoná len raz
 a každé ďalšie volanie vráti výsledok z pamäte.
 
-Každá servisná metóda štandardne obsahuje tri fázy:
-autorizáciu pomocou \texttt{Gate}, validáciu vstupných dát
-a samotnú operáciu obalenú v \texttt{tryAction}
-alebo \texttt{tryTransactionalAction}.
-V prípadoch, kde sú potrebné after validátory,
-je po \texttt{validateWithRequest} volané ešte \texttt{validateAfterWithRequest},
-ktoré spustí validátory registrované v metóde \texttt{after()}
-príslušnej \texttt{FormRequest} triedy.
+Každá servisná metóda je implementovaná podľa jednotného vzoru pozostávajúceho z troch krokov:
+autorizácia pomocou \texttt{Gate}, validácia vstupných dát a
+samotné vykonanie operácie obalené v metóde \texttt{tryAction()}
+alebo \texttt{tryTransactionalAction()}.
 Nasledujúca ukážka ilustruje metódu \texttt{store()}
 zo \texttt{SportField\allowbreak Service}:
-
 
 \begin{lstlisting}[language=PHP, caption={Metóda store() v SportFieldService}]
 public function store(array $data): ActionResult
 {
-    // Autorizacia - overenie opravnenia pred vykonanim operacie
     if (Gate::denies('store', SportField::class)) {
         return ActionResult::error(
             __(self::$unauthorizedMessage), httpCode: 403);
     }
 
-    // Validacia vstupnych dat pomocou FormRequest
     $data = self::validateWithRequest($data, new SportFieldRequest);
 
     return self::tryAction(
@@ -349,9 +337,7 @@ public function store(array $data): ActionResult
             $data['image_url'] = ImageService::saveImage(...);
             unset($data['image']);
             $sport_field = SportField::create($data);
-            // Invalidacia cache po vytvoreni noveho zaznamu
             $this->forget('sport_field.all');
-
             return $sport_field;
         },
         __('toast.sport_field_created_successfully'),
@@ -359,12 +345,6 @@ public function store(array $data): ActionResult
     );
 }
 \end{lstlisting}
-
-Metóda demonštruje typický vzor používaný naprieč celou servisnou vrstvou.
-Autorizácia prebieha ako prvá, ešte pred akýmkoľvek prístupom k databáze.
-Validácia zabezpečí, že do databázy sa dostanú len správne dáta.
-Po úspešnom vytvorení záznamu je invalidovaná cache,
-aby nasledujúce volanie \texttt{getAll()} vrátilo aktuálne dáta.
 
 \subsection{Validácia a spracovanie dát}
 
