@@ -166,22 +166,19 @@ use HasFactory, SoftDeletes;
 protected $guarded = ['id'];
 protected $casts = ['is_public' => 'boolean'];
 
-public function reservations(): MorphMany
-{
+public function reservations(): MorphMany {
     return $this->morphMany(Reservation::class, 'reserver');
 }
 
 // ilustracny priklad pre accessor
-protected function name(): Attribute
-{
+protected function name(): Attribute {
     return Attribute::make(
         get: fn (string $value) => ucfirst($value),
     );
 }
 
 #[Scope] // ilustracny priklad scope
-protected function isPublic(Builder $query): void
-{
+protected function isPublic(Builder $query): void {
     $query->where('is_public', true);
 }
 \end{lstlisting}
@@ -225,8 +222,7 @@ rezerváciu konkrétnemu používateľovi, skupine alebo hosťovi,
 alebo určiť či ide o minulú či budúcu rezerváciu.
 
 \begin{lstlisting}[language=PHP, caption={Čiastočná ukážka GroupFactory}]
-public function definition(): array
-{
+public function definition(): array {
     return [
         'name'        => $this->faker->unique()->words(2, true),
         'description' => $this->faker->text(),
@@ -235,100 +231,48 @@ public function definition(): array
 }
 \end{lstlisting}
 
-\subsection{Filtrovanie a zoraďovanie dopytov (Query Objects)}
+\subsection{Filtrovanie a zoraďovanie dopytov (Query objekty)}
+Pre oddelenie logiky filtrovania, zoraďovania a načítavania vzťahov databázových dopytov
+je využívaný balíček \texttt{spatie/laravel-query-builder}\cite{spatie_query_builder}.
 
-Pre oddelenie logiky filtrovania a zoraďovania databázových dopytov
-od kontrolérov a servisnej vrstvy je využívaný balíček
-\texttt{spatie/laravel-query-builder}\cite{spatie_query_builder}.
 Väčšina modelov má vlastnú Query triedu uloženú v adresári \texttt{app/Queries/},
 ktorá definuje povolené filtre, zoraďovanie a načítavanie relácií.
 
 Všetky Query triedy dedia od abstraktnej triedy \texttt{BaseQuery},
-ktorá poskytuje spoločnú logiku pre zostavenie dopytov a
-správu oprávnení pri filtrovaní:
+ktorá poskytuje spoločnú logiku pre zostavovanie dopytov a kontrolu oprávnení.
+Každá konkrétna Query trieda implementuje abstraktné metódy
+\texttt{allowedFilters()}, \texttt{allowedSorts()} a \texttt{allowedIncludes()},
+ktoré definujú, čo je možné pre daný model filtrovať a zoraďovať.
 
-\begin{lstlisting}[language=PHP, caption={Abstraktná trieda BaseQuery}]
-abstract class BaseQuery
-{
-    abstract public function model(): string;
-    abstract public function allowedFilters(): array;
-    abstract public function allowedSorts(): array;
-    abstract public function allowedIncludes(): array;
-
-    public function query(array $parameters = []): QueryBuilder
-    {
-        $request = new Request($parameters);
-
-        return QueryBuilder::for($this->model(), $request)
-            ->allowedFilters($this->allowedFilters())
-            ->allowedSorts($this->allowedSorts())
-            ->allowedIncludes($this->allowedIncludes());
-    }
-
-    // Obmedzenie vysledkov podla opravneni pouzivatela:
-    // - ak ma globalne opravnenie 'manage' -> vrati vsetky zaznamy
-    // - inak obmedzi vysledky na vlastne zaznamy pouzivatela
-    //   a zaznamy skupin, v ktorych ma prislusne opravnenie
-    public function applyPermissionScope(...): QueryBuilder { ... }
-}
-\end{lstlisting}
-
-
-Konkrétna implementácia pre model \texttt{Group} rozširuje \texttt{BaseQuery}
-o filtre špecifické pre skupiny:
-
-\begin{lstlisting}[language=PHP, caption={Query trieda pre model Group}]
-class GroupQuery extends BaseQuery
-{
-    public function model(): string
-    {
-        return Group::class;
-    }
-
-    public function allowedFilters(): array
-    {
-        $filters = [
-            AllowedFilter::partial('name'),
-            AllowedFilter::exact('is_public'),
-            AllowedFilter::callback('user', function (...) {
-                $query->whereHas('users',
-                    fn ($q) => $q->where('users.id', $value)
-                );
-            }),
-            AllowedFilter::callback('created_at_from', function (...) {
-                $query->whereDate('created_at', '>=', $value);
-            }),
-        ];
-
-        // Soft delete filter len pre pouzivatela s opravnenim
-        if (auth()->user()?->canPerform('view_hidden', 'group')) {
-            $filters[] = AllowedFilter::trashed();
-        }
-
-        return $filters;
-    }
-
-    public function allowedSorts(): array
-    {
-        return ['name', 'created_at', 'is_public', 'users_count'];
-    }
-
-    public function query(array $parameters = []): QueryBuilder
-    {
-        return parent::query($parameters)
-            ->withCount('users')
-            ->visibleToUser(); // Aplikuje scope viditelnosti zo modelu
-    }
-}
-\end{lstlisting}
+Trieda \texttt{BaseQuery} obsahuje metódu \texttt{applyPermissionScope()},
+ktorá aplikuje obmedzenia nad dopytmi na základe oprávnení aktuálneho používateľa.
 
 Vďaka tejto architektúre zostávajú kontroléry, Livewire komponenty
-aj servisné triedy jednoduché – namiesto zostavovania komplexných dopytov
+aj servisné triedy jednoduché -- namiesto zostavovania komplexných dopytov
 priamo odovzdajú parametre príslušnej Query triede,
 ktorá sa postará o filtrovanie, zoraďovanie aj kontrolu oprávnení.
-Pridanie nového filtra alebo zoraďovania si nevyžaduje zásah
-do žiadnej inej časti aplikácie.
 
+Pridanie nového filtra alebo zoraďovania nevyžaduje zásah do ostatných častí aplikácie,
+čo zvyšuje jej rozšíriteľnosť a udržiavateľnosť.
+
+
+\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka ReservationTemplateQuery}]
+public function allowedFilters(): array {
+    return [
+        AllowedFilter::exact('type'),
+        AllowedFilter::operator('from_date', FilterOperator::DYNAMIC),
+        AllowedFilter::operator('until_date', FilterOperator::DYNAMIC),
+    ];
+}
+
+public function allowedSorts(): array {
+    return ['from_date', 'until_date', 'start_time', 'end_time'];
+}
+
+public function allowedIncludes(): array {
+    return ['reserver', 'sportField', 'creator'];
+}
+\end{lstlisting}
 
 \section{Implementácia biznis logiky (Service layer)}
 
