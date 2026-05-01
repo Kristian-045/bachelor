@@ -420,7 +420,9 @@ ktorá poskytuje spoločnú funkcionalitu:
     \item \texttt{tryTransactionalAction} – to isté, avšak operácia
     prebieha v rámci databázovej transakcie,
     \item \texttt{validateWithRequest} – validuje vstupné dáta
-    pomocou príslušnej \texttt{FormRequest} triedy.
+    pomocou príslušnej \texttt{FormRequest} triedy,
+    \item \texttt{validateAfterWithRequest} – spustí after validátory
+    registrované v metóde \texttt{after()} príslušnej \texttt{FormRequest} triedy.
 \end{itemize}
 
 Výsledkom väčšiny servisných metód je objekt \texttt{ActionResult},
@@ -444,8 +446,13 @@ Každá servisná metóda štandardne obsahuje tri fázy:
 autorizáciu pomocou \texttt{Gate}, validáciu vstupných dát
 a samotnú operáciu obalenú v \texttt{tryAction}
 alebo \texttt{tryTransactionalAction}.
+V prípadoch, kde sú potrebné after validátory,
+je po \texttt{validateWithRequest} volané ešte \texttt{validateAfterWithRequest},
+ktoré spustí validátory registrované v metóde \texttt{after()}
+príslušnej \texttt{FormRequest} triedy.
 Nasledujúca ukážka ilustruje metódu \texttt{store()}
-zo \texttt{SportFieldService}:
+zo \texttt{SportField\allowbreak Service}:
+
 
 \begin{lstlisting}[language=PHP, caption={Metóda store() v SportFieldService}]
 public function store(array $data): ActionResult
@@ -482,6 +489,117 @@ Po úspešnom vytvorení záznamu je invalidovaná cache,
 aby nasledujúce volanie \texttt{getAll()} vrátilo aktuálne dáta.
 
 \subsection{Validácia a spracovanie dát}
+
+Validácia vstupných dát je v systéme realizovaná prostredníctvom
+Laravel \texttt{FormRequest} tried uložených v adresári \texttt{app/Http/Requests/}.
+Každý model má vlastnú \texttt{FormRequest} triedu,
+ktorá definuje pravidlá validácie, chybové správy a názvy atribútov.
+Servisná vrstva využíva dve metódy \texttt{BaseService} –
+\texttt{validateWithRequest()} pre základnú validáciu
+a \texttt{validateAfterWithRequest()} pre spustenie after validátorov,
+ktoré sa volajú samostatne až po prípadnej úprave dát v servise.
+
+Každý \texttt{FormRequest} trieda môže obsahovať:
+\begin{itemize}
+    \item \texttt{prepareForValidation()} – normalizácia vstupných dát
+    pred samotnou validáciou,
+    \item \texttt{rules()} – pravidlá validácie jednotlivých atribútov,
+    \item \texttt{messages()} – vlastné chybové správy,
+    \item \texttt{validationAttributes()} – lokalizované názvy atribútov
+    zobrazované v chybových správach,
+    \item \texttt{after()} – zoznam after validátorov spúšťaných
+    po úspešnej základnej validácii.
+\end{itemize}
+
+Okrem štandardných Laravel pravidiel je v projekte implementované
+vlastné pravidlo \texttt{StartTimeAfterNow} uložené
+v \texttt{app/Http/Requests/Rules/}.
+Toto pravidlo implementuje rozhranie \texttt{ValidationRule}
+a overuje, či začiatok rezervácie nie je v minulosti,
+pričom kombinuje hodnoty dvoch vstupných polí --
+\texttt{date} a \texttt{start\_time}:
+
+\begin{lstlisting}[language=PHP, caption={Vlastné validačné pravidlo StartTimeAfterNow}]
+class StartTimeAfterNow implements DataAwareRule, ValidationRule
+{
+    // DataAwareRule umoznuje pravidlu pristup ku vsetkym vstupnym datam
+    public function setData(array $data)
+    {
+        $this->date = $data['date'] ?? null;
+        $this->startTime = $data['start_time'] ?? null;
+        return $this;
+    }
+
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
+        $date = Carbon::parse($this->date.' '.$this->startTime);
+        if ($date->isPast()) {
+            $fail(__('validation.start_time_after_now'));
+        }
+    }
+}
+\end{lstlisting}
+
+Pre komplexnejšie validačné scenáre, ktoré vyžadujú prístup k databáze
+alebo overenie vzájomných závislostí viacerých polí,
+sú implementované after validátory uložené
+v \texttt{app/Http/Requests/Validators/}.
+Tieto validátory sa spúšťajú až po úspešnom prejdení základnej validácie
+a sú registrované v metóde \texttt{after()} príslušnej \texttt{FormRequest} triedy.
+Príkladom je \texttt{ValidateTimeAvailable},
+ktorý overuje, či sa nová rezervácia časovo neprekrýva
+s existujúcimi rezerváciami daného športoviska:
+
+\begin{lstlisting}[language=PHP, caption={After validátor ValidateTimeAvailable}]
+class ValidateTimeAvailable
+{
+    // Aktualizovana rezervacia je vylucena z kontroly prekryvania
+    public function __construct(private ?int $updatingId = null) {}
+
+    public function __invoke(Validator $validator): void
+    {
+        $data = $validator->getData();
+
+        $conflict = Reservation::where('sport_field_id', $data['sport_field_id'])
+            ->where('id', '!=', $this->updatingId)
+            ->where(function ($q) use ($data) {
+                $q->where('start_time', '<', $data['end_time'])
+                  ->where('end_time', '>', $data['start_time']);
+            })
+            ->exists();
+
+        if ($conflict) {
+            $validator->errors()->add('date',
+                __('validation.overlap_reservation'));
+            $validator->errors()->add('start_time', ' ');
+            $validator->errors()->add('end_time', ' ');
+        }
+    }
+}
+\end{lstlisting}
+
+After validátory je možné reťaziť, pričom každý rieši
+jednu konkrétnu zodpovednosť.
+Nasledujúca ukážka ilustruje registráciu after validátorov
+v \texttt{ReservationRequest}:
+
+\begin{lstlisting}[language=PHP, caption={Registrácia after validátorov v ReservationRequest}]
+public function after(): array
+{
+    return [
+        // Kontrola prekryvania rezervacii
+        new ValidateTimeAvailable($this->updatingId),
+        new ValidateOpeningHours,                     // Kontrola otvaracich hodin
+        new ValidateMinMaxReservationDuration,        // Kontrola dlzky rezervacie
+        new ValidateFutureReservationLimit,           // Limit rezervacii do buducnosti
+    ];
+}
+\end{lstlisting}
+
+Tento prístup zachováva prehľadnosť validačnej logiky –
+každý validátor rieši jednu konkrétnu zodpovednosť
+a je jednoduché pridať alebo odobrať validačný krok
+bez zásahu do ostatných častí kódu.
 
 \subsection{Autorizačné politiky (Policies)}
 % Prepojenie biznis logiky s kontrolou oprávnení.
