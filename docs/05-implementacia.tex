@@ -404,13 +404,14 @@ Pridanie nového filtra alebo zoraďovania si nevyžaduje zásah
 do žiadnej inej časti aplikácie.
 
 
+\section{Implementácia biznis logiky (Service layer)}
+
 \subsection{Architektúra servisnej vrstvy}
 
 Servisná vrstva tvorí jadro biznis logiky aplikácie a je sústredená
 v adresári \texttt{app/Services/}.
 Každá doménová oblasť má vlastnú servisnú triedu,
-napríklad \texttt{SportFieldService}, \texttt{ReservationService}
-alebo \texttt{GroupService}.
+napríklad \texttt{SportFieldService} alebo \texttt{GroupService}.
 Všetky servisné triedy dedia od abstraktnej triedy \texttt{BaseService},
 ktorá poskytuje spoločnú funkcionalitu:
 \begin{itemize}
@@ -422,7 +423,7 @@ ktorá poskytuje spoločnú funkcionalitu:
     pomocou príslušnej \texttt{FormRequest} triedy.
 \end{itemize}
 
-Výsledkom každej servisnej metódy je objekt \texttt{ActionResult},
+Výsledkom väčšiny servisných metód je objekt \texttt{ActionResult},
 ktorý slúži ako jednotný prenosový objekt medzi servisnou vrstvou
 a jej volajúcim – či už ide o Livewire komponent alebo API kontrolér.
 Objekt nesie informáciu o stave operácie (\texttt{success}, \texttt{warning}, \texttt{error}),
@@ -451,7 +452,8 @@ public function store(array $data): ActionResult
 {
     // Autorizacia - overenie opravnenia pred vykonanim operacie
     if (Gate::denies('store', SportField::class)) {
-        return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
+        return ActionResult::error(
+            __(self::$unauthorizedMessage), httpCode: 403);
     }
 
     // Validacia vstupnych dat pomocou FormRequest
@@ -459,7 +461,7 @@ public function store(array $data): ActionResult
 
     return self::tryAction(
         function () use ($data) {
-            $data['image_url'] = ImageService::saveImage($data, null, 'sport-field');
+            $data['image_url'] = ImageService::saveImage(...);
             unset($data['image']);
             $sport_field = SportField::create($data);
             // Invalidacia cache po vytvoreni noveho zaznamu
@@ -478,7 +480,6 @@ Autorizácia prebieha ako prvá, ešte pred akýmkoľvek prístupom k databáze.
 Validácia zabezpečí, že do databázy sa dostanú len správne dáta.
 Po úspešnom vytvorení záznamu je invalidovaná cache,
 aby nasledujúce volanie \texttt{getAll()} vrátilo aktuálne dáta.
-
 
 \subsection{Validácia a spracovanie dát}
 % Použitie FormRequest alebo manuálnej validácie vnútri servisu.
