@@ -85,14 +85,118 @@ a zároveň podporuje jeho rozšíriteľnosť a dlhodobú udržateľnosť.
 
 \section{Implementácia dátového modelu}
 
-\subsection{Eloquent modely a polymorfizmus}
-% Realizácia polymorfných väzieb pre rezervujúce subjekty (User, Group, Guest).
+Dátový model aplikácie je postavený na objektovo-relačnom mapovaní (ORM) Eloquent,
+ktoré poskytuje framework Laravel.
+Implementácia kladie dôraz na typovú bezpečnosť, znovupoužiteľnosť dopytov
+a flexibilitu pri priraďovaní rezervácií rôznym subjektom.
 
-\subsection{Databázové migrácie a Seedery}
-% Proces inicializácie databázy a príprava testovacích dát.
+\subsection{Realizácia Eloquent modelov}
 
-\subsection{Query Scopes?}
-% Implementácia znovupoužiteľných filtrov pre databázové dopyty.
+Jadro systému tvoria modely reprezentujúce kľúčové entity:
+\texttt{User}, \texttt{Group}, \texttt{Guest}, \texttt{SportField} a \texttt{Reservation}.
+Pri ich implementácii boli využité moderné vlastnosti PHP 8.x,
+najmä \emph{Attribute Accessors} a \emph{Casting} pre transformáciu dát.
+
+Príkladom priamočiareho modelu je \texttt{SportField} (Ukážka \ref{lst:sportfield-model}),
+ktorý využíva pole \texttt{\$casts} na automatickú konverziu JSON reťazcov
+z databázy na PHP polia pre otváracie hodiny a kontaktné údaje.
+
+\begin{lstlisting}[language=PHP, caption={Model športoviska s využitím Castov a Atribútov}, label={lst:sportfield-model}]
+class SportField extends Model
+{
+    protected $casts = [
+        'opening_hours' => 'array',
+        'contact_information' => 'array',
+    ];
+
+    protected function openingHours(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => json_decode($value, true) ?: [],
+        );
+    }
+}
+\end{lstlisting}
+
+Pre komplexnejšiu logiku rezervácií bola zvolená hierarchia založená na abstraktnej
+triede \texttt{BaseReservation}. Táto trieda definuje zdieľanú logiku
+a kľúčovú \textbf{polymorfnú reláciu} \texttt{reserver()}.
+Vďaka nej môže jedna tabuľka rezervácií odkazovať na rôzne typy subjektov
+(\texttt{User}, \texttt{Group}, \texttt{Guest}) bez nutnosti duplikovania stĺpcov.
+
+\subsection{Inicializácia dát (Seedery)}
+
+Správa databázovej schémy je realizovaná prostredníctvom migrácií,
+pričom počiatočné naplnenie dát zabezpečujú \emph{Seedery}.
+Implementácia rozlišuje medzi dvoma typmi prostredí:
+
+\begin{enumerate}
+    \item \textbf{Produkčné prostredie} -- seeder vkladá len nevyhnutné dáta:
+          systémovú skupinu, globálne oprávnenia (\texttt{PermissionSeeder})
+          a prvotné administrátorské účty definované v \texttt{.env} súbore.
+    \item \textbf{Vývojové prostredie} -- generuje rozsiahlu sadu realistických dát
+          pre účely testovania a demonštrácie funkcií športového centra.
+\end{enumerate}
+
+V ukážke \ref{lst:group-seeder} je znázornený mechanizmus v \texttt{GroupSeeder},
+ktorý na základe aktuálneho prostredia rozhoduje o generovaní demo rezervácií.
+
+\begin{lstlisting}[language=PHP, caption={Rozlíšenie prostredí v GroupSeeder}, label={lst:group-seeder}]
+public function run(): void
+{
+    $system_group = Group::factory()->create(['name' => 'system']);
+    $this->createSystemRoles($system_group);
+
+    if (config('app.env') === 'production') {
+        return; // V produkcii končíme po vytvorení systémových rolí
+    }
+
+    // Vo vývoji generujeme testovacie kluby a rezervácie
+    foreach (self::$group_sport_fields as $name => $fields) {
+        $group = Group::factory()->create(['name' => $name]);
+        Reservation::factory()->count(70)->create(['reserver_id' => $group->id]);
+    }
+}
+\end{lstlisting}
+
+\subsection{Modelové továrne a dokumentácia (Factories)}
+
+Pre každú entitu bola vytvorená \emph{Factory} trieda, ktorá definuje jej predvolený stav.
+Okrem automatizovaných testov hrajú továrne kľúčovú úlohu pri **generovaní dokumentácie API**.
+
+Nástroj \texttt{Scribe}, použitý na dokumentáciu rozhraní, využíva továrne na generovanie
+ukážkových odpovedí (\emph{Response Examples}). V modeli \texttt{UserFactory}
+bola preto implementovaná špeciálna metóda \texttt{withScribeRelations()},
+ktorá pripraví používateľa s pridelenými rolami a skupinami tak,
+aby výsledná dokumentácia presne odrážala reálnu štruktúru dát (Ukážka \ref{lst:user-factory}).
+
+\begin{lstlisting}[language=PHP, caption={Príprava dát pre Scribe dokumentáciu vo Factory}, label={lst:user-factory}]
+public function withScribeRelations(): static
+{
+    return $this->afterCreating(function (User $user) {
+        $group = Group::factory()->create();
+        $role = Role::factory()->create(['group_id' => $group->id]);
+        $user->groups()->attach($group->id, ['role_id' => $role->id]);
+    });
+}
+\end{lstlisting}
+
+\subsection{Abstrakcia dopytov (Query Objects)}
+
+Namiesto preťažovania modelov komplexnou logikou dopytov (tzv. Query Scopes)
+bola zvolená cesta dedikovanej vrstvy \textbf{Query objektov}
+v mennom priestore \texttt{app/Queries}.
+
+Tieto objekty využívajú balík \texttt{spatie/laravel-query-builder} a poskytujú:
+\begin{itemize}
+    \item \textbf{Typovú bezpečnosť} -- presné definovanie povolených filtrov,
+          radenia a relácií (includes).
+    \item \textbf{Automatickú autorizáciu} -- metóda \texttt{applyPermissionScope}
+          v \texttt{BaseQuery} zabezpečuje, že používateľ uvidí len tie dáta,
+          na ktoré má oprávnenie.
+    \item \textbf{Konzistentné API} -- rovnaká logika dopytov je použitá
+          vo webovom rozhraní aj v externom REST API.
+\end{itemize}
 
 
 \section{Implementácia biznis logiky (Service Layer)}
