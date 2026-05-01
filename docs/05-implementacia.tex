@@ -4,7 +4,7 @@
 \section{Štruktúra projektu}
 
 Vzhľadom na rozsah a komplexnosť implementovaného systému je projekt organizovaný do dvoch hlavných častí.
-Prvou je koreňový adresár projektu (Obrázok \ref{fig:root-structure}),
+Prvou je koreňový adresár projektu (Obrázok~\ref{fig:root-structure}),
 ktorý zahŕňa infraštruktúrne a konfiguračné súbory,
 nástroje pre zostavenie a nasadenie aplikácie, ako aj základné systémové priečinky.
 Druhú časť tvorí adresár \texttt{app/} (Obrázok \ref{fig:app-structure}),
@@ -84,125 +84,401 @@ a zároveň podporuje jeho rozšíriteľnosť a dlhodobú udržateľnosť.
 
 
 \section{Implementácia dátového modelu}
+Dátový model systému je implementovaný pomocou Eloquent ORM\cite{eloquent},
+ktorý je súčasťou frameworku Laravel.
+Vzťahy medzi entitami sú definované prostredníctvom Eloquent relácií
+a štruktúra dátového modelu vychádza z návrhu predstaveného v predchádzajúcej kapitole.
 
-Dátový model aplikácie je postavený na objektovo-relačnom mapovaní (ORM) Eloquent,
-ktoré poskytuje framework Laravel.
-Implementácia kladie dôraz na typovú bezpečnosť, znovupoužiteľnosť dopytov
-a flexibilitu pri priraďovaní rezervácií rôznym subjektom.
+\subsection{Databázové migrácie}
+
+Migrácie predstavujú verziovanie databázovej schémy priamo v zdrojovom kóde.
+Každá migrácia definuje zmenu štruktúry databázy,
+ktorú je možné aplikovať príkazom \texttt{php artisan migrate}
+alebo vrátiť späť príkazom \texttt{php artisan migrate:rollback}.
+Tento prístup zabezpečuje konzistentnosť databázovej schémy
+naprieč vývojovým aj produkčným prostredím bez potreby manuálnych zásahov.
+
+Nasledujúca ukážka ilustruje migráciu tabuľky \texttt{reservations},
+ktorá demonštruje kľúčové koncepty použité v projekte:
+
+\begin{lstlisting}[language=PHP, caption={Migrácia tabuľky reservations}]
+Schema::create('reservations', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('template_id')
+          ->nullable()
+          ->constrained('reservation_templates')
+          ->nullOnDelete(); // Zachovanie rezervacie po zmazani sablony
+    $table->foreignId('sport_field_id')
+          ->constrained()
+          ->cascadeOnDelete(); // Zmazanie rezervacie pri zmazani sportoviska
+    $table->morphs('reserver'); // Polymorfna vazba - user, group alebo guest
+    $table->string('type')->index();
+    $table->uuid('batch_id')->nullable()->index();
+    $table->dateTime('start_time')->index();
+    $table->dateTime('end_time')->index();
+    $table->decimal('total_cost', 8, 2)->default(0);
+    $table->string('token', 100)->unique()->nullable();
+    $table->timestamp('verified_at')->nullable();
+    $table->timestamps();
+    $table->index(['sport_field_id', 'start_time', 'end_time']);
+          // Optimalizacia kontroly dostupnosti
+});
+\end{lstlisting}
+
+Migrácie v projekte konzistentne využívajú niekoľko spoločných konceptov.
+Pre entity podporujúce mäkké mazanie je pridaný stĺpec \texttt{deleted\_at}
+prostredníctvom \texttt{softDeletes()}.
+Metóda \texttt{morphs()} automaticky vytvorí dvojicu stĺpcov
+\texttt{\_id} a \texttt{\_type}, ktoré slúžia na realizáciu polymorfných väzieb
+umožňujúcich priradiť entitu k rôznym typom modelov bez samostatných tabuliek.
+Metóda \texttt{timestamps()} automaticky pridá stĺpce
+\texttt{created\_at} a \texttt{updated\_at},
+ktoré Laravel udržiava automaticky pri každej zmene záznamu.
+Indexy sú definované nielen na jednotlivých stĺpcoch,
+ale aj ako kompozitné indexy nad viacerými stĺpcami,
+čo optimalizuje najčastejšie vykonávané dopyty v systéme.
 
 \subsection{Realizácia Eloquent modelov}
 
-Jadro systému tvoria modely reprezentujúce kľúčové entity:
-\texttt{User}, \texttt{Group}, \texttt{Guest}, \texttt{SportField} a \texttt{Reservation}.
-Pri ich implementácii boli využité moderné vlastnosti PHP 8.x,
-najmä \emph{Attribute Accessors} a \emph{Casting} pre transformáciu dát.
+Väčšina databázových tabuliek je reprezentovaná príslušným Eloquent modelom,
+ktorý definuje vzťahy medzi entitami, automatické pretypovanie atribútov
+(\emph{casts}), globálne a lokálne scope filtre a prístupové metódy (\emph{accessors}).
+Modely sú uložené v adresári \texttt{app/Models/}.
+Pivot tabuľky ako \texttt{permission\_role} vlastný model nevyžadujú,
+keďže ich správu zabezpečuje Eloquent priamo cez relácie nadradeného modelu.
 
-Príkladom priamočiareho modelu je \texttt{SportField} (Ukážka \ref{lst:sportfield-model}),
-ktorý využíva pole \texttt{\$casts} na automatickú konverziu JSON reťazcov
-z databázy na PHP polia pre otváracie hodiny a kontaktné údaje.
 
-\begin{lstlisting}[language=PHP, caption={Model športoviska s využitím Castov a Atribútov}, label={lst:sportfield-model}]
-class SportField extends Model
+Nasledujúca ukážka ilustruje skrátenú verziu modelu \texttt{Group},
+ktorý reprezentuje športovú skupinu v systéme.
+Pre účely ilustrácie sú zobrazené len kľúčové časti modelu –
+jednoduché relácie ako \texttt{roles()}, \texttt{creator()}
+alebo \texttt{groupUsers()} sú vynechané,
+keďže sa štruktúrou nelíšia od štandardných Eloquent relácií:
+
+
+\begin{lstlisting}[language=PHP, caption={Eloquent model Group}]
+class Group extends Model
 {
+    // Traity rozsirujuce model o dodatocnu funkcionalitu
+    use HasFactory, SoftDeletes;
+
+    // Vsetky stlpce okrem id su hromadne priraditelne
+    protected $guarded = ['id'];
+
+    // Automaticke pretypovanie atributov pri citani z databazy
     protected $casts = [
-        'opening_hours' => 'array',
+        'is_public'           => 'boolean',
         'contact_information' => 'array',
+        'deleted_at'          => 'datetime',
     ];
 
-    protected function openingHours(): Attribute
+    // Polymorfna relacia - skupina moze byt rezervujucim subjektom
+    public function reservations(): MorphMany
     {
-        return Attribute::make(
-            get: fn ($value) => json_decode($value, true) ?: [],
-        );
+        return $this->morphMany(Reservation::class, 'reserver');
+    }
+
+    // Clenovia skupiny cez pivot tabulku group_user
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)
+            ->withPivot('role_id')
+            ->withTimestamps();
+    }
+
+    // Globalny scope - filtruje skupiny viditelne pre aktualneho pouzivatela
+    #[Scope]
+    protected function visibleToUser(Builder $query): void
+    {
+        $user = auth()->user();
+
+        if ($user?->can('view_hidden_group_global')) {
+            return; // Administratori vidia vsetky skupiny
+        }
+
+        $query->where(function ($q) use ($user) {
+            $q->where('is_public', true);
+            if ($user) {
+                $q->orWhereHas('users',
+                    fn ($qu) => $qu->where('users.id', $user->id)
+                );
+            }
+        });
     }
 }
 \end{lstlisting}
 
-Pre komplexnejšiu logiku rezervácií bola zvolená hierarchia založená na abstraktnej
-triede \texttt{BaseReservation}. Táto trieda definuje zdieľanú logiku
-a kľúčovú \textbf{polymorfnú reláciu} \texttt{reserver()}.
-Vďaka nej môže jedna tabuľka rezervácií odkazovať na rôzne typy subjektov
-(\texttt{User}, \texttt{Group}, \texttt{Guest}) bez nutnosti duplikovania stĺpcov.
+Model demonštruje niekoľko kľúčových konceptov využívaných naprieč celým projektom.
+Trait \texttt{SoftDeletes} rozširuje model o mäkké mazanie,
+vďaka čomu sú záznamy pri odstránení len označené ako deaktivované.
+Automatické pretypovanie (\emph{casts}) zabezpečuje,
+že atribúty sú pri čítaní z databázy automaticky konvertované
+na správny dátový typ bez potreby manuálnej konverzie.
+Polymorfná relácia \texttt{reservations()} umožňuje skupine
+vystupovať ako rezervujúci subjekt, rovnako ako používateľ alebo hosť.
+Scope \texttt{visibleToUser()} filtruje výsledky dopytov
+podľa oprávnení aktuálneho používateľa priamo na úrovni databázového dopytu.
+Eloquent ORM umožňuje tieto scope filtre reťaziť s ďalšími dopytmi,
+napríklad \texttt{Group::visibleToUser()->withCount('users')->get()}.
 
 \subsection{Inicializácia dát (Seedery)}
 
-Správa databázovej schémy je realizovaná prostredníctvom migrácií,
-pričom počiatočné naplnenie dát zabezpečujú \emph{Seedery}.
-Implementácia rozlišuje medzi dvoma typmi prostredí:
+Seedery slúžia na naplnenie databázy počiatočnými dátami.
+Ich obsah sa líši v závislosti od prostredia, v ktorom je systém spustený.
+Seedery je možné spustiť buď samostatne príkazom \texttt{php artisan db:seed},
+alebo spoločne s migráciami príkazom \texttt{php artisan migrate {-}{-}seed}.
 
-\begin{enumerate}
-    \item \textbf{Produkčné prostredie} -- seeder vkladá len nevyhnutné dáta:
-          systémovú skupinu, globálne oprávnenia (\texttt{PermissionSeeder})
-          a prvotné administrátorské účty definované v \texttt{.env} súbore.
-    \item \textbf{Vývojové prostredie} -- generuje rozsiahlu sadu realistických dát
-          pre účely testovania a demonštrácie funkcií športového centra.
-\end{enumerate}
+\paragraph{Produkčné prostredie}
 
-V ukážke \ref{lst:group-seeder} je znázornený mechanizmus v \texttt{GroupSeeder},
-ktorý na základe aktuálneho prostredia rozhoduje o generovaní demo rezervácií.
+V produkčnom prostredí sa inicializujú iba dáta nevyhnutné
+pre základné fungovanie systému. Ide najmä o systémovú skupinu
+s administrátorskou a manažérskou rolou vrátane príslušných oprávnení,
+administrátorský účet (\texttt{admin@example.com}) a voliteľný účet definovaný
+v súbore \texttt{.env}, ako aj globálne nastavenia systému
+realizované prostredníctvom \texttt{SettingSeeder}.
 
-\begin{lstlisting}[language=PHP, caption={Rozlíšenie prostredí v GroupSeeder}, label={lst:group-seeder}]
+\paragraph{Vývojové prostredie}
+
+Vo vývojovom prostredí sa okrem produkčných dát vytvárajú aj testovacie dáta,
+ktoré umožňujú okamžité používanie systému bez manuálneho zadávania.
+Patria sem najmä testovacie skupiny a používatelia, športoviská a rezervácie.
+
+\bigskip\noindent
+Jednotlivé seedery sú registrované v triede \texttt{DatabaseSeeder},
+ktorá určuje poradie ich spustenia:
+
+\begin{lstlisting}[language=PHP, caption={Registrácia seedrov v DatabaseSeeder}]
 public function run(): void
 {
-    $system_group = Group::factory()->create(['name' => 'system']);
-    $this->createSystemRoles($system_group);
-
-    if (config('app.env') === 'production') {
-        return; // V produkcii končíme po vytvorení systémových rolí
-    }
-
-    // Vo vývoji generujeme testovacie kluby a rezervácie
-    foreach (self::$group_sport_fields as $name => $fields) {
-        $group = Group::factory()->create(['name' => $name]);
-        Reservation::factory()->count(70)->create(['reserver_id' => $group->id]);
-    }
+    $this->call([
+        SportFieldSeeder::class,
+        PermissionSeeder::class,
+        GroupSeeder::class,
+        UserSeeder::class,
+        GuestSeeder::class,
+        SettingSeeder::class,
+    ]);
 }
 \end{lstlisting}
 
-\subsection{Modelové továrne a dokumentácia (Factories)}
+\medskip
 
-Pre každú entitu bola vytvorená \emph{Factory} trieda, ktorá definuje jej predvolený stav.
-Okrem automatizovaných testov hrajú továrne kľúčovú úlohu pri **generovaní dokumentácie API**.
+Poradie seedrov je dôležité z dôvodu cudzích kľúčov.
+Napríklad \texttt{GroupSeeder} musí byť spustený až po \texttt{PermissionSeeder},
+keďže pri vytváraní rolí priraďuje existujúce oprávnenia.
 
-Nástroj \texttt{Scribe}, použitý na dokumentáciu rozhraní, využíva továrne na generovanie
-ukážkových odpovedí (\emph{Response Examples}). V modeli \texttt{UserFactory}
-bola preto implementovaná špeciálna metóda \texttt{withScribeRelations()},
-ktorá pripraví používateľa s pridelenými rolami a skupinami tak,
-aby výsledná dokumentácia presne odrážala reálnu štruktúru dát (Ukážka \ref{lst:user-factory}).
+\subsection{Modelové továrne (Factories)}
 
-\begin{lstlisting}[language=PHP, caption={Príprava dát pre Scribe dokumentáciu vo Factory}, label={lst:user-factory}]
-public function withScribeRelations(): static
+Factories slúžia na generovanie náhodných, ale realistických testovacích dát
+pre jednotlivé modely. Využívajú sa primárne v automatizovaných testoch,
+kde umožňujú rýchle vytvorenie potrebného stavu databázy,
+a v seedroch pre vývojové prostredie.
+Okrem toho sú factories využívané pri generovaní dokumentácie REST API
+prostredníctvom nástroja Scribe\cite{scribe},
+ktorý je podrobnejšie opísaný v sekcii~\ref{sec:rest-api}.
+
+Nasledujúca ukážka ilustruje factory pre model \texttt{Group}:
+
+\begin{lstlisting}[language=PHP, caption={Factory pre model Group}]
+class GroupFactory extends Factory
 {
-    return $this->afterCreating(function (User $user) {
-        $group = Group::factory()->create();
-        $role = Role::factory()->create(['group_id' => $group->id]);
-        $user->groups()->attach($group->id, ['role_id' => $role->id]);
-    });
+    public function definition(): array
+    {
+        return [
+            'name'                => $this->faker->unique()->words(2, true),
+            'description'         => $this->faker->text(),
+            'contact_information' => [
+                'name'  => $this->faker->name(),
+                'phone' => $this->faker->phoneNumber(),
+                'email' => $this->faker->email(),
+            ],
+            'is_public'  => true,
+            'created_by' => null,
+        ];
+    }
+
+    // Stav pre generovanie dokumentacie - nacita potrebne relacie
+    public function withScribeRelations(): static
+    {
+        return $this->afterCreating(function (Group $group) {
+            $role = Role::factory()->create(['group_id' => $group->id]);
+            $user = User::factory()->create();
+            $group->users()->attach($user->id, ['role_id' => $role->id]);
+        });
+    }
 }
 \end{lstlisting}
 
-\subsection{Abstrakcia dopytov (Query Objects)}
+\subsection{Filtrovanie a zoraďovanie dopytov (Query Objects)}
 
-Namiesto preťažovania modelov komplexnou logikou dopytov (tzv. Query Scopes)
-bola zvolená cesta dedikovanej vrstvy \textbf{Query objektov}
-v mennom priestore \texttt{app/Queries}.
+Pre oddelenie logiky filtrovania a zoraďovania databázových dopytov
+od kontrolérov a servisnej vrstvy je využívaný balíček
+\texttt{spatie/laravel-query-builder}\cite{spatie_query_builder}.
+Väčšina modelov má vlastnú Query triedu uloženú v adresári \texttt{app/Queries/},
+ktorá definuje povolené filtre, zoraďovanie a načítavanie relácií.
 
-Tieto objekty využívajú balík \texttt{spatie/laravel-query-builder} a poskytujú:
-\begin{itemize}
-    \item \textbf{Typovú bezpečnosť} -- presné definovanie povolených filtrov,
-          radenia a relácií (includes).
-    \item \textbf{Automatickú autorizáciu} -- metóda \texttt{applyPermissionScope}
-          v \texttt{BaseQuery} zabezpečuje, že používateľ uvidí len tie dáta,
-          na ktoré má oprávnenie.
-    \item \textbf{Konzistentné API} -- rovnaká logika dopytov je použitá
-          vo webovom rozhraní aj v externom REST API.
-\end{itemize}
+Všetky Query triedy dedia od abstraktnej triedy \texttt{BaseQuery},
+ktorá poskytuje spoločnú logiku pre zostavenie dopytov a
+správu oprávnení pri filtrovaní:
+
+\begin{lstlisting}[language=PHP, caption={Abstraktná trieda BaseQuery}]
+abstract class BaseQuery
+{
+    abstract public function model(): string;
+    abstract public function allowedFilters(): array;
+    abstract public function allowedSorts(): array;
+    abstract public function allowedIncludes(): array;
+
+    public function query(array $parameters = []): QueryBuilder
+    {
+        $request = new Request($parameters);
+
+        return QueryBuilder::for($this->model(), $request)
+            ->allowedFilters($this->allowedFilters())
+            ->allowedSorts($this->allowedSorts())
+            ->allowedIncludes($this->allowedIncludes());
+    }
+
+    // Obmedzenie vysledkov podla opravneni pouzivatela:
+    // - ak ma globalne opravnenie 'manage' -> vrati vsetky zaznamy
+    // - inak obmedzí výsledky na vlastné záznamy používateľa
+    //   a záznamy skupín, v ktorých má príslušné oprávnenie
+    public function applyPermissionScope(...): QueryBuilder { ... }
+}
+\end{lstlisting}
 
 
-\section{Implementácia biznis logiky (Service Layer)}
+Konkrétna implementácia pre model \texttt{Group} rozširuje \texttt{BaseQuery}
+o filtre špecifické pre skupiny:
+
+\begin{lstlisting}[language=PHP, caption={Query trieda pre model Group}]
+class GroupQuery extends BaseQuery
+{
+    public function model(): string
+    {
+        return Group::class;
+    }
+
+    public function allowedFilters(): array
+    {
+        $filters = [
+            AllowedFilter::partial('name'),
+            AllowedFilter::exact('is_public'),
+            AllowedFilter::callback('user', function (...) {
+                $query->whereHas('users',
+                    fn ($q) => $q->where('users.id', $value)
+                );
+            }),
+            AllowedFilter::callback('created_at_from', function (...) {
+                $query->whereDate('created_at', '>=', $value);
+            }),
+        ];
+
+        // Soft delete filter len pre pouzivatela s opravnenim
+        if (auth()->user()?->canPerform('view_hidden', 'group')) {
+            $filters[] = AllowedFilter::trashed();
+        }
+
+        return $filters;
+    }
+
+    public function allowedSorts(): array
+    {
+        return ['name', 'created_at', 'is_public', 'users_count'];
+    }
+
+    public function query(array $parameters = []): QueryBuilder
+    {
+        return parent::query($parameters)
+            ->withCount('users')
+            ->visibleToUser(); // Aplikuje scope viditelnosti zo modelu
+    }
+}
+\end{lstlisting}
+
+Vďaka tejto architektúre zostávajú kontroléry, Livewire komponenty
+aj servisné triedy jednoduché – namiesto zostavovania komplexných dopytov
+priamo odovzdajú parametre príslušnej Query triede,
+ktorá sa postará o filtrovanie, zoraďovanie aj kontrolu oprávnení.
+Pridanie nového filtra alebo zoraďovania si nevyžaduje zásah
+do žiadnej inej časti aplikácie.
+
 
 \subsection{Architektúra servisnej vrstvy}
-% Zdôvodnenie vzoru a štruktúra servisnej triedy.
+
+Servisná vrstva tvorí jadro biznis logiky aplikácie a je sústredená
+v adresári \texttt{app/Services/}.
+Každá doménová oblasť má vlastnú servisnú triedu,
+napríklad \texttt{SportFieldService}, \texttt{ReservationService}
+alebo \texttt{GroupService}.
+Všetky servisné triedy dedia od abstraktnej triedy \texttt{BaseService},
+ktorá poskytuje spoločnú funkcionalitu:
+\begin{itemize}
+    \item \texttt{tryAction} – obalí vykonanú operáciu do bloku try/catch
+    a vráti príslušný \texttt{ActionResult},
+    \item \texttt{tryTransactionalAction} – to isté, avšak operácia
+    prebieha v rámci databázovej transakcie,
+    \item \texttt{validateWithRequest} – validuje vstupné dáta
+    pomocou príslušnej \texttt{FormRequest} triedy.
+\end{itemize}
+
+Výsledkom každej servisnej metódy je objekt \texttt{ActionResult},
+ktorý slúži ako jednotný prenosový objekt medzi servisnou vrstvou
+a jej volajúcim – či už ide o Livewire komponent alebo API kontrolér.
+Objekt nesie informáciu o stave operácie (\texttt{success}, \texttt{warning}, \texttt{error}),
+správu pre používateľa, voliteľné dáta a HTTP kód.
+Vďaka tomu môžu webové rozhranie aj REST API zdieľať rovnakú servisnú logiku
+bez potreby duplikácie kódu – Livewire komponent zavolá \texttt{dispatch()}
+pre zobrazenie toast notifikácie, zatiaľ čo API kontrolér zavolá
+\texttt{toApiResponse()} pre vrátenie štruktúrovanej JSON odpovede.
+
+Niektoré servisné triedy sú rozšírené o trait \texttt{HasServiceCache},
+ktorý poskytuje jednoduchú in-memory cache v rámci jedného HTTP požiadavky.
+Pri Livewire komponentoch môže jeden požiadavok spustiť viaceré komponenty,
+ktoré každý samostatne načítavajú rovnaké dáta.
+Trait zabezpečí, že databázový dopyt sa vykoná len raz
+a každé ďalšie volanie vráti výsledok z pamäte.
+
+Každá servisná metóda štandardne obsahuje tri fázy:
+autorizáciu pomocou \texttt{Gate}, validáciu vstupných dát
+a samotnú operáciu obalenú v \texttt{tryAction}
+alebo \texttt{tryTransactionalAction}.
+Nasledujúca ukážka ilustruje metódu \texttt{store()}
+zo \texttt{SportFieldService}:
+
+\begin{lstlisting}[language=PHP, caption={Metóda store() v SportFieldService}]
+public function store(array $data): ActionResult
+{
+    // Autorizacia - overenie opravnenia pred vykonanim operacie
+    if (Gate::denies('store', SportField::class)) {
+        return ActionResult::error(__(self::$unauthorizedMessage), httpCode: 403);
+    }
+
+    // Validacia vstupnych dat pomocou FormRequest
+    $data = self::validateWithRequest($data, new SportFieldRequest);
+
+    return self::tryAction(
+        function () use ($data) {
+            $data['image_url'] = ImageService::saveImage($data, null, 'sport-field');
+            unset($data['image']);
+            $sport_field = SportField::create($data);
+            // Invalidacia cache po vytvoreni noveho zaznamu
+            $this->forget('sport_field.all');
+
+            return $sport_field;
+        },
+        __('toast.sport_field_created_successfully'),
+        __('toast.failed_to_create_sport_field')
+    );
+}
+\end{lstlisting}
+
+Metóda demonštruje typický vzor používaný naprieč celou servisnou vrstvou.
+Autorizácia prebieha ako prvá, ešte pred akýmkoľvek prístupom k databáze.
+Validácia zabezpečí, že do databázy sa dostanú len správne dáta.
+Po úspešnom vytvorení záznamu je invalidovaná cache,
+aby nasledujúce volanie \texttt{getAll()} vrátilo aktuálne dáta.
+
 
 \subsection{Validácia a spracovanie dát}
 % Použitie FormRequest alebo manuálnej validácie vnútri servisu.
@@ -244,7 +520,8 @@ Tieto objekty využívajú balík \texttt{spatie/laravel-query-builder} a poskyt
 \section{Notifikácie}
 
 
-\section{Programové rozhranie (REST API)}
+\section{REST API}
+\label{sec:rest-api}
 
 \subsection{Návrh endpointov a smerovanie}
 % Prehľad dostupných API trás.

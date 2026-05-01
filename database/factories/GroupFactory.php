@@ -2,10 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Group;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Group>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<Group>
  */
 class GroupFactory extends Factory
 {
@@ -36,9 +39,9 @@ class GroupFactory extends Factory
      */
     public function withScribeRelations(): static
     {
-        return $this->afterCreating(function (\App\Models\Group $group) {
-            $role = \App\Models\Role::factory()->create(['group_id' => $group->id]);
-            $user = \App\Models\User::factory()->create();
+        return $this->afterCreating(function (Group $group) {
+            $role = Role::factory()->create(['group_id' => $group->id]);
+            $user = User::factory()->create();
             $group->users()->attach($user->id, ['role_id' => $role->id]);
             $group->load(['users', 'roles']);
         });
