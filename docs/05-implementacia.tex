@@ -605,86 +605,31 @@ bez zásahu do ostatných častí kódu.
 
 Autorizácia v systéme je implementovaná prostredníctvom Laravel Policies,
 ktoré sú uložené v adresári \texttt{app/Policies/}.
-Väčšina modelov má vlastnú Policy triedu, ktorá definuje,
-či má aktuálny používateľ oprávnenie vykonať danú operáciu.
-Servisná vrstva volá autorizáciu pomocou \texttt{Gate::denies()},
-ktorý automaticky nájde a zavolá príslušnú Policy triedu.
+Každý model má vlastnú Policy triedu,
+ktorá definuje pravidlá prístupu pre jednotlivé operácie.
+Servisná vrstva vyhodnocuje oprávnenia volaním \texttt{Gate::denies()}
+ešte pred samotnou operáciou, čím sa zabezpečí,
+že k biznis logike sa dostanú len oprávnení používatelia.
 
-Policy metódy využívajú trait \texttt{HasPermissions},
-ktorý je súčasťou modelu \texttt{User} a zapuzdruje
-logiku vyhľadávania oprávnení.
-Trait rozlišuje medzi globálnymi oprávneniami,
-ktoré platia naprieč celým systémom,
-a skupinovými oprávneniami, ktoré sú obmedzené na konkrétnu skupinu.
-Výsledky dopytov sú uložené v pamäti v rámci jedného HTTP požiadavku,
-čím sa predchádza opakovaným databázovým dopytom
-pri viacnásobnom overovaní oprávnení.
+Policy triedy využívajú pomocnú metódu \texttt{canPerform()},
+ktorá je implementovaná v trait \texttt{HasPermissions}
+začleneným do modelu \texttt{User}.
+Trait zabezpečuje vyhľadávanie oprávnení na dvoch úrovniach –
+globálnej a skupinovej – a poskytuje metódy pre bežné overenie
+oprávnenia pre konkrétnu skupinu (\texttt{canPerform()}),
+získanie zoznamu skupín kde má používateľ dané oprávnenie
+(\texttt{getGroupsWithPermission()}) a overenie či má používateľ
+oprávnenie aspoň v jednej skupine (\texttt{canPerformOnAnyGroup()}).
+Všetky metódy využívajú interné cachovanie výsledkov,
+aby sa predišlo opakovaným databázovým dopytom
+pri viacnásobnom overovaní oprávnení v rámci jedného požiadavku.
 
-Trait poskytuje nasledujúce metódy:
-
-\begin{lstlisting}[language=PHP, caption={Trait HasPermissions -- signatúry metód}]
-trait HasPermissions
-{
-    // Overi ci ma pouzivatel opravnenie pre danu akciu a model,
-    // prehladava globalne aj skupinove opravnenia
-    public function canPerform(string $action, string $model_name,
-                               Group|int|null $group = null): bool { ... }
-
-    // Vrati vsetky globalne opravnenia pouzivatela
-    public function getGlobalPermissions(): Collection { ... }
-
-    // Vrati opravnenia pouzivatela v konkretnej skupine
-    public function getGroupPermission(Group|int $group) { ... }
-
-    // Vrati ID skupin kde ma pouzivatel dane opravnenie
-    public function getGroupsWithPermission(string $code): array { ... }
-
-    // Overi ci ma pouzivatel dane opravnenie aspon v jednej skupine
-    public function canPerformOnAnyGroup(string $action,
-                                         string $model_name): bool { ... }
-}
-\end{lstlisting}
-
-Nasledujúca ukážka ilustruje \texttt{GroupPolicy},
-ktorá demonštruje dva typické vzory používané v projekte --
-verejný prístup pre neprihláseného používateľa
-a jednoduchú kontrolu skupinového oprávnenia.
-Niektoré Policy triedy sú výrazne komplexnejšie,
-napríklad \texttt{ReservationPolicy}, ktorá okrem kontroly oprávnení
-zohľadňuje aj typ rezervácie, časové okno pre storno
-a overenie hosťovského tokenu.
-
-
-\begin{lstlisting}[language=PHP, caption={GroupPolicy}]
-class GroupPolicy
-{
-    // Verejne skupiny mozu vidiet vsetci vratane neprihlasenych pouzivatelov
-    public function view(?User $user, Group $group): bool
-    {
-        if ($group->is_public) return true;
-        if ($user === null) return false;
-
-        return $group->users()->where('users.id', $user->id)->exists()
-            || $user->canPerform('view_hidden', 'group', $group);
-    }
-
-    // Vytvorenie skupiny vyzaduje globalne opravnenie
-    public function store(User $user): bool
-    {
-        return $user->canPerform('create', 'group');
-    }
-    // ...
-}
-\end{lstlisting}
-
-
-Metóda \texttt{view()} demonštruje podporu neprihláseného používateľa
-pomocou nullable typového parametra \texttt{?User},
-čo umožňuje verejný prístup k verejným skupinám.
-Metóda \texttt{manage\_roles()} ilustruje prípad,
-kde sa autorizačná logika líši v závislosti od kontextu –
-priradenie globálnych oprávnení vyžaduje vyššiu úroveň prístupu
-ako správa skupinových oprávnení.
+Komplexnosť Policy tried sa líši podľa modelu.
+Jednoduchšie politiky ako \texttt{SportFieldPolicy}
+overujú len globálne oprávnenie pre daný model,
+zatiaľ čo komplexnejšie politiky kombinujú viacero mechanizmov --
+oprávnenia prihláseného používateľa, token-based prístup pre hostí,
+kontrolu časových obmedzení či delegovanie na typ-špecifické policy.
 
 \subsection{Sekvenčný diagram: Spracovanie požiadavky v servise}
 % TU VLOŽIŤ DIAGRAM: Volanie funkcie -> authorize() -> Policy -> Validácia -> DB transakcia -> Návrat.
