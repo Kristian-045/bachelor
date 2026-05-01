@@ -83,6 +83,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::delete('capacity-reservations/attendees/{attendee}', [CapacityReservationController::class, 'cancelAttendance']);
 
         // Reservation Templates
+        Route::post('reservation-templates/{reservation_template}/generate', [ReservationTemplateController::class, 'generate']);
         Route::apiResource('reservation-templates', ReservationTemplateController::class);
         Route::delete('reservation-templates/{reservation_template}/with-reservations', [ReservationTemplateController::class, 'destroyWithReservations']);
 

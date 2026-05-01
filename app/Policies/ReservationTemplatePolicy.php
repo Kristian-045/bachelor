@@ -86,6 +86,11 @@ class ReservationTemplatePolicy
         return $this->checkTypePolicy('delete', $user, $template);
     }
 
+    public function generate(User $user, ReservationTemplate $template): bool
+    {
+        return $this->canManageExistingTemplate($user, $template);
+    }
+
     public function showManage(User $user, array $reserver = []): bool
     {
         if ($user->canPerform('manage', 'reservation_template')) {

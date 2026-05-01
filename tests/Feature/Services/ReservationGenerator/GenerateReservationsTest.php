@@ -5,15 +5,18 @@ use App\Models\User;
 use App\Services\ReservationGeneratorService;
 use App\Services\SettingService;
 use Carbon\Carbon;
+use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
     $this->service = app(ReservationGeneratorService::class);
     $this->sportField = makeStandardSportField();
-    $this->user = User::factory()->create();
+    $this->user = $this->userWithGlobalPermissions('manage_reservation_template_global');
 
     // set time to hit add day inside service
     Carbon::setTestNow(Carbon::parse('2026-01-04 22:42:42'));
     setGenDays(15);
+
+    actingAs($this->user);
 });
 
 afterEach(function () {

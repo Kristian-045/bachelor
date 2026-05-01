@@ -10,6 +10,7 @@ use App\Models\SportField;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use DB;
+use Gate;
 use Illuminate\Support\Str;
 use JetBrains\PhpStorm\ArrayShape;
 use Throwable;
@@ -18,6 +19,10 @@ class ReservationGeneratorService
 {
     public function generate(ReservationTemplate $template): ActionResult
     {
+        if (Gate::denies('generate', $template)) {
+            return ActionResult::error(__('Unauthorised'), httpCode: 403);
+        }
+
         try {
             $result = $this->generateReservations($template);
 

@@ -193,3 +193,41 @@ test('authorized user can delete template with reservations', function () {
         $this->assertDatabaseMissing('reservations', ['id' => $reservation->id]);
     }
 });
+
+test('authorized user can generate reservations from template', function () {
+    $user = $this->userWithGlobalPermissions('manage_reservation_template_global');
+    $sportField = makeStandardSportField();
+    $template = ReservationTemplate::factory()
+        ->forDays([now()->addDay()->dayOfWeek])
+        ->create([
+            'sport_field_id' => $sportField->id,
+            'reserver_id' => $user->id,
+            'reserver_type' => User::class,
+            'created_by' => $user->id,
+            'start_time' => '10:00:00',
+            'end_time' => '11:00:00',
+            'from_date' => now()->addDay()->toDateString(),
+            'until_date' => now()->addDays(7)->toDateString(),
+        ]);
+
+    $response = $this->actingAs($user, 'sanctum')->postJson("/api/v1/reservation-templates/{$template->id}/generate");
+
+    $response->assertStatus(200);
+    $response->assertJsonStructure([
+        'message',
+        'data' => [
+            'generated',
+            'overlaps',
+        ],
+    ]);
+    expect($response->json('data.generated'))->toBeGreaterThan(0);
+});
+
+test('user without permission cannot generate reservations', function () {
+    $user = User::factory()->create();
+    $template = ReservationTemplate::factory()->create();
+
+    $response = $this->actingAs($user, 'sanctum')->postJson("/api/v1/reservation-templates/{$template->id}/generate");
+
+    $response->assertStatus(403);
+});

@@ -7,6 +7,7 @@ use App\Http\Requests\ReservationRequest;
 use App\Http\Resources\ReservationTemplateResource;
 use App\Models\ReservationTemplate;
 use App\Queries\ReservationTemplateQuery;
+use App\Services\ReservationGeneratorService;
 use App\Services\ReservationTemplateService;
 use Illuminate\Http\Request;
 
@@ -25,6 +26,26 @@ class ReservationTemplateController extends Controller
     public function __construct(ReservationTemplateService $templateService)
     {
         $this->templateService = $templateService;
+    }
+
+    /**
+     * Generate Reservations
+     *
+     * Generate reservations from the template for the next configured period.
+     *
+     * @authenticated
+     * @urlParam reservation_template int required The ID of the template. Example: 1
+     * @response {
+     *  "message": "Reservations generated successfully.",
+     *  "data": {
+     *    "generated": 5,
+     *    "overlaps": 0
+     *  }
+     * }
+     */
+    public function generate(ReservationTemplate $reservation_template, ReservationGeneratorService $generatorService): JsonResponse
+    {
+        return $generatorService->generate($reservation_template)->toApiResponse();
     }
 
     /**
