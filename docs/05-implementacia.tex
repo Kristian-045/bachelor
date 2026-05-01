@@ -179,7 +179,7 @@ protected function name(): Attribute
     );
 }
 
-#[Scope] // ilustracny priklad scope filtra
+#[Scope] // ilustracny priklad scope
 protected function isPublic(Builder $query): void
 {
     $query->where('is_public', true);
@@ -187,50 +187,26 @@ protected function isPublic(Builder $query): void
 \end{lstlisting}
 
 \subsection{Inicializácia dát (Seedery)}
+Seedery slúžia na naplnenie databázy počiatočnými dátami
+a sú uložené v adresári \texttt{database/\allowbreak seeders/}.
+Spustiť ich je možné buď samostatne
+príkazom \texttt{php artisan db:seed}, alebo spoločne s migráciami
+príkazom \texttt{php artisan migrate {-}{-}seed}.
 
-Seedery slúžia na naplnenie databázy počiatočnými dátami.
-Ich obsah sa líši v závislosti od prostredia, v ktorom je systém spustený.
-Seedery je možné spustiť buď samostatne príkazom \texttt{php artisan db:seed},
-alebo spoločne s migráciami príkazom \texttt{php artisan migrate {-}{-}seed}.
+Každý seeder obsahuje metódu \texttt{run()}, ktorá definuje aké dáta
+sa majú vytvoriť. Niektoré seedery rozlišujú aktuálne prostredie
+a podľa neho určujú, či sa majú vytvoriť len základné dáta nevyhnutné
+pre fungovanie systému, alebo aj rozšírené testovacie dáta.
 
 \paragraph{Produkčné prostredie}
-
-V produkčnom prostredí sa inicializujú iba dáta nevyhnutné
-pre základné fungovanie systému. Ide najmä o systémovú skupinu
-s administrátorskou a manažérskou rolou vrátane príslušných oprávnení,
-administrátorský účet (\texttt{admin@example.com}) a voliteľný účet definovaný
-v súbore \texttt{.env}, ako aj globálne nastavenia systému
-realizované prostredníctvom \texttt{SettingSeeder}.
+V produkčnom prostredí sa inicializujú iba dáta nevyhnutné pre základné
+fungovanie systému -- systémové skupiny s rolami a oprávneniami,
+administrátorské účty a globálne nastavenia systému.
 
 \paragraph{Vývojové prostredie}
-
-Vo vývojovom prostredí sa okrem produkčných dát vytvárajú aj testovacie dáta,
-ktoré umožňujú okamžité používanie systému bez manuálneho zadávania.
-Patria sem najmä testovacie skupiny a používatelia, športoviská a rezervácie.
-
-\bigskip\noindent
-Jednotlivé seedery sú registrované v triede \texttt{DatabaseSeeder},
-ktorá určuje poradie ich spustenia:
-
-\begin{lstlisting}[language=PHP, caption={Registrácia seedrov v DatabaseSeeder}]
-public function run(): void
-{
-    $this->call([
-        SportFieldSeeder::class,
-        PermissionSeeder::class,
-        GroupSeeder::class,
-        UserSeeder::class,
-        GuestSeeder::class,
-        SettingSeeder::class,
-    ]);
-}
-\end{lstlisting}
-
-\medskip
-
-Poradie seedrov je dôležité z dôvodu cudzích kľúčov.
-Napríklad \texttt{GroupSeeder} musí byť spustený až po \texttt{PermissionSeeder},
-keďže pri vytváraní rolí priraďuje existujúce oprávnenia.
+Vo vývojovom prostredí sa navyše vytvárajú testovacie dáta umožňujúce
+okamžité používanie systému. Patria sem napríklad testovacie skupiny, používatelia,
+športoviská a rezervácie.
 
 \subsection{Modelové továrne (Factories)}
 
