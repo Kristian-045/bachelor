@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CalendarFeedController;
+use App\Http\Controllers\Reservation\VerifyGuestReservationController;
 use App\Models\CapacityReservation;
 use App\Models\Group;
 use App\Models\GroupUser;
@@ -62,7 +63,7 @@ Route::prefix('sport-field')->name('sport-field.')->group(function () {
 });
 
 Route::prefix('reservation')->name('reservation.')->group(function () {
-    Route::get('/verify-guest/{reservation}', \App\Http\Controllers\Reservation\VerifyGuestReservationController::class)
+    Route::get('/verify-guest/{reservation}', VerifyGuestReservationController::class)
         ->middleware('signed')
         ->name('verify-guest');
 

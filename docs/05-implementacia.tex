@@ -58,7 +58,7 @@ ktoré obsahuje hlavnú implementačnú logiku systému.
         [\fname{Http/}{Spracovanie HTTP požiadaviek}
         [\fname{Controllers/}{Kontroléry riadiace spracovanie API požiadaviek}, directory]
         [\fname{Middleware/}{Spracovanie HTTP požiadaviek pred vstupom do aplikácie}, directory]
-        [\fname{Requests/}{Defunujú pravidlá a spracovanie vstupných dát}, directory]
+        [\fname{Requests/}{Definujú pravidlá a spracovanie vstupných dát}, directory]
         [\fname{Resources/}{Transformácia modelov na JSON reprezentáciu pre API}, directory]
         ]
         [\fname{Jobs/}{Asynchrónne úlohy vykonávané na pozadí systému}, directory]
@@ -292,9 +292,10 @@ Väčšina servisných tried dedí od abstraktnej triedy \texttt{BaseService},
 ktorá zapuzdruje opakovane využívanú logiku.
 
 Metódy \texttt{tryAction()} a \texttt{tryTransactionalAction()}
-obalia operáciu do bloku try/catch a vrátia príslušný \texttt{ActionResult},
-pričom druhá z nich navyše vykoná operáciu v rámci databázovej transakcie.
-Metódy \texttt{validateWithRequest()} a \texttt{validateAfterWithRequest()}
+zabezpečujú jednotné spracovanie výnimiek vrátane ich automatického hlásenia (\emph{logging})
+a vracajú výsledok vo forme objektu \texttt{ActionResult},
+pričom metóda \texttt{tryTransactionalAction()} navyše vykonáva operáciu v rámci databázovej transakcie.
+Metódy \texttt{validateWithRequest()} a \texttt{validateAfter\allowbreak WithRequest()}
 zabezpečujú validáciu vstupných dát pomocou príslušnej \texttt{FormRequest} triedy.
 
 Výsledkom väčšiny servisných metód je objekt \texttt{ActionResult},
@@ -310,7 +311,7 @@ pre vrátenie štruktúrovanej JSON odpovede.
 
 Vybrané servisné triedy sú rozšírené o trait \texttt{HasServiceCache},
 ktorý poskytuje jednoduchú in-memory cache v rámci jedného HTTP požiadavku.
-Pri Livewire komponentoch môže jeden požiadavok spustiť viaceré komponenty,
+Pri Livewire komponentoch môže jedna požiadavka spustiť viaceré komponenty,
 pričom každý z nich samostatne načítava rovnaké dáta.
 Trait zabezpečí, že databázový dopyt sa vykoná len raz
 a každé ďalšie volanie vráti výsledok z pamäte.
@@ -382,37 +383,47 @@ do existujúceho kódu pri pridávaní nových validačných pravidiel.
 
 \subsection{Autorizácia a správa oprávnení}
 
-Autorizácia v systéme je implementovaná prostredníctvom Laravel Policies,
-ktoré sú uložené v adresári \texttt{app/Policies/}.
-Každý model má vlastnú Policy triedu,
-ktorá definuje pravidlá prístupu pre jednotlivé operácie.
-Servisná vrstva vyhodnocuje oprávnenia volaním \texttt{Gate::denies()}
-ešte pred samotnou operáciou, čím sa zabezpečí,
-že k biznis logike sa dostanú len oprávnení používatelia.
+Autorizácia v systéme je implementovaná prostredníctvom Laravel Policies
+uložených v adresári \texttt{app/Policies/}.
+Väčšina modelov má priradenú vlastnú Policy triedu, ktorá definuje pravidlá
+prístupu pre jednotlivé operácie ako vytvorenie, úprava alebo odstránenie záznamu.
 
-Policy triedy využívajú pomocnú metódu \texttt{canPerform()},
-ktorá je implementovaná v trait \texttt{HasPermissions}
-začleneným do modelu \texttt{User}.
-Trait zabezpečuje vyhľadávanie oprávnení na dvoch úrovniach –
-globálnej a skupinovej – a poskytuje metódy pre bežné overenie
-oprávnenia pre konkrétnu skupinu (\texttt{canPerform()}),
-získanie zoznamu skupín kde má používateľ dané oprávnenie
-(\texttt{getGroupsWithPermission()}) a overenie či má používateľ
-oprávnenie aspoň v jednej skupine (\texttt{canPerformOnAnyGroup()}).
-Všetky metódy využívajú interné cachovanie výsledkov,
-aby sa predišlo opakovaným databázovým dopytom
-pri viacnásobnom overovaní oprávnení v rámci jedného požiadavku.
+V servisnej vrstve je autorizácia vykonaná na začiatku operácie,
+čo zabezpečuje, že neoprávnené akcie sú zachytené ešte pred vykonaním
+biznis logiky. V používateľskom rozhraní sa rovnaké pravidlá využívajú
+na podmienené zobrazovanie prvkov (napr. tlačidiel) pomocou \texttt{@can},
+zatiaľ čo v smerovaní aplikácie metóda \texttt{->can()} zabraňuje prístupu
+k jednotlivým akciám už na úrovni smerovania.
 
-Komplexnosť Policy tried sa líši podľa modelu.
-Jednoduchšie politiky ako \texttt{SportFieldPolicy}
-overujú len globálne oprávnenie pre daný model,
-zatiaľ čo komplexnejšie politiky kombinujú viacero mechanizmov --
-oprávnenia prihláseného používateľa, token-based prístup pre hostí,
-kontrolu časových obmedzení či delegovanie na typ-špecifické policy.
+Kontrola oprávnení je postavená nad vlastným systémom rolí a oprávnení,
+ktorý je implementovaný v modeli používateľa prostredníctvom traitu
+\texttt{HasPermissions}. Tento trait poskytuje metódy ako
+\texttt{canPerform()} a \texttt{canPerformOnAnyGroup()},
+ktoré zapuzdrujú vyhodnocovanie oprávnení na globálnej aj skupinovej úrovni.
+
+Autorizačná logika kombinuje tieto oprávnenia s doménovými pravidlami.
+Okrem základných kontrol môže zahŕňať aj komplexnejšie podmienky,
+napríklad obmedzenie úprav rezervácií po ich začiatku,
+kontrolu časového okna pre zrušenie rezervácie alebo špecifické správanie
+pre rôzne typy rezervácií.
+
+Takto navrhnutý mechanizmus zabezpečuje konzistentné uplatňovanie oprávnení
+naprieč celou aplikáciou, pričom autorizačná logika zostáva centralizovaná
+a zároveň flexibilne využiteľná v rôznych vrstvách systému.
 
 \subsection{Sekvenčný diagram: Spracovanie požiadavky v servise}
-% TU VLOŽIŤ DIAGRAM: Volanie funkcie -> authorize() -> Policy -> Validácia -> DB transakcia -> Návrat.
+Nasledujúci sekvenčný diagram ilustruje tok spracovania požiadavky
+v servisnej vrstve na príklade metódy \texttt{store()} v \texttt{SportFieldService}.
+Diagram zachytáva postupnosť krokov -- autorizáciu, validáciu, spracovanie obrazka
+a vytvorenie záznamu -- a znázorňuje ako jednotlivé komponenty systému
+medzi sebou komunikujú.
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sequence/service.png}
+    \caption{Sekvenčný diagram metódy \texttt{store()} v \texttt{SportFieldService}}
+    \label{fig:sequence-store}
+\end{figure}
 
 \section{Zabezpečenie a autentifikácia}
 

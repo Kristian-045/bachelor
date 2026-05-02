@@ -24,27 +24,38 @@ afterEach(function () {
 describe('GenerateTemplateReservationsJob', function () {
 
     it('processes only templates that need generation', function () {
-        $newTemplate = makeTemplate(['generated_until_date' => null]);
+        $newTemplate = makeTemplate([
+            'sport_field_id' => SportField::factory()->create()->id,
+            'generated_until_date' => null,
+            'from_date' => now()->toDateString(),
+            'until_date' => now()->addMonth()->toDateString(),
+        ]);
         $partialTemplate = makeTemplate([
-            'until_date' => now()->addMonth(),
+            'sport_field_id' => SportField::factory()->create()->id,
+            'from_date' => now()->toDateString(),
+            'until_date' => now()->addMonth()->toDateString(),
             'generated_until_date' => now()->addWeek(),
         ]);
         $fullTemplate = makeTemplate([
-            'until_date' => now()->addWeek(),
+            'sport_field_id' => SportField::factory()->create()->id,
+            'from_date' => now()->subMonth()->toDateString(),
+            'until_date' => now()->addWeek()->toDateString(),
             'generated_until_date' => now()->addWeek(),
         ]);
         $infiniteTemplate = makeTemplate([
+            'sport_field_id' => SportField::factory()->create()->id,
+            'from_date' => now()->toDateString(),
             'until_date' => null,
             'generated_until_date' => now()->addDays(59), // 1 day before gen_days (60)
         ]);
 
-        $mock = $this->mock(ReservationGeneratorService::class);
-
-        $mock->shouldReceive('generate')
-            ->times(3)
-            ->andReturn(ActionResult::success('ok', ['generated' => 1, 'overlaps' => 0]));
-
         (new GenerateTemplateReservationsJob)->handle();
+
+        // Verify templates were updated
+        expect($newTemplate->fresh()->generated_until_date)->not->toBeNull()
+            ->and($partialTemplate->fresh()->generated_until_date->isAfter(now()->addWeek()))->toBeTrue()
+            ->and($fullTemplate->fresh()->generated_until_date->toDateString())->toBe(now()->addWeek()->toDateString())
+            ->and($infiniteTemplate->fresh()->generated_until_date->isAfter(now()->addDays(59)))->toBeTrue();
     });
 
     it('continues processing if one template fails and logs the error', function () {
