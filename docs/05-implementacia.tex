@@ -284,6 +284,11 @@ Pridanie nového filtra alebo zoraďovania nevyžaduje zásah do ostatných čas
 
 
 \section{Implementácia biznis logiky (Service layer)}
+Biznis logika systému je organizovaná do servisnej vrstvy,
+ktorá tvorí most medzi vstupnými dátami a dátovým modelom.
+Táto sekcia popisuje ako je logika štruktúrovaná,
+akým spôsobom sú vstupné dáta validované a ako je riadený prístup
+k jednotlivým operáciám systému.
 
 \subsection{Architektúra servisnej vrstvy}
 Servisná vrstva tvorí jadro biznis logiky aplikácie a je implementovaná v adresári \texttt{app/\allowbreak Services/}.
@@ -412,11 +417,12 @@ naprieč celou aplikáciou, pričom autorizačná logika zostáva centralizovan�
 a zároveň flexibilne využiteľná v rôznych vrstvách systému.
 
 \subsection{Sekvenčný diagram: Spracovanie požiadavky v servise}
-Nasledujúci sekvenčný diagram ilustruje tok spracovania požiadavky
-v servisnej vrstve na príklade metódy \texttt{store()} v \texttt{SportFieldService}.
-Diagram zachytáva postupnosť krokov -- autorizáciu, validáciu, spracovanie obrazka
-a vytvorenie záznamu -- a znázorňuje ako jednotlivé komponenty systému
-medzi sebou komunikujú.
+Táto kapitola sa venuje implementácii aplikačnej logiky systému.
+Zameriava sa na spôsob organizácie jednotlivých vrstiev aplikácie
+a ich vzájomné prepojenie v rámci spracovania požiadaviek.
+
+Nasledujúce sekcie popisujú hlavné časti implementácie,
+ktoré zahŕňajú servisnú vrstvu, validáciu dát a autorizáciu.
 
 \begin{figure}[H]
     \centering
@@ -427,54 +433,84 @@ medzi sebou komunikujú.
 
 \section{Zabezpečenie a autentifikácia}
 
-\subsection{Webová autentifikácia (Laravel Fortify)}
-% Implementácia relácií (sessions), registrácie a overovania e-mailov.
+Systém využíva dva samostatné autentifikačné mechanizmy
+v závislosti od typu rozhrania. Webové rozhranie je postavené
+na session-based autentifikácii, zatiaľ čo REST API využíva
+token-based prístup.
 
-\subsection{API autentifikácia (Laravel Sanctum)}
-% Správa osobných prístupových tokenov pre externé rozhrania.
+\subsection{Webová autentifikácia}
 
-\subsection{Globálna vs. skupinová autorizácia}
-% Rozlíšenie medzi rolu v rámci klubu a globálnym administrátorom v kóde.
+Webová autentifikácia je implementovaná pomocou oficiálneho
+Laravel Livewire Starter Kitu\cite{laravel_starter_kits},
+ktorý poskytuje kompletnú autentifikačnú funkcionalitu vo forme
+Livewire komponentov dostupných priamo v zdrojovom kóde aplikácie.
+Tento prístup umožnil jednoduché rozšírenie registračného procesu
+o vlastné atribúty, ako napríklad telefónne číslo alebo súhlas
+so spracovaním osobných údajov, bez potreby zásahu do interného
+fungovania frameworku.
 
+Autentifikačná logika je v tomto prípade viazaná priamo
+na jednotlivé Livewire komponenty, čo zodpovedá architektúre
+starter kitu. Na rozdiel od ostatných častí systému preto
+nie je centralizovaná v servisnej vrstve.
 
-\section{Používateľské rozhranie systému (TALL Stack)}
+Proces autentifikácie je založený na serverovej relácii
+(\emph{session}) a HTTP cookies. Po úspešnom prihlásení
+je vytvorená relácia, ktorej identifikátor je uložený
+v cookie na strane klienta a overovaný
+pri každej následnej požiadavke.
 
-\subsection{Komponenty Livewire}
-% Rozdelenie logiky medzi PHP triedu komponentu a Blade šablónu.
+\subsection{API autentifikácia}
 
-\subsection{Reaktivita a Alpine.js}
-% Riešenie klientskych interakcií (modálne okná, prepínače).
+Pre autentifikáciu REST API je použitý balíček Laravel
+Sanctum\cite{laravel_sanctum}, ktorý implementuje mechanizmus
+osobných prístupových tokenov (\emph{Personal Access Tokens}).
+
+Autentifikačné operácie sú realizované v triede
+\texttt{AuthController}, ktorá zabezpečuje základné operácie
+správy používateľských účtov a autentifikáciu v rámci API.
+
+Po úspešnom overení prihlasovacích údajov je vytvorený
+token s definovanou dobou platnosti, ktorý je následne
+odovzdaný klientovi. Každá požiadavka na chránené API
+endpointy musí obsahovať tento token v hlavičke
+\texttt{Authorization: Bearer \{token\}}, pričom jeho
+platnosť je overovaná middleware vrstvou
+\texttt{auth:sanctum}.
+
+Tokeny sú v databáze uložené v hashovanej podobe
+a je možné ich kedykoľvek zneplatniť, napríklad
+pri odhlásení používateľa.
+
+\section{Používateľské rozhranie (TALL Stack)}
+
+\subsection{Livewire komponenty}
 
 \subsection{Sekvenčný diagram: Webová interakcia}
-% TU VLOŽIŤ DIAGRAM: Používateľ -> Livewire -> ReservationService -> Aktualizácia DOMu.
 
-\subsection{Vizuálna stránka a Mary UI}
-% Využitie Tailwind CSS a hotových komponentov.
-
-
-\section{Notifikácie}
+\subsection{Vizuálna stránka}
 
 
 \section{REST API}
 \label{sec:rest-api}
 
 \subsection{Návrh endpointov a smerovanie}
-% Prehľad dostupných API trás.
 
 \subsection{Transformácia dát (JSON Resources)}
-% Anonymizácia citlivých údajov a formátovanie odpovedí.
+
+\subsection{Dokumentácia API (Scribe)}
 
 \subsection{Sekvenčný diagram: API požiadavka}
-% TU VLOŽIŤ DIAGRAM: Klient -> API Controller -> ReservationService -> JSON Resource.
+
+
+\section{Notifikácie}
 
 
 \section{Synchronizácia s externými kalendármi}
 
 \subsection{Generovanie iCal feedu}
-% Implementácia RFC 5545 štandardu.
 
 \subsection{Zabezpečenie feedu}
-% Použitie unikátnych tokenov.
 
 \subsection{Automatizované procesy}
 
@@ -482,12 +518,9 @@ medzi sebou komunikujú.
 \section{Nasadenie a konfigurácia prostredia}
 
 \subsection{Dockerizácia aplikácie}
-% Popis Dockerfile a docker-compose.yml.
 
 \subsection{Produkčná konfigurácia}
-% Správa tajných kľúčov a optimalizácia výkonu.
 
 
 \section{Zhrnutie kapitoly}
-
 

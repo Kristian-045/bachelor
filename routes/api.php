@@ -34,7 +34,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::get('sport-fields/{sport_field}', [SportFieldController::class, 'show']);
     });
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'verified.setting'])->group(function () {
         Route::post('sport-fields', [SportFieldController::class, 'store']);
         Route::put('sport-fields/{sport_field}', [SportFieldController::class, 'update']);
         Route::delete('sport-fields/{sport_field}', [SportFieldController::class, 'destroy']);
@@ -46,7 +46,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::get('groups/{group}', [GroupController::class, 'show']);
     });
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'verified.setting'])->group(function () {
         Route::post('groups', [GroupController::class, 'store']);
         Route::put('groups/{group}', [GroupController::class, 'update']);
         Route::delete('groups/{group}', [GroupController::class, 'destroy']);
@@ -73,7 +73,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('reservations', [ReservationController::class, 'store']);
     });
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'verified.setting'])->group(function () {
         Route::get('my-reservations', [ReservationController::class, 'myReservations']);
         Route::put('reservations/{reservation}', [ReservationController::class, 'update']);
         Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy']);
