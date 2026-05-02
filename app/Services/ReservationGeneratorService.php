@@ -19,7 +19,9 @@ class ReservationGeneratorService
 {
     public function generate(ReservationTemplate $template): ActionResult
     {
-        if (! app()->runningInConsole() && Gate::denies('generate', $template)) {
+        $shouldCheckGate = auth()->check() || ! app()->runningInConsole();
+
+        if ($shouldCheckGate && Gate::denies('generate', $template)) {
             return ActionResult::error(__('Unauthorised'), httpCode: 403);
         }
 
