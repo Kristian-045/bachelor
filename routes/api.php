@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CapacityReservationController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\GroupUserController;
 use App\Http\Controllers\Api\V1\GuestController;
+use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ReservationController;
 use App\Http\Controllers\Api\V1\ReservationTemplateController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -99,5 +100,8 @@ Route::prefix('v1')->name('api.')->group(function () {
         // Settings
         Route::get('settings', [SettingController::class, 'index']);
         Route::put('settings/{setting}', [SettingController::class, 'update']);
+
+        // Permissions
+        Route::get('permissions', [PermissionController::class, 'index']);
     });
 });
