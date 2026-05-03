@@ -662,6 +662,20 @@ je uvedený v prílohe~\ref{appendix:user-guide}.\todo{todo add user guide}
 \section{REST API}
 \label{sec:rest-api}
 
+Táto sekcia popisuje návrh a implementáciu REST API rozhrania,
+ktoré tvorí externú vrstvu systému pre komunikáciu s klientskými aplikáciami.
+Zameriava sa na štruktúru endpointov, spôsob spracovania požiadaviek,
+štandardizáciu odpovedí a generovanie dokumentácie.
+
+Implementácia API bola motivovaná dvoma hlavnými dôvodmi.
+Prvým je podpora cieľa práce vytvoriť referenčný informačný systém
+pre výučbu testovania softvéru, kde API predstavuje vhodné rozhranie
+pre automatizované testovanie a zároveň umožňuje demonštrovať návrh a dokumentáciu reálnych endpointov.
+
+Druhým dôvodom je možnosť budúceho rozšírenia systému o externých klientov,
+napríklad mobilnú aplikáciu alebo integráciu s inými systémami.
+
+
 \subsection{Návrh endpointov a smerovanie}
 
 Všetky endpointy sú verzované pomocou prefixu \texttt{/api/\allowbreak v1/}
@@ -685,24 +699,22 @@ API kontroléry neobsahujú biznis logiku a slúžia výhradne
 na prijatie požiadavky a jej delegovanie príslušnej vrstve.
 Pri čítacích operáciách je využitá query vrstva
 pre filtrovanie a stránkovanie výsledkov,
-pri modifikačných operáciách servisná vrstva,
+pri modifikačných operáciách je využitá servisná vrstva,
 ktorá vráti objekt \texttt{ActionResult}.
 
 Objekt \texttt{ActionResult} zapuzdruje stav operácie
 (\texttt{success}, \texttt{warning}, \texttt{error}),
 správu pre klienta, voliteľné dáta a HTTP kód.
-Metóda \texttt{toApiResponse()} tento objekt automaticky transformuje
-do štandardizovanej JSON odpovede s príslušným HTTP kódom.
+Pri úspešných operáciách sú dáta najprv transformované
+prostredníctvom \texttt{JsonResource}, ktorý oddeľuje internú
+štruktúru modelov od ich API reprezentácie, explicitne definuje
+ktoré atribúty sú súčasťou odpovede a pomocou metódy
+\texttt{whenLoaded()} zahrnie relácie len ak boli vopred načítané,
+čím sa predchádza N+1 problému.
+Výsledok je následne spolu so stavom operácie zabalený
+metódou \texttt{toApiResponse()} do štandardizovanej JSON odpovede
+s príslušným HTTP kódom.
 
-Pri úspešných operáciách je výsledok pred odoslaním transformovaný
-prostredníctvom \texttt{JsonResource}, čo prináša niekoľko výhod.
-Oddeľuje internú štruktúru modelov od ich API reprezentácie,
-explicitne definuje ktoré atribúty sú súčasťou odpovede
-a pomocou metódy \texttt{whenLoaded()} zahrnie súvisiace relácie
-len ak boli vopred načítané, čím sa predchádza vzniku N+1 problému.
-
-Vďaka tomuto vzoru sú HTTP kódy a štruktúra JSON odpovede
-konzistentné naprieč celým API.
 
 \subsection{Dokumentácia API (Scribe)}
 \label{subsec:dokumentacia-api}
@@ -733,7 +745,7 @@ aktualizujú bez manuálnych zásahov.
     \label{fig:scribe-docs}
 \end{figure}
 
-\subsection{Sekvenčný diagram: API požiadavka}
+\subsection{Sekvenčný diagram: Spracovanie api požiadavky}
 
 Nasledujúci diagram znázorňuje tok spracovania API požiadavky
 na príklade vytvorenia skupiny.
