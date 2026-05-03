@@ -446,12 +446,12 @@ kde PHP logika aj šablóna sú spojené v jedinom súbore.
 Komponenty sú rozdelené do troch hlavných kategórií.
 
 \textbf{Full-page komponenty} reprezentujú celé samostatné obrazovky aplikácie
-priradené konkrétnej route.
+priradené konkrétnej URL adrese.
 
-\textbf{livewire komponenty} nemajú vlastnú URL adresu a sú vkladané
-ako stavebné bloky do iných zobrazení --
-zapuzdrujú špecifickú logiku ako napríklad zobrazenie kalendára
-(\texttt{livewire/components/calendar/}) alebo tlačidlo pre vymazanie rezervácie.
+\textbf{Livewire komponenty} nemajú vlastnú URL adresu a sú vkladané
+ako stavebné bloky do iných zobrazení,
+kde zapuzdrujú špecifickú logiku ako napríklad zobrazenie kalendára
+(\texttt{livewire/components/calendar/}).
 
 \textbf{Znovupoužiteľné Blade komponenty} slúžia výhradne
 na vizuálnu prezentáciu bez vlastnej aplikačnej logiky
@@ -497,11 +497,11 @@ statickou metódou \texttt{make()}, ktorá umožňuje reťazenie
 konfiguračných metód.
 Prvky sú zoskupované do logických celkov pomocou triedy
 \texttt{FormSection}, ktorá podporuje vnáranie sekcií
-a definovanie ich rozloženia a viditeľnosti.
+a konfiguráciu ich rozloženia a viditeľnosti.
 
 Komponent definuje štruktúru formulára deklaratívne
 v metóde \texttt{fields()} a odovzdá ju komponentu
-\texttt{x-form.section}, ktorý sa postará o jej vykreslenie:
+\texttt{x-form.section}, ktorý sa postará o jej vykreslenie.
 
 \begin{lstlisting}[language=PHP,
     caption={Časť metódy fields() pre formulár športoviska}]
@@ -569,8 +569,8 @@ ktoré poskytujú sadu komponentov kompatibilných s Tailwind CSS a Livewire.
 Jednotný vizuálny štýl naprieč oboma knižnicami je zabezpečený
 úpravou CSS premenných v súbore \texttt{app.css},
 kde sú zjednotené farby a ďalšie vlastnosti.
-Všetky stránky systému sú plne responzívne.
-
+Rozhranie podporuje prepínanie medzi svetlým a tmavým režimom
+a všetky stránky sú plne responzívne.
 Väčšina obrazoviek zdieľa spoločné rozloženie pozostávajúce
 z hornej navigačnej lišty, bočného panelu a hlavnej obsahovej časti.
 
@@ -581,7 +581,7 @@ Hlavnou obrazovkou systému je týždenný kalendár športoviska
 Rezervácie sú zobrazené ako farebne odlíšené časové bloky:
 \begin{itemize}
     \item modré bloky -- bežné rezervácie,
-    \item zelené bloky -- kapacitné rezervácie s uvedeným počtom prihlásených účastníkov,
+    \item zelené bloky -- kapacitné rezervácie,
     \item červené šrafované bloky -- nedostupnosť športoviska,
     \item sivé šrafované oblasti -- časy mimo otváracích hodín.
 \end{itemize}
@@ -607,7 +607,7 @@ ktorý je možné prepnúť priamo v navigačnej lište.
 
 Na mobilných zariadeniach kalendár zobrazuje dva dni súčasne
 namiesto celého týždňa (Obrázok~\ref{fig:ui-sport-field-view-mobile}).
-Používateľ môže skrolovať horizontálne medzi dňami
+Používateľ môže posúvať horizontálne medzi dňami
 aj vertikálne v rámci časovej osi.
 Záhlavie s názvami dní a ľavá časová os zostávajú
 pri posúvaní vždy viditeľné.
