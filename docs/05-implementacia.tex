@@ -268,49 +268,37 @@ public function allowedIncludes(): array {
 
 
 \section{Implementácia biznis logiky (Service layer)}
-Biznis logika systému je organizovaná do servisnej vrstvy,
-ktorá tvorí most medzi vstupnými dátami a dátovým modelom.
-Táto sekcia popisuje ako je logika štruktúrovaná,
-akým spôsobom sú vstupné dáta validované a ako je riadený prístup
+Biznis logika systému je sústredená v servisnej vrstve,
+ktorá tvorí most medzi prezentačnou vrstvou a dátovým modelom.
+Táto sekcia popisuje architektúru servisnej vrstvy,
+spôsob validácie vstupných dát a mechanizmus riadenia prístupu
 k jednotlivým operáciám systému.
 
 \subsection{Architektúra servisnej vrstvy}
-Servisná vrstva tvorí jadro biznis logiky aplikácie a je implementovaná v adresári \texttt{app/\allowbreak Services/}.
-Každá doménová oblasť je reprezentovaná samostatnou servisnou triedou, napríklad \texttt{SportFieldService} alebo \texttt{GroupService}.
-Väčšina servisných tried dedí od abstraktnej triedy \texttt{BaseService},
-ktorá zapuzdruje opakovane využívanú logiku.
-
-Metódy \texttt{tryAction()} a \texttt{tryTransactionalAction()}
-zabezpečujú jednotné spracovanie výnimiek vrátane ich automatického hlásenia (\emph{logging})
-a vracajú výsledok vo forme objektu \texttt{ActionResult},
-pričom metóda \texttt{tryTransactionalAction()} navyše vykonáva operáciu v rámci databázovej transakcie.
-Metódy \texttt{validateWithRequest()} a \texttt{validateAfter\allowbreak WithRequest()}
-zabezpečujú validáciu vstupných dát pomocou príslušnej \texttt{FormRequest} triedy.
-
-Výsledkom väčšiny servisných metód je objekt \texttt{ActionResult},
-ktorý slúži ako jednotný prenosový objekt medzi servisnou vrstvou
-a jej volajúcim. Objekt nesie informáciu o stave operácie
-(\texttt{success}, \texttt{warning}, \texttt{error}),
-správu pre používateľa, voliteľné dáta a HTTP kód.
-Vďaka zdieľaniu rovnakej servisnej logiky môžu webové rozhranie aj
-REST API využívať jednotnú implementáciu operácií.
-Livewire komponent zavolá \texttt{dispatch()}
-pre zobrazenie toast notifikácie, API kontrolér zas \texttt{toApiResponse()}
-pre vrátenie štruktúrovanej JSON odpovede.
-
+Servisná vrstva je implementovaná v adresári \texttt{app/Services/},
+pričom každá doménová oblasť je reprezentovaná samostatnou triedou
+dediacu od abstraktnej triedy \texttt{BaseService}.
+Tá poskytuje jednotné spracovanie výnimiek a logovania
+prostredníctvom metód \texttt{tryAction()} a \texttt{tryTransactionalAction()},
+a validáciu vstupných dát cez \texttt{validateWithRequest()} a \texttt{validateAfterWithRequest()}.
+Všetky servisné triedy sú registrované v kontajneri ako singletony,
+čo zaručuje existenciu jedinej inštancie počas celého HTTP požiadavku.
 Vybrané servisné triedy sú rozšírené o trait \texttt{HasServiceCache},
-ktorý poskytuje jednoduchú in-memory cache v rámci jedného HTTP požiadavku.
-Pri Livewire komponentoch môže jedna požiadavka spustiť viaceré komponenty,
-pričom každý z nich samostatne načítava rovnaké dáta.
-Trait zabezpečí, že databázový dopyt sa vykoná len raz
-a každé ďalšie volanie vráti výsledok z pamäte.
+ktorý zabezpečuje, že výsledky databázových dopytov sú počas
+spracovania požiadavku uložené v pamäti a pri opakovanom volaní
+nie je potrebný ďalší prístup k databáze.
 
-Každá servisná metóda je implementovaná podľa jednotného vzoru pozostávajúceho z troch krokov:
-autorizácia pomocou \texttt{Gate}, validácia vstupných dát a
-samotné vykonanie operácie obalené v metóde \texttt{tryAction()}
-alebo \texttt{tryTransactionalAction()}.
-Nasledujúca ukážka ilustruje metódu \texttt{store()}
-zo \texttt{SportField\allowbreak Service}:
+Výsledkom každej servisnej metódy je objekt \texttt{ActionResult}
+nesúci stav operácie, správu a voliteľné dáta.
+Vďaka tomuto jednotnému objektu môžu webové rozhranie aj REST API
+využívať rovnakú servisnú logiku, pričom Livewire komponent zavolá
+\texttt{dispatch()} pre zobrazenie notifikácie
+a API kontrolér \texttt{toApiResponse()} pre vrátenie JSON odpovede.
+
+Každá servisná metóda sa riadi jednotným vzorom:
+autorizácia, validácia a vykonanie operácie.
+Nasledujúca ukážka ilustruje tento vzor na metóde \texttt{store()}
+v \texttt{SportField\allowbreak Service}:
 
 \begin{lstlisting}[language=PHP, caption={Metóda store() v SportFieldService}, label={lst:service-store}]
 public function store(array $data): ActionResult
@@ -338,75 +326,46 @@ public function store(array $data): ActionResult
 
 \subsection{Validácia a spracovanie dát}
 
-Validácia vstupných dát je realizovaná prostredníctvom Laravel \texttt{FormRequest}
-tried uložených v adresári \texttt{app/Http/\allowbreak Requests/}.
-Každá doménová entita má definovanú vlastnú \texttt{FormRequest} triedu,
-ktorá centralizuje validačnú logiku na jednom mieste.
+Validácia vstupných dát je realizovaná prostredníctvom \texttt{FormRequest}
+tried, pričom každá doménová entita má vlastnú triedu centralizujúcu
+validačnú logiku.
+Trieda obsahuje metódu \texttt{prepareForValidation()} pre normalizáciu
+vstupných dát, \texttt{rules()} pre základné validačné pravidlá
+a \texttt{after()} pre dodatočné validačné kroky.
 
-Trieda \texttt{FormRequest} môže obsahovať metódu \texttt{prepareForValidation()},
-ktorá slúži na normalizáciu vstupných dát pred samotnou validáciou,
-metódu \texttt{rules()} definujúcu základné validačné pravidlá jednotlivých atribútov
-a metódu \texttt{after()}, ktorá obsahuje zoznam dodatočných validačných krokov
-spúšťaných po úspešnom vykonaní základnej validácie.
-Pre lokalizáciu chybových správ sú využívané metódy \texttt{messages()}
-a \texttt{validationAttributes()}.
-
-Okrem štandardných validačných pravidiel frameworku Laravel sú v projekte
-implementované aj vlastné validačné pravidlá, napríklad
-\texttt{StartTimeAfterNow}, ktoré overuje, či začiatok rezervácie
-nie je v minulosti kombináciou hodnôt polí \texttt{date} a \texttt{start\_time}.
-Týmto spôsobom je možné zapuzdriť opakovane využívanú validačnú logiku
-do samostatných komponentov.
-
-Pre komplexnejšie validačné scenáre, ktoré vyžadujú prístup k databáze
-alebo overenie závislostí medzi viacerými atribútmi, sú využité tzv.
-after validátory uložené v adresári
-\texttt{app/Http/Requests/\allowbreak Validators/}.
-Tieto validátory sa vykonávajú až po úspešnej základnej validácii
-a každý z nich rieši jednu konkrétnu zodpovednosť,
-napríklad kontrolu prekrývania rezervácií alebo dodržanie otváracích hodín.
-
-Takýto prístup umožňuje zachovať modularitu validačnej logiky,
-zjednodušuje jej rozšíriteľnosť a zároveň eliminuje potrebu zasahovať
-do existujúceho kódu pri pridávaní nových validačných pravidiel.
+Okrem štandardných pravidiel sú implementované aj vlastné,
+napríklad \texttt{StartTime\allowbreak AfterNow} overujúce, či začiatok rezervácie
+nie je v minulosti.
+Pre validačné scenáre závislé od stavu databázy,
+ako napríklad kontrola prekrývania rezervácií alebo dodržanie otváracích hodín,
+sú využité after validátory uložené v adresári \texttt{app/Http/Requests/Validators/}.
+Keďže sa vykonávajú až po úspešnej základnej validácii,
+môžu predpokladať správnosť vstupných dát
+a sústrediť sa výhradne na biznis pravidlá.
 
 \subsection{Autorizácia a správa oprávnení}
+Autorizácia je implementovaná prostredníctvom Laravel Policies
+uložených v adresári \texttt{app/\allowbreak Policies/},
+pričom väčšina modelov má vlastnú Policy triedu definujúcu pravidlá
+prístupu pre jednotlivé operácie.
+Autorizácia prebieha na viacerých úrovniach:
+v servisnej vrstve na začiatku každej operácie,
+v používateľskom rozhraní pre podmienené zobrazovanie prvkov pomocou \texttt{@can}
+a na úrovni smerovania pomocou metódy \texttt{->can()}.
 
-Autorizácia v systéme je implementovaná prostredníctvom Laravel Policies
-uložených v adresári \texttt{app/Policies/}.
-Väčšina modelov má priradenú vlastnú Policy triedu, ktorá definuje pravidlá
-prístupu pre jednotlivé operácie ako vytvorenie, úprava alebo odstránenie záznamu.
-
-V servisnej vrstve je autorizácia vykonaná na začiatku operácie,
-čo zabezpečuje, že neoprávnené akcie sú zachytené ešte pred vykonaním
-biznis logiky. V používateľskom rozhraní sa rovnaké pravidlá využívajú
-na podmienené zobrazovanie prvkov (napr. tlačidiel) pomocou \texttt{@can},
-zatiaľ čo v smerovaní aplikácie metóda \texttt{->can()} zabraňuje prístupu
-k jednotlivým akciám už na úrovni smerovania.
-
-Kontrola oprávnení je postavená nad vlastným systémom rolí a oprávnení,
-ktorý je implementovaný v modeli používateľa prostredníctvom traitu
-\texttt{HasPermissions}. Tento trait poskytuje metódy ako
-\texttt{canPerform()} a \texttt{canPerformOnAnyGroup()},
+Kontrola oprávnení je postavená nad vlastným systémom rolí,
+implementovaným v modeli používateľa prostredníctvom traitu \texttt{HasPermissions}.
+Ten poskytuje metódy \texttt{can\allowbreak Perform()} a \texttt{canPerformOnAnyGroup()},
 ktoré zapuzdrujú vyhodnocovanie oprávnení na globálnej aj skupinovej úrovni.
 
-Autorizačná logika kombinuje tieto oprávnenia s doménovými pravidlami.
-Okrem základných kontrol môže zahŕňať aj komplexnejšie podmienky,
-napríklad obmedzenie úprav rezervácií po ich začiatku,
-kontrolu časového okna pre zrušenie rezervácie alebo špecifické správanie
-pre rôzne typy rezervácií.
-
-Takto navrhnutý mechanizmus zabezpečuje konzistentné uplatňovanie oprávnení
-naprieč celou aplikáciou, pričom autorizačná logika zostáva centralizovaná
-a zároveň flexibilne využiteľná v rôznych vrstvách systému.
-
 \subsection{Sekvenčný diagram: Spracovanie požiadavky v servise}
-Táto kapitola sa venuje implementácii aplikačnej logiky systému.
-Zameriava sa na spôsob organizácie jednotlivých vrstiev aplikácie
-a ich vzájomné prepojenie v rámci spracovania požiadaviek.
-
-Nasledujúce sekcie popisujú hlavné časti implementácie,
-ktoré zahŕňajú servisnú vrstvu, validáciu dát a autorizáciu.
+Nasledujúci diagram znázorňuje spracovanie požiadavky v servisnej vrstve
+na príklade metódy \texttt{store()} v \texttt{SportFieldService}.
+Diagram zachytáva jednotný vzor popísaný v predchádzajúcej sekcii:
+overenie oprávnení pomocou \texttt{SportFieldPolicy},
+validáciu vstupných dát prostredníctvom \texttt{SportFieldRequest}
+a samotné vykonanie operácie zahŕňajúce uloženie obrázka
+a vytvorenie záznamu v databáze.
 
 \begin{figure}[H]
     \centering
