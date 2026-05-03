@@ -217,7 +217,7 @@ pre jednotlivé modely a sú uložené v adresári \texttt{database/factories/}.
 Využívajú sa primárne v automatizovaných testoch a v seedroch pre vývojové
 prostredie. Okrem toho sú využívané pri generovaní dokumentácie
 REST API prostredníctvom nástroja Scribe\cite{scribe}, ktorý je podrobnejšie
-opísaný v sekcii~\ref{sec:rest-api}.
+opísaný v subsekcii~\ref{subsec:dokumentacia-api}.
 
 Každá továreň definuje metódu \texttt{definition()}, ktorá pomocou knižnice
 Faker\cite{faker} generuje náhodné hodnoty atribútov modelu. Okrem základného stavu
@@ -504,7 +504,7 @@ v metóde \texttt{fields()} a odovzdá ju komponentu
 \texttt{x-form.section}, ktorý sa postará o jej vykreslenie.
 
 \begin{lstlisting}[language=PHP,
-    caption={Časť metódy fields() pre formulár športoviska}]
+    caption={Časť metódy fields() pre formulár športoviska},label={lst:form}]
 TextInput::make('form_data.name', __('Name'))->required(),
 FileUpload::make('form_data.image', __('Image')),
 FormSection::make([
@@ -556,7 +556,7 @@ zatiaľ čo samotná akcia je realizovaná v cieľovom komponente.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{sequence/sequence-web}
+    \includegraphics[width=\textwidth]{sequence/web}
     \caption{Sekvenčný diagram komunikácie medzi komponentmi
     pri deaktivácii používateľského účtu}
     \label{fig:sequence-web}
@@ -664,12 +664,89 @@ je uvedený v prílohe~\ref{appendix:user-guide}.\todo{todo add user guide}
 
 \subsection{Návrh endpointov a smerovanie}
 
-\subsection{Transformácia dát (JSON Resources)}
+Všetky endpointy sú verzované pomocou prefixu \texttt{/api/\allowbreak v1/}
+a definované v súbore \texttt{routes/\allowbreak api.php}.
+Sú implementované pomocou kontrolérov s metódami ako
+\texttt{index}, \texttt{show}, \texttt{store}, \texttt{update}
+a \texttt{destroy}, pričom využívajú štandardné HTTP metódy
+(\texttt{GET}, \texttt{POST}, \texttt{PUT}, \texttt{DELETE}).
+
+Smerovanie je rozdelené do dvoch skupín podľa úrovne prístupu.
+Verejné endpointy využívajú vlastný middleware \texttt{auth.optional},
+ktorý umožňuje prístup neprihláseným klientom,
+no zároveň spracuje autentifikačný token ak je prítomný.
+Chránené endpointy vyžadujú autentifikáciu prostredníctvom
+middleware \texttt{auth:sanctum} a obsluhujú modifikačné operácie
+a prístup k neverejným dátam.
+
+\subsection{Komunikácia so servisnou vrstvou a štandardizácia odpovedí}
+
+API kontroléry neobsahujú biznis logiku a slúžia výhradne
+na prijatie požiadavky a jej delegovanie príslušnej vrstve.
+Pri čítacích operáciách je využitá query vrstva
+pre filtrovanie a stránkovanie výsledkov,
+pri modifikačných operáciách servisná vrstva,
+ktorá vráti objekt \texttt{ActionResult}.
+
+Objekt \texttt{ActionResult} zapuzdruje stav operácie
+(\texttt{success}, \texttt{warning}, \texttt{error}),
+správu pre klienta, voliteľné dáta a HTTP kód.
+Metóda \texttt{toApiResponse()} tento objekt automaticky transformuje
+do štandardizovanej JSON odpovede s príslušným HTTP kódom.
+
+Pri úspešných operáciách je výsledok pred odoslaním transformovaný
+prostredníctvom \texttt{JsonResource}, čo prináša niekoľko výhod.
+Oddeľuje internú štruktúru modelov od ich API reprezentácie,
+explicitne definuje ktoré atribúty sú súčasťou odpovede
+a pomocou metódy \texttt{whenLoaded()} zahrnie súvisiace relácie
+len ak boli vopred načítané, čím sa predchádza vzniku N+1 problému.
+
+Vďaka tomuto vzoru sú HTTP kódy a štruktúra JSON odpovede
+konzistentné naprieč celým API.
 
 \subsection{Dokumentácia API (Scribe)}
+\label{subsec:dokumentacia-api}
+
+Pre generovanie API dokumentácie je využitý nástroj Scribe\cite{scribe},
+ktorý dokumentáciu generuje priamo zo zdrojového kódu
+prostredníctvom anotácií v komentároch nad metódami kontrolérov,
+napríklad \texttt{@bodyParam} alebo \texttt{@queryParam}.
+Výstupom je interaktívne HTML rozhranie s možnosťou exportu
+vo formáte OpenAPI a testovaním endpointov priamo v prehliadači.
+
+Kľúčovou vlastnosťou je dynamické generovanie ukážkových odpovedí.
+Pomocou anotácií \texttt{@apiResource} a \texttt{@apiResourceModel}
+Scribe identifikuje model spojený s endpointom,
+zavolá príslušnú modelovú továreň pre vygenerovanie
+inštancie s realistickými dátami
+a výsledok transformuje cez \texttt{JsonResource}
+rovnakým spôsobom ako v produkčnom prostredí.
+Dokumentáciu je možné kedykoľvek aktualizovať príkazom
+\texttt{php artisan scribe:generate}, pričom pri zmene
+\texttt{JsonResource} sa ukážkové odpovede automaticky
+aktualizujú bez manuálnych zásahov.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{scribe/docs-example}
+    \caption{Ukážka vygenerovanej API dokumentácie pre endpoint registrácia používateľa}
+    \label{fig:scribe-docs}
+\end{figure}
 
 \subsection{Sekvenčný diagram: API požiadavka}
 
+Nasledujúci diagram znázorňuje tok spracovania API požiadavky
+na príklade vytvorenia skupiny.
+Kontrolér deleguje spracovanie na \texttt{GroupService},
+pri úspechu transformuje dáta cez \texttt{GroupResource}
+a výsledok odošle klientovi prostredníctvom \texttt{toApiResponse()}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{sequence/api}
+    \caption{Sekvenčný diagram spracovania API požiadavky pri vytvorení skupiny}
+    \label{fig:sequence-api}
+\end{figure}
 
 \section{Notifikácie}
 
