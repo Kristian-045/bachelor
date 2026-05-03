@@ -675,7 +675,6 @@ pre automatizované testovanie a zároveň umožňuje demonštrovať návrh a do
 Druhým dôvodom je možnosť budúceho rozšírenia systému o externých klientov,
 napríklad mobilnú aplikáciu alebo integráciu s inými systémami.
 
-
 \subsection{Návrh endpointov a smerovanie}
 
 Všetky endpointy sú verzované pomocou prefixu \texttt{/api/\allowbreak v1/}
@@ -711,10 +710,11 @@ prostredníctvom \texttt{JsonResource}, ktorý oddeľuje internú
 ktoré atribúty sú súčasťou odpovede a pomocou metódy
 \texttt{whenLoaded()} zahrnie relácie len ak boli vopred načítané,
 čím sa predchádza N+1 problému.
+\footnote{N+1 problém nastáva,keď načítanie zoznamu $n$ záznamov spôsobí $n$
+    dodatočných databázových dopytov pre načítanie ich relácií.}
 Výsledok je následne spolu so stavom operácie zabalený
 metódou \texttt{toApiResponse()} do štandardizovanej JSON odpovede
 s príslušným HTTP kódom.
-
 
 \subsection{Dokumentácia API (Scribe)}
 \label{subsec:dokumentacia-api}
@@ -759,6 +759,7 @@ a výsledok odošle klientovi prostredníctvom \texttt{toApiResponse()}.
     \caption{Sekvenčný diagram spracovania API požiadavky pri vytvorení skupiny}
     \label{fig:sequence-api}
 \end{figure}
+
 
 \section{Notifikácie}
 
