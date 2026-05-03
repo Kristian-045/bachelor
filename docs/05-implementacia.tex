@@ -82,11 +82,11 @@ s rozšírením o vlastné adresárové členenie reflektujúce servisnú vrstvu
 
 
 \section{Implementácia dátového modelu}
-Táto sekcia popisuje implementáciu dátového modelu systému pomocou Eloquent ORM\cite{eloquent},
-ktorý je súčasťou frameworku Laravel. Konkrétne sa venuje databázovým migráciám,
-Eloquent modelom, inicializácii dát prostredníctvom seedrov, modelovým továrňam
-a vrstve query objektov zabezpečujúcej filtrovanie a zoraďovanie dopytov.
-Štruktúra dátového modelu vychádza z návrhu predstaveného v predchádzajúcej kapitole.
+
+Dátový model systému je implementovaný pomocou Eloquent ORM\cite{eloquent},
+ktorý poskytuje objektovo-relačné mapovanie nad databázou.
+Táto sekcia popisuje štruktúru migrácií, modelov a ich vzťahov,
+inicializáciu dát, modelové továrne a filtrovanie databázových dopytov.
 
 \subsection{Databázové migrácie}
 
@@ -98,7 +98,7 @@ alebo vrátiť späť príkazom \texttt{php artisan migrate:rollback}.
 Tento prístup zabezpečuje konzistentnosť databázovej schémy naprieč
 vývojovým aj produkčným prostredím bez potreby manuálnych zásahov.
 
-Každá migrácia obsahuje dve metódy -- \texttt{up()}, ktorá definuje
+Každá migrácia obsahuje dve metódy: \texttt{up()}, ktorá definuje
 vykonávanú zmenu, a \texttt{down()}, ktorá ju dokáže vrátiť späť.
 
 Nasledujúca ukážka ilustruje zjednodušenú migráciu tabuľky \texttt{reservations}:
@@ -122,9 +122,9 @@ Niektoré metódy využívané v migráciách si zaslúžia bližšie vysvetleni
 Metóda \texttt{timestamps()} automaticky pridá stĺpce \texttt{created\_at}
 a \texttt{updated\_at}, ktoré Laravel udržiava pri každej zmene záznamu.
 
-Metóda \texttt{softDeletes()} pridá stĺpec \texttt{deleted\_at} --
-záznamy sú pri odstránení len označené časovou značkou namiesto fyzického
-vymazania z databázy.
+Metóda \texttt{softDeletes()} pridá stĺpec \texttt{deleted\_at},
+pričom záznamy sú pri odstránení len označené časovou značkou
+namiesto fyzického vymazania z databázy.
 
 Metóda \texttt{morphs('reserver')} vytvorí dvojicu
 stĺpcov \texttt{reserver\_id} a \texttt{reserver\_type}, ktoré slúžia
@@ -148,7 +148,7 @@ definovania povolených atribútov (\texttt{\$fillable}), alebo definovania
 chránených atribútov (\texttt{\$guarded}).
 
 Pretypovanie atribútov (\emph{casts}) zabezpečuje automatickú konverziu hodnôt
-pri čítaní z databázy -- napríklad \texttt{is\_public} je automaticky
+pri čítaní z databázy, napríklad \texttt{is\_public} je automaticky
 konvertované na \texttt{boolean}.
 
 Vzťahy medzi modelmi sú definované prostredníctvom Eloquent relácií
@@ -202,7 +202,7 @@ pre fungovanie systému, alebo aj rozšírené testovacie dáta.
 
 \paragraph{Produkčné prostredie}
 V produkčnom prostredí sa inicializujú iba základné dáta potrebné pre fungovanie systému,
-najmä systémové skupiny s rolami a oprávneniami, administrátorské účty
+najmä systémová skupina s rolami a oprávneniami, administrátorské účty
 a globálne nastavenia systému.
 
 \paragraph{Vývojové prostredie}
@@ -222,7 +222,7 @@ opísaný v sekcii~\ref{sec:rest-api}.
 Každá továreň definuje metódu \texttt{definition()}, ktorá pomocou knižnice
 Faker\cite{faker} generuje náhodné hodnoty atribútov modelu. Okrem základného stavu
 môžu obsahovať aj dodatočné stavové metódy umožňujúce
-prispôsobiť generované dáta konkrétnej situácii -- napríklad priradiť
+prispôsobiť generované dáta konkrétnej situácii, napríklad priradiť
 rezerváciu konkrétnemu používateľovi, skupine alebo hosťovi,
 alebo určiť či ide o minulú či budúcu rezerváciu.
 
@@ -237,27 +237,18 @@ public function definition(): array {
 \end{lstlisting}
 
 \subsection{Filtrovanie a zoraďovanie dopytov (query objekty)}
-Pre oddelenie logiky filtrovania, zoraďovania a načítavania vzťahov databázových dopytov
-je využívaná vrstva query objektov, implementovaná prostredníctvom
+Pre oddelenie logiky filtrovania, zoraďovania a načítavania vzťahov
+je využívaná vrstva query objektov implementovaná prostredníctvom
 balíčka \texttt{spatie/\allowbreak laravel-query-builder}\cite{spatie_query_builder}.
+Každý model má vlastnú query triedu dediacu od abstraktnej triedy \texttt{BaseQuery},
+ktorá poskytuje spoločnú logiku pre zostavovanie dopytov a kontrolu oprávnení
+prostredníctvom metódy \texttt{applyPermissionScope()}.
+Konkrétne query triedy implementujú metódy \texttt{allowedFilters()},
+\texttt{allowedSorts()} a \texttt{allowedIncludes()}.
 
-Väčšina modelov má vlastnú query triedu uloženú v adresári \texttt{app/Queries/},
-ktorá definuje povolené filtre, zoraďovanie a načítavanie relácií.
-
-Všetky query triedy dedia od abstraktnej triedy \texttt{BaseQuery},
-ktorá poskytuje spoločnú logiku pre zostavovanie dopytov a kontrolu oprávnení.
-Každá konkrétna query trieda implementuje abstraktné metódy
-\texttt{allowedFilters()}, \texttt{allowedSorts()} a \texttt{allowedIncludes()},
-ktoré definujú, čo je možné pre daný model filtrovať, zoraďovať a aké vzťahy je možné do dopytu zahrnúť.
-
-Trieda \texttt{BaseQuery} obsahuje metódu \texttt{applyPermissionScope()},
-ktorá aplikuje obmedzenia nad dopytmi na základe oprávnení aktuálneho používateľa.
-
-Táto architektúra zabezpečuje, že kontroléry, Livewire komponenty a servisné triedy zostávajú jednoduché,
-keďže logika práce s dopytmi je centralizovaná v query vrstve.
-Namiesto zostavovania komplexných dopytov priamo v týchto komponentoch sú parametre
-odovzdané príslušnej query triede, ktorá sa postará o filtrovanie,
-zoraďovanie aj kontrolu oprávnení.
+Vďaka tejto architektúre zostávajú kontroléry, Livewire komponenty
+a servisné triedy jednoduché, keďže celá logika filtrovania,
+zoraďovania a kontroly oprávnení je centralizovaná v query vrstve.
 
 \begin{lstlisting}[language=PHP, caption={Čiastočná ukážka ReservationTemplateQuery}, label={lst:query-template}]
 public function allowedFilters(): array {
@@ -267,18 +258,13 @@ public function allowedFilters(): array {
         AllowedFilter::operator('until_date', FilterOperator::DYNAMIC),
     ];
 }
-
 public function allowedSorts(): array {
     return ['from_date', 'until_date', 'start_time', 'end_time'];
 }
-
 public function allowedIncludes(): array {
     return ['reserver', 'sportField', 'creator'];
 }
 \end{lstlisting}
-
-Pridanie nového filtra alebo zoraďovania nevyžaduje zásah do ostatných častí aplikácie,
-čo výrazne zvyšuje jej rozšíriteľnosť a dlhodobú udržateľnosť.
 
 
 \section{Implementácia biznis logiky (Service layer)}
