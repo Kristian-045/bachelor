@@ -79,8 +79,6 @@ ktoré obsahuje hlavnú implementačnú logiku systému.
 
 Implementovaná štruktúra projektu vychádza zo štandardnej organizácie Laravel aplikácií
 s rozšírením o vlastné adresárové členenie reflektujúce servisnú vrstvu a oddelenie biznis logiky.
-Takéto rozdelenie zabezpečuje prehľadnosť kódu, jednoduchšiu orientáciu v projekte
-a zároveň podporuje jeho rozšíriteľnosť a dlhodobú udržateľnosť.
 
 
 \section{Implementácia dátového modelu}
@@ -105,7 +103,7 @@ vykonávanú zmenu, a \texttt{down()}, ktorá ju dokáže vrátiť späť.
 
 Nasledujúca ukážka ilustruje zjednodušenú migráciu tabuľky \texttt{reservations}:
 
-\begin{lstlisting}[language=PHP, caption={Ukážka migrácie tabuľky reservations}]
+\begin{lstlisting}[language=PHP, caption={Ukážka migrácie tabuľky reservations}, label={lst:migration-reservations}]
 Schema::create('reservations', function (Blueprint $table) {
     $table->id();
     $table->foreignId('sport_field_id')->constrained()->cascadeOnDelete();
@@ -167,7 +165,7 @@ skupiny, ktorá zabezpečuje, že prvé písmeno názvu je vždy veľké.
 
 Nasledujúca ukážka ilustruje čiastočnú štruktúru modelu \texttt{Group}:
 
-\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka modelu Group}]
+\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka modelu Group}, label={lst:model-group}]
 use HasFactory, SoftDeletes;
 
 protected $guarded = ['id'];
@@ -228,7 +226,7 @@ prispôsobiť generované dáta konkrétnej situácii -- napríklad priradiť
 rezerváciu konkrétnemu používateľovi, skupine alebo hosťovi,
 alebo určiť či ide o minulú či budúcu rezerváciu.
 
-\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka GroupFactory}]
+\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka GroupFactory}, label={lst:factory-group}]
 public function definition(): array {
     return [
         'name'        => $this->faker->unique()->words(2, true),
@@ -261,7 +259,7 @@ Namiesto zostavovania komplexných dopytov priamo v týchto komponentoch sú par
 odovzdané príslušnej query triede, ktorá sa postará o filtrovanie,
 zoraďovanie aj kontrolu oprávnení.
 
-\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka ReservationTemplateQuery}]
+\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka ReservationTemplateQuery}, label={lst:query-template}]
 public function allowedFilters(): array {
     return [
         AllowedFilter::exact('type'),
@@ -328,7 +326,7 @@ alebo \texttt{tryTransactionalAction()}.
 Nasledujúca ukážka ilustruje metódu \texttt{store()}
 zo \texttt{SportField\allowbreak Service}:
 
-\begin{lstlisting}[language=PHP, caption={Metóda store() v SportFieldService}]
+\begin{lstlisting}[language=PHP, caption={Metóda store() v SportFieldService}, label={lst:service-store}]
 public function store(array $data): ActionResult
 {
     if (Gate::denies('store', SportField::class)) {
@@ -431,6 +429,7 @@ ktoré zahŕňajú servisnú vrstvu, validáciu dát a autorizáciu.
     \label{fig:sequence-store}
 \end{figure}
 
+
 \section{Zabezpečenie a autentifikácia}
 
 Systém využíva dva samostatné autentifikačné mechanizmy
@@ -482,13 +481,237 @@ Tokeny sú v databáze uložené v hashovanej podobe
 a je možné ich kedykoľvek zneplatniť, napríklad
 pri odhlásení používateľa.
 
-\section{Používateľské rozhranie (TALL Stack)}
 
-\subsection{Livewire komponenty}
+\section{Používateľské rozhranie}
 
-\subsection{Sekvenčný diagram: Webová interakcia}
+Táto sekcia popisuje implementáciu prezentačnej vrstvy systému.
+Prvá časť sa venuje architektúre a organizácii Livewire komponentov
+a vlastnému systému formulárov.
+Následne je popísaná komunikácia komponentov so servisnou vrstvou
+a mechanizmy komunikácie medzi komponentmi.
+Záverečná časť predstavuje vizuálnu podobu systému
+prostredníctvom ukážok kľúčových obrazoviek.
+
+\subsection{Architektúra a organizácia komponentov}
+
+Prezentačná vrstva aplikácie kombinuje klasické Blade šablóny
+a interaktívne Livewire komponenty písané prístupom single-file components,
+kde PHP logika aj šablóna sú spojené v jedinom súbore.
+
+Komponenty sú rozdelené do troch hlavných kategórií.
+
+\textbf{Full-page komponenty} reprezentujú celé samostatné obrazovky aplikácie
+priradené konkrétnej route.
+
+\textbf{livewire komponenty} nemajú vlastnú URL adresu a sú vkladané
+ako stavebné bloky do iných zobrazení --
+zapuzdrujú špecifickú logiku ako napríklad zobrazenie kalendára
+(\texttt{livewire/components/calendar/}) alebo tlačidlo pre vymazanie rezervácie.
+
+\textbf{Znovupoužiteľné Blade komponenty} slúžia výhradne
+na vizuálnu prezentáciu bez vlastnej aplikačnej logiky
+a zabezpečujú jednotný vizuálny štýl naprieč celou aplikáciou.
+Základnú HTML kostru stránok definujú rozloženia (\emph{layouts})
+uložené v \texttt{views/\allowbreak components/\allowbreak layouts/},
+do ktorých sú dynamicky vykresľované konkrétne zobrazenia.
+Výslednú adresárovú štruktúru zachytáva obrázok~\ref{fig:views_structure}.
+
+\begin{figure}[H]
+    \centering
+    \begin{forest}
+        pic dir tree,
+        where level=0{}{directory},
+        [\fname{resources/views/}{Koreňový adresár používateľského rozhrania}
+        [\fname{components/}{Znovupoužiteľné Blade komponenty}
+        [\fname{layouts/}{Rozloženia stránok}]
+        ]
+        [\fname{livewire/}{Interaktívne Livewire komponenty}
+        [\fname{components/}{Livewire znovupoužiteľné komponenty}
+        [\fname{calendar/}{Zobrazenie kalendára}]
+        ]
+        [\fname{group/}{Full-page komponenty skupín}
+        [\fname{view.blade.php}{Zobrazenie skupiny}, file]
+        ]
+        ]
+        ]
+    \end{forest}
+    \caption{Ukážka adresárovej štruktúry používateľského rozhrania}
+    \label{fig:views_structure}
+\end{figure}
+
+\subsection{Vlastný systém formulárov}
+\label{subsec:form-system}
+
+Keďže každý formulár obsahuje iné vstupy, no všetky zdieľajú
+rovnaký spôsob vykresľovania, bol navrhnutý vlastný deklaratívny
+systém inšpirovaný knižnicami Laravel Nova\cite{laravel_nova}
+a Filament\cite{filament}.
+Každý vstupný prvok je reprezentovaný triedou dediacou
+od abstraktnej triedy \texttt{BaseInput} a inštanciovaný
+statickou metódou \texttt{make()}, ktorá umožňuje reťazenie
+konfiguračných metód.
+Prvky sú zoskupované do logických celkov pomocou triedy
+\texttt{FormSection}, ktorá podporuje vnáranie sekcií
+a definovanie ich rozloženia a viditeľnosti.
+
+Komponent definuje štruktúru formulára deklaratívne
+v metóde \texttt{fields()} a odovzdá ju komponentu
+\texttt{x-form.section}, ktorý sa postará o jej vykreslenie:
+
+\begin{lstlisting}[language=PHP,
+    caption={Časť metódy fields() pre formulár športoviska}]
+TextInput::make('form_data.name', __('Name'))->required(),
+FileUpload::make('form_data.image', __('Image')),
+FormSection::make([
+    TextInput::make('form_data.capacity', __('Capacity'))->type('number'),
+    TextInput::make('form_data.hourly_rate', __('Hourly rate'))
+        ->type('number')->required(),
+]),
+\end{lstlisting}
+
+\subsection{Komunikácia komponentov so servisnou vrstvou}
+
+Livewire komponenty sú navrhnuté podľa jednotného vzoru.
+Po prijatí používateľskej akcie komponent zavolá príslušnú metódu
+servisnej vrstvy, ktorá vráti výsledok ako objekt \texttt{ActionResult}.
+Na základe jeho statusu komponent rozhodne o ďalšom správaní,
+napríklad zobrazí toast notifikáciu a presmeruje používateľa
+na detail entity pri úspechu, alebo zobrazí chybové hlásenie
+pri neúspešnej operácii.
+
+\subsection{Komunikácia medzi komponentmi}
+Niektoré interakcie vyžadujú komunikáciu medzi viacerými komponentmi.
+Systém na to využíva dva odlišné mechanizmy podľa toho,
+či je potrebný serverový požiadavok.
+
+Ak je potrebné vyvolať akciu na serveri,
+je použité \texttt{\$wire.dispatch()},
+ktoré vyšle Livewire udalosť zachytenú cieľovým komponentom
+prostredníctvom atribútu \texttt{\#[On]}.
+Tento mechanizmus je využitý napríklad pri potvrdzovacích
+modálnych okien, kde komponent \texttt{confirm-action}
+po potvrdení vyšle udalosť a cieľový komponent vykoná príslušnú akciu.
+
+Ak serverový požiadavok nie je potrebný,
+je použitá natívna browser udalosť vyšlená
+pomocou \texttt{window.dispatchEvent()}.
+Príkladom je drag\,\&\,drop v kalendári,
+kde komponent \texttt{drag-slot} po ukončení ťahania
+vyšle udalosť \texttt{set-reservation-data},
+ktorú formulárový komponent zachytí a aktualizuje
+príslušné polia pomocou \texttt{\$wire.set()}
+bez serverového volania.
+
+\subsection{Sekvenčný diagram: Komunikácia cez Livewire udalosti}
+Nasledujúci diagram znázorňuje tok komunikácie medzi komponentmi
+na príklade deaktivácie používateľského účtu.
+Univerzálny komponent \texttt{confirm-action} zabezpečuje
+len zobrazenie modálneho okna a vyslanie udalosti,
+zatiaľ čo samotná akcia je realizovaná v cieľovom komponente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sequence/sequence-web}
+    \caption{Sekvenčný diagram komunikácie medzi komponentmi
+    pri deaktivácii používateľského účtu}
+    \label{fig:sequence-web}
+\end{figure}
 
 \subsection{Vizuálna stránka}
+
+Používateľské rozhranie je vytvorené s využitím knižníc Flux UI a Mary UI,
+ktoré poskytujú sadu komponentov kompatibilných s Tailwind CSS a Livewire.
+Jednotný vizuálny štýl naprieč oboma knižnicami je zabezpečený
+úpravou CSS premenných v súbore \texttt{app.css},
+kde sú zjednotené farby a ďalšie vlastnosti.
+Všetky stránky systému sú plne responzívne.
+
+Väčšina obrazoviek zdieľa spoločné rozloženie pozostávajúce
+z hornej navigačnej lišty, bočného panelu a hlavnej obsahovej časti.
+
+\subsubsection{Kalendárové zobrazenie}
+
+Hlavnou obrazovkou systému je týždenný kalendár športoviska
+(Obrázok~\ref{fig:ui-sport-field-view}).
+Rezervácie sú zobrazené ako farebne odlíšené časové bloky:
+\begin{itemize}
+    \item modré bloky -- bežné rezervácie,
+    \item zelené bloky -- kapacitné rezervácie s uvedeným počtom prihlásených účastníkov,
+    \item červené šrafované bloky -- nedostupnosť športoviska,
+    \item sivé šrafované oblasti -- časy mimo otváracích hodín.
+\end{itemize}
+Aktuálny deň je zvýraznený sivým pruhom.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{ui/sport-field-view}
+    \caption{Kalendárové zobrazenie športoviska}
+    \label{fig:ui-sport-field-view}
+\end{figure}
+
+Systém podporuje tmavý režim (Obrázok~\ref{fig:ui-sport-field-view-dark}),
+ktorý je možné prepnúť priamo v navigačnej lište.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{ui/sport-field-view-dark}
+    \caption{Kalendárové zobrazenie športoviska v tmavom režime}
+    \label{fig:ui-sport-field-view-dark}
+\end{figure}
+
+Na mobilných zariadeniach kalendár zobrazuje dva dni súčasne
+namiesto celého týždňa (Obrázok~\ref{fig:ui-sport-field-view-mobile}).
+Používateľ môže skrolovať horizontálne medzi dňami
+aj vertikálne v rámci časovej osi.
+Záhlavie s názvami dní a ľavá časová os zostávajú
+pri posúvaní vždy viditeľné.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.33\textwidth]{ui/sport-field-view-mobile}
+    \caption{Kalendárové zobrazenie na mobilnom zariadení}
+    \label{fig:ui-sport-field-view-mobile}
+\end{figure}
+
+\subsubsection{Formulárové zobrazenie}
+
+Formuláre sú zobrazené buď ako samostatné stránky bez bočného panelu,
+alebo ako obsah modálneho okna v rámci aktuálnej obrazovky.
+Vďaka vlastnému systému formulárov popísanému v subsekcii~\ref{subsec:form-system}
+sú vstupy automaticky rozložené do dvojstĺpcového rozloženia,
+pričom niektoré sekcie môžu využívať iný počet stĺpcov
+podľa charakteru vstupov.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{ui/sport-field-form}
+    \caption{Formulár úpravy športoviska}
+    \label{fig:ui-sport-field-form}
+\end{figure}
+
+\subsubsection{Administrátorské rozhranie}
+
+Administrátorské rozhranie pre správu entít využíva rovnaké
+rozloženie ako kalendárové zobrazenie.
+Bočný panel obsahuje akciu pre vytvorenie novej entity
+a filtrovacie prvky umožňujúce kombináciu viacerých kritérií.
+Hlavná časť zobrazuje tabuľku záznamov,
+nad ktorými je možné vykonávať akcie jednotlivo
+prostredníctvom kontextového menu alebo hromadne
+po označení viacerých záznamov.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{ui/reservation-manage}
+    \caption{Administrátorský prehľad rezervácií}
+    \label{fig:ui-reservation-manage}
+\end{figure}
+
+\bigskip\noindent
+Podrobný popis ovládania systému z pohľadu jednotlivých aktérov
+je uvedený v prílohe~\ref{appendix:user-guide}.\todo{todo add user guide}
 
 
 \section{REST API}
