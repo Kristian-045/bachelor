@@ -763,6 +763,35 @@ a výsledok odošle klientovi prostredníctvom \texttt{toApiResponse()}.
 
 \section{Notifikácie}
 
+Systém informuje používateľov a hostí o zmenách rezervácií
+prostredníctvom e-mailových notifikácií.
+Keďže odosielanie e-mailov vyžaduje sieťovú komunikáciu
+so SMTP serverom, notifikačný systém je navrhnutý asynchrónne
+pomocou architektúry udalostí (\emph{Events}) a poslucháčov
+(\emph{Listeners}), čím sa oddeľuje biznis logika
+od odosielania e-mailov a minimalizuje doba odozvy servera.
+
+Po úspešnom vykonaní operácie servisná vrstva vyvolá
+príslušnú udalosť, napríklad \texttt{ReservationCreated}.
+Laravel vyhľadá všetkých poslucháčov zaregistrovaných pre danú udalosť
+a keďže poslucháč \texttt{SendReservationCreatedEmail} implementuje
+rozhranie \texttt{Should\allowbreak Queue}, nie je vykonaný okamžite.
+Namiesto toho sú dáta udalosti spolu s informáciou o poslucháčovi
+serializované a zaradené do fronty pre asynchrónne spracovanie.
+Queue worker bežiaci na pozadí túto úlohu spracuje
+a spustí metódu \texttt{handle()} poslucháča.
+
+Poslucháč na základe kontextu udalosti rozhodne,
+aký e-mail sa odošle a komu.
+Ak ide o neovereného hosťa, odošle sa verifikačný e-mail
+namiesto štandardného potvrdenia.
+Ak je rezervujúcim skupina, e-mail je odoslaný každému jej členovi.
+
+E-mailové šablóny sú implementované vo formáte Markdown,
+z ktorého Laravel automaticky generuje responzívny HTML e-mail
+s využitím vstavaných Blade komponentov frameworku.
+
+
 
 \section{Synchronizácia s externými kalendármi}
 
