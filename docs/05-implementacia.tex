@@ -1,5 +1,12 @@
 \chapter{Implementácia systému}
 
+Táto kapitola popisuje technickú realizáciu rezervačného systému.
+Z dôvodu rozsahu práce sa zameriava na kľúčové architektonické koncepty,
+organizačnú štruktúru kódu a bezpečnostné mechanizmy,
+namiesto detailného popisu každej jednotlivej biznis funkcionality.
+Implementácia priamo vychádza z návrhu predstaveného
+v predchádzajúcej kapitole.
+
 
 \section{Štruktúra projektu}
 
@@ -937,6 +944,20 @@ Podrobný návod na inštaláciu a spustenie systému
 je uvedený v prílohe~\ref{appendix:installation}\todo{todo add}.
 
 
-
 \section{Zhrnutie kapitoly}
 
+Táto kapitola predstavila implementáciu rezervačného systému.
+Bola popísaná štruktúra projektu a organizácia kódu,
+implementácia dátového modelu pomocou Eloquent ORM
+a servisná vrstva zabezpečujúca biznis logiku systému.
+Následne boli popísané mechanizmy autentifikácie a autorizácie,
+implementácia používateľského rozhrania pomocou TALL stacku
+vrátane vlastného systému formulárov
+a komunikácia medzi jednotlivými vrstvami aplikácie.
+Záverečné sekcie sa venovali REST API s automatickou generáciou dokumentácie,
+asynchrónnemu systému notifikácií, synchronizácii s externými kalendármi,
+automatizovaným procesom na pozadí
+a kontajnerizácii systému pomocou technológie Docker.
+Implementované riešenie pokrýva všetky požiadavky definované
+v analytickej kapitole a tvorí základ pre testovanie
+popísané v nasledujúcej kapitole.
