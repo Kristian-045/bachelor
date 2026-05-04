@@ -885,10 +885,9 @@ je využitý procesový manažér Supervisor,
 ktorý v rámci jedného kontajnera paralelne riadi štyri procesy:
 webový server Nginx, PHP-FPM, Queue Worker
 a Laravel Scheduler.
-Tento prístup zjednodušuje nasadenie a správu systému,
-keďže všetky procesy sú riadené z jedného miesta
-bez potreby konfigurácie sieťovej komunikácie
-medzi samostatnými kontajnermi.
+Tento prístup zjednodušuje nasadenie, keďže celá aplikácia
+vrátane webového servera, fronty a plánovača úloh
+je spravovaná ako jeden celok.
 Kontajner využíva perzistentný zväzok \texttt{storage}
 pre uložené súbory a logy aplikácie.
 
@@ -904,7 +903,7 @@ Pri každom štarte kontajnera sa spustí inicializačný skript
 databázového servera, overí či je databáza prázdna
 a v takom prípade automaticky spustí migrácie a seedovanie.
 V závislosti od prostredia tiež spravuje vyrovnávaciu pamäť
-frameworku \todo{todo check}.
+frameworku.
 
 \begin{figure}[H]
     \centering
@@ -916,7 +915,7 @@ frameworku \todo{todo check}.
 \subsection{Konfigurácia prostredia}
 
 Systém využíva premenné prostredia pre konfiguráciu
-a v repozitári sú pripravené tri konfiguračné šablóny:\todo{todo rewriete}
+a v repozitári sú pripravené tri konfiguračné šablóny:
 
 \begin{itemize}
     \item \texttt{.env.local.example} je určený pre vývoj
@@ -926,17 +925,16 @@ a v repozitári sú pripravené tri konfiguračné šablóny:\todo{todo rewriete
     a odosielanie e-mailov je presmerované do logov.
 
     \item \texttt{.env.dev.example} je šablóna pre vývoj
-    s Dockerom, kde sa systém pripája na kontajnery MySQL a Redis.
-    Detailné chybové hlásenia sú zapnuté
-    a optimalizácie kódu vypnuté pre rýchlejšiu odozvu pri úpravách.
+    a testovanie s Dockerom,
+    kde sa systém pripája na kontajnery MySQL a Redis.
 
     \item \texttt{.env.prod.example} je produkčná konfigurácia,
     kde sú detailné výpisy chýb skryté, vyžaduje sa bezpečný
     prenos dát a je nakonfigurovaný reálny SMTP server.
-    Počas zostavovania obrazu sú navyše odstránené vývojárske
-    závislosti vrátane \texttt{node\_modules},
-    čím sa zmenší veľkosť a zvýši bezpečnosť produkčného obrazu.
 \end{itemize}
+
+Podrobný návod na inštaláciu a spustenie systému
+je uvedený v prílohe~\ref{appendix:installation}\todo{todo add}.
 
 
 
