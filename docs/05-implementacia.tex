@@ -868,9 +868,76 @@ Medzi kľúčové automatizované procesy patria:
 
 \section{Nasadenie a konfigurácia prostredia}
 
+Systém je kontajnerizovaný pomocou technológie Docker,
+čo zabezpečuje konzistentné prostredie naprieč vývojovými
+a produkčnými nasadeniami a výrazne zjednodušuje proces nasadzovania.
+
 \subsection{Dockerizácia aplikácie}
 
-\subsection{Produkčná konfigurácia}
+Architektúra nasadenia je definovaná v súbore \texttt{compose.yaml}
+a pozostáva z troch kontajnerov znázornených na
+obrázku~\ref{fig:docker-architecture}.
+
+\textbf{App kontajner} predstavuje jadro aplikácie postavené
+na obraze \texttt{php:8.4-fpm-alpine}.
+Namiesto spúšťania jednotlivých procesov v samostatných kontajneroch
+je využitý procesový manažér Supervisor,
+ktorý v rámci jedného kontajnera paralelne riadi štyri procesy:
+webový server Nginx, PHP-FPM, Queue Worker
+a Laravel Scheduler.
+Tento prístup zjednodušuje nasadenie a správu systému,
+keďže všetky procesy sú riadené z jedného miesta
+bez potreby konfigurácie sieťovej komunikácie
+medzi samostatnými kontajnermi.
+Kontajner využíva perzistentný zväzok \texttt{storage}
+pre uložené súbory a logy aplikácie.
+
+\textbf{MySQL kontajner} slúži ako hlavné relačné úložisko dát
+s perzistentným zväzkom \texttt{mysql\_data},
+ktorý zabraňuje strate dát pri reštarte kontajnera.
+
+\textbf{Redis kontajner} poskytuje rýchle in-memory úložisko
+využívané pre správu relácií, vyrovnávacej pamäte a fronty úloh.
+
+Pri každom štarte kontajnera sa spustí inicializačný skript
+\texttt{entrypoint.sh}, ktorý asynchrónne čaká na spustenie
+databázového servera, overí či je databáza prázdna
+a v takom prípade automaticky spustí migrácie a seedovanie.
+V závislosti od prostredia tiež spravuje vyrovnávaciu pamäť
+frameworku \todo{todo check}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/docker/docker}
+    \caption{Architektúra Docker nasadenia}
+    \label{fig:docker-architecture}
+\end{figure}
+
+\subsection{Konfigurácia prostredia}
+
+Systém využíva premenné prostredia pre konfiguráciu
+a v repozitári sú pripravené tri konfiguračné šablóny:\todo{todo rewriete}
+
+\begin{itemize}
+    \item \texttt{.env.local.example} je určený pre vývoj
+    bez Dockeru priamo na lokálnom stroji.
+    Pre maximálnu jednoduchosť využíva súborovú databázu SQLite,
+    relácie, cache aj fronty sú ukladané do tejto databázy
+    a odosielanie e-mailov je presmerované do logov.
+
+    \item \texttt{.env.dev.example} je šablóna pre vývoj
+    s Dockerom, kde sa systém pripája na kontajnery MySQL a Redis.
+    Detailné chybové hlásenia sú zapnuté
+    a optimalizácie kódu vypnuté pre rýchlejšiu odozvu pri úpravách.
+
+    \item \texttt{.env.prod.example} je produkčná konfigurácia,
+    kde sú detailné výpisy chýb skryté, vyžaduje sa bezpečný
+    prenos dát a je nakonfigurovaný reálny SMTP server.
+    Počas zostavovania obrazu sú navyše odstránené vývojárske
+    závislosti vrátane \texttt{node\_modules},
+    čím sa zmenší veľkosť a zvýši bezpečnosť produkčného obrazu.
+\end{itemize}
+
 
 
 \section{Zhrnutie kapitoly}
