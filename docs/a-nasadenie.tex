@@ -1,0 +1,141 @@
+\chapter{Nasadenie systému}
+\label{appendix:installation}
+
+Táto príloha obsahuje návod na inštaláciu a spustenie
+rezervačného systému.
+Systém je možné nasadiť dvoma spôsobmi:
+pomocou technológie Docker
+alebo lokálne bez použitia kontajnerov.
+
+
+\section*{Systémové požiadavky}
+
+\begin{itemize}
+    \item \textbf{Nasadenie cez Docker:} nainštalovaný Docker Engine
+    a Docker Compose. Inštalácia PHP ani iných závislostí
+    priamo na hostiteľskom systéme nie je potrebná.
+    \item \textbf{Lokálne nasadenie:} PHP 8.2 alebo vyššie (menej ako 8.5),
+    Composer, Node.js s npm a podpora SQLite.
+\end{itemize}
+
+
+\section*{Konfigurácia prostredia}
+
+Systém využíva pre konfiguráciu súbor \texttt{.env}.
+V koreňovom adresári projektu sa nachádzajú tri predpripravené šablóny:
+
+\begin{itemize}
+    \item \texttt{.env.local.example} -- pre lokálny vývoj bez Dockeru,
+    využíva databázu SQLite pre ukladanie dát, relácií, cache
+    aj fronty úloh a e-maily presmerováva do logov.
+    \item \texttt{.env.dev.example} -- pre vývoj a testovanie s Dockerom,
+    obsahuje predkonfigurované pripojenia na kontajnery MySQL a Redis.
+    \item \texttt{.env.prod.example} -- produkčná konfigurácia s Dockerom,
+    kde sú detaily chýb skryté a je nakonfigurovaný reálny SMTP server.
+\end{itemize}
+
+\textbf{Dôležité:} V produkčnom prostredí (\texttt{APP\_ENV=production})
+systém vyžaduje výhradne komunikáciu cez protokol HTTPS.
+Aktívna ochrana relačných cookies (\texttt{SESSION\_SECURE\_\allowbreak COOKIE=true})
+spôsobí, že požiadavky cez nezabezpečené HTTP budú odmietnuté.
+Pre produkčné nasadenie je preto nevyhnutné umiestniť aplikáciu
+za reverzný proxy server so SSL/TLS certifikátom.
+
+
+\section*{Nasadenie pomocou Dockeru}
+
+\begin{enumerate}
+    \item Skopírovanie konfiguračnej šablóny:
+    \begin{verbatim}cp .env.dev.example .env
+    \end{verbatim}
+
+    \item Generovanie aplikačného kľúča
+    (nevyžaduje lokálne nainštalované PHP):
+    \begin{verbatim}./keygen.sh
+    \end{verbatim}
+
+    \item Zostavenie a spustenie kontajnerov:
+    \begin{verbatim}docker compose up -d --build
+    \end{verbatim}
+\end{enumerate}
+
+Inicializačný skript \texttt{entrypoint.sh} sa po spustení
+kontajnera automaticky postará o zvyšok:
+počká na dostupnosť databázy, spustí migrácie a seedovanie.
+Aplikácia bude dostupná na adrese \texttt{http://localhost}.
+
+
+\section*{Lokálne nasadenie}
+
+\begin{enumerate}
+    \item Skopírovanie konfiguračnej šablóny:
+    \begin{verbatim}cp .env.local.example .env
+    \end{verbatim}
+
+    \item Generovanie aplikačného kľúča:
+    \begin{verbatim}php artisan key:generate
+    \end{verbatim}
+
+    \item Inštalácia závislostí:
+    \begin{verbatim}composer install
+npm install
+    \end{verbatim}
+
+    \item Vytvorenie databázy a naplnenie dátami:
+    \begin{verbatim}php artisan migrate:fresh --seed
+    \end{verbatim}
+\end{enumerate}
+
+Pre plnohodnotný beh aplikácie je potrebné spustiť nasledujúce
+príkazy, každý v samostatnom okne terminálu:
+
+\begin{itemize}
+    \item \texttt{php artisan serve} -- lokálny webový server,
+    \item \texttt{npm run dev} -- kompilácia frontendových zdrojov,
+    \item \texttt{php artisan queue:work} -- spracovanie asynchrónnych
+    úloh (nevyhnutné pre odosielanie e-mailových notifikácií),
+    \item \texttt{php artisan schedule:work} -- spúšťač
+    naplánovaných úloh.
+\end{itemize}
+
+
+\section*{Prvý prístup}
+
+Po úspešnom nasadení a seedovaní sa automaticky vytvoria
+administrátorské účty s heslom \texttt{password}.
+Prvý účet má vždy e-mailovú adresu \texttt{admin@example.com}.
+Druhý účet použije adresu definovanú premennou \texttt{PERSONAL\_MAIL}
+v súbore \texttt{.env}, pričom predvolená hodnota je
+\texttt{personal@example.com}.
+
+
+\section*{Spustenie testov}
+
+Kompletnú sadu automatizovaných testov je možné spustiť príkazom:
+\begin{verbatim}./vendor/bin/pest --parallel
+\end{verbatim}
+
+V Docker prostredí:
+\begin{verbatim}docker compose exec app ./vendor/bin/pest --parallel
+\end{verbatim}
+
+Pre vynechanie prehliadačových E2E testov je možné pridať parameter
+\texttt{--exclude-group browser}.
+
+
+\section*{Užitočné príkazy}
+
+Všetky príkazy \texttt{php artisan} je možné v Docker prostredí
+spustiť pomocou \texttt{docker compose exec app php artisan ...}.
+
+\begin{itemize}
+    \item \texttt{php artisan migrate} -- spustenie nových migrácií,
+    \item \texttt{php artisan migrate:fresh --seed} -- úplný reset
+    databázy a spustenie seedrov,
+    \item \texttt{php artisan route:list} -- výpis všetkých
+    zaregistrovaných smerovacích pravidiel,
+    \item \texttt{php artisan list} -- zobrazenie všetkých
+    dostupných Artisan príkazov,
+    \item \texttt{php artisan scribe:generate} -- generovanie
+    API dokumentácie dostupnej na adrese \texttt{/docs}.
+\end{itemize}
