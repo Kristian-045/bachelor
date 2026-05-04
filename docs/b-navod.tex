@@ -1,5 +1,154 @@
-\chapter{hello}
+\chapter{Návod na použitie}
 \label{appendix:user-guide}
 
+Táto príloha slúži ako používateľská príručka k webovej časti rezervačného systému. Popisuje základné ovládanie aplikácie, procesy vytvárania rezervácií a správu entít z pohľadu rôznych používateľských rolí.
 
-\todo{todo}
+\section{Základná orientácia a rozhranie}
+
+Aplikácia je navrhnutá s dôrazom na prehľadnosť a responzivitu. Rozhranie využíva kombináciu hornej navigačnej lišty a kontextového bočného panelu (Obrázok~\ref{fig:guide-home}):
+\begin{itemize}
+    \item \textbf{Horná navigačná lišta (Navbar):} Slúži na globálnu navigáciu medzi hlavnými sekciami (Športoviská, Skupiny, Moje rezervácie). Administrátori tu nájdu aj rozbaľovacie menu \textbf{"Spravovať"} pre prístup k správe celého systému. V pravej časti sa nachádza prepínač tmavého režimu a používateľské menu.
+    \item \textbf{Bočný panel (Sidebar):} Používa sa v detaile konkrétneho športoviska alebo skupiny. Obsahuje nástroje pre výber dátumu, filtre kalendára, doplňujúce informácie o entite a sekciu \textbf{"Akcie"} pre vykonávanie zmien (ak má používateľ príslušné oprávnenia).
+    \item \textbf{Hlavná obsahová časť:} Zobrazuje samotný obsah aktuálnej stránky, najčastejšie vo forme zoznamu kariet (na domovskej stránke) alebo interaktívneho kalendára (v detaile športoviska).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \todo{Pridajte screenshot domovskej obrazovky (Home) alebo detailu športoviska. Do screenshotu doplňte šípky smerujúce na hornú navigáciu a prípadne bočný panel s akciami.}
+    %\includegraphics[width=1\textwidth]{images/guide/home}
+    \caption{Základné rozhranie aplikácie s hornou navigáciou a kontextovým bočným panelom}
+    \label{fig:guide-home}
+\end{figure}
+
+
+\section{Neprihlásený používateľ (Hosť)}
+
+Neprihlásený používateľ môže prehliadať verejné časti systému a vytvárať rezervácie s dodatočným overením.
+
+\subsection{Prehliadanie a vyhľadávanie}
+Návštevník si môže v hornej navigácii vybrať zoznam športovísk alebo skupín. Obe tieto sekcie zobrazujú dostupné entity vo forme prehľadných kariet. Nad zoznamom kariet je k dispozícii textové vyhľadávanie. Po kliknutí na vybrané športovisko sa zobrazí jeho týždenný kalendár s obsadenosťou.
+
+\subsection{Vytvorenie rezervácie hosťom}
+Pri výbere voľného termínu v kalendári sa zobrazí rezervačný formulár. Hosť musí vyplniť svoje meno a e-mailovú adresu (Obrázok~\ref{fig:guide-reservation-guest}).
+
+\begin{figure}[H]
+    \centering
+    \todo{Pridajte screenshot rezervačného formulára pre hosťa. Zvýraznite polia pre meno a e-mail červeným rámčekom.}
+    %\includegraphics[width=0.8\textwidth]{images/guide/reservation-guest}
+    \caption{Rezervačný formulár pre neprihláseného hosťa}
+    \label{fig:guide-reservation-guest}
+\end{figure}
+
+\textbf{Overenie rezervácie:} V závislosti od globálnych nastavení systému môže byť vyžadované overenie rezervácie. V takom prípade bude na zadanú e-mailovú adresu doručený potvrdzovací odkaz. Po kliknutí na tento odkaz systém presmeruje hosťa na stránku s potvrdením a rezervácia sa stane platnou. Neoverené rezervácie sú systémom automaticky odstraňované.
+
+\subsection{Registrácia a verifikácia účtu}
+Ak si chce hosť vytvoriť trvalý účet, môže tak urobiť v sekcii registrácie. Po úspešnej registrácii môže systém vyžadovať overenie e-mailovej adresy (Obrázok~\ref{fig:guide-verify-email}). Bez tohto overenia môže byť prístup k niektorým funkciám (napr. vytváranie rezervácií) obmedzený.
+
+\begin{figure}[H]
+    \centering
+    \todo{Pridajte screenshot obrazovky vyžadujúcej verifikáciu e-mailu po registrácii/prihlásení.}
+    %\includegraphics[width=0.6\textwidth]{images/guide/verify-email}
+    \caption{Upozornenie na potrebu verifikácie e-mailovej adresy}
+    \label{fig:guide-verify-email}
+\end{figure}
+
+\subsection{Obnova hesla}
+V prípade zabudnutého hesla k existujúcemu účtu je k dispozícii proces obnovy hesla cez e-mail (Obrázok~\ref{fig:guide-reset-password}).
+
+\begin{figure}[H]
+    \centering
+    \todo{Pridajte screenshot obrazovky pre reset hesla.}
+    %\includegraphics[width=0.6\textwidth]{images/guide/reset-password}
+    \caption{Rozhranie pre obnovu zabudnutého hesla}
+    \label{fig:guide-reset-password}
+\end{figure}
+
+\section{Prihlásený používateľ (Bežný člen)}
+
+Prihlásený používateľ má k dispozícii rozšírené možnosti správy svojich dát a zjednodušený proces rezervácie.
+
+\subsection{Profil a zabezpečenie}
+V používateľskom menu (vpravo hore) má používateľ prístup k úprave svojho profilu. Môže tu zmeniť svoje meno, telefónne číslo alebo heslo (Obrázok~\ref{fig:guide-profile}).
+
+\begin{figure}[H]
+    \centering
+    \todo{Pridajte screenshot formulára úpravy profilu.}
+    %\includegraphics[width=0.8\textwidth]{images/guide/profile}
+    \caption{Úprava používateľského profilu}
+    \label{fig:guide-profile}
+\end{figure}
+
+\subsection{Rezervácie a účasť na podujatiach}
+Prihlásený používateľ môže vytvárať rezervácie bez nutnosti e-mailového potvrdzovania. Okrem bežných rezervácií sa môže prihlasovať na tzv. \textbf{kapacitné rezervácie} (napr. tréningy alebo turnaje), ktoré sú v kalendári odlíšené zelenou farbou.
+
+Svoje vytvorené rezervácie nájde v sekcii "Moje rezervácie", kde ich môže spätne upravovať alebo mazať.
+
+\subsection{Export do kalendára (iCal)}
+Systém umožňuje synchronizáciu s externými kalendármi (Google, Apple, Outlook). V detaile profilu nájde používateľ unikátny iCal odkaz. Ak má podozrenie na zneužitie odkazu, môže pomocou tlačidla "Pregenerovať" zneplatniť starý odkaz a vytvoriť nový (Obrázok~\ref{fig:guide-ical}).
+
+\begin{figure}[H]
+    \centering
+    \todo{Pridajte screenshot sekcie pre iCal export so zvýrazneným tlačidlom na pregenerovanie tokenu.}
+    %\includegraphics[width=0.8\textwidth]{images/guide/ical}
+    \caption{Nastavenie exportu do externého kalendára}
+    \label{fig:guide-ical}
+\end{figure}
+
+\section{Správca skupiny (Lokálne oprávnenia)}
+
+Používateľ s oprávnením spravovať skupinu môže riadiť jej fungovanie a členskú základňu. Prístup k správcovským funkciám má priamo v detaile konkrétnej skupiny, v bočnom paneli v časti \textbf{"Akcie"}.
+
+\subsection{Správa členov}
+V bočnom paneli v detaile skupiny nájde správca tlačidlo pre správu používateľov. Môže pridávať nových členov (vyhľadaním podľa e-mailu), upravovať ich detaily alebo ich zo skupiny odstrániť.
+
+\subsection{Interné role a oprávnenia}
+Systém umožňuje v rámci skupiny vytvárať vlastné role (napr. Správca, Tréner, Člen). Pomocou tlačidla \textbf{"Spravovať role"} v bočnom paneli môže správca definovať nové role a prideliť im špecifické oprávnenia, ktoré určujú, čo môže daný používateľ v rámci skupiny robiť (napr. vytvárať rezervácie menom skupiny).
+
+\begin{figure}[H]
+    \centering
+    \todo{Pridajte screenshot detailu skupiny so zameraním na bočný panel a časť "Akcie". Zvýraznite tlačidlá pre správu používateľov a rolí.}
+    %\includegraphics[width=1\textwidth]{images/guide/group-actions}
+    \caption{Správa skupiny prostredníctvom bočného panelu s akciami}
+    \label{fig:guide-group-actions}
+\end{figure}
+
+\section{Administrátor (Globálne oprávnenia)}
+
+Administrátor má plnú kontrolu nad celým systémom a všetkými jeho entitami. Prístup k administratívnym funkciám má cez rozbaľovacie menu \textbf{"Spravovať"} v hornej navigačnej lište.
+
+\subsection{Administratívne rozhranie (Manage pages)}
+Pre správu entít (používatelia, skupiny, rezervácie) využíva systém jednotné rozhranie založené na tabuľkách s rozšíreným filtrovaním (Obrázok~\ref{fig:guide-manage}).
+
+\begin{figure}[H]
+    \centering
+    \todo{Pridajte screenshot administrátorského prehľadu rezervácií. Zvýraznite sekciu filtrov (vľavo) a hromadné akcie (nad tabuľkou).}
+    %\includegraphics[width=1\textwidth]{images/guide/manage}
+    \caption{Administratívne rozhranie na príklade správy rezervácií}
+    \label{fig:guide-manage}
+\end{figure}
+
+V tomto rozhraní je možné záznamy nielen mazať, ale aj hromadne upravovať alebo obnovovať zmazané záznamy (tzv. "soft-deleted" entity).
+
+\subsection{Správa športovísk a šablón}
+Administrátor definuje dostupné športoviská, ich hodinovú sadzbu a prevádzkové hodiny. Pre pravidelné podujatia môže vytvárať \textbf{šablóny rezervácií} (Obrázok~\ref{fig:guide-template}), na základe ktorých systém automaticky generuje konkrétne rezervácie v kalendári na stanovené obdobie dopredu.
+
+\begin{figure}[H]
+    \centering
+    \todo{Pridajte screenshot formulára šablóny rezervácie.}
+    %\includegraphics[width=0.8\textwidth]{images/guide/template}
+    \caption{Vytváranie šablóny pre automatické generovanie rezervácií}
+    \label{fig:guide-template}
+\end{figure}
+
+\subsection{Systémové nastavenia}
+V sekcii nastavení môže administrátor konfigurovať globálne parametre systému, ako sú limity pre overovanie rezervácií hostí alebo retenčná doba pre automatické čistenie databázy.
+re}[H]
+    \centering
+    \todo{Pridajte screenshot formulára šablóny rezervácie.}
+    %\includegraphics[width=0.8\textwidth]{images/guide/template}
+    \caption{Vytváranie šablóny pre automatické generovanie rezervácií}
+    \label{fig:guide-template}
+\end{figure}
+
+\subsection{Systémové nastavenia}
+V sekcii nastavení môže administrátor konfigurovať globálne parametre systému, ako sú limity pre overovanie rezervácií hostí alebo retenčná doba pre automatické čistenie databázy.
