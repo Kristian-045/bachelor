@@ -792,14 +792,43 @@ z ktorého Laravel automaticky generuje responzívny HTML e-mail
 s využitím vstavaných Blade komponentov frameworku.
 
 
-
 \section{Synchronizácia s externými kalendármi}
+
+Systém umožňuje jednostrannú synchronizáciu rezervácií
+s externými kalendárovými aplikáciami ako Google Calendar,
+Apple Calendar alebo Outlook prostredníctvom štandardizovaného
+formátu iCalendar (\texttt{.ics}).
+Zmeny vykonané v externej aplikácii sa do systému neprenášajú.
 
 \subsection{Generovanie iCal feedu}
 
+Feed je generovaný kontrolérom \texttt{CalendarFeedController}
+s využitím knižnice \texttt{spatie/\allowbreak icalendar-generator}\cite{spatie_icalendar}.
+Kontrolér najprv zhromaždí všetky rezervácie používateľa,
+ktoré zahŕňajú jeho vlastné rezervácie, rezervácie skupín
+ktorých je členom a kapacitné rezervácie
+na ktorých je prihlásený ako účastník.
+Následne je vytvorený objekt \texttt{Calendar} a každá rezervácia
+je transformovaná do objektu \texttt{Event} s časom začiatku,
+konca, názvom a popisom obsahujúcim detaily ako
+názov športoviska, rezervujúci subjekt a cena.
+Každý \texttt{Event} je pridaný do objektu \texttt{Calendar},
+ktorý je na záver serializovaný do formátu \texttt{.ics}
+a odoslaný klientovi ako HTTP odpoveď
+s hlavičkou \texttt{Content-Type: text/calendar}.
+
+
 \subsection{Zabezpečenie feedu}
 
-\subsection{Automatizované procesy}
+Keďže externé kalendárové aplikácie nepodporujú štandardnú
+autentifikáciu, prístup k feedu je riešený pomocou unikátneho
+tokenu integrovaného priamo v URL adrese.
+Každý používateľ má v modeli \texttt{User} priradený
+náhodne generovaný \texttt{calendar\_token},
+ktorý \texttt{Calendar/\allowbreak FeedController} použije pre identifikáciu
+a overenie prístupu.
+V prípade úniku URL adresy môže používateľ token
+pregenerovať, čím starý odkaz okamžite stráca platnosť.
 
 
 \section{Nasadenie a konfigurácia prostredia}

@@ -111,6 +111,33 @@ test('calendar feed includes reservations from user groups', function () {
     $response->assertSee('Group Court');
 });
 
+test('calendar feed includes capacity reservations where user is an attendee', function () {
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $sportField = SportField::factory()->create(['name' => 'Attendee Court']);
+
+    $reservation = Reservation::factory()->create([
+        'reserver_id' => $otherUser->id,
+        'reserver_type' => User::class,
+        'sport_field_id' => $sportField->id,
+        'start_time' => now()->addDay()->setTime(12, 0),
+        'end_time' => now()->addDay()->setTime(13, 0),
+        'type' => ReservationType::Capacity,
+    ]);
+
+    $capacity = CapacityReservation::factory()->create([
+        'reservation_id' => $reservation->id,
+        'title' => 'Yoga For Everyone',
+    ]);
+
+    $capacity->attendees()->attach($user->id);
+
+    $response = $this->get(route('calendar.feed', ['token' => $user->calendar_token]));
+
+    $response->assertStatus(200);
+    $response->assertSee('Yoga For Everyone - Attendee Court');
+});
+
 test('regenerating token invalidates old link', function () {
     $user = User::factory()->create();
     $oldToken = $user->calendar_token;

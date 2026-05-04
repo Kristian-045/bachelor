@@ -7,7 +7,6 @@ use App\Models\Group;
 use App\Models\Reservation;
 use App\Data\ReservationType;
 use App\Services\GroupService;
-use App\Queries\ReservationQuery;
 use Illuminate\Http\Response;
 use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
@@ -19,24 +18,30 @@ class CalendarFeedController extends Controller
     {
         $user = User::where('calendar_token', $token)->firstOrFail();
 
-        $groups = app(GroupService::class)->getGroupsForUser($user);
-        
-        $reservers = [User::class . ':' . $user->id];
-        foreach ($groups as $group) {
-            $reservers[] = get_class($group) . ':' . $group->id;
-        }
+        $groupIds = app(GroupService::class)->getGroupsForUser($user)->pluck('id');
 
         $threeMonthsAgo = Carbon::now()->subMonths(3)->startOfDay();
 
-        $reservations = (new ReservationQuery)->query([
-            'filter' => [
-                'reservers' => $reservers,
-                'start_time' => '>=' . $threeMonthsAgo->toDateTimeString(),
-                'type' => implode(',', [ReservationType::Normal->name, ReservationType::Capacity->name]),
-            ],
-        ])
-        ->with(['sportField', 'capacity'])
-        ->get();
+        $reservations = Reservation::query()
+            ->where('start_time', '>=', $threeMonthsAgo)
+            ->whereIn('type', [ReservationType::Normal, ReservationType::Capacity])
+            ->where(function ($query) use ($user, $groupIds) {
+                $query->where(function ($q) use ($user) {
+                    $q->where('reserver_type', User::class)
+                        ->where('reserver_id', $user->id);
+                })
+                ->when($groupIds->isNotEmpty(), function ($q) use ($groupIds) {
+                    $q->orWhere(function ($sq) use ($groupIds) {
+                        $sq->where('reserver_type', Group::class)
+                            ->whereIn('reserver_id', $groupIds);
+                    });
+                })
+                ->orWhereHas('attendees', function ($q) use ($user) {
+                    $q->where('user_id', $user->id);
+                });
+            })
+            ->with(['sportField', 'capacity'])
+            ->get();
 
         Reservation::eagerLoadReservers($reservations);
 
