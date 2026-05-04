@@ -817,7 +817,6 @@ ktorý je na záver serializovaný do formátu \texttt{.ics}
 a odoslaný klientovi ako HTTP odpoveď
 s hlavičkou \texttt{Content-Type: text/calendar}.
 
-
 \subsection{Zabezpečenie feedu}
 
 Keďže externé kalendárové aplikácie nepodporujú štandardnú
@@ -829,6 +828,42 @@ ktorý \texttt{Calendar/\allowbreak FeedController} použije pre identifikáciu
 a overenie prístupu.
 V prípade úniku URL adresy môže používateľ token
 pregenerovať, čím starý odkaz okamžite stráca platnosť.
+
+
+\section{Automatizované procesy}
+
+Systém využíva Laravel Task Scheduling pre pravidelné spúšťanie
+úloh na pozadí bez zásahu používateľa.
+Namiesto viacerých samostatných CRON úloh systémový CRON
+volá Laravel Scheduler každú minútu,
+ktorý interne vyhodnotí ktoré úlohy sa majú v danej chvíli vykonať.
+Úlohy sú definované v súbore \texttt{routes/console.php}.
+
+Medzi kľúčové automatizované procesy patria:
+\begin{itemize}
+    \item \textbf{Čistenie neoverených rezervácií:}
+    Príkaz \texttt{app:cleanup-unverified-reservations} pravidelne
+    vyhľadáva rezervácie hostí ktoré neboli overené e-mailom
+    v stanovenom časovom limite a definitívne ich odstraňuje.
+
+    \item \textbf{Generovanie šablónových rezervácií:}
+    Úloha \texttt{GenerateTemplateReservationsJob} automaticky
+    generuje konkrétne rezervácie na základe definovaných šablón,
+    čím zabezpečuje že pravidelné aktivity skupín
+    sú včas zarezervované v kalendári.
+
+    \item \textbf{Systémová údržba:}
+    Príkaz \texttt{app:database-cleanup} vykonáva tri čistiace operácie.
+    Prvou je mazanie historických rezervácií starších ako konfigurovateľný
+    limit (štandardne 12 mesiacov), čím sa databáza udržiava v rozumnej veľkosti.
+    Druhou je odstránenie záznamov hostí bez akýchkoľvek rezervácií.
+    Treťou je definitívne odstránenie používateľov a skupín
+    označených ako vymazané po uplynutí 30-dňovej retenčnej doby,
+    pričom podmienkou je absencia historických rezervácií
+    viazaných na daný záznam.
+    Príkazy \texttt{sanctum:prune-expired} a \texttt{auth:clear-resets}
+    pravidelne čistia neplatné API tokeny a tokeny pre obnovu hesla.
+\end{itemize}
 
 
 \section{Nasadenie a konfigurácia prostredia}
