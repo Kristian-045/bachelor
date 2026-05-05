@@ -180,10 +180,10 @@ Systém umožňuje používateľovi dobrovoľné vystúpenie zo športovej skupi
 čo má za následok odstránenie skupinových udalostí z jeho osobného kalendára.
 
 \paragraph{FP:R11 Jednostranná synchronizácia s externým kalendárom}\label{fp:r11}
-Systém umožňuje prihlásenému používateľovi prepojiť prehľad svojich potvrdených rezervácií
-s externými kalendárovými aplikáciami (napr. Google kalendár, Outlook).
-Táto funkcionalita je realizovaná prostredníctvom unikátnej URL adresy (calendar feed),
-ktorá zabezpečuje automatickú jednostrannú synchronizáciu a preberanie zmien bez nutnosti manuálneho importu súborov.
+Systém umožňuje prihlásenému používateľovi synchronizovať prehľad svojich potvrdených rezervácií
+s externými kalendárovými aplikáciami (napr. Google Kalendár, Outlook).
+Synchronizácia prebieha automaticky a zabezpečuje, že zmeny v systéme sa premietnu
+do externého kalendára bez nutnosti manuálneho zásahu používateľa.
 
 \subsection{Vedúci športovej skupiny}
 
@@ -572,7 +572,7 @@ a citlivých údajov pred neoprávneným prístupom.
 \subsubsection{Prístupové práva}
 \begin{itemize}
     \item Systém musí zabezpečiť, že používatelia majú prístup iba k funkciám a dátam zodpovedajúcim ich oprávneniam.
-    \item E-mailové odkazy na správu rezervácií musia obsahovať unikátny a jednorazový autentifikačný token.
+    \item E-mailové odkazy na správu rezervácií musia obsahovať unikátny autentifikačný token.
 \end{itemize}
 
 \subsection{Požiadavky na ochranu osobných údajov}
@@ -704,10 +704,11 @@ prihlásený používateľ, vedúci športovej skupiny, administrátor a systém
 a funkcionalít. Pomocou metódy MoSCoW boli požiadavky prioritizované do kategórií Must have, Should have, Could have
 a Won't have, čo umožňuje riadiť rozsah implementácie podľa dostupných zdrojov.
 
-Nefunkčné požiadavky boli navrhnuté s ohľadom na charakter menšieho športového centra a zameranie práce na udržiavateľnosť
-a jednoduchosť nasadenia. Osobitný dôraz kladú na použiteľnosť systému, výkon, bezpečnosť, ochranu osobných údajov
-a jednoduchosť nasadenia pomocou Docker kontajnerov. Súčasťou sú aj požiadavky na testovanie a dokumentáciu,
-ktoré majú demonštrovať reálny proces vývoja softvéru.
+Nefunkčné požiadavky boli navrhnuté s ohľadom na charakter menšieho športového centra
+a zameranie práce na udržiavateľnosť a jednoduchosť prevádzky systému.
+Ich návrh pokrýva oblasti použiteľnosti, výkonu, bezpečnosti a ochrany osobných údajov.
+Zároveň zahŕňa aj požiadavky na testovanie a dokumentáciu,
+ktoré vychádzajú z cieľa práce.
 
 Definované požiadavky vytvárajú pevný základ pre návrh architektúry systému a výber vhodných technológií,
 ktorému sa bude venovať nasledujúca kapitola práce.
