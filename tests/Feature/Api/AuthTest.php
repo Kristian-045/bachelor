@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 
 describe('AuthController - register', function () {
     it('allows user to register', function () {
@@ -80,5 +81,41 @@ describe('AuthController - logout', function () {
 
         $response->assertStatus(200);
         expect($user->tokens()->count())->toBe(0);
+    });
+});
+
+describe('AuthController - forgotPassword', function () {
+    it('sends password reset link to user', function () {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $response = $this->postJson('/api/v1/auth/forgot-password', [
+            'email' => $user->email,
+        ]);
+
+        $response->assertStatus(200);
+    });
+});
+
+describe('AuthController - sendVerificationEmail', function () {
+    it('sends verification email to unverified user', function () {
+        Notification::fake();
+        $user = User::factory()->unverified()->create();
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/v1/auth/email/verification-notification');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('message', __('auth.verification_link_sent'));
+    });
+
+    it('returns error if user is already verified', function () {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/v1/auth/email/verification-notification');
+
+        $response->assertStatus(400)
+            ->assertJsonPath('message', __('auth.email_already_verified'));
     });
 });

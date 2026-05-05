@@ -163,3 +163,17 @@ describe('UserController - restore', function () {
         $this->assertNotSoftDeleted('users', ['id' => $userToRestore->id]);
     });
 });
+
+describe('UserController - regenerateCalendarToken', function () {
+    it('allows user to regenerate their calendar token', function () {
+        $user = User::factory()->create();
+        $oldToken = $user->calendar_token;
+
+        $response = $this->actingAs($user, 'sanctum')->postJson('/api/v1/users/calendar-token/regenerate');
+
+        $response->assertStatus(200);
+
+        $user->refresh();
+        expect($user->calendar_token)->not->toBe($oldToken);
+    });
+});

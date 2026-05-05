@@ -60,3 +60,34 @@ describe('SportFieldController - update', function () {
         ]);
     });
 });
+
+describe('SportFieldController - show', function () {
+    it('allows anyone to view a sport field', function () {
+        $sportField = SportField::factory()->create();
+
+        $response = $this->getJson("/api/v1/sport-fields/{$sportField->id}");
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.id', $sportField->id);
+    });
+});
+
+describe('SportFieldController - destroy', function () {
+    it('prevents guest from deleting sport field', function () {
+        $sportField = SportField::factory()->create();
+
+        $response = $this->deleteJson("/api/v1/sport-fields/{$sportField->id}");
+
+        $response->assertStatus(401);
+    });
+
+    it('allows admin to delete sport field', function () {
+        $user = $this->userWithGlobalPermissions('manage_sport_field_global');
+        $sportField = SportField::factory()->create();
+
+        $response = $this->actingAs($user, 'sanctum')->deleteJson("/api/v1/sport-fields/{$sportField->id}");
+
+        $response->assertStatus(200);
+        $this->assertDatabaseMissing('sport_fields', ['id' => $sportField->id]);
+    });
+});
