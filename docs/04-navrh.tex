@@ -86,6 +86,17 @@ ktorý je možné realizovať jedným príkazom bez potreby manuálnej konfigur�
 
 \section{Architektúra systému}
 
+Architektúra systému je navrhnutá s dôrazom na jasné rozdelenie zodpovedností
+medzi jednotlivými vrstvami. Prezentačná, aplikačná a dátová vrstva sú oddelené
+tak, aby každá z nich riešila iba svoju oblasť.
+
+Biznis logika je sústredená v servisnej vrstve, ktorá je spoločným bodom pre
+webové rozhranie aj REST API. Tento prístup zabezpečuje konzistentné správanie
+systému a znižuje duplicitu kódu.
+
+Architektúra vychádza z klient-server modelu a vzoru MVC rozšíreného o servisnú
+vrstvu.
+
 \subsection{Klient-server architektúra}
 
 Rezervačný systém je navrhnutý ako webová aplikácia so štandardnou
@@ -149,7 +160,7 @@ aby sa zabránilo nadmernému zvyšovaniu počtu stĺpcov v základných entitá
 \begin{landscape}
     \begin{figure}[H]
         \centering
-        \includegraphics[width=1.1\textwidth]{er/er-diagram.png}
+        \includegraphics[width=1\textwidth]{er/er-diagram.png}
         \caption{Entitno-relačný diagram databázy (celý)}
         \label{fig:er-diagram-full}
     \end{figure}
@@ -227,7 +238,7 @@ napríklad vymazávanie rezervácií v rámci celého systému.
 \subsection{Rezervácie (\texttt{reservations})}
 
 Entita rezervácia (\texttt{reservations}) predstavuje základný stavebný prvok systému.
-Každá rezervácia je viazaná na konkrétne športovisko (\texttt{sport\_field\_\allowbreak id}) a časový interval (\texttt{start\_time}, \texttt{end\_time}).
+Každá rezervácia je viazaná na konkrétne športovisko (\texttt{sport\_field\_\allowbreak id}) a časový interval (\texttt{start\_\allowbreak time}, \texttt{end\_time}).
 Zároveň je prepojená s rezervujúcim subjektom, ktorým môže byť používateľ, skupina alebo hosť.
 
 Tento vzťah je realizovaný polymorfným spôsobom pomocou stĺpcov \texttt{reserver\_id} a \texttt{reserver\_type},
@@ -289,10 +300,10 @@ Logika opakovania je určená stĺpcom \texttt{days\_of\_week} uloženým vo for
 ktorý obsahuje zoznam dní v týždni, v ktorých sa má daný vzor aplikovať.
 
 Šablóna ďalej obsahuje stĺpce \texttt{from\_date} a \texttt{until\_date}, ktoré ohraničujú celkové obdobie platnosti šablóny.
-Proces generovania rezervácií je riadený stĺpcom \texttt{generated\_until\_date},
+Proces generovania rezervácií je riadený stĺpcom \texttt{generated\_until\_\allowbreak date},
 ktorý uchováva informáciu o tom, dokedy boli rezervácie naposledy vygenerované.
 
-Šablóny sú navrhnuté tak, aby zdieľali rovnakú štruktúru a typy rozšírení (\texttt{unavailability}, \texttt{capacity\_reservations}) ako bežné rezervácie.
+Šablóny sú navrhnuté tak, aby zdieľali rovnakú štruktúru a typy rozšírení (\texttt{capacity\_\allowbreak reservations}, \texttt{unavailability}) ako bežné rezervácie.
 
 \subsection{Globálne nastavenia (\texttt{settings})}
 
@@ -342,7 +353,7 @@ pričom najčastejšie obsahuje kalendár alebo tabuľkový prehľad dát.
 
 \begin{figure}[H]
     \centering
-    \fbox{\includegraphics[width=1\textwidth]{images/ui/wireframe/calendar-wireframe}}
+    \fbox{\includegraphics[width=0.97\textwidth]{images/ui/wireframe/calendar-wireframe}}
     \caption{Wireframe kalendárového zobrazenia rezervácií}
 \end{figure}
 
@@ -371,7 +382,7 @@ a intuitívne pracovať s časovým rozvrhom.
 
 \begin{figure}[H]
     \centering
-    \fbox{\includegraphics[width=1\textwidth]{images/ui/wireframe/admin-table-wireframe}}
+    \fbox{\includegraphics[width=0.97\textwidth]{images/ui/wireframe/admin-table-wireframe}}
     \caption{Wireframe administrátorskej tabuľky}
 \end{figure}
 
@@ -401,7 +412,7 @@ Akcie nad konkrétnym záznamom sú dostupné prostredníctvom kontextového men
 
 \begin{figure}[H]
     \centering
-    \fbox{\includegraphics[width=0.8\textwidth]{images/ui/wireframe/form-wireframe}}
+    \fbox{\includegraphics[width=0.97\textwidth]{images/ui/wireframe/form-wireframe}}
     \caption{Wireframe formulára pre vytvorenie rezervácie}
 \end{figure}
 
@@ -519,7 +530,7 @@ Ak je maximálna kapacita dosiahnutá, prihlásenie ďalšieho účastníka je z
 inak je účastník bezpečne pridaný.
 
 
-\section{Návrh bezpečnostných mechanizmov a prístupových práv}
+\section{Bezpečnosť a prístupové práva}
 
 Bezpečnostný model systému je zameraný na ochranu dát a riadenie prístupu k jednotlivým častiam systému.
 Zahŕňa mechanizmy autentifikácie používateľov, autorizácie operácií a pravidlá pre správu životného cyklu dát.
