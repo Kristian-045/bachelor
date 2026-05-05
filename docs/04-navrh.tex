@@ -19,18 +19,18 @@ vo väčšine moderných webových frameworkov, rozhodujúcim faktorom nebola po
 ani novosť technológií, ale ich vzájomná súdržnosť, kvalita dokumentácie, čitateľnosť
 a udržateľnosť kódu.
 
-Pre backend bol zvolený framework Laravel\cite{laravel} spolu s jeho ekosystémom tvoriacim
-tzv. TALL stack (Tailwind CSS\cite{tailwindcss}, Alpine.js\cite{alpinejs}, Laravel a Livewire\cite{livewire}).
+Pre backend bol zvolený framework Laravel~\cite{laravel} spolu s jeho ekosystémom tvoriacim
+tzv. TALL stack (Tailwind CSS~\cite{tailwindcss}, Alpine.js~\cite{alpinejs}, Laravel a Livewire~\cite{livewire}).
 Tento stack predstavuje ucelené riešenie pokrývajúce všetky vrstvy webovej aplikácie
 a umožňuje vývoj interaktívnych používateľských rozhraní bez potreby samostatnej
 frontendovej aplikácie, čím sa znižuje komplexnosť projektu a uľahčuje jeho správa.
 
 \paragraph{Laravel}
-Framework Laravel\cite{laravel} bol zvolený pre svoju prehľadnú štruktúru, kvalitnú dokumentáciu
+Framework Laravel~\cite{laravel} bol zvolený pre svoju prehľadnú štruktúru, kvalitnú dokumentáciu
 a bohatý ekosystém nástrojov a balíčkov, ktoré urýchľujú vývoj a správu aplikácie.
 
 \paragraph{Livewire}
-Livewire\cite{livewire} umožňuje vytváranie dynamických a reaktívnych používateľských rozhraní
+Livewire~\cite{livewire} umožňuje vytváranie dynamických a reaktívnych používateľských rozhraní
 bez potreby písania rozsiahleho množstva JavaScriptu.
 Logika komponentov je spracovávaná na strane servera,
 pričom komunikácia medzi klientom a serverom prebieha asynchrónne,
@@ -38,21 +38,21 @@ pričom komunikácia medzi klientom a serverom prebieha asynchrónne,
 pri zachovaní jednoduchej architektúry.
 
 \paragraph{Alpine.js}
-Alpine.js\cite{alpinejs} slúži na realizáciu jednoduchých interakcií na strane klienta,
+Alpine.js~\cite{alpinejs} slúži na realizáciu jednoduchých interakcií na strane klienta,
 ako sú modálne okná, prepínače alebo rozbaľovacie menu.
 Dopĺňa Livewire o ľahkú frontendovú logiku bez potreby nasadenia plnohodnotného
 JavaScriptového frameworku.
 
 \paragraph{Tailwind CSS}
-Tailwind CSS\cite{tailwindcss} bol zvolený pre svoj utility-first prístup,
+Tailwind CSS~\cite{tailwindcss} bol zvolený pre svoj utility-first prístup,
 ktorý umožňuje rýchle a konzistentné vytváranie používateľského rozhrania.
 Zároveň poskytuje vstavanú podporu pre responzívny dizajn,
 čo je dôležité pre použiteľnosť systému na rôznych zariadeniach.
 
 \paragraph{Pest a Playwright}
-Na testovanie systému bol zvolený framework Pest\cite{pest},
+Na testovanie systému bol zvolený framework Pest~\cite{pest},
 ktorý poskytuje jednoduchú a čitateľnú syntax a rýchle spúšťanie testov.
-Pre realizáciu end-to-end testov je využívaný nástroj Playwright\cite{playwright},
+Pre realizáciu end-to-end testov je využívaný nástroj Playwright~\cite{playwright},
 ktorý je integrovaný do testovacieho prostredia prostredníctvom pluginu pre Pest.
 Táto kombinácia umožňuje efektívne simulovať reálne používateľské scenáre
 v prehliadači a zároveň testovať jednotlivé Livewire komponenty.
@@ -61,23 +61,23 @@ definované v predchádzajúcej kapitole.
 
 \paragraph{UI knižnice}
 Tieto knižnice boli zvolené pre svoju kompatibilitu s Tailwind CSS a Livewire.
-Pre tvorbu používateľského rozhrania budú použité knižnice Flux UI\cite{fluxui} a Mary UI\cite{maryui}.
-Flux UI je súčasťou Laravel Starter Kits\cite{laravel_starter_kits} a poskytuje základné komponenty pre rýchly vývoj.
+Pre tvorbu používateľského rozhrania budú použité knižnice Flux UI~\cite{fluxui} a Mary UI~\cite{maryui}.
+Flux UI je súčasťou Laravel Starter Kits~\cite{laravel_starter_kits} a poskytuje základné komponenty pre rýchly vývoj.
 Mary UI je zadarmo dostupná knižnica s bohatšou sadou komponentov, ktorá dopĺňa Flux UI,
 a umožňuje flexibilnejšie a estetickejšie návrhy rozhraní. Kombinácia týchto knižníc zabezpečí
 jednotný a moderný vzhľad aplikácie s minimalizáciou vývoja vlastných komponentov.
 
 \paragraph{Databáza}
-Laravel a jeho ORM Eloquent\cite{eloquent} umožňujú pracovať s rôznymi databázovými
+Laravel a jeho ORM Eloquent~\cite{eloquent} umožňujú pracovať s rôznymi databázovými
 systémami bez potreby zmeny aplikačnej logiky.
-Pre potreby lokálneho vývoja a automatizovaného testovania je zvolená databáza SQLite\cite{sqlite}
+Pre potreby lokálneho vývoja a automatizovaného testovania je zvolená databáza SQLite~\cite{sqlite}
 vďaka jej jednoduchosti a nulovým nárokom na konfiguráciu.
-V produkčnom prostredí sa predpokladá využitie MySQL\cite{mysql} alebo PostgreSQL\cite{postgresql} pre ich vysokú spoľahlivosť,
+V produkčnom prostredí sa predpokladá využitie MySQL~\cite{mysql} alebo PostgreSQL~\cite{postgresql} pre ich vysokú spoľahlivosť,
 bezpečnosť a schopnosť efektívne spracovávať súbežné požiadavky viacerých používateľov.
 Systém je navrhnutý tak, aby bol plne kompatibilný s týmito systémami bez nutnosti úpravy zdrojového kódu.
 
 \paragraph{Docker}
-Docker\cite{docker} bude použitý na nasadenie a prevádzku systému.
+Docker~\cite{docker} bude použitý na nasadenie a prevádzku systému.
 Umožňuje spustenie aplikácie v izolovanom prostredí a zabezpečuje konzistentnosť
 medzi vývojovým a produkčným prostredím.
 Zároveň výrazne zjednodušuje proces nasadenia systému,
@@ -89,7 +89,7 @@ ktorý je možné realizovať jedným príkazom bez potreby manuálnej konfigur�
 \subsection{Klient-server architektúra}
 
 Rezervačný systém je navrhnutý ako webová aplikácia so štandardnou
-klient-server architektúrou\cite{client_server}. Klient predstavuje používateľské rozhranie
+klient-server architektúrou~\cite{client_server}. Klient predstavuje používateľské rozhranie
 bežiace v prehliadači, zatiaľ čo server spracováva požiadavky, vykonáva
 biznis logiku a komunikuje s databázou. Systém rozlišuje dva typy
 klientskych rozhraní – webové rozhranie pre koncových používateľov
@@ -97,9 +97,9 @@ a REST API pre prípadnú integráciu s externými systémami.
 
 \subsection{MVC a servisná vrstva}
 
-Systém vychádza z architektonického vzoru MVC (Model-View-Controller)\cite{mvc_pattern},
+Systém vychádza z architektonického vzoru MVC (Model-View-Controller)~\cite{mvc_pattern},
 ktorý oddeľuje dátovú logiku, prezentačnú vrstvu a spracovanie požiadaviek.
-Tento vzor je rozšírený o servisnú vrstvu\cite{service_layer}, ktorá extrahuje biznis logiku
+Tento vzor je rozšírený o servisnú vrstvu~\cite{service_layer}, ktorá extrahuje biznis logiku
 z kontrolérov a Livewire komponentov do samostatných tried.
 Kontroléry a Livewire komponenty tak zostávajú krátke a zodpovedajú
 iba za prijatie požiadavky a odovzdanie odpovede,
@@ -309,7 +309,7 @@ Tento prístup zvyšuje flexibilitu systému a uľahčuje jeho administráciu.
 
 Návrh používateľského rozhrania vychádza z požiadaviek na jednoduchosť,
 prehľadnosť a efektívnu prácu so systémom.
-Pri návrhu boli použité wireframy\cite{ixdf_wireframes} vytvorené v nástroji Figma\cite{figma}, ktoré definujú základné rozloženie prvkov
+Pri návrhu boli použité wireframy~\cite{ixdf_wireframes} vytvorené v nástroji Figma~\cite{figma}, ktoré definujú základné rozloženie prvkov
 a tok používateľských interakcií, pričom detailné vizuálne spracovanie
 a mikrointerakcie budú riešené až v implementačnej fáze.
 
@@ -528,11 +528,11 @@ Zahŕňa mechanizmy autentifikácie používateľov, autorizácie operácií a p
 
 Systém podporuje dva nezávislé mechanizmy autentifikácie v závislosti od typu rozhrania.
 
-Pre webové rozhranie je využívaný autentifikačný systém založený na Laravel Fortify\cite{laravel_fortify},
-ktorý je súčasťou Laravel Starter Kitov\cite{laravel_starter_kits}.
+Pre webové rozhranie je využívaný autentifikačný systém založený na Laravel Fortify~\cite{laravel_fortify},
+ktorý je súčasťou Laravel Starter Kitov~\cite{laravel_starter_kits}.
 Tento mechanizmus zabezpečuje správu používateľských relácií prostredníctvom session-based autentifikácie.
 
-Pre REST API je použitý Laravel Sanctum\cite{laravel_sanctum},
+Pre REST API je použitý Laravel Sanctum~\cite{laravel_sanctum},
 ktorý umožňuje token-based autentifikáciu.
 Každý používateľ môže generovať osobné prístupové tokeny,
 ktoré sú následne použité na autorizovaný prístup k API endpointom bez potreby udržiavania session.

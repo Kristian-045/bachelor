@@ -90,7 +90,7 @@ s rozšírením o vlastné adresárové členenie reflektujúce servisnú vrstvu
 
 \section{Implementácia dátového modelu}
 
-Dátový model systému je implementovaný pomocou Eloquent ORM\cite{eloquent},
+Dátový model systému je implementovaný pomocou Eloquent ORM~\cite{eloquent},
 ktorý poskytuje objektovo-relačné mapovanie nad databázou.
 Táto sekcia popisuje štruktúru migrácií, modelov a ich vzťahov,
 inicializáciu dát, modelové továrne a filtrovanie databázových dopytov.
@@ -223,11 +223,11 @@ Modelové továrne slúžia na generovanie náhodných, ale realistických testo
 pre jednotlivé modely a sú uložené v adresári \texttt{database/factories/}.
 Využívajú sa primárne v automatizovaných testoch a v seedroch pre vývojové
 prostredie. Okrem toho sú využívané pri generovaní dokumentácie
-REST API prostredníctvom nástroja Scribe\cite{scribe}, ktorý je podrobnejšie
+REST API prostredníctvom nástroja Scribe~\cite{scribe}, ktorý je podrobnejšie
 opísaný v subsekcii~\ref{subsec:dokumentacia-api}.
 
 Každá továreň definuje metódu \texttt{definition()}, ktorá pomocou knižnice
-Faker\cite{faker} generuje náhodné hodnoty atribútov modelu. Okrem základného stavu
+Faker~\cite{faker} generuje náhodné hodnoty atribútov modelu. Okrem základného stavu
 môžu obsahovať aj dodatočné stavové metódy umožňujúce
 prispôsobiť generované dáta konkrétnej situácii, napríklad priradiť
 rezerváciu konkrétnemu používateľovi, skupine alebo hosťovi,
@@ -246,7 +246,7 @@ public function definition(): array {
 \subsection{Filtrovanie a zoraďovanie dopytov (query objekty)}
 Pre oddelenie logiky filtrovania, zoraďovania a načítavania vzťahov
 je využívaná vrstva query objektov implementovaná prostredníctvom
-balíčka \texttt{spatie/\allowbreak laravel-query-builder}\cite{spatie_query_builder}.
+balíčka \texttt{spatie/\allowbreak laravel-query-builder}~\cite{spatie_query_builder}.
 Každý model má vlastnú query triedu dediacu od abstraktnej triedy \texttt{BaseQuery},
 ktorá poskytuje spoločnú logiku pre zostavovanie dopytov a kontrolu oprávnení
 prostredníctvom metódy \texttt{applyPermissionScope()}.
@@ -392,7 +392,7 @@ token-based prístup.
 \subsection{Webová autentifikácia}
 
 Webová autentifikácia je implementovaná pomocou oficiálneho
-Laravel Livewire Starter Kitu\cite{laravel_starter_kits},
+Laravel Livewire Starter Kitu~\cite{laravel_starter_kits},
 ktorý poskytuje kompletnú autentifikačnú funkcionalitu vo forme
 Livewire komponentov dostupných priamo v zdrojovom kóde aplikácie.
 Tento prístup umožnil jednoduché rozšírenie registračného procesu
@@ -414,7 +414,7 @@ pri každej následnej požiadavke.
 \subsection{API autentifikácia}
 
 Pre autentifikáciu REST API je použitý balíček Laravel
-Sanctum\cite{laravel_sanctum}, ktorý implementuje mechanizmus
+Sanctum~\cite{laravel_sanctum}, ktorý implementuje mechanizmus
 osobných prístupových tokenov (\emph{Personal Access Tokens}).
 
 Autentifikačné operácie sú realizované v triede
@@ -496,8 +496,8 @@ Výslednú adresárovú štruktúru zachytáva obrázok~\ref{fig:views_structure
 
 Keďže každý formulár obsahuje iné vstupy, no všetky zdieľajú
 rovnaký spôsob vykresľovania, bol navrhnutý vlastný deklaratívny
-systém inšpirovaný knižnicami Laravel Nova\cite{laravel_nova}
-a Filament\cite{filament}.
+systém inšpirovaný knižnicami Laravel Nova~\cite{laravel_nova}
+a Filament~\cite{filament}.
 Každý vstupný prvok je reprezentovaný triedou dediacou
 od abstraktnej triedy \texttt{BaseInput} a inštanciovaný
 statickou metódou \texttt{make()}, ktorá umožňuje reťazenie
@@ -726,7 +726,7 @@ s príslušným HTTP kódom.
 \subsection{Dokumentácia API (Scribe)}
 \label{subsec:dokumentacia-api}
 
-Pre generovanie API dokumentácie je využitý nástroj Scribe\cite{scribe},
+Pre generovanie API dokumentácie je využitý nástroj Scribe~\cite{scribe},
 ktorý dokumentáciu generuje priamo zo zdrojového kódu
 prostredníctvom anotácií v komentároch nad metódami kontrolérov,
 napríklad \texttt{@bodyParam} alebo \texttt{@queryParam}.
@@ -810,7 +810,7 @@ Zmeny vykonané v externej aplikácii sa do systému neprenášajú.
 \subsection{Generovanie iCal feedu}
 
 Feed je generovaný kontrolérom \texttt{CalendarFeedController}
-s využitím knižnice \texttt{spatie/\allowbreak icalendar-generator}\cite{spatie_icalendar}.
+s využitím knižnice \texttt{spatie/\allowbreak icalendar-generator}~\cite{spatie_icalendar}.
 Kontrolér najprv zhromaždí všetky rezervácie používateľa,
 ktoré zahŕňajú jeho vlastné rezervácie, rezervácie skupín
 ktorých je členom a kapacitné rezervácie
