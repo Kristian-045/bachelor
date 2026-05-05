@@ -22,14 +22,16 @@ beforeEach(function () {
     $this->admin = $this->userWithPermissions('manage_group_user_global');
 });
 
-it('deletes group user and dispatches event', function () {
-    actingAs($this->admin);
+describe('GroupUserDelete - delete', function () {
+    it('deletes group user and dispatches event', function () {
+        actingAs($this->admin);
 
-    Volt::test('components.group.manage-users', ['group' => $this->groupUser->group])
-        ->call('deleteUserGroup', $this->groupUser->id)
-        ->assertDispatched('user-group-refresh');
+        Volt::test('components.group.manage-users', ['group' => $this->groupUser->group])
+            ->call('deleteUserGroup', $this->groupUser->id)
+            ->assertDispatched('user-group-refresh');
 
-    $this->assertDatabaseMissing('group_user', [
-        'id' => $this->groupUser->id,
-    ]);
+        $this->assertDatabaseMissing('group_user', [
+            'id' => $this->groupUser->id,
+        ]);
+    });
 });

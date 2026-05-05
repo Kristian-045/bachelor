@@ -12,32 +12,32 @@ beforeEach(function () {
     $this->group = Group::factory()->create();
 });
 
-// --- Authorization ---
+describe('GroupDelete - render', function () {
+    it('does not show delete button for unauthorized user', function () {
+        actingAs(User::factory()->create());
 
-it('does not show delete button for unauthorized user', function () {
-    actingAs(User::factory()->create());
+        $this->get(route('group.view', $this->group))
+            ->assertDontSee(__('Deactivate group'));
+    });
 
-    $this->get(route('group.view', $this->group))
-        ->assertDontSee(__('Deactivate group'));
+    it('shows delete button for authorized user', function () {
+        actingAs($this->admin);
+
+        $this->get(route('group.view', $this->group))
+            ->assertSee(__('Deactivate group'));
+    });
 });
 
-it('shows delete button for authorized user', function () {
-    actingAs($this->admin);
+describe('GroupDelete - delete', function () {
+    it('deletes group and redirects on confirm', function () {
+        actingAs($this->admin);
 
-    $this->get(route('group.view', $this->group))
-        ->assertSee(__('Deactivate group'));
-});
+        Volt::test('components.group.delete-group-btn', [
+            'group' => $this->group,
+        ])
+            ->call('delete')
+            ->assertRedirect(route('group.view-all'));
 
-// --- Delete component ---
-
-it('deletes group and redirects on confirm', function () {
-    actingAs($this->admin);
-
-    Volt::test('components.group.delete-group-btn', [
-        'group' => $this->group,
-    ])
-        ->call('delete')
-        ->assertRedirect(route('group.view-all'));
-
-    assertSoftDeleted('groups', ['id' => $this->group->id]);
+        assertSoftDeleted('groups', ['id' => $this->group->id]);
+    });
 });

@@ -8,8 +8,18 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Livewire\Volt\Volt;
 
-describe('Email Verification', function () {
-    it('can send verification notification', function () {
+describe('EmailVerification - render', function () {
+    it('renders the verification screen', function () {
+        $user = User::factory()->unverified()->create();
+
+        $response = $this->actingAs($user)->get(route('verification.notice'));
+
+        $response->assertStatus(200);
+    });
+});
+
+describe('EmailVerification - verify', function () {
+    it('sends a verification notification', function () {
         Notification::fake();
 
         $user = User::factory()->unverified()->create();
@@ -22,15 +32,7 @@ describe('Email Verification', function () {
         Notification::assertSentTo($user, VerifyEmail::class);
     });
 
-    it('can render verification screen', function () {
-        $user = User::factory()->unverified()->create();
-
-        $response = $this->actingAs($user)->get(route('verification.notice'));
-
-        $response->assertStatus(200);
-    });
-
-    it('can verify email', function () {
+    it('verifies the email', function () {
         $user = User::factory()->unverified()->create();
 
         Event::fake();

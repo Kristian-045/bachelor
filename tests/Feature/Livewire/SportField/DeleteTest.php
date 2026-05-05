@@ -12,32 +12,32 @@ beforeEach(function () {
     $this->sportField = SportField::factory()->create();
 });
 
-// --- Authorization ---
+describe('SportFieldDelete - render', function () {
+    it('does not show delete button for unauthorized user', function () {
+        actingAs(User::factory()->create());
 
-it('does not show delete button for unauthorized user', function () {
-    actingAs(User::factory()->create());
+        $this->get(route('sport-field.view', $this->sportField))
+            ->assertDontSee(__('Delete sport field'));
+    });
 
-    $this->get(route('sport-field.view', $this->sportField))
-        ->assertDontSee(__('Delete sport field'));
+    it('shows delete button for authorized user', function () {
+        actingAs($this->admin);
+
+        $this->get(route('sport-field.view', $this->sportField))
+            ->assertSee(__('Delete sport field'));
+    });
 });
 
-it('shows delete button for authorized user', function () {
-    actingAs($this->admin);
+describe('SportFieldDelete - delete', function () {
+    it('deletes sport field and redirects on confirm', function () {
+        actingAs($this->admin);
 
-    $this->get(route('sport-field.view', $this->sportField))
-        ->assertSee(__('Delete sport field'));
-});
+        Volt::test('components.sport-field.delete-sport-field', [
+            'sportField' => $this->sportField,
+        ])
+            ->call('delete')
+            ->assertRedirect(route('sport-field.view-all'));
 
-// --- Delete component ---
-
-it('deletes sport field and redirects on confirm', function () {
-    actingAs($this->admin);
-
-    Volt::test('components.sport-field.delete-sport-field', [
-        'sportField' => $this->sportField,
-    ])
-        ->call('delete')
-        ->assertRedirect(route('sport-field.view-all'));
-
-    assertDatabaseMissing('sport_fields', ['id' => $this->sportField->id]);
+        assertDatabaseMissing('sport_fields', ['id' => $this->sportField->id]);
+    });
 });

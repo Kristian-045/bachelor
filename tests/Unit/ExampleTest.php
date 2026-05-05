@@ -1,5 +1,7 @@
 <?php
 
-test('that true is true', function () {
-    expect(true)->toBeTrue();
+describe('Example', function () {
+    it('that true is true', function () {
+        expect(true)->toBeTrue();
+    });
 });

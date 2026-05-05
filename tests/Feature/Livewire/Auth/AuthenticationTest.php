@@ -1,64 +1,69 @@
 <?php
 
 use App\Models\User;
-use Laravel\Fortify\Features;
 use Livewire\Volt\Volt as LivewireVolt;
 
-test('login screen can be rendered', function () {
-    $response = $this->get(route('login'));
+describe('Login - render', function () {
+    it('allows the login screen to be rendered', function () {
+        $response = $this->get(route('login'));
 
-    $response->assertStatus(200);
+        $response->assertStatus(200);
+    });
 });
 
-test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+describe('Login - authenticate', function () {
+    it('allows users to authenticate using the login screen', function () {
+        $user = User::factory()->create();
 
-    $response = LivewireVolt::test('auth.login')
-        ->set('email', $user->email)
-        ->set('password', 'password')
-        ->call('login');
+        $response = LivewireVolt::test('auth.login')
+            ->set('email', $user->email)
+            ->set('password', 'password')
+            ->call('login');
 
-    $response
-        ->assertHasNoErrors()
-        ->assertRedirect(route(config('project.home_route'), absolute: false));
+        $response
+            ->assertHasNoErrors()
+            ->assertRedirect(route(config('project.home_route'), absolute: false));
 
-    $this->assertAuthenticated();
+        $this->assertAuthenticated();
+    });
+
+    it('does not allow users to authenticate with invalid password', function () {
+        $user = User::factory()->create();
+
+        $response = LivewireVolt::test('auth.login')
+            ->set('email', $user->email)
+            ->set('password', 'wrong-password')
+            ->call('login');
+
+        $response->assertHasErrors('email');
+
+        $this->assertGuest();
+    });
+
+    it('does not allow deactivated users to authenticate', function () {
+        $user = User::factory()->create([
+            'deleted_at' => now(),
+        ]);
+
+        $response = LivewireVolt::test('auth.login')
+            ->set('email', $user->email)
+            ->set('password', 'password')
+            ->call('login');
+
+        $response->assertHasErrors(['email' => __('auth.deactivated')]);
+
+        $this->assertGuest();
+    });
 });
 
-test('users can not authenticate with invalid password', function () {
-    $user = User::factory()->create();
+describe('Logout - logout', function () {
+    it('allows users to logout', function () {
+        $user = User::factory()->create();
 
-    $response = LivewireVolt::test('auth.login')
-        ->set('email', $user->email)
-        ->set('password', 'wrong-password')
-        ->call('login');
+        $response = $this->actingAs($user)->post(route('logout'));
 
-    $response->assertHasErrors('email');
+        $response->assertRedirect(route('home'));
 
-    $this->assertGuest();
-});
-
-test('deactivated users can not authenticate', function () {
-    $user = User::factory()->create([
-        'deleted_at' => now(),
-    ]);
-
-    $response = LivewireVolt::test('auth.login')
-        ->set('email', $user->email)
-        ->set('password', 'password')
-        ->call('login');
-
-    $response->assertHasErrors(['email' => __('auth.deactivated')]);
-
-    $this->assertGuest();
-});
-
-test('users can logout', function () {
-    $user = User::factory()->create();
-
-    $response = $this->actingAs($user)->post(route('logout'));
-
-    $response->assertRedirect(route('home'));
-
-    $this->assertGuest();
+        $this->assertGuest();
+    });
 });

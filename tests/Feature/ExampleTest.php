@@ -1,7 +1,9 @@
 <?php
 
-test('returns a successful response', function () {
-    $response = $this->get(route('home'));
+describe('Example', function () {
+    it('returns a successful response', function () {
+        $response = $this->get(route('home'));
 
-    $response->assertStatus(200);
+        $response->assertStatus(200);
+    });
 });

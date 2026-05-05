@@ -5,14 +5,16 @@ use App\Notifications\Auth\ResetPassword;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Volt\Volt;
 
-describe('Password Reset', function () {
-    it('can render reset password link screen', function () {
+describe('ForgotPassword - render', function () {
+    it('renders the reset password link screen', function () {
         $response = $this->get(route('password.request'));
 
         $response->assertStatus(200);
     });
+});
 
-    it('can request reset password link', function () {
+describe('ForgotPassword - reset', function () {
+    it('allows requesting a reset password link', function () {
         Notification::fake();
 
         $user = User::factory()->create();
@@ -23,8 +25,10 @@ describe('Password Reset', function () {
 
         Notification::assertSentTo($user, ResetPassword::class);
     });
+});
 
-    it('can render reset password screen', function () {
+describe('ResetPassword - render', function () {
+    it('renders the reset password screen', function () {
         Notification::fake();
 
         $user = User::factory()->create();
@@ -41,8 +45,10 @@ describe('Password Reset', function () {
             return true;
         });
     });
+});
 
-    it('can reset password with valid token', function () {
+describe('ResetPassword - reset', function () {
+    it('resets the password with a valid token', function () {
         Notification::fake();
 
         $user = User::factory()->create();
