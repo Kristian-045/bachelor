@@ -88,7 +88,7 @@ s rozšírením o vlastné adresárové členenie reflektujúce servisnú vrstvu
 
 \section{Implementácia dátového modelu}
 
-Dátový model systému je implementovaný pomocou Eloquent ORM~\cite{eloquent},
+Dátový model systému je implementovaný pomocou Eloquent ORM,
 ktorý poskytuje objektovo-relačné mapovanie nad databázou.
 Táto sekcia popisuje štruktúru migrácií, modelov a ich vzťahov,
 inicializáciu dát, modelové továrne a filtrovanie databázových dopytov.
@@ -234,9 +234,13 @@ alebo určiť či ide o minulú či budúcu rezerváciu.
 \begin{lstlisting}[language=PHP, caption={Čiastočná ukážka GroupFactory}, label={lst:factory-group}]
 public function definition(): array {
     return [
-        'name'        => $this->faker->unique()->words(2, true),
+        'name' => $this->faker->unique()->words(2, true),
         'description' => $this->faker->text(),
-        'is_public'   => true,
+        'contact_information' => [
+            'name' => $this->faker->name(),
+            'phone' => $this->faker->phoneNumber(),
+            'email' => $this->faker->email(),
+        ],
     ];
 }
 \end{lstlisting}
@@ -485,7 +489,7 @@ Výslednú adresárovú štruktúru zachytáva obrázok~\ref{fig:views_structure
         ]
         ]
     \end{forest}
-    \caption{Ukážka adresárovej štruktúry používateľského rozhrania}
+    \caption{Čiastočná ukážka adresárovej štruktúry používateľského rozhrania}
     \label{fig:views_structure}
 \end{figure}
 
@@ -610,7 +614,7 @@ ktorý je možné prepnúť priamo v navigačnej lište.
     \label{fig:ui-sport-field-view-dark}
 \end{figure}
 
-Na mobilných zariadeniach kalendár zobrazuje dva dni súčasne
+Na mobilných zariadeniach kalendár zobrazuje dva dni
 namiesto celého týždňa (Obrázok~\ref{fig:ui-sport-field-view-mobile}).
 Používateľ môže posúvať horizontálne medzi dňami
 aj vertikálne v rámci časovej osi.
@@ -784,7 +788,7 @@ rozhranie \texttt{Should\allowbreak Queue}, nie je vykonaný okamžite.
 Namiesto toho sú dáta udalosti spolu s informáciou o poslucháčovi
 serializované a zaradené do fronty pre asynchrónne spracovanie.
 Queue worker bežiaci na pozadí túto úlohu spracuje
-a spustí metódu \texttt{handle()} poslucháča.
+a spustí metódu \texttt{handle()} v poslucháčovi.
 
 Poslucháč na základe kontextu udalosti rozhodne,
 aký e-mail sa odošle a komu.
@@ -944,18 +948,25 @@ je uvedený v prílohe~\ref{appendix:installation}.
 
 \section{Zhrnutie kapitoly}
 
-Táto kapitola predstavila implementáciu rezervačného systému.
-Bola popísaná štruktúra projektu a organizácia kódu,
-implementácia dátového modelu pomocou Eloquent ORM
-a servisná vrstva zabezpečujúca biznis logiku systému.
-Následne boli popísané mechanizmy autentifikácie a autorizácie,
-implementácia používateľského rozhrania pomocou TALL stacku
-vrátane vlastného systému formulárov
-a komunikácia medzi jednotlivými vrstvami aplikácie.
-Záverečné sekcie sa venovali REST API s automatickou generáciou dokumentácie,
-asynchrónnemu systému notifikácií, synchronizácii s externými kalendármi,
-automatizovaným procesom na pozadí
-a kontajnerizácii systému pomocou technológie Docker.
-Implementované riešenie pokrýva všetky požiadavky definované
-v analytickej kapitole a tvorí základ pre testovanie
-popísané v nasledujúcej kapitole.
+Kapitola popisuje technickú realizáciu rezervačného systému postaveného
+na frameworku Laravel. Projekt je organizovaný do prehľadnej adresárovej
+štruktúry rozširujúcej štandardnú organizáciu Laravel aplikácií
+o vlastnú servisnú vrstvu a query objekty.
+
+Dátový model je implementovaný pomocou Eloquent ORM a spravovaný
+prostredníctvom migrácií, ktoré verzujú databázovú schému priamo
+v zdrojovom kóde. Biznis logika je sústredená v servisnej vrstve,
+kde každá operácia sleduje jednotný vzor pozostávajúci z autorizácie,
+validácie a samotného vykonania akcie.
+
+Prezentačná vrstva kombinuje Blade šablóny s Livewire komponentmi
+a vlastným deklaratívnym systémom formulárov. Okrem webového rozhrania
+systém poskytuje aj REST API s automaticky generovanou dokumentáciou.
+Používatelia sú o zmenách informovaní prostredníctvom asynchrónnych
+e-mailových notifikácií a svoje rezervácie môžu sledovať
+v externých kalendárových aplikáciách cez iCalendar feed.
+Pravidelná údržba databázy je zabezpečená automatizovanými procesmi
+bežiacimi na pozadí.
+
+Celé riešenie je kontajnerizované pomocou Dockeru, čo zabezpečuje
+konzistentné prostredie naprieč vývojovými aj produkčnými nasadeniami.

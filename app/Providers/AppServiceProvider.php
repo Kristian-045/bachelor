@@ -82,7 +82,8 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureModels(): void
     {
-        Model::shouldBeStrict($this->app->isLocal());
+        // turned on only for development
+//        Model::shouldBeStrict($this->app->isLocal());
     }
 
     /**
