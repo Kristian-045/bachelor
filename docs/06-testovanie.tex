@@ -1,1 +1,183 @@
 \chapter{Testovanie}
+
+Kvalita softvéru sa neprejavuje len správnou funkcionalitou v bežných prípadoch,
+ale aj správaním systému pri hraničných vstupoch, neplatných dátach
+a neautorizovaných požiadavkách. Testovanie preto nebolo záverečnou fázou vývoja,
+ale jeho súčasťou od začiatku. Celková testovacia sada obsahuje 996 testov,
+pričom bez testov prehliadača prebehne 911 testov za približne 9--12 sekúnd.
+Spustenie celej sady vrátane testov prehliadača trvá približne 32--42 sekúnd.
+
+Vzhľadom na veľký počet testov a ich štruktúru nie je v práci uvádzaný
+podrobný rozpis všetkých testovacích prípadov ani tabuľka pokrytia.
+Testy sú rozdelené do viacerých logických celkov a v rámci jednotlivých
+modulov opakujú podobné typy scenárov (najmä autorizácia, validácia a CRUD
+operácie), pričom ich detailný výpis by nepriniesol ďalšiu informačnú hodnotu.
+
+
+\section{Stratégia testovania}
+
+Testovacia stratégia vychádza z pyramídového modelu, kde najväčší počet testov
+pokrýva najnižšie vrstvy aplikácie a smerom nahor sa ich počet znižuje.
+Testy nižších vrstiev sú rýchlejšie, deterministickejšie a pri zlyhaní
+jednoduchšie na diagnostiku.
+
+Servisná vrstva tvorí jadro aplikačnej logiky a ostatné vrstvy ju volajú,
+preto jej dôkladné otestovanie výrazne znižuje množstvo prípadov, ktoré treba
+overovať vyššie. Požiadavkou projektu bolo dosiahnutie minimálne 90\,\%
+pokrytia riadkov kódu servisnej vrstvy. V praxi bolo dosiahnuté 100\,\%
+pokrytie pre všetky servisné triedy.
+
+Jednotlivé vrstvy boli testované samostatne:
+
+\begin{itemize}
+    \item \textbf{Servisy} -- spúšťajú sa s reálnou databázou, ale mimo HTTP
+    kontextu a overujú autorizáciu, validáciu, perzistenciu aj vedľajšie
+    efekty ako odosielanie udalostí a e-mailov.
+    \item \textbf{Ostatné izolované testy} -- sem patria testy policy tried,
+    validátorov, query tried a konzolových príkazov. Testovanie prebieha
+    priamym volaním ich metód bez potreby spúšťania celej aplikačnej vrstvy.
+    \item \textbf{API} -- integračné testy overujú spracovanie požiadavky
+    naprieč aplikačnými vrstvami až po výslednú HTTP odpoveď.
+    \item \textbf{End-to-end testy} -- overujú správanie aplikácie
+    pri interakcii s webovým rozhraním, ktoré nie je možné testovať na
+    nižších vrstvách.
+\end{itemize}
+
+
+\section{Implementácia testov}
+
+Testy sú implementované pomocou frameworku Pest, ktorý poskytuje jednotný
+spôsob zápisu a organizácie testov naprieč rôznymi úrovňami aplikácie.
+Testy sú rozdelené do logických celkov a scenárov, čo uľahčuje ich čítanie a
+orientáciu v rámci testovacej sady.
+
+Testy sú organizované pomocou blokov \texttt{describe()}, ktoré reprezentujú
+testovanú funkcionalitu, a jednotlivých prípadov \texttt{it()}, ktoré
+definujú konkrétne scenáre správania systému.
+
+Počas vývoja boli čiastočne využívané aj komponentové testy na úrovni Livewire.
+Overovali interné správanie komponentov a ich metód,
+avšak neumožňovali testovať reálnu interakciu používateľa s webovým rozhraním.
+Z tohto dôvodu boli nahradené end-to-end testami webového rozhrania.
+Existujúce Livewire testy však neboli odstránené a zostali súčasťou testovacej sady.
+Slúžia ako dodatočná vrstva overenia a zároveň umožňujú nahliadnuť na spôsob
+testovania komponentovej logiky v porovnaní s inými integračnými testami, napríklad API testami.
+
+Dôležitou súčasťou implementácie je jednotná konfigurácia testov, ktorá
+zabezpečuje konzistentné prostredie pri ich spúšťaní. Každý test začína
+v prázdnom stave databázy a na začiatku sa seedujú iba oprávnenia.
+Ostatné testovacie dáta sú vytvárané priamo v rámci jednotlivých testov
+podľa ich konkrétnych potrieb.
+
+Testovacia sada je navrhnutá tak, aby bola čo najviac deterministická a
+nezávislá medzi jednotlivými testami, čo umožňuje ich paralelné spúšťanie
+bez vzájomného ovplyvňovania.
+
+Dôležitou súčasťou optimalizácie je minimálne seedovanie dát v kombinácii s
+využitím databázy v pamäti a možnosťou paralelného spúšťania testov, čo vedie
+k výraznému zrýchleniu ich vykonávania. Vďaka tomu prebehne 911 testov približne za
+9--12 sekúnd.
+
+
+\section{Izolované testy}
+
+Izolované testy overujú jednotlivé komponenty aplikácie samostatne, bez
+závislosti na zvyšku aplikácie. Vďaka tomu sú rýchle a pri zlyhaní
+presne ukážu, ktorá časť logiky nefunguje správne.
+
+\subsection{Testy servisnej vrstvy}
+
+Servisné testy pokrývajú tri oblasti každej operácie: autorizáciu, validáciu
+a perzistenciu. Testy autorizácie overujú, že neautentifikovaný používateľ,
+bežný používateľ a administrátor dostanú správnu odpoveď. Testy validácie
+využívajú parametrizované datasety, vďaka čomu jeden testovací prípad
+automaticky prebehne pre viacero vstupov. Testy perzistencie kontrolujú,
+že po úspešnej operácii sú v databáze uložené správne hodnoty a že boli
+odoslané očakávané udalosti alebo e-maily.
+
+\subsection{Ostatné izolované testy}
+
+Okrem servisov sú izolovaným spôsobom testované aj ďalšie komponenty.
+Policy triedy sa testujú priamym volaním ich metód, čo umožňuje efektívne
+pokryť komplexnú autorizačnú logiku vrátane prístupu k zdrojom a
+obmedzení vyplývajúcich z biznis pravidiel.
+
+Validátory a pravidlá sú testované ako samostatné jednotky priamym volaním
+validácie vstupných dát. Overujú napríklad kolízie časových slotov.
+
+Query vrstvy sú testované priamym vykonávaním dotazov a overujú správnosť
+filtrovania, triedenia a obmedzenia výsledkov podľa oprávnení používateľa.
+
+Middleware je testovaný v izolácii so simulovanou požiadavkou. Overuje
+správanie aplikácie pri rôznych stavoch používateľa a systémových
+nastaveniach, napríklad pri neoverenom prístupe.
+
+Notifikácie sú testované simuláciou odosielania správ, čo umožňuje overiť
+správne vytvorenie a adresovanie e-mailov pri jednotlivých udalostiach,
+ako aj pri skupinových operáciách.
+
+Konzolové príkazy a úlohy na pozadí sú testované priamym spustením a
+následnou kontrolou výsledného stavu systému. Overujú správne spracovanie
+údajov, ako aj odolnosť voči čiastočným zlyhaniam jednotlivých krokov.
+
+
+\section{Integračné testovanie API}
+
+Integračné testy sa zameriavajú na správanie API ako celku pri spracovaní HTTP požiadaviek
+naprieč všetkými vrstvami aplikácie až po výslednú odpoveď. Sledujú kombináciu smerovania,
+autentifikácie, autorizácie, validácie vstupov a serializácie výstupných dát.
+
+Každý endpoint je overený na reprezentatívnych scenároch, ktoré zodpovedajú jeho reálnemu
+používaniu. Typicky ide o úspešné spracovanie požiadavky doplnené o vybrané situácie,
+v ktorých systém reaguje odmietnutím operácie alebo návratom chybovej odpovede.
+
+Testy overujú, že správanie API zostáva konzistentné z pohľadu klienta, najmä že odpovede
+majú očakávanú štruktúru a zodpovedajú správnym HTTP status kódom aj v prípadoch, keď
+požiadavka nemôže byť spracovaná.
+
+
+\section{End-to-End testovanie}
+
+End-to-End testy predstavujú najvyššiu úroveň testovania systému a sú zamerané na
+overenie reálnej interakcie používateľa s webovým rozhraním. Vykonávajú sa v
+skutočnom prehliadači a simulujú správanie používateľa, ako je navigácia,
+kliknutia, vypĺňanie formulárov a práca s dynamickými prvkami aplikácie.
+
+Testy overujú, či jednotlivé časti používateľského rozhrania správne spolupracujú
+a či systém reaguje očakávaným spôsobom z pohľadu používateľa. Zameriavajú sa
+najmä na hlavné používateľské scenáre (happy paths), ako je vytváranie a základná
+manipulácia s entitami prostredníctvom rozhrania.
+
+Scenáre úprav sú pokryté len v obmedzenej miere, keďže využívajú rovnaké
+komponenty používateľského rozhrania ako operácie vytvárania.
+
+Významnú časť tvoria testy dynamických prvkov aplikácie, ako sú filtre v
+administrácii, kalendárové zobrazenia, modálne okná a interaktívne komponenty
+implementované pomocou JavaScriptu. Tieto časti sú závislé na vykreslení
+a interakcii v prehliadači, preto ich nie je možné plnohodnotne overiť na
+nižších úrovniach testovania.
+
+End-to-End testy tak slúžia ako finálna vrstva overenia používateľského rozhrania
+a jeho správania v reálnom prostredí.
+
+
+\section{Záver kapitoly}
+
+Navrhnutý testovací prístup pokrýva systém vo viacerých úrovniach od izolovaných
+testov až po end-to-end testy používateľského rozhrania. Každá
+vrstva má presne definovaný účel, vďaka čomu sa jednotlivé typy testov navzájom
+dopĺňajú a prekrývajú len minimálne.
+
+Izolované testy zabezpečujú správnosť jednotlivých komponentov aplikácie,
+najmä servisnej logiky, validácie, autorizácie a pomocných vrstiev. Integračné
+API testy overujú spracovanie HTTP požiadaviek naprieč celou aplikáciou a
+kontrolujú konzistentnosť odpovedí z pohľadu klienta.
+
+Najvyššiu úroveň predstavujú end-to-end testy, ktoré overujú správanie systému
+v reálnom prehliadači. Zameriavajú sa na kľúčové používateľské scenáre
+(\textit{happy paths}) a interakciu s dynamickým používateľským rozhraním,
+ktoré nie je možné plnohodnotne otestovať na nižších úrovniach.
+
+Kombinácia týchto vrstiev vytvára vyváženú testovaciu stratégiu, ktorá
+umožňuje rýchlu spätnú väzbu pri vývoji a zároveň poskytuje dostatočnú mieru
+istoty o správnom fungovaní systému v reálnych podmienkach.
