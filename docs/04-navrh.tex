@@ -119,33 +119,6 @@ sú sústredené v servisnej vrstve.
 Výhodou tohto prístupu je zdieľanie rovnakej biznis logiky
 medzi webovým rozhraním aj REST API bez duplicity kódu.
 
-\subsection{Tok požiadaviek}
-
-Systém spracováva požiadavky dvoma spôsobmi podľa ich zdroja.
-
-\textbf{Webové rozhranie} je postavené na Livewire komponentoch.
-Pri načítaní stránky smerovač (router) odovzdá požiadavku priamo Livewire komponentu,
-ktorý zabezpečí načítanie a zobrazenie dát.
-Pri používateľskej akcii (napríklad vytvorenie rezervácie)
-Livewire komponent zavolá príslušnú metódu servisnej vrstvy,
-ktorá vykoná validáciu, autorizáciu a samotnú operáciu.
-Výsledok akcie je používateľovi prezentovaný napríklad formou oznámenia
-alebo aktualizáciou komponentu.
-
-\textbf{REST API} využíva štandardný MVC tok.
-Smerovač (router) odovzdá požiadavku kontroléru,
-ktorý zavolá príslušnú metódu servisnej vrstvy.
-Výsledok je následne zabalený do triedy Resource
-a vrátený klientovi ako štruktúrovaná JSON odpoveď.
-
-\medskip\noindent
-Autorizácia prebieha na dvoch úrovniach.
-Na úrovni servisnej vrstvy sa overuje,
-či má používateľ oprávnenie vykonať danú operáciu.
-Na úrovni komponentov a šablón sa autorizácia
-využíva na riadenie viditeľnosti jednotlivých akcií
-v používateľskom rozhraní.
-
 
 \section{Návrh databázového modelu}
 
@@ -160,7 +133,7 @@ aby sa zabránilo nadmernému zvyšovaniu počtu stĺpcov v základných entitá
 \begin{landscape}
     \begin{figure}[H]
         \centering
-        \includegraphics[width=1\textwidth]{er/er-diagram.png}
+        \includegraphics[width=1\textwidth]{er/er-diagram}
         \caption{Entitno-relačný diagram databázy (celý)}
         \label{fig:er-diagram-full}
     \end{figure}
@@ -168,14 +141,14 @@ aby sa zabránilo nadmernému zvyšovaniu počtu stĺpcov v základných entitá
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{er/er-diagram-left.png}
+    \includegraphics[width=1\textwidth]{er/er-diagram-left}
     \caption{Entitno-relačný diagram databázy (1. časť)}
     \label{fig:er-diagram-left}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{er/er-diagram-right.png}
+    \includegraphics[width=1\textwidth]{er/er-diagram-right}
     \caption{Entitno-relačný diagram databázy (2. časť)}
     \label{fig:er-diagram-right}
 \end{figure}
@@ -224,9 +197,9 @@ ktoré má používateľ k dispozícii v kontexte danej skupiny alebo v rámci c
 
 Vzťah medzi rolami a oprávneniami je typu mnoho-k-mnohým (M:N), čo je v databáze realizované prostredníctvom spojovacej tabuľky \texttt{permission\_role}.
 Tento prístup umožňuje, aby jedno oprávnenie (napr. „upraviť rezerváciu“) bolo priradené viacerým rolám a zároveň jedna rola mohla obsahovať ľubovoľný počet oprávnení.
-Tým sa dosahuje vysoká modularita \textendash správca systému môže definovať nové roly jednoduchým vyskladaním z existujúcich oprávnení bez nutnosti meniť zdrojový kód.
+Tým sa dosahuje vysoká modularita -- správca systému môže definovať nové roly jednoduchým vyskladaním z existujúcich oprávnení bez nutnosti meniť zdrojový kód.
 
-Priradenie konkrétnej role používateľovi sa realizuje prostredníctvom pivotnej tabuľky \texttt{group\_user}, kde stĺpec \texttt{role\_id} definuje jeho funkciu v rámci danej skupiny.
+Priradenie konkrétnej role používateľovi sa realizuje prostredníctvom spojovacej tabuľky \texttt{group\_user}, kde stĺpec \texttt{role\_id} definuje jeho funkciu v rámci danej skupiny.
 Vzhľadom na unikátny index nad dvojicou \texttt{group\_id} a \texttt{user\_id} môže mať používateľ v jednej skupine pridelenú práve jednu rolu.
 Vďaka M:N vzťahu medzi rolami a oprávneniami však táto jediná pridelená rola môže obsahovať komplexnú sadu práv potrebnú pre výkon danej funkcie.
 
@@ -339,12 +312,9 @@ k administrátorskému rozhraniu systému.
 Lišta zároveň poskytuje prístup k používateľskému účtu.
 
 Bočný panel (sidebar) slúži na kontextové akcie, filtrovanie dát
-a zobrazenie doplnkových informácií.
+a zobrazenie informácií.
 Je rozdelený do viacerých sekcií vo forme rozbaľovacích (accordion) panelov,
 čo umožňuje zachovať prehľadnosť aj pri väčšom množstve obsahu.
-Okrem akcií a filtrov môže panel obsahovať aj informatívne sekcie,
-napríklad kontaktné údaje správcu športoviska alebo detailné údaje
-konkrétnej entity pri jej zobrazení.
 
 Hlavná obsahová časť je dynamická a mení sa v závislosti od aktuálne zobrazenej funkcionality,
 pričom najčastejšie obsahuje kalendár alebo tabuľkový prehľad dát.
@@ -367,7 +337,7 @@ Napríklad v kontexte skupiny je možné priamo upraviť jej nastavenia,
 V ľavej časti sa nachádza bočný panel obsahujúci:
 
 \begin{itemize}
-    \item výber časového obdobia (napr. konkrétny týždeň),
+    \item výber časového obdobia (konkrétny týždeň),
     \item sekciu akcií (napr. vytvorenie rezervácie alebo šablóny),
     \item sekciu filtrov (napr. podľa rezervujúcich subjektov alebo športovísk),
     \item doplnkové informačné panely (napr. detail športoviska alebo skupiny).
@@ -517,92 +487,45 @@ PRE KAZDU davku V Davky ROB
 KONIEC PRE
 \end{lstlisting}
 
-\subsection{Kontrola kapacity rezervácií}
-
-Kontrola kapacity kapacitných rezervácií je riešená analogickým spôsobom
-ako vytváranie rezervácií.
-Namiesto uzamykania športoviska je však v rámci transakcie uzamknutý
-záznam konkrétnej kapacitnej rezervácie.
-
-Tým sa zabezpečí, že počas overovania aktuálneho počtu prihlásených používateľov
-nemôže dôjsť k jeho súbežnej zmene inou transakciou.
-Ak je maximálna kapacita dosiahnutá, prihlásenie ďalšieho účastníka je zamietnuté,
-inak je účastník bezpečne pridaný.
-
 
 \section{Bezpečnosť a prístupové práva}
 
-Bezpečnostný model systému je zameraný na ochranu dát a riadenie prístupu k jednotlivým častiam systému.
-Zahŕňa mechanizmy autentifikácie používateľov, autorizácie operácií a pravidlá pre správu životného cyklu dát.
+Bezpečnostný model systému zahŕňa mechanizmy autentifikácie,
+autorizácie a pravidlá pre správu životného cyklu dát.
 
 \subsection{Autentifikácia používateľov}
 
-Systém podporuje dva nezávislé mechanizmy autentifikácie v závislosti od typu rozhrania.
-
-Pre webové rozhranie je využívaný autentifikačný systém založený na Laravel Fortify~\cite{laravel_fortify},
-ktorý je súčasťou Laravel Starter Kitov~\cite{laravel_starter_kits}.
-Tento mechanizmus zabezpečuje správu používateľských relácií prostredníctvom session-based autentifikácie.
-
-Pre REST API je použitý Laravel Sanctum~\cite{laravel_sanctum},
-ktorý umožňuje token-based autentifikáciu.
-Každý používateľ môže generovať osobné prístupové tokeny,
-ktoré sú následne použité na autorizovaný prístup k API endpointom bez potreby udržiavania session.
-
-Týmto spôsobom je zabezpečené oddelenie autentifikačných mechanizmov pre webové a API rozhranie pri zachovaní
-jednotného používateľského modelu.
-
-\subsection{Autorizácia a kontrola prístupu}
-
-Autorizácia v systéme je implementovaná na viacerých úrovniach aplikačnej architektúry.
-Hlavná logika kontroly oprávnení je sústredená v servisnej vrstve, kde sa pred vykonaním každej operácie overuje,
-či má aktuálne prihlásený používateľ dostatočné oprávnenie.
-
-Druhá úroveň autorizácie sa nachádza v používateľskom rozhraní, konkrétne v Livewire komponentoch,
-kde sa na základe oprávnení dynamicky určuje viditeľnosť jednotlivých prvkov rozhrania.
-Tento prístup však slúži iba na zlepšenie používateľskej skúsenosti a nenahrádza serverovú kontrolu prístupových práv.
+Systém bude podporovať dva typy prístupu: webové rozhranie a REST API,
+pričom každý využíva odlišný autentifikačný mechanizmus.
+Pre webové rozhranie je zvolená session-based autentifikácia,
+pre REST API token-based autentifikácia bez potreby udržiavania session.
 
 \subsection{Model prístupových práv}
 
-Systém využíva kombinovaný model prístupových práv založený na skupinových a globálnych oprávneniach.
+Autorizácia bude prebiehať na dvoch úrovniach. Primárna a záväzná kontrola
+oprávnení sa vykonáva na úrovni aplikačnej logiky pred každou operáciou.
+Sekundárna úroveň v používateľskom rozhraní dynamicky určuje
+viditeľnosť prvkov, no nenahrádza serverovú kontrolu.
 
-\paragraph{Skupinové oprávnenia}
-Skupinové oprávnenia sú viazané na konkrétnu skupinu používateľov a definujú práva v rámci daného kontextu.
-Používateľ môže napríklad upravovať nastavenia skupiny, spravovať jej členov alebo vytvárať rezervácie v mene skupiny.
-Tieto oprávnenia sú vždy obmedzené na rozsah danej skupiny a neplatia mimo nej.
+Samotný model oprávnení je rozdelený na skupinové a globálne oprávnenia.
+Skupinové sú obmedzené na kontext konkrétnej skupiny,
+globálne sú určené pre administratívne role a majú celosystémový dosah.
 
-\paragraph{Globálne oprávnenia}
-Globálne oprávnenia sú rovnako priradené k používateľovi v rámci konkrétnej skupiny,
-avšak ich rozsah nie je obmedzený iba na túto skupinu.
-Na rozdiel od skupinových oprávnení majú celosystémový dosah a umožňujú vykonávať operácie
-naprieč celou aplikáciou bez ohľadu na kontext skupiny.
+\subsection{Životný cyklus entít a ochrana dát}
 
-Tento typ oprávnení je určený najmä pre administratívne role a
-zahŕňa napríklad správu všetkých skupín, športovísk alebo používateľov v systéme.
+Pri odstránení vybraných entít, ako sú používatelia, hostia
+a skupiny, nedochádza k okamžitému fyzickému
+vymazaniu z databázy, ale iba k ich deaktivácii.
 
-\medskip\noindent
-Kombináciou týchto dvoch úrovní je zabezpečená flexibilná a zároveň bezpečná správa prístupových práv.
+Fyzické odstránenie týchto entít nastáva až po uplynutí
+ochrannej lehoty a po skončení doby uchovávania
+historických rezervácií, ktorá je konfigurovateľná
+v systémových nastaveniach.
 
-\subsection{Ochrana dát a životný cyklus entít}
-
-Systém využíva mechanizmus mäkkého mazania (\emph{soft deletes}) na ochranu historických dát a
-zachovanie integrity vzťahov medzi entitami.
-Pri odstránení hosťa, používateľa alebo skupiny nedochádza k okamžitému fyzickému vymazaniu z databázy,
-ale iba k ich označeniu ako deaktivovaných.
-
-Tento prístup zabezpečuje, že historické rezervácie zostávajú konzistentné aj po
-deaktivácii používateľa alebo skupiny, ktorá ich vytvorila.
-
-Fyzické odstránenie dát je realizované až po splnení definovaných podmienok:
-\begin{itemize}
-    \item všetky rezervácie daného subjektu sú mimo definovanej retenčnej doby uchovávania
-    \item uplynie definovaná ochranná lehota (napr. 30 dní od deaktivácie)
-\end{itemize}
-
-Doba uchovávania historických rezervácií je definovaná v systémových nastaveniach (štandardne jeden rok) a
-slúži na zabezpečenie dohľadateľnosti a auditu systému.
-
-Týmto spôsobom je zabezpečená rovnováha medzi ochranou historických dát a
-dodržaním princípov minimalizácie uchovávaných osobných údajov.
+Tento prístup zabezpečuje konzistentnosť historických dát,
+najmä rezervácií naviazaných na tieto entity,
+pri súčasnom dodržaní princípu minimalizácie
+uchovávaných osobných údajov.
 
 
 \section{Zhrnutie kapitoly}
