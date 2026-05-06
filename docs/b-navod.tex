@@ -94,11 +94,11 @@ systém odošle e-mail s unikátnym odkazom na správu termínu
     \label{fig:navod_manage_email}
 \end{figure}
 
-Po kliknutí na odkaz sa zobrazí rozhranie (Obrázok~\ref{fig:navod_manage}),
+Po kliknutí na tlačidlo sa zobrazí rozhranie (Obrázok~\ref{fig:navod_manage}),
 kde sú v bočnom paneli dostupné nasledujúce akcie:
 \begin{itemize}
-    \item \textbf{Upraviť}: otvorí formulár pre zmenu rezervačných informácií.
-    \item \textbf{Zmazať}: po potvrdení v dialógovom okne
+    \item \textbf{Upravit}: otvorí formulár pre zmenu rezervačných informácií.
+    \item \textbf{Smazat}: po potvrdení v dialógovom okne
     dôjde k trvalému odstráneniu rezervácie.
 \end{itemize}
 
@@ -117,8 +117,7 @@ formulára (Obrázok~\ref{fig:navod_reg}). Vyžaduje sa meno,
 e-mail, telefónne číslo a heslo s potvrdením. Súčasťou je
 tiež povinný súhlas so spracovaním osobných údajov a
 obchodnými podmienkami. Po odoslaní môže byť v závislosti
-od nastavení systému vyžadované overenie e-mailovej adresy
-prostredníctvom doručeného odkazu.
+od nastavení systému vyžadované overenie e-mailovej adresy.
 
 \begin{figure}[H]
     \centering
@@ -140,7 +139,7 @@ vyžadované overenie e-mailu. Hoci je používateľ v tomto stave
 prihlásený, jeho prístup k funkciám je obmedzený až do
 potvrdenia adresy. Systém zobrazí výzvu na overenie
 (Obrázok~\ref{fig:navod_verify_notice}), ktorá umožňuje
-opätovné odoslanie odkazu alebo odhlásenie.
+opätovné odoslanie e-mailu alebo odhlásenie.
 
 \begin{figure}[H]
     \centering
@@ -213,14 +212,14 @@ pôsobení v systéme (Obrázok~\ref{fig:navod_profile}).
 
 V bočnom paneli sú dostupné kľúčové akcie pre správu účtu:
 \begin{itemize}
-    \item \textbf{Upraviť profil}: zmena mena, e-mailu a telefónneho čísla.
-    \item \textbf{Zmeniť heslo}: možnosť nastaviť nové prihlasovacie heslo.
-    \item \textbf{Deaktivovať účet}: možnosť pozastavenia používateľského konta.
+    \item \textbf{Upravit profil}: zmena mena, e-mailu a telefónneho čísla.
+    \item \textbf{Změnit heslo}: možnosť nastaviť nové prihlasovacie heslo.
+    \item \textbf{Deaktivovat účet}: možnosť pozastavenia používateľského konta.
 \end{itemize}
 
 V hlavnej časti obrazovky sa nachádzajú zoznamy pre rýchly prehľad aktivít:
 \begin{itemize}
-    \item \textbf{Rezervácie}: tabuľkový výpis všetkých rezervácií vytvorených používateľom.
+    \item \textbf{Rezervace}: tabuľkový výpis všetkých rezervácií vytvorených používateľom.
     \item \textbf{Skupiny}: prehľad skupín, ktorých je používateľ členom.
 \end{itemize}
 
@@ -231,8 +230,8 @@ V hlavnej časti obrazovky sa nachádzajú zoznamy pre rýchly prehľad aktivít
     \label{fig:navod_profile}
 \end{figure}
 
-\subsection{Môj rozvrh}
-Sekcia \textbf{Môj rozvrh} (Obrázok~\ref{fig:navod_my_cal})
+\subsection{Moje rezervácie}
+Stránka \textbf{Moje rezervace} (Obrázok~\ref{fig:navod_my_cal})
 poskytuje zjednotený kalendárny pohľad na všetky aktivity
 používateľa.
 
@@ -245,7 +244,7 @@ V bočnom paneli sú dostupné nasledujúce možnosti:
     \item \textbf{Přidat do kalendáře}: zobrazí okno s iCal
     odkazom a návodom na synchronizáciu s Google Kalendárom.
     \item \textbf{Filtre}: umožňujú filtrovať zobrazenie
-    podľa konkrétneho hřiště alebo rezervujúceho
+    podľa konkrétneho hřiště alebo rezervujícího
     (samotný používateľ alebo skupiny, ktorých je členom).
 \end{itemize}
 
@@ -281,7 +280,7 @@ Ak je už používateľ prihlásený, tlačidlo sa zmení na
 
 \subsection{Vytvorenie rezervácie}
 Proces je rovnaký ako u hosťa, no systém automaticky
-predvyplní údaje o použivateľovi
+predvyplní údaje o používateľovi
 (Obrázok~\ref{fig:navod_res_auth}).
 
 \begin{figure}[H]
@@ -292,8 +291,8 @@ predvyplní údaje o použivateľovi
 \end{figure}
 
 \subsection{Synchronizácia s externým kalendárom}
-K tejto funkcii sa používateľ dostane z rozhrania \textbf{Môj
-rozvrh} kliknutím na tlačidlo \textbf{Přidat do kalendáře} v
+K tejto funkcii sa používateľ dostane z rozhrania \textbf{Moje rezervace}
+kliknutím na tlačidlo \textbf{Přidat do kalendáře} v
 bočnom paneli. Systém následne zobrazí modálne okno s
 unikátnym iCal odkazom a stručným návodom na jeho pridanie
 do služby Google Kalendár (Obrázok~\ref{fig:navod_ical}). V okne
@@ -429,15 +428,15 @@ Hromadná správa týchto šablón (Obrázok~\ref{fig:navod_admin_recurring_mana
 umožňuje používateľovi označiť viacero záznamov a vykonať akcie
 \textbf{Smazat} alebo \textbf{Smazat včetně rezervací}.
 
-Kontextové menu (tri bodky) pri jednotlivých záznamoch ponúka
-akcie \textbf{Upravit}, \textbf{Smazat} a \textbf{Smazat včetně rezervací}.
+Kontextové menu (tri bodky) pri jednotlivých záznamoch ponúka naviac
+akciu \textbf{Upravit}.
 Pri úprave šablóny je možné meniť iba časový rozsah, názov a dni
 v týždni. Dáta špecifické pre samotnú rezerváciu (napr. typ
 alebo cena) sa spätne meniť nedajú.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/guide/admin-group-manage-recurring}
+    \includegraphics[width=0.9\textwidth]{images/guide/admin-group-manage-recurring}
     \caption{Hromadná správa šablón s bulk akciami a menu riadku}
     \label{fig:navod_admin_recurring_manage}
 \end{figure}
@@ -456,8 +455,8 @@ kalendári sa zobrazí kontextové menu s akciou \textbf{Spravovat
 \end{figure}
 
 Rozhranie pre správu (Obrázok~\ref{fig:navod_admin_cap_manage})
-obsahuje v bočnom paneli detaily rezervácie (miesto, čas, cena,
-kapacita). V hlavnej časti sa nachádza tabuľka \textbf{Účastníci}
+obsahuje v bočnom paneli detaily rezervácie.
+V hlavnej časti sa nachádza tabuľka \textbf{Účastníci}
 so zoznamom prihlásených a časom ich pripojenia. Rozhranie
 umožňuje vyhľadávať a manuálne pridávať nových členov alebo
 odstraňovať existujúcich.
@@ -516,17 +515,18 @@ V ľavom paneli sa nachádzajú možnosti na filtrovanie údajov:
 \begin{itemize}
     \item textové vyhľadávanie podľa názvu alebo e-mailu,
     \item výberové filtre pre konkrétne entity,
-    \item prepínače pre zobrazenie doplnkových stavov (napr. deaktivované položky).
+    \item zaškrtávacie políčka pre zobrazenie doplnkových stavov (napr. deaktivované položky).
 \end{itemize}
 
 \paragraph{Správa údajov}
 Hlavná časť rozhrania obsahuje tabuľku so zoznamom položiek.
 Používateľ môže:
 \begin{itemize}
-    \item vykonávať hromadný výber záznamov,
-    \item vymazávať alebo deaktivovať položky,
-    \item zobrazovať detail a upravovať jednotlivé záznamy.
+    \item vykonávať hromadné akcie nad viacerými záznamami,
+    \item vykonávať akcie nad jednotlivým záznamom.
 \end{itemize}
+
+Hromadné aj jednotlivé akcie zahŕňajú najmä zobrazenie detailu, úpravu záznamu, deaktiváciu, obnovenie a vymazanie.
 
 \begin{figure}[H]
     \centering
@@ -535,17 +535,17 @@ Používateľ môže:
     \label{fig:navod_admin_ui}
 \end{figure}
 
-Toto rozhranie sa používa naprieč všetkými modulmi určenými na správu
-entít v systéme, s výnimkou systémových nastavení, ktoré majú vlastné
-špecializované rozhranie.
+Rozhranie je využívané naprieč všetkými časťami správy
+s výnimkou systémových nastavení, ktoré majú vlastné rozhranie.
 
 \subsection{Nastavenia systému}
 
 Sekcia nastavení (Obrázok~\ref{fig:navod_admin_set})
-umožňuje administrátorovi upravovať systémové parametre.
+umožňuje administrátorovi meniť systémové parametre
+prostredníctvom prehľadných konfiguračných položiek.
 
-Každé nastavenie je zobrazené ako samostatná položka,
-ktorú je možné priamo upraviť v rozhraní.
+Každá položka obsahuje názov, popis a ovládací prvok
+pre okamžitú zmenu hodnoty.
 
 \begin{figure}[H]
     \centering
