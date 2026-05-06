@@ -4,11 +4,15 @@
 Táto príručka slúži ako sprievodca pre prácu s rezervačným
 systémom športového centra. Je rozdelená podľa úrovne
 oprávnení jednotlivých používateľov na prístup pre
-neprihlásených návštevníkov, registrovaných členov
-a administrátorov systému. Cieľom je poskytnúť prehľadný
-návod na využívanie kľúčových funkcií aplikácie,
-od prehliadania kalendára až po komplexnú správu
-celého systému.
+neprihlásených návštevníkov, registrovaných členov,
+vedúcich skupín a administrátorov systému. Cieľom je poskytnúť prehľadný
+návod na využívanie funkcií aplikácie.
+
+\medskip
+\noindent
+Používateľské rozhranie aplikácie je dostupné v českom jazyku,
+preto sú názvy tlačidiel a prvkov uvádzané v pôvodnej podobe.
+
 
 \section{Neprihlásený používateľ}
 
@@ -16,32 +20,30 @@ Umožňuje prehliadanie športovísk a skupín bez nutnosti
 registrácie. Používateľ môže vytvárať a spravovať
 jednorazové rezervácie priamo z webového rozhrania.
 
-\subsection{Navigácia a vyhľadávanie}
-Domovská obrazovka (Obrázok~\ref{fig:navod_home}) je rozdelená
-na sekcie \textbf{Športoviská} a \textbf{Skupiny}. Každá sekcia
-obsahuje vlastný vyhľadávací panel pre rýchle filtrovanie
-podľa názvu a odkaz na zobrazenie kompletného zoznamu.
+\subsection{Domovská stránka}
+Hlavná obrazovka (Obrázok~\ref{fig:navod_home}) obsahuje sekcie
+športoviská a skupiny s vyhľadávaním, odkazom na zoznam a
+kartami položiek. Kliknutím na kartu sa používateľ presunie
+na detail športoviska alebo skupiny.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/guide/home}
+    \includegraphics[width=0.95\textwidth]{images/guide/home}
     \caption{Domovská obrazovka so sekciami a vyhľadávaním}
     \label{fig:navod_home}
 \end{figure}
 
-\subsection{Dostupnosť športovísk a skupín}
+\subsection{Detail športoviska a skupín}
 Rozhranie pre detail športoviska aj skupiny využíva identické
-rozloženie: v ľavom bočnom paneli sú akcie, informácie, filtre
-a výberový prvok \textbf{Vyber týden k zobrazení} slúžiaci na
-menenie zobrazeného týždňa. Hlavnú časť obrazovky vypĺňa
-interaktívny kalendár.
+rozloženie: v ľavom bočnom paneli sú akcie, filtre a informácie.
+Nachádza sa tu aj prvok na výber týždňa, ktorý zmení obdobie
+zobrazené v kalendári.
 
 Kalendár všeobecne podporuje rýchly výber termínu pomocou
 funkcie \textbf{Drag \& Drop} (zvýraznené červeným štvorcom na
 Obrázku~\ref{fig:navod_calendar}). Pre neprihláseného
 používateľa je táto funkcia dostupná len pri
 prezeraní športoviska.
-
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\textwidth]{images/guide/sport-field-calendar}
@@ -51,7 +53,7 @@ prezeraní športoviska.
 
 \subsection{Vytvorenie rezervácie}
 Formulár (Obrázok~\ref{fig:navod_form}) sa otvorí po výbere
-času cez Drag \& Drop (kedy systém zvolený termín
+času cez \textbf{Drag \& Drop} (kedy systém zvolený termín
 automaticky predvyplní) alebo kliknutím na tlačidlo
 \textbf{Vytvořit rezervaci} v bočnom paneli.
 
@@ -95,9 +97,8 @@ systém odošle e-mail s unikátnym odkazom na správu termínu
 Po kliknutí na odkaz sa zobrazí rozhranie (Obrázok~\ref{fig:navod_manage}),
 kde sú v bočnom paneli dostupné nasledujúce akcie:
 \begin{itemize}
-    \item \textbf{Upraviť} -- otvorí formulár pre zmenu termínu,
-    pričom kontaktné údaje sú už predvyplnené.
-    \item \textbf{Zmazať} -- po potvrdení v dialógovom okne
+    \item \textbf{Upraviť}: otvorí formulár pre zmenu rezervačných informácií.
+    \item \textbf{Zmazať}: po potvrdení v dialógovom okne
     dôjde k trvalému odstráneniu rezervácie.
 \end{itemize}
 
@@ -126,6 +127,7 @@ prostredníctvom doručeného odkazu.
     \label{fig:navod_reg}
 \end{figure}
 
+
 \section{Prihlásený používateľ}
 
 Registrovaný používateľ získava prístup k rozšírenej správe
@@ -148,8 +150,8 @@ opätovné odoslanie odkazu alebo odhlásenie.
 \end{figure}
 
 Po doručení e-mailu (Obrázok~\ref{fig:navod_reg_verify_email})
-používateľ potvrdí svoju adresu kliknutím na priložené
-tlačidlo. Systém následne zobrazí oznámenie \textit{Váš e-mail
+používateľ potvrdí svoju adresu kliknutím na tlačidlo \textbf{Ověření e-mailové adresy}.
+Systém následne zobrazí oznámenie \textit{Váš e-mail
 byl úspěšně ověřen!} a používateľ získa plný prístup
 k funkciám systému.
 
@@ -172,8 +174,9 @@ e-mailu a hesla (Obrázok~\ref{fig:navod_login}).
 \end{figure}
 
 \subsection{Obnova zabudnutého hesla}
-V prípade zabudnutého hesla môže používateľ na prihlasovacej
-stránke kliknúť na odkaz \textbf{Zapomněli jste heslo?}.
+Na prihlasovacej obrazovke (Obrázok~\ref{fig:navod_login})
+môže používateľ kliknúť na odkaz \textbf{Zapomněli jste heslo?}
+v prípade, že si nepamätá svoje heslo.
 Následne sa zobrazí formulár pre zadanie e-mailovej adresy
 (Obrázok~\ref{fig:navod_forgot_form}).
 
@@ -185,9 +188,10 @@ Následne sa zobrazí formulár pre zadanie e-mailovej adresy
 \end{figure}
 
 Po kliknutí na \textbf{Poslat odkaz na obnovení hesla} obdrží
-používateľ e-mail s inštrukciami (Obrázok~\ref{fig:navod_reset_email}).
-Tlačidlo v e-maile ho presmeruje na finálnu stránku, kde si
-zvolí nové heslo (Obrázok~\ref{fig:navod_reset_form}).
+používateľ e-mail s tlačidlom \textbf{Obnovit heslo}
+(Obrázok~\ref{fig:navod_reset_email}).
+Po jeho stlačení je používateľ presmerovaný na stránku
+pre nastavenie nového hesla (Obrázok~\ref{fig:navod_reset_form}).
 
 \begin{figure}[H]
     \centering
@@ -205,25 +209,19 @@ zvolí nové heslo (Obrázok~\ref{fig:navod_reset_form}).
 
 \subsection{Osobný profil a nastavenia}
 Profil používateľa poskytuje centralizovaný prehľad o jeho
-pôsobenia v systéme (Obrázok~\ref{fig:navod_profile}).
+pôsobení v systéme (Obrázok~\ref{fig:navod_profile}).
 
 V bočnom paneli sú dostupné kľúčové akcie pre správu účtu:
 \begin{itemize}
-    \item \textbf{Upraviť profil} -- zmena mena, e-mailu
-    a telefónneho čísla.
-    \item \textbf{Zmeniť heslo} -- bezpečná aktualizácia
-    prístupových údajov.
-    \item \textbf{Deaktivovať účet} -- možnosť pozastavenia
-    používateľského konta.
+    \item \textbf{Upraviť profil}: zmena mena, e-mailu a telefónneho čísla.
+    \item \textbf{Zmeniť heslo}: možnosť nastaviť nové prihlasovacie heslo.
+    \item \textbf{Deaktivovať účet}: možnosť pozastavenia používateľského konta.
 \end{itemize}
 
-V hlavnej časti obrazovky sa nachádzajú zoznamy pre rýchly
-prehľad aktivít:
+V hlavnej časti obrazovky sa nachádzajú zoznamy pre rýchly prehľad aktivít:
 \begin{itemize}
-    \item \textbf{Moje rezervácie} -- tabuľkový výpis všetkých
-    vytvorených termínov s informáciou o ich stave.
-    \item \textbf{Moje skupiny} -- prehľad športových skupín,
-    ktorých je používateľ aktuálne členom.
+    \item \textbf{Rezervácie}: tabuľkový výpis všetkých rezervácií vytvorených používateľom.
+    \item \textbf{Skupiny}: prehľad skupín, ktorých je používateľ členom.
 \end{itemize}
 
 \begin{figure}[H]
@@ -240,14 +238,14 @@ používateľa.
 
 V bočnom paneli sú dostupné nasledujúce možnosti:
 \begin{itemize}
-    \item \textbf{Vyber týden k zobrazení} -- slúži na menenie
+    \item \textbf{Vyber týden k zobrazení}: slúži na menenie
     zobrazeného týždňa.
-    \item \textbf{Vytvořit rezervaci} -- manuálne vytvorenie
+    \item \textbf{Vytvořit rezervaci}: manuálne vytvorenie
     novej rezervácie.
-    \item \textbf{Přidat do kalendáře} -- zobrazí okno s iCal
+    \item \textbf{Přidat do kalendáře}: zobrazí okno s iCal
     odkazom a návodom na synchronizáciu s Google Kalendárom.
-    \item \textbf{Filtre} -- umožňujú filtrovať zobrazenie
-    podľa konkrétneho \textbf{Hřiště} alebo \textbf{Rezervujúceho}
+    \item \textbf{Filtre}: umožňujú filtrovať zobrazenie
+    podľa konkrétneho hřiště alebo rezervujúceho
     (samotný používateľ alebo skupiny, ktorých je členom).
 \end{itemize}
 
@@ -271,8 +269,8 @@ sa zobrazí detail (Obrázok~\ref{fig:navod_capacity}), kde
 používateľ zvolí \textbf{Přihlásit se}.
 
 Ak je už používateľ prihlásený, tlačidlo sa zmení na
-\textbf{Odhlásit se}, čo umožňuje jednoduché stornovanie
-účasti. Systém automaticky stráži kapacitné limity.
+\textbf{Zrušit účast}, čo umožňuje jednoduché stornovanie
+účasti.
 
 \begin{figure}[H]
     \centering
@@ -283,7 +281,7 @@ Ak je už používateľ prihlásený, tlačidlo sa zmení na
 
 \subsection{Vytvorenie rezervácie}
 Proces je rovnaký ako u hosťa, no systém automaticky
-predvyplní všetky kontaktné údaje používateľa
+predvyplní údaje o použivateľovi
 (Obrázok~\ref{fig:navod_res_auth}).
 
 \begin{figure}[H]
@@ -309,6 +307,7 @@ pôvodný link okamžite zneplatní.
     \label{fig:navod_ical}
 \end{figure}
 
+
 \section{Administrátor a Vedúci skupiny}
 
 Tieto roly disponujú rozšírenými oprávneniami pre správu
@@ -318,7 +317,21 @@ spravuje len svoju skupinu.
 \subsection{Správa športovej skupiny}
 \label{subsec:admin_groups}
 V detaile skupiny sú v bočnom paneli (Obrázok~\ref{fig:navod_admin_gr})
-dostupné rozšírené akcie pre komplexnú správu skupiny.
+dostupné rozšírené akcie pre správu skupiny.
+
+Bočný panel obsahuje tieto akcie:
+\begin{itemize}
+    \item \textbf{Vytvořit rezervaci}
+    \item \textbf{Vytvořit opakující rezervace}
+    \item \textbf{Správa opakujících rezervací}
+    \item \textbf{Upravit skupinu}
+    \item \textbf{Deaktivovat skupinu}
+    \item \textbf{Spravovat uživatele}
+    \item \textbf{Spravovat role}
+\end{itemize}
+
+Jednotlivé akcie sú podrobnejšie popísané v nasledujúcich častiach.
+
 
 \begin{figure}[H]
     \centering
@@ -330,11 +343,11 @@ dostupné rozšírené akcie pre komplexnú správu skupiny.
 \subsubsection{Vytvorenie a úprava skupiny}
 Formulár (Obrázok~\ref{fig:navod_admin_gr_form}) umožňuje
 definovať názov, obrázok, popis, kontaktné údaje
-a viditeľnosť skupiny. Admin môže skupinu aj deaktivovať.
+a viditeľnosť skupiny.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/guide/admin-group-form}
+    \includegraphics[width=1\textwidth]{images/guide/admin-group-form}
     \caption{Formulár pre vytvorenie alebo úpravu športovej skupiny}
     \label{fig:navod_admin_gr_form}
 \end{figure}
@@ -359,13 +372,15 @@ zozname priraďovať konkrétne roly (Obrázok~\ref{fig:navod_admin_gr_roles}).
 \end{figure}
 
 \subsubsection{Vytvorenie a úprava rolí}
-Okrem priraďovania je možné vytvárať nové definície rolí
-(Obrázok~\ref{fig:navod_admin_role_form}). Formulár obsahuje
-\textbf{názov}, \textbf{popis} a voľbu \textbf{Výchozí} (rola
-sa automaticky pridelí každému novému členovi).
 
-Oprávnenia sa priraďujú v troch úrovniach: \textit{žiadne},
-\textit{skupinové} (v rámci skupiny) alebo \textit{globálne}.
+Systém umožňuje vytvárať a upravovať používateľské roly v rámci skupiny
+(Obrázok~\ref{fig:navod_admin_role_form}).
+
+Každá rola je definovaná názvom a popisom a môže byť označená ako
+predvolená, vďaka čomu sa automaticky priradí novým členom skupiny.
+
+Oprávnenia sa priraďujú v troch úrovniach: \textbf{Žádné},
+\textbf{Skupinové} (v rámci skupiny) alebo \textbf{Globální}.
 Niektoré práva (napr. správa športovísk) neumožňujú
 skupinovú úroveň. Možnosť prideľovať globálne oprávnenia
 má výhradne administrátor, vedúci skupiny ich vo
@@ -381,12 +396,12 @@ formulári nevidí.
 \subsubsection{Vytvorenie rezervácie}
 Pri vytváraní termínu z detailu skupiny systém automaticky
 predvyplní danú skupinu. Oprávnený používateľ má navyše
-možnosť zvoliť \textbf{Typ rezervace} (Obrázok~\ref{fig:navod_admin_res_form}).
+možnosť zvoliť Typ rezervace (Obrázok~\ref{fig:navod_admin_res_form}).
 
-Na výber je \textit{normální}, \textit{kapacitní} alebo
-\textit{nedostupnost sportoviště}. Pri voľbe kapacitného typu
-sa formulár dynamicky rozšíri o polia pre zadanie \textbf{názvu},
-\textbf{ceny} a \textbf{maximálneho počtu ľudí}.
+Na výber je \textbf{Normální}, \textbf{Kapacitní} alebo
+\textbf{Nedostupnost sportoviště}. Pri voľbe kapacitného typu
+sa formulár dynamicky rozšíri o polia pre zadanie názvu,
+ceny a maximálneho počtu ľudí.
 
 \begin{figure}[H]
     \centering
@@ -397,8 +412,8 @@ sa formulár dynamicky rozšíri o polia pre zadanie \textbf{názvu},
 
 \subsubsection{Opakujúce sa rezervácie}
 Pravidelné aktivity sa spravujú cez šablóny
-(Obrázok~\ref{fig:navod_admin_recurring}). Ak polia \textit{od dátumu}
-a \textit{do dátumu} zostanú prázdne, systém generuje termíny
+(Obrázok~\ref{fig:navod_admin_recurring}). Ak polia od dátumu
+a do dátumu zostanú prázdne, systém generuje termíny
 od aktuálneho dňa do budúcnosti v rozsahu určenom nastaveniami
 systému. Šablóny využívajú rovnakú logiku výberu typu ako
 jednorazové rezervácie.
@@ -427,9 +442,9 @@ alebo cena) sa spätne meniť nedajú.
     \label{fig:navod_admin_recurring_manage}
 \end{figure}
 
-\subsubsection{Správa účastníkov}
+\subsubsection{Správa účastníkov kapacitných rezervácií}
 Oprávnený používateľ môže manuálne spravovať zoznam prihlásených
-osôb na kapacitných tréningoch. Po kliknutí na takýto termín v
+osôb na kapacitných rezerváciach. Po kliknutí na kapacitnú rezerváciu v
 kalendári sa zobrazí kontextové menu s akciou \textbf{Spravovat
 účastníky} (Obrázok~\ref{fig:navod_admin_cap_context}).
 
@@ -457,17 +472,17 @@ odstraňovať existujúcich.
 \subsection{Správa športoviska}
 V detaile športoviska sú v bočnom paneli (Obrázok~\ref{fig:navod_admin_sf_side})
 dostupné akcie pre správu rezervácií (pozri časť
-\hyperref[subsec:admin_groups]{\textit{Správa športovej skupiny}})
+\hyperref[subsec:admin_groups]{\textbf{Správa športovej skupiny}})
 a akcie pre úpravu či zmazanie samotného športoviska.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{images/guide/admin-sport-field-detail}
+    \includegraphics[width=0.5\textwidth]{images/guide/admin-sport-field-detail}
     \caption{Bočný panel s akciami pre správu športoviska}
     \label{fig:navod_admin_sf_side}
 \end{figure}
 
-Formulár pre \textbf{vytvorenie a úpravu} (Obrázok~\ref{fig:navod_admin_sf_form})
+Formulár pre vytvorenie a úpravu (Obrázok~\ref{fig:navod_admin_sf_form})
 umožňuje definovať názov, obrázok, kapacitu a hodinovú sadzbu.
 Ďalej sa nastavuje minimálna a maximálna dĺžka rezervácie
 a kompletná otváracia doba (pondelok až nedeľa) s možnosťou
@@ -480,34 +495,38 @@ jeho rezerváciami.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/guide/admin-sport-field-form}
+    \includegraphics[width=0.9\textwidth]{images/guide/admin-sport-field-form}
     \caption{Formulár pre konfiguráciu parametrov športoviska}
     \label{fig:navod_admin_sf_form}
 \end{figure}
 
 \subsection{Univerzálne rozhranie pre správu}
-Toto jednotné rozhranie sa využíva pre hromadnú správu
-\textit{rezervácií}, \textit{opakujúcich sa rezervácií},
-\textit{používateľov}, \textit{skupín}, \textit{hostí} a
-\textit{športovísk}. Z dôvodu podobnosti týchto rozhraní a snahy
-o stručnosť príručky je detailný popis demonštrovaný na
-správe rezervácií (Obrázok~\ref{fig:navod_admin_ui}).
 
-V ľavom paneli sa nachádza tlačidlo pre \textbf{vytvorenie} a
-príklady rôznych typov filtrov:
+Do správcovského rozhrania sa používateľ dostane cez položku
+\textbf{Správa} v hlavnej navigačnej lište. Po jej výbere sa zobrazí
+prehľad dostupných sekcií správy, pričom jednotlivé časti sú dostupné
+v závislosti od používateľských oprávnení.
+
+Toto rozhranie slúži na jednotnú správu základných entít systému,
+ako sú rezervácie, opakujúce sa rezervácie, používatelia, skupiny
+a športoviská.
+
+\paragraph{Filtre}
+V ľavom paneli sa nachádzajú možnosti na filtrovanie údajov:
 \begin{itemize}
-    \item \textbf{Textové} -- vyhľadávanie podľa názvu alebo e-mailu.
-    \item \textbf{Výberové} -- možnosť zvoliť jedno alebo viac
-    športovísk či rezervujúcich.
-    \item \textbf{Prepínače} -- napr. pre zobrazenie deaktivovaných
-    (neaktívnych) položiek.
+    \item textové vyhľadávanie podľa názvu alebo e-mailu,
+    \item výberové filtre pre konkrétne entity,
+    \item prepínače pre zobrazenie doplnkových stavov (napr. deaktivované položky).
 \end{itemize}
 
-Hlavná časť obsahuje tabuľku s možnosťou hromadného výberu pre
-\textbf{vymazanie} alebo \textbf{deaktiváciu s obnovením}. Akcie
-pre konkrétny riadok sú dostupné pod ikonou troch bodiek a
-ponúkajú rovnaké možnosti, väčšinou rozšírené o \textbf{zobrazenie}
-a \textbf{úpravu}.
+\paragraph{Správa údajov}
+Hlavná časť rozhrania obsahuje tabuľku so zoznamom položiek.
+Používateľ môže:
+\begin{itemize}
+    \item vykonávať hromadný výber záznamov,
+    \item vymazávať alebo deaktivovať položky,
+    \item zobrazovať detail a upravovať jednotlivé záznamy.
+\end{itemize}
 
 \begin{figure}[H]
     \centering
@@ -516,21 +535,21 @@ a \textbf{úpravu}.
     \label{fig:navod_admin_ui}
 \end{figure}
 
-\subsection{Nastavenia systému}
-Sekcia nastavení (Obrázok~\ref{fig:navod_admin_set}) obsahuje
-karty s názvom parametra, popisom a prvkom na zmenu hodnoty
-(textový vstup s tlačidlom Upravit alebo prepínač, ktorý
-uplatní zmenu okamžite).
+Toto rozhranie sa používa naprieč všetkými modulmi určenými na správu
+entít v systéme, s výnimkou systémových nastavení, ktoré majú vlastné
+špecializované rozhranie.
 
-Administrátor tu konfiguruje: \textit{generovanie rezervácií}
-(rozsah tvorby termínov), \textit{limity používateľov}
-(rezervovanie do budúcna), \textit{overovanie e-mailu} (členovia
-aj hostia), \textit{storno podmienky} (časové okno zrušenia)
-a \textit{údržbu dát} (automatické mazanie starých záznamov).
+\subsection{Nastavenia systému}
+
+Sekcia nastavení (Obrázok~\ref{fig:navod_admin_set})
+umožňuje administrátorovi upravovať systémové parametre.
+
+Každé nastavenie je zobrazené ako samostatná položka,
+ktorú je možné priamo upraviť v rozhraní.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/guide/admin-settings.png}
+    \includegraphics[width=1\textwidth]{images/guide/admin-settings}
     \caption{Konfigurácia globálnych parametrov systému}
     \label{fig:navod_admin_set}
 \end{figure}
