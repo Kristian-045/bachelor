@@ -180,7 +180,7 @@ new class extends Component {
 
             @scope('actions', $reservation)
             <flux:dropdown>
-                <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm" data-test="row-actions-{{ $reservation->id }}"></x-mary-button>
+                <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" data-test="row-actions-{{ $reservation->id }}"/>
                 <flux:menu>
                     <flux:menu.item :href="route('reservation.view',$reservation->id)"
                                     data-test="view-row-btn-{{ $reservation->id }}"

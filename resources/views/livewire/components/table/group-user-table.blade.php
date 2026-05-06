@@ -81,7 +81,7 @@ new class extends Component {
 
         @scope('actions', $group_user)
         <flux:dropdown>
-            <x-mary-button icon="o-ellipsis-horizontal" class="btn-sm"></x-mary-button>
+            <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" data-test="group-user-actions-button-{{$group_user->id}}" />
             <flux:menu>
                 <flux:menu.item :href="route('group.view',$group_user->group)"
                                 icon="eye" icon:variant="outline">{{__('View')}}</flux:menu.item>
