@@ -276,7 +276,7 @@ Ak je už používateľ prihlásený, tlačidlo sa zmení na
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.4\textwidth]{images/guide/capacity-reservation-modal}
+    \includegraphics[width=0.25\textwidth]{images/guide/capacity-reservation-modal}
     \caption{Detail kapacitnej rezervácie s možnosťou prihlásenia}
     \label{fig:navod_capacity}
 \end{figure}
@@ -312,90 +312,198 @@ pôvodný link okamžite zneplatní.
 \section{Administrátor a Vedúci skupiny}
 
 Tieto roly disponujú rozšírenými oprávneniami pre správu
-systému a organizáciu aktivít. Administrátor má globálny
-prístup, zatiaľ čo vedúci spravuje len svoju skupinu.
+systému. Administrátor má globálny prístup, zatiaľ čo vedúci
+spravuje len svoju skupinu.
 
-\subsection{Správa športovísk}
-Administrátor má prístup k zoznamu všetkých športovísk
-(Obrázok~\ref{fig:navod_admin_sf}). Rozhranie umožňuje:
-\begin{itemize}
-    \item \textbf{Vytvoriť} nové športovisko (tlačidlo nad
-    tabuľkou).
-    \item \textbf{Upraviť} parametre existujúceho
-    športoviska (ikona ceruzky v riadku).
-    \item \textbf{Zmazať} športovisko (ikona koša).
-    \item \textbf{Spravovať} nedostupnosť -- blokovanie
-    časových okien kvôli údržbe.
-\end{itemize}
+\subsection{Správa športovej skupiny}
+\label{subsec:admin_groups}
+V detaile skupiny sú v bočnom paneli (Obrázok~\ref{fig:navod_admin_gr})
+dostupné rozšírené akcie pre komplexnú správu skupiny.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/guide/admin-sport-fields.png}
-    \caption{Prehľad a správa športovísk administrátorom}
-    \label{fig:navod_admin_sf}
-\end{figure}
-
-\subsection{Správa športových skupín}
-Vedúci skupiny alebo administrátor môže (Obrázok~\ref{fig:navod_admin_gr}):
-\begin{itemize}
-    \item \textbf{Upravovať informácie} o skupine (popis,
-    kontaktná osoba).
-    \item \textbf{Spravovať členov} -- pridávať alebo
-    odstraňovať používateľov zo skupiny.
-    \item \textbf{Upravovať roly} -- definovať oprávnenia
-    jednotlivých členov v rámci skupiny.
-\end{itemize}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\textwidth]{images/guide/admin-groups.png}
-    \caption{Rozhranie pre správu športovej skupiny a jej členov}
+    \includegraphics[width=0.7\textwidth]{images/guide/admin-group-detail}
+    \caption{Akcie pre správu skupiny v bočnom paneli}
     \label{fig:navod_admin_gr}
 \end{figure}
 
-\subsection{Správa rezervácií}
-Oprávnení používatelia môžu komplexne spravovať kalendár
-(Obrázok~\ref{fig:navod_admin_res}):
-\begin{itemize}
-    \item \textbf{Skupinové rezervácie} -- vytváranie a
-    rušenie termínov pre celý tím.
-    \item \textbf{Kapacitné rezervácie} -- vypisovanie
-    tréningov a manuálna správa zoznamu účastníkov.
-    \item \textbf{Opakujúce sa rezervácie} -- nastavenie
-    pravidelných tréningov prostredníctvom šablón.
-    \item \textbf{Nedostupnosť} -- (len admin) blokovanie
-    športovísk z prevádzkových dôvodov.
-\end{itemize}
+\subsubsection{Vytvorenie a úprava skupiny}
+Formulár (Obrázok~\ref{fig:navod_admin_gr_form}) umožňuje
+definovať názov, obrázok, popis, kontaktné údaje
+a viditeľnosť skupiny. Admin môže skupinu aj deaktivovať.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/guide/admin-reservations.png}
-    \caption{Pokročilá správa rezervácií a šablón}
-    \label{fig:navod_admin_res}
+    \includegraphics[width=0.9\textwidth]{images/guide/admin-group-form}
+    \caption{Formulár pre vytvorenie alebo úpravu športovej skupiny}
+    \label{fig:navod_admin_gr_form}
 \end{figure}
 
-\subsection{Správa používateľov a hostí}
-Administrátor má k dispozícii zoznam všetkých registrovaných
-používateľov aj neregistrovaných hostí (Obrázok~\ref{fig:navod_admin_users}).
-Môže prehliadať ich detaily, upravovať údaje alebo účty
-dočasne deaktivovať (bez trvalého zmazania).
+\subsubsection{Správa členov a priradenie rolí}
+Vedúci môže pridávať používateľov do skupiny
+(Obrázok~\ref{fig:navod_admin_gr_users}) a následne im v
+zozname priraďovať konkrétne roly (Obrázok~\ref{fig:navod_admin_gr_roles}).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/guide/admin-users.png}
-    \caption{Prehľad používateľov a správa účtov}
-    \label{fig:navod_admin_users}
+    \includegraphics[width=0.8\textwidth]{images/guide/admin-group-users-add}
+    \caption{Rozhranie pre pridávanie a správu členov skupiny}
+    \label{fig:navod_admin_gr_users}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/guide/admin-group-users-role}
+    \caption{Zmena priradenej roly členovi skupiny}
+    \label{fig:navod_admin_gr_roles}
+\end{figure}
+
+\subsubsection{Vytvorenie a úprava rolí}
+Okrem priraďovania je možné vytvárať nové definície rolí
+(Obrázok~\ref{fig:navod_admin_role_form}). Formulár obsahuje
+\textbf{názov}, \textbf{popis} a voľbu \textbf{Výchozí} (rola
+sa automaticky pridelí každému novému členovi).
+
+Oprávnenia sa priraďujú v troch úrovniach: \textit{žiadne},
+\textit{skupinové} (v rámci skupiny) alebo \textit{globálne}.
+Niektoré práva (napr. správa športovísk) neumožňujú
+skupinovú úroveň. Možnosť prideľovať globálne oprávnenia
+má výhradne administrátor, vedúci skupiny ich vo
+formulári nevidí.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/guide/admin-group-role-form}
+    \caption{Formulár pre definovanie názvu a oprávnení roly}
+    \label{fig:navod_admin_role_form}
+\end{figure}
+
+\subsubsection{Vytvorenie rezervácie}
+Pri vytváraní termínu z detailu skupiny systém automaticky
+predvyplní danú skupinu. Oprávnený používateľ má navyše
+možnosť zvoliť \textbf{Typ rezervace} (Obrázok~\ref{fig:navod_admin_res_form}).
+
+Na výber je \textit{normální}, \textit{kapacitní} alebo
+\textit{nedostupnost sportoviště}. Pri voľbe kapacitného typu
+sa formulár dynamicky rozšíri o polia pre zadanie \textbf{názvu},
+\textbf{ceny} a \textbf{maximálneho počtu ľudí}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/guide/admin-reservation-form}
+    \caption{Rozšírený rezervačný formulár s výberom typu}
+    \label{fig:navod_admin_res_form}
+\end{figure}
+
+\subsubsection{Opakujúce sa rezervácie}
+Pravidelné aktivity sa spravujú cez šablóny
+(Obrázok~\ref{fig:navod_admin_recurring}). Ak polia \textit{od dátumu}
+a \textit{do dátumu} zostanú prázdne, systém generuje termíny
+od aktuálneho dňa do budúcnosti v rozsahu určenom nastaveniami
+systému. Šablóny využívajú rovnakú logiku výberu typu ako
+jednorazové rezervácie.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/guide/admin-recurring-reservations}
+    \caption{Vytvorenie a správa šablón pre pravidelné aktivity}
+    \label{fig:navod_admin_recurring}
+\end{figure}
+
+Hromadná správa týchto šablón (Obrázok~\ref{fig:navod_admin_recurring_manage})
+umožňuje používateľovi označiť viacero záznamov a vykonať akcie
+\textbf{Smazat} alebo \textbf{Smazat včetně rezervací}.
+
+Kontextové menu (tri bodky) pri jednotlivých záznamoch ponúka
+akcie \textbf{Upravit}, \textbf{Smazat} a \textbf{Smazat včetně rezervací}.
+Pri úprave šablóny je možné meniť iba časový rozsah, názov a dni
+v týždni. Dáta špecifické pre samotnú rezerváciu (napr. typ
+alebo cena) sa spätne meniť nedajú.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/guide/admin-group-manage-recurring}
+    \caption{Hromadná správa šablón s bulk akciami a menu riadku}
+    \label{fig:navod_admin_recurring_manage}
+\end{figure}
+
+\subsection{Správa športoviska}
+V detaile športoviska sú v bočnom paneli (Obrázok~\ref{fig:navod_admin_sf_side})
+dostupné akcie pre správu rezervácií (pozri časť
+\hyperref[subsec:admin_groups]{\textit{Správa športovej skupiny}})
+a akcie pre úpravu či zmazanie samotného športoviska.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/guide/admin-sport-field-detail}
+    \caption{Bočný panel s akciami pre správu športoviska}
+    \label{fig:navod_admin_sf_side}
+\end{figure}
+
+Formulár pre \textbf{vytvorenie a úpravu} (Obrázok~\ref{fig:navod_admin_sf_form})
+umožňuje definovať názov, obrázok, kapacitu a hodinovú sadzbu.
+Ďalej sa nastavuje minimálna a maximálna dĺžka rezervácie
+a kompletná otváracia doba (pondelok až nedeľa) s možnosťou
+označiť dni ako zatvorené. Súčasťou je aj kontaktná osoba
+a popis športoviska.
+
+Akcia \textbf{Smazat sportovní hřiště} vyžaduje dodatočné
+potvrdenie a následne zmaže športovisko aj so všetkými
+jeho rezerváciami.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/guide/admin-sport-field-form}
+    \caption{Formulár pre konfiguráciu parametrov športoviska}
+    \label{fig:navod_admin_sf_form}
+\end{figure}
+
+\subsection{Univerzálne rozhranie pre správu}
+Toto jednotné rozhranie sa využíva pre hromadnú správu
+\textit{rezervácií}, \textit{opakujúcich sa rezervácií},
+\textit{používateľov}, \textit{skupín}, \textit{hostí} a
+\textit{športovísk}. Z dôvodu podobnosti týchto rozhraní a snahy
+o stručnosť príručky je detailný popis demonštrovaný na
+správe rezervácií (Obrázok~\ref{fig:navod_admin_ui}).
+
+V ľavom paneli sa nachádza tlačidlo pre \textbf{vytvorenie} a
+príklady rôznych typov filtrov:
+\begin{itemize}
+    \item \textbf{Textové} -- vyhľadávanie podľa názvu alebo e-mailu.
+    \item \textbf{Výberové} -- možnosť zvoliť jedno alebo viac
+    športovísk či rezervujúcich.
+    \item \textbf{Prepínače} -- napr. pre zobrazenie deaktivovaných
+    (neaktívnych) položiek.
+\end{itemize}
+
+Hlavná časť obsahuje tabuľku s možnosťou hromadného výberu pre
+\textbf{vymazanie} alebo \textbf{deaktiváciu s obnovením}. Akcie
+pre konkrétny riadok sú dostupné pod ikonou troch bodiek a
+ponúkajú rovnaké možnosti, väčšinou rozšírené o \textbf{zobrazenie}
+a \textbf{úpravu}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/guide/admin-management-ui}
+    \caption{Komplexné rozhranie pre správu a filtráciu dát}
+    \label{fig:navod_admin_ui}
 \end{figure}
 
 \subsection{Nastavenia systému}
-V tejto sekcii (Obrázok~\ref{fig:navod_admin_set}) môže
-administrátor meniť globálne parametre, ako sú pravidlá
-stornovania, časové limity pre rezervácie a nutnosť
-e-mailového overenia.
+Sekcia nastavení (Obrázok~\ref{fig:navod_admin_set}) obsahuje
+karty s názvom parametra, popisom a prvkom na zmenu hodnoty
+(textový vstup s tlačidlom Upravit alebo prepínač, ktorý
+uplatní zmenu okamžite).
+
+Administrátor tu konfiguruje: \textit{generovanie rezervácií}
+(rozsah tvorby termínov), \textit{limity používateľov}
+(rezervovanie do budúcna), \textit{overovanie e-mailu} (členovia
+aj hostia), \textit{storno podmienky} (časové okno zrušenia)
+a \textit{údržbu dát} (automatické mazanie starých záznamov).
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\textwidth]{images/guide/admin-settings.png}
-    \caption{Konfigurácia globálnych nastavení systému}
+    \caption{Konfigurácia globálnych parametrov systému}
     \label{fig:navod_admin_set}
 \end{figure}
