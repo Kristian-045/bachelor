@@ -31,13 +31,16 @@ podľa názvu a odkaz na zobrazenie kompletného zoznamu.
 
 \subsection{Dostupnosť športovísk a skupín}
 Rozhranie pre detail športoviska aj skupiny využíva identické
-rozloženie: v ľavom bočnom paneli sú informácie a filtre,
-zatiaľ čo hlavnú časť vypĺňa interaktívny kalendár.
+rozloženie: v ľavom bočnom paneli sú akcie, informácie, filtre
+a výberový prvok \textbf{Vyber týden k zobrazení} slúžiaci na
+menenie zobrazeného týždňa. Hlavnú časť obrazovky vypĺňa
+interaktívny kalendár.
 
-Pri športoviskách kalendár umožňuje rýchly výber termínu
-pomocou \textbf{Drag \& Drop} (zvýraznené červeným štvorcom na
-Obrázku~\ref{fig:navod_calendar}). V prípade skupín kalendár
-zobrazuje rozpis aktivít skupiny.
+Kalendár všeobecne podporuje rýchly výber termínu pomocou
+funkcie \textbf{Drag \& Drop} (zvýraznené červeným štvorcom na
+Obrázku~\ref{fig:navod_calendar}). Pre neprihláseného
+používateľa je táto funkcia dostupná len pri
+prezeraní športoviska.
 
 \begin{figure}[H]
     \centering
@@ -47,14 +50,15 @@ zobrazuje rozpis aktivít skupiny.
 \end{figure}
 
 \subsection{Vytvorenie rezervácie}
-Po výbere termínu pomocou Drag \& Drop alebo kliknutím na
-tlačidlo \textbf{Vytvořit rezervaci} v bočnom paneli sa otvorí
-modálne okno s formulárom (Obrázok~\ref{fig:navod_form}).
-Systém automaticky predvyplní zvolený čas, používateľ dopĺňa
-len kontaktné údaje a proces dokončí kliknutím na tlačidlo
-\textbf{Vytvořit}. Systém následne zobrazí oznámenie
-(tzv. toast) o úspešnom vytvorení, prípadne o nutnosti
-overenia e-mailu, v závislosti od nastavení systému.
+Formulár (Obrázok~\ref{fig:navod_form}) sa otvorí po výbere
+času cez Drag \& Drop (kedy systém zvolený termín
+automaticky predvyplní) alebo kliknutím na tlačidlo
+\textbf{Vytvořit rezervaci} v bočnom paneli.
+
+Následne používateľ doplní údaje a proces dokončí
+tlačidlom \textbf{Vytvořit}. Systém zobrazí oznámenie
+(tzv. toast) o úspešnom vytvorení termínu alebo o nutnosti
+jeho dodatočného overenia cez e-mail.
 
 \begin{figure}[H]
     \centering
@@ -71,7 +75,7 @@ Po kliknutí sa zobrazí oznámenie \textit{Rezervace byla
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{images/guide/verification-email}
+    \includegraphics[width=0.55\textwidth]{images/guide/verification-email}
     \caption{E-mailová výzva na overenie rezervácie}
     \label{fig:navod_verify_email}
 \end{figure}
@@ -83,7 +87,7 @@ systém odošle e-mail s unikátnym odkazom na správu termínu
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{images/guide/management-email}
+    \includegraphics[width=0.55\textwidth]{images/guide/management-email}
     \caption{E-mail s odkazom na správu rezervácie}
     \label{fig:navod_manage_email}
 \end{figure}
@@ -101,7 +105,7 @@ Hlavná časť obrazovky zostáva pre hosťa prázdna.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/guide/guest-management.png}
+    \includegraphics[width=1\textwidth]{images/guide/guest-management}
     \caption{Rozhranie pre správu rezervácie hosťom}
     \label{fig:navod_manage}
 \end{figure}
@@ -156,19 +160,6 @@ k funkciám systému.
     \label{fig:navod_reg_verify_email}
 \end{figure}
 
-\subsection{Obnova zabudnutého hesla}
-Ak používateľ zabudne svoje heslo, môže využiť funkciu obnovy
-na prihlasovacej stránke. Po zadaní e-mailu systém odošle
-odkaz na resetovanie hesla (Obrázok~\ref{fig:navod_reset}).
-Používateľ si následne zvolí nové heslo, ktorým sa prihlási.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.5\textwidth]{images/guide/password-reset.png}
-    \caption{Formulár pre obnovu zabudnutého hesla}
-    \label{fig:navod_reset}
-\end{figure}
-
 \subsection{Prihlásenie do systému}
 Registrovaný používateľ sa do systému prihlasuje pomocou
 e-mailu a hesla (Obrázok~\ref{fig:navod_login}).
@@ -178,6 +169,38 @@ e-mailu a hesla (Obrázok~\ref{fig:navod_login}).
     \includegraphics[width=0.5\textwidth]{images/guide/login}
     \caption{Prihlasovacia obrazovka}
     \label{fig:navod_login}
+\end{figure}
+
+\subsection{Obnova zabudnutého hesla}
+V prípade zabudnutého hesla môže používateľ na prihlasovacej
+stránke kliknúť na odkaz \textbf{Zapomněli jste heslo?}.
+Následne sa zobrazí formulár pre zadanie e-mailovej adresy
+(Obrázok~\ref{fig:navod_forgot_form}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/guide/forgot-password-form}
+    \caption{Formulár pre vyžiadanie odkazu na obnovu hesla}
+    \label{fig:navod_forgot_form}
+\end{figure}
+
+Po kliknutí na \textbf{Poslat odkaz na obnovení hesla} obdrží
+používateľ e-mail s inštrukciami (Obrázok~\ref{fig:navod_reset_email}).
+Tlačidlo v e-maile ho presmeruje na finálnu stránku, kde si
+zvolí nové heslo (Obrázok~\ref{fig:navod_reset_form}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/guide/password-reset-email}
+    \caption{E-mail s unikátnym odkazom na zmenu hesla}
+    \label{fig:navod_reset_email}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/guide/password-reset-form}
+    \caption{Obrazovka pre zadanie a potvrdenie nového hesla}
+    \label{fig:navod_reset_form}
 \end{figure}
 
 \subsection{Osobný profil a nastavenia}
@@ -205,7 +228,7 @@ prehľad aktivít:
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/guide/profile-view.png}
+    \includegraphics[width=1\textwidth]{images/guide/profile-view}
     \caption{Osobný profil používateľa s prehľadom aktivít}
     \label{fig:navod_profile}
 \end{figure}
@@ -213,14 +236,33 @@ prehľad aktivít:
 \subsection{Môj rozvrh}
 Sekcia \textbf{Môj rozvrh} (Obrázok~\ref{fig:navod_my_cal})
 poskytuje zjednotený kalendárny pohľad na všetky aktivity
-používateľa (vlastné rezervácie aj tréningy skupín).
+používateľa.
+
+V bočnom paneli sú dostupné nasledujúce možnosti:
+\begin{itemize}
+    \item \textbf{Vyber týden k zobrazení} -- slúži na menenie
+    zobrazeného týždňa.
+    \item \textbf{Vytvořit rezervaci} -- manuálne vytvorenie
+    novej rezervácie.
+    \item \textbf{Přidat do kalendáře} -- zobrazí okno s iCal
+    odkazom a návodom na synchronizáciu s Google Kalendárom.
+    \item \textbf{Filtre} -- umožňujú filtrovať zobrazenie
+    podľa konkrétneho \textbf{Hřiště} alebo \textbf{Rezervujúceho}
+    (samotný používateľ alebo skupiny, ktorých je členom).
+\end{itemize}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\textwidth]{images/guide/my-calendar}
-    \caption{Osobný rozvrh prihláseného používateľa}
+    \caption{Osobný rozvrh prihláseného používateľa s filtrami}
     \label{fig:navod_my_cal}
 \end{figure}
+
+\subsection{Členstvo v skupinách}
+V detaile športovej skupiny má prihlásený člen v bočnom
+paneli k dispozícii akciu \textbf{Opustit skupinu}. Po jej
+potvrdení je používateľ zo skupiny odstránený a jej
+aktivity sa viac nebudú zobrazovať v jeho osobnom rozvrhu.
 
 \subsection{Účasť na kapacitných tréningoch}
 Používateľ sa môže prihlásiť na vypísané skupinové tréningy
@@ -234,7 +276,7 @@ Ak je už používateľ prihlásený, tlačidlo sa zmení na
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\textwidth]{images/guide/capacity-reservation-modal.png}
+    \includegraphics[width=0.4\textwidth]{images/guide/capacity-reservation-modal}
     \caption{Detail kapacitnej rezervácie s možnosťou prihlásenia}
     \label{fig:navod_capacity}
 \end{figure}
@@ -246,18 +288,23 @@ predvyplní všetky kontaktné údaje používateľa
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{images/guide/reservation-prefilled}
+    \includegraphics[width=0.75\textwidth]{images/guide/reservation-prefilled}
     \caption{Predvyplnený rezervačný formulár používateľa}
     \label{fig:navod_res_auth}
 \end{figure}
 
 \subsection{Synchronizácia s externým kalendárom}
-Export kalendára je možný cez unikátny iCal odkaz
-(Obrázok~\ref{fig:navod_ical}) v sekcii nastavení.
+K tejto funkcii sa používateľ dostane z rozhrania \textbf{Môj
+rozvrh} kliknutím na tlačidlo \textbf{Přidat do kalendáře} v
+bočnom paneli. Systém následne zobrazí modálne okno s
+unikátnym iCal odkazom a stručným návodom na jeho pridanie
+do služby Google Kalendár (Obrázok~\ref{fig:navod_ical}). V okne
+je k dispozícii aj možnosť vygenerovať nový odkaz, čím sa
+pôvodný link okamžite zneplatní.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{images/guide/calendar-export}
+    \includegraphics[width=0.7\textwidth]{images/guide/calendar-export}
     \caption{Nastavenie synchronizácie kalendára cez iCal odkaz}
     \label{fig:navod_ical}
 \end{figure}

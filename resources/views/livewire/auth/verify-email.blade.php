@@ -2,6 +2,7 @@
 
 use App\Livewire\Actions\Logout;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -13,7 +14,18 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     public function sendVerification(): void
     {
+        $key = 'send-verification:'.Auth::id();
+
+        if (RateLimiter::tooManyAttempts($key, 1)) {
+            $seconds = RateLimiter::availableIn($key);
+            $this->addError('throttle', __('Please wait :seconds seconds before trying again.', ['seconds' => $seconds]));
+
+            return;
+        }
+
         Auth::user()->sendEmailVerificationNotification();
+
+        RateLimiter::hit($key, 30);
 
         Session::flash('status', 'verification-link-sent');
     }
@@ -51,6 +63,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
             {{ __('A new verification link has been sent to the email address you provided during registration.') }}
         </flux:text>
     @endif
+
+    @error('throttle')
+        <flux:text class="text-center font-medium !dark:text-red-400 !text-red-600">
+            {{ $message }}
+        </flux:text>
+    @enderror
 
     <div class="flex flex-col items-center justify-between space-y-3">
         <flux:button wire:click="sendVerification" variant="primary" class="w-full">

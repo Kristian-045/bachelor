@@ -449,5 +449,6 @@
     "Reserver: :name": "Reserver: :name",
     "Type: :type": "Type: :type",
     "Price: :price": "Price: :price",
+    "Please wait :seconds seconds before trying again.": "Please wait :seconds seconds before trying again.",
     "Calendar token regenerated successfully.": "Calendar token regenerated successfully."
 }
