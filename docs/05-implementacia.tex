@@ -108,7 +108,8 @@ vykonávanú zmenu, a \texttt{down()}, ktorá ju dokáže vrátiť späť.
 
 Nasledujúca ukážka ilustruje zjednodušenú migráciu tabuľky \texttt{reservations}:
 
-\begin{lstlisting}[language=PHP, caption={Ukážka migrácie tabuľky reservations}, label={lst:migration-reservations}]
+\begin{listing}[ht]
+\begin{minted}[startinline]{php}
 Schema::create('reservations', function (Blueprint $table) {
     $table->id();
     $table->foreignId('sport_field_id')->constrained()->cascadeOnDelete();
@@ -120,7 +121,10 @@ Schema::create('reservations', function (Blueprint $table) {
     $table->timestamps();
     $table->index(['sport_field_id', 'start_time', 'end_time']);
 });
-\end{lstlisting}
+\end{minted}
+\caption{Ukážka migrácie tabuľky reservations}
+\label{lst:migration-reservations}
+\end{listing}
 
 Niektoré metódy využívané v migráciách si zaslúžia bližšie vysvetlenie.
 
@@ -170,7 +174,8 @@ skupiny, ktorá zabezpečuje, že prvé písmeno názvu je vždy veľké.
 
 Nasledujúca ukážka ilustruje čiastočnú štruktúru modelu \texttt{Group}:
 
-\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka modelu Group}, label={lst:model-group}]
+\begin{listing}[ht]
+\begin{minted}[startinline]{php}
 use HasFactory, SoftDeletes;
 
 protected $guarded = ['id'];
@@ -191,7 +196,10 @@ protected function name(): Attribute {
 protected function isPublic(Builder $query): void {
     $query->where('is_public', true);
 }
-\end{lstlisting}
+\end{minted}
+\caption{Čiastočná ukážka modelu Group}
+\label{lst:model-group}
+\end{listing}
 
 \subsection{Inicializácia dát (Seeders)}
 Seedery slúžia na naplnenie databázy počiatočnými dátami
@@ -231,7 +239,8 @@ prispôsobiť generované dáta konkrétnej situácii, napríklad priradiť
 rezerváciu konkrétnemu používateľovi, skupine alebo hosťovi,
 alebo určiť či ide o minulú či budúcu rezerváciu.
 
-\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka GroupFactory}, label={lst:factory-group}]
+\begin{listing}[ht]
+\begin{minted}[startinline]{php}
 public function definition(): array {
     return [
         'name' => $this->faker->unique()->words(2, true),
@@ -243,7 +252,10 @@ public function definition(): array {
         ],
     ];
 }
-\end{lstlisting}
+\end{minted}
+\caption{Čiastočná ukážka GroupFactory}
+\label{lst:factory-group}
+\end{listing}
 
 \subsection{Filtrovanie a zoraďovanie dopytov (query objekty)}
 Pre oddelenie logiky filtrovania, zoraďovania a načítavania vzťahov
@@ -259,7 +271,8 @@ Vďaka tejto architektúre zostávajú kontroléry, Livewire komponenty
 a servisné triedy jednoduché, keďže celá logika filtrovania,
 zoraďovania a kontroly oprávnení je centralizovaná v query vrstve.
 
-\begin{lstlisting}[language=PHP, caption={Čiastočná ukážka ReservationTemplateQuery}, label={lst:query-template}]
+\begin{listing}[ht]
+\begin{minted}[startinline]{php}
 public function allowedFilters(): array {
     return [
         AllowedFilter::exact('type'),
@@ -273,7 +286,10 @@ public function allowedSorts(): array {
 public function allowedIncludes(): array {
     return ['reserver', 'sportField', 'creator'];
 }
-\end{lstlisting}
+\end{minted}
+\caption{Čiastočná ukážka ReservationTemplateQuery}
+\label{lst:query-template}
+\end{listing}
 
 
 \section{Implementácia biznis logiky (Service layer)}
@@ -309,7 +325,8 @@ autorizácia, validácia a vykonanie operácie.
 Nasledujúca ukážka ilustruje tento vzor na metóde \texttt{store()}
 v \texttt{SportField\allowbreak Service}:
 
-\begin{lstlisting}[language=PHP, caption={Metóda store() v SportFieldService}, label={lst:service-store}]
+\begin{listing}[ht]
+\begin{minted}[startinline]{php}
 public function store(array $data): ActionResult
 {
     if (Gate::denies('store', SportField::class)) {
@@ -331,7 +348,10 @@ public function store(array $data): ActionResult
         __('toast.failed_to_create_sport_field')
     );
 }
-\end{lstlisting}
+\end{minted}
+\caption{Metóda store() v SportFieldService}
+\label{lst:service-store}
+\end{listing}
 
 \subsection{Validácia a spracovanie dát}
 
@@ -512,8 +532,8 @@ Komponent definuje štruktúru formulára deklaratívne
 v metóde \texttt{fields()} a odovzdá ju komponentu
 \texttt{x-form.section}, ktorý sa postará o jej vykreslenie.
 
-\begin{lstlisting}[language=PHP,
-    caption={Časť metódy fields() pre formulár športoviska},label={lst:form}]
+\begin{listing}[ht]
+\begin{minted}[startinline]{php}
 TextInput::make('form_data.name', __('Name'))->required(),
 FileUpload::make('form_data.image', __('Image')),
 FormSection::make([
@@ -521,7 +541,10 @@ FormSection::make([
     TextInput::make('form_data.hourly_rate', __('Hourly rate'))
         ->type('number')->required(),
 ]),
-\end{lstlisting}
+\end{minted}
+\caption{Časť metódy fields() pre formulár športoviska}
+\label{lst:form}
+\end{listing}
 
 \subsection{Komunikácia komponentov so servisnou vrstvou}
 

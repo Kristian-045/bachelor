@@ -433,7 +433,8 @@ systém zabezpečí, že akýkoľvek iný proces pokúšajúci sa o rezerváciu 
 že počas kontroly dostupnosti termínu nemôže dôjsť k súbežnej zmene dát inou transakciou,
 čo umožňuje bezpečné vytvorenie rezervácie.
 
-\begin{lstlisting}[caption={Algoritmus pre bezpečné vytvorenie rezervácie}, label={alg:create-reservation}]
+\begin{listing}[ht]
+\begin{minted}{text}
 ZACAT TRANSAKCIU
     VYHLADAT sportovisko PODLA id A UZAMKNUT PRE AKTUALIZACIU
 
@@ -446,7 +447,10 @@ ZACAT TRANSAKCIU
     VYTVORIT zaznam v tabulke reservations
     VYTVORIT zaznam v rozsirujucej tabulke (podla typu rezervacie)
 POTVRDIT TRANSAKCIU
-\end{lstlisting}
+\end{minted}
+\caption{Algoritmus pre bezpečné vytvorenie rezervácie}
+\label{alg:create-reservation}
+\end{listing}
 
 \subsection{Generovanie rezervácií zo šablón}
 
@@ -464,7 +468,8 @@ Aby sa predišlo konfliktom vzniknutým medzi načítaním existujúcich rezerv�
 a ich vložením, je celý proces realizovaný v rámci transakcie
 s uzamknutím príslušného športoviska.
 
-\begin{lstlisting}[caption={Algoritmus pre hromadné generovanie rezervácií}, label={alg:generate-reservations}]
+\begin{listing}[ht]
+\begin{minted}{text}
 Datumy = VYPOCITAT_DATUMY(sablona, nastavenie_systemu)
 Davky = ROZDELIT(Datumy, velkost_davky)
 
@@ -485,7 +490,10 @@ PRE KAZDU davku V Davky ROB
         AKTUALIZOVAT sablona.generated_until_date
     POTVRDIT TRANSAKCIU
 KONIEC PRE
-\end{lstlisting}
+\end{minted}
+\caption{Algoritmus pre hromadné generovanie rezervácií}
+\label{alg:generate-reservations}
+\end{listing}
 
 
 \section{Bezpečnosť a prístupové práva}
