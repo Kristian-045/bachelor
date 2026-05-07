@@ -1,6 +1,7 @@
 <?php
 
 use App\Data\ReservationType;
+use App\Data\SettingType;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\Setting;
@@ -19,7 +20,7 @@ beforeEach(function () {
     // Ensure we have a clean settings state
     Setting::updateOrCreate(['key' => 'reservation_cancel_window'], [
         'value' => 30,
-        'value_type' => \App\Data\SettingType::INT,
+        'value_type' => SettingType::INT,
     ]);
 
     $this->user = User::factory()->create();

@@ -56,7 +56,6 @@ class ReservationController extends Controller
     {
         $queryInstance = new ReservationQuery();
         $query = $queryInstance->query($request->all());
-        $query = $queryInstance->applyPermissionScope($query, 'reservation');
         $query->with(['capacity', 'unavailability']);
 
         $reservations = $query

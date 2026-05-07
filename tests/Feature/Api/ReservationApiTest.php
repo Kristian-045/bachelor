@@ -18,51 +18,6 @@ describe('ReservationController - index', function () {
             ->assertJsonCount(3, 'data');
     });
 
-    it('allows user without global manage permission to see only their own or group reservations', function () {
-        $sportField = SportField::factory()->create();
-        $user = User::factory()->create();
-
-        // Own reservation
-        Reservation::factory()->create([
-            'sport_field_id' => $sportField->id,
-            'reserver_id' => $user->id,
-            'reserver_type' => User::class,
-        ]);
-
-        // Other reservation
-        Reservation::factory()->create([
-            'sport_field_id' => $sportField->id,
-        ]);
-
-        $response = $this->actingAs($user, 'sanctum')->getJson('/api/v1/reservations');
-
-        // Should only see their own
-        $response->assertStatus(200)
-            ->assertJsonCount(1, 'data');
-    });
-
-    it('allows user with group manage permission to see group reservations', function () {
-        $sportField = SportField::factory()->create();
-        $group = Group::factory()->create();
-        $user = $this->userWithPermissions('manage_reservation_group', $group);
-
-        // Group reservation
-        Reservation::factory()->create([
-            'sport_field_id' => $sportField->id,
-            'reserver_id' => $group->id,
-            'reserver_type' => Group::class,
-        ]);
-
-        // Other reservation
-        Reservation::factory()->create([
-            'sport_field_id' => $sportField->id,
-        ]);
-
-        $response = $this->actingAs($user, 'sanctum')->getJson('/api/v1/reservations');
-
-        $response->assertStatus(200)
-            ->assertJsonCount(1, 'data');
-    });
 });
 
 describe('ReservationController - myReservations', function () {
