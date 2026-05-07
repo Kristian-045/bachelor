@@ -1,40 +1,25 @@
 \chapter{Analýza požiadaviek športového centra}
 \label{ch:poziadavky}
+Táto kapitola sa venuje analýze funkčných a nefunkčných požiadaviek
+navrhovaného rezervačného systému, ktoré vychádzajú z reálnych potrieb
+športového centra TJ Ochoz u Brna, výsledkov analýzy existujúcich
+riešení z kapitoly~\ref{ch:analyza} a potrieb rôznych skupín
+používateľov. Tieto požiadavky budú slúžiť ako základ pre návrh
+a implementáciu vlastného riešenia.
 
-Na základe vykonanej analýzy existujúcich rezervačných systémov a identifikovaných nedostatkov súčasného riešenia využívaného v TJ Ochoz u Brna
-je nevyhnutné definovať komplexný súbor požiadaviek na nový rezervačný systém.
-Táto kapitola sa venuje systematickej analýze funkčných a nefunkčných požiadaviek,
-ktoré vychádzajú z reálnych potrieb športového centra a jeho používateľov
-a budú slúžiť ako základ pre návrh a implementáciu vlastného riešenia.
-
-Primárnym cieľom analýzy je identifikovať kľúčové funkcionality, ktoré musí nový systém poskytovať,
-aby efektívne podporoval prevádzku športového centra a zároveň zabezpečil vysokú úroveň používateľského komfortu.
-Požiadavky sú definované na základe kombinácie viacerých zdrojov informácií:
-
-\begin{itemize}
-    \item Analýza existujúcich riešení -- vyhodnotenie fungovania systému SuperSaaS, ktorý TJ Ochoz u Brna aktuálne využíva, porovnanie s ďalšími analyzovanými systémami (iSport, Easy!Appointments).
-    \item Špecifiká prevádzky TJ Ochoz u Brna -- zohľadnenie jedinečných požiadaviek vyplývajúcich z charakteru jednotlivých športovísk a spôsobu ich využívania.
-    \item Potreby rôznych skupín používateľov -- analýza požiadaviek z pohľadu členov klubu, verejnosti, správcov jednotlivých športovísk a systémových administrátorov.
-\end{itemize}
-
-TJ Ochoz u Brna predstavuje športové centrum s viacerými odlišnými typmi zariadení.
-Centrum disponuje tromi hlavnými športovými plochami,
-z ktorých každá má špecifické prevádzkové požiadavky a spôsob využitia:
-
-\begin{itemize}
-    \item \textbf{Trávnaté ihrisko} je primárne využívané futbalovým klubom na pravidelné tréningy a zápasy.
-    Rezervácie na tomto športovisku majú opakujúci sa charakter, pričom prevádzka vyžaduje koordináciu medzi jednotlivými vekovými kategóriami.
-    \item \textbf{Multifunkčné ihrisko} slúži predovšetkým na tenis, no vďaka svojej konštrukcii je vhodné aj pre ďalšie športové aktivity.
-    \item \textbf{Športová hala} poskytuje priestor pre pravidelné cvičebné aktivity ako aerobik, 4P cvičenie a kondičné cvičenia.
-    Prevádzka haly sa vyznačuje organizovanými skupinovými lekciami s pevným rozpisom a kapacitným obmedzením.
-\end{itemize}
-
+TJ Ochoz u Brna disponuje troma hlavnými športoviskami, z ktorých každé
+má špecifické prevádzkové požiadavky. Trávnaté ihrisko je primárne
+využívané futbalovým klubom na pravidelné tréningy a zápasy, pričom
+prevádzka vyžaduje koordináciu medzi jednotlivými vekovými kategóriami.
+Multifunkčné ihrisko slúži predovšetkým na tenis, no je vhodné aj pre
+ďalšie športové aktivity. Športová hala poskytuje priestor pre
+skupinové cvičebné aktivity ako aerobik, 4P cvičenie a kondičné
+cvičenia s pevným rozpisom a kapacitným obmedzením.
 
 \section{Aktéri systému}
 
-Z pohľadu analýzy požiadaviek vystupujú v systéme nasledujúci aktéri,
-ktorí reprezentujú základné typy používateľov pracujúcich so systémom.
-Títo aktéri vyjadrujú účel a spôsob využívania systému,
+V systéme vystupuje päť aktérov reprezentujúcich základné typy
+používateľov. Aktéri vyjadrujú účel a spôsob využívania systému,
 nie konkrétnu implementáciu oprávnení.
 
 \begin{itemize}
@@ -449,16 +434,10 @@ a \textbf{Won't have} – požiadavky, ktoré nebudú implementované v rámci t
 
 \subsection{Won't have}
 
-Do tejto kategórie patria požiadavky,
-ktoré boli počas analýzy zvažované ako potenciálne užitočné,
-avšak z dôvodu rozsahu práce, časových možností a zamerania systému
-nebudú v rámci tejto implementácie realizované.
+Do tejto kategórie patria požiadavky zvažované počas analýzy,
+ktoré však nebudú implementované v rámci tejto práce z dôvodu
+rozsahu a zamerania systému. Patrí medzi ne najmä:
 
-Tieto funkcionality nepredstavujú kritickú potrebu
-pre zabezpečenie základnej prevádzky rezervačného systému
-a ich prípadná implementácia je vhodná až v rámci ďalšieho rozvoja systému.
-
-Medzi funkcionality nezahrnuté do realizácie patria najmä:
 \begin{itemize}
     \item online platby a prepojenie s platobnými bránami,
     \item SMS notifikácie a integrácia so službami pre odosielanie SMS správ,
@@ -501,7 +480,7 @@ ktoré umožní jednoduchú orientáciu aj používateľom bez technických znal
 
 \subsubsection{Vizuálna prispôsobiteľnosť}
 \begin{itemize}
-    \item Systém poskytuje používateľovi možnosť prepnutia do tmavého vizuálneho motívu (Dark mode), čo predstavuje estetickú preferenciu a zvyšuje vizuálny komfort používateľa pri práci v prostredí s nízkou intenzitou osvetlenia.
+    \item Systém poskytuje možnosť prepnutia do tmavého vizuálneho motívu (dark mode).
 \end{itemize}
 
 \subsection{Požiadavky na výkon a odozvu systému}
@@ -695,21 +674,8 @@ ktorá popisuje spôsob práce so systémom z pohľadu bežných používateľov
 
 
 \section{Zhrnutie kapitoly}
-
-Táto kapitola predstavila komplexnú analýzu požiadaviek na rezervačný systém športového centra TJ Ochoz u Brna.
-Na základe identifikovaných nedostatkov súčasného riešenia a špecifických potrieb prevádzky boli systematicky definované
-funkčné aj nefunkčné požiadavky, ktoré budú slúžiť ako základ pre návrh a implementáciu vlastného riešenia.
-
-V rámci funkčných požiadaviek bolo identifikovaných päť hlavných aktérov -- neprihlásený používateľ,
-prihlásený používateľ, vedúci športovej skupiny, administrátor a systém. Pre každého aktéra bol presne vymedzený rozsah operácií
-a funkcionalít. Pomocou metódy MoSCoW boli požiadavky prioritizované do kategórií Must have, Should have, Could have
-a Won't have, čo umožňuje riadiť rozsah implementácie podľa dostupných zdrojov.
-
-Nefunkčné požiadavky boli navrhnuté s ohľadom na charakter menšieho športového centra
-a zameranie práce na udržiavateľnosť a jednoduchosť prevádzky systému.
-Ich návrh pokrýva oblasti použiteľnosti, výkonu, bezpečnosti a ochrany osobných údajov.
-Zároveň zahŕňa aj požiadavky na testovanie a dokumentáciu,
-ktoré vychádzajú z cieľa práce.
-
-Definované požiadavky vytvárajú pevný základ pre návrh architektúry systému a výber vhodných technológií,
-ktorému sa bude venovať nasledujúca kapitola práce.
+Kapitola definovala päť aktérov systému a ich funkčné požiadavky,
+ktoré boli prioritizované metódou MoSCoW. Nefunkčné požiadavky pokrývajú
+oblasti použiteľnosti, výkonu, bezpečnosti, udržiavateľnosti a nasadenia.
+Tieto požiadavky budú slúžiť ako základ pre návrh systému v nasledujúcej
+kapitole.
