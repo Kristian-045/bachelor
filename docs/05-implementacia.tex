@@ -971,26 +971,10 @@ je uvedený v prílohe~\ref{appendix:installation}.
 
 
 \section{Zhrnutie kapitoly}
-
-Kapitola popisuje technickú realizáciu rezervačného systému postaveného
-na frameworku Laravel. Projekt je organizovaný do prehľadnej adresárovej
-štruktúry rozširujúcej štandardnú organizáciu Laravel aplikácií
-o vlastnú servisnú vrstvu a query objekty.
-
-Dátový model je implementovaný pomocou Eloquent ORM a spravovaný
-prostredníctvom migrácií, ktoré verzujú databázovú schému priamo
-v zdrojovom kóde. Biznis logika je sústredená v servisnej vrstve,
-kde každá operácia sleduje jednotný vzor pozostávajúci z autorizácie,
-validácie a samotného vykonania akcie.
-
-Prezentačná vrstva kombinuje Blade šablóny s Livewire komponentmi
-a vlastným deklaratívnym systémom formulárov. Okrem webového rozhrania
-systém poskytuje aj REST API s automaticky generovanou dokumentáciou.
-Používatelia sú o zmenách informovaní prostredníctvom asynchrónnych
-e-mailových notifikácií a svoje rezervácie môžu sledovať
-v externých kalendárových aplikáciách cez iCalendar feed.
-Pravidelná údržba databázy je zabezpečená automatizovanými procesmi
-bežiacimi na pozadí.
-
-Celé riešenie je kontajnerizované pomocou Dockeru, čo zabezpečuje
-konzistentné prostredie naprieč vývojovými aj produkčnými nasadeniami.
+Kapitola popisuje technickú realizáciu systému postaveného na frameworku
+Laravel. Biznis logika je sústredená v servisnej vrstve, prezentačná
+vrstva kombinuje Livewire komponenty s vlastným systémom formulárov.
+Systém poskytuje REST API s automaticky generovanou dokumentáciou,
+asynchrónne e-mailové notifikácie a synchronizáciu s externými
+kalendármi cez iCalendar. Celé riešenie je kontajnerizované pomocou
+Dockeru s automatickou inicializáciou prostredia.
