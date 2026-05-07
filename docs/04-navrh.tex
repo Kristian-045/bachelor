@@ -400,24 +400,12 @@ alebo ako samostatná stránka, čo je vhodné pre rozsiahlejšie formuláre
 Napriek rozdielu v spôsobe zobrazenia oba prípady vychádzajú z rovnakého návrhu
 štruktúry formulára.
 
-\subsection{Zhrnutie návrhu rozhrania}
-
-Navrhnuté používateľské rozhranie kladie dôraz na konzistentnosť,
-prehľadnosť a efektívnu prácu s dátami.
-Použitie jednotného rozloženia naprieč rôznymi časťami systému
-znižuje náročnosť na učenie sa ovládania a zlepšuje používateľský zážitok.
-
-Wireframy definujú základnú štruktúru a správanie rozhrania,
-pričom finálne vizuálne spracovanie a interaktívne prvky
-budú implementované s využitím technológií TALL stacku.
-
 
 \section{Návrh kľúčových algoritmov}
 
-V tejto sekcii sú popísané kľúčové algoritmy systému, ktoré zabezpečujú integritu dát
-a automatizáciu správy rezervácií. Návrh algoritmov kladie dôraz na riešenie
-konkurenčného prístupu k zdieľaným zdrojom (športoviskám) a efektivitu spracovania
-veľkého množstva dát pri generovaní opakovaných rezervácií.
+Návrh algoritmov kladie dôraz na riešenie konkurenčného prístupu
+k zdieľaným zdrojom a efektivitu spracovania pri generovaní
+opakovaných rezervácií.
 
 \subsection{Vytváranie rezervácií a riešenie race conditions}
 
@@ -435,7 +423,7 @@ systém zabezpečí, že akýkoľvek iný proces pokúšajúci sa o rezerváciu 
 čo umožňuje bezpečné vytvorenie rezervácie.
 
 \begin{listing}[ht]
-\begin{minted}{text}
+    \begin{minted}{text}
 ZACAT TRANSAKCIU
     VYHLADAT sportovisko PODLA id A UZAMKNUT PRE AKTUALIZACIU
 
@@ -448,9 +436,9 @@ ZACAT TRANSAKCIU
     VYTVORIT zaznam v tabulke reservations
     VYTVORIT zaznam v rozsirujucej tabulke (podla typu rezervacie)
 POTVRDIT TRANSAKCIU
-\end{minted}
-\caption{Algoritmus pre bezpečné vytvorenie rezervácie}
-\label{alg:create-reservation}
+    \end{minted}
+    \caption{Algoritmus pre bezpečné vytvorenie rezervácie}
+    \label{alg:create-reservation}
 \end{listing}
 
 \subsection{Generovanie rezervácií zo šablón}
@@ -470,7 +458,7 @@ a ich vložením, je celý proces realizovaný v rámci transakcie
 s uzamknutím príslušného športoviska.
 
 \begin{listing}[ht]
-\begin{minted}{text}
+    \begin{minted}{text}
 Datumy = VYPOCITAT_DATUMY(sablona, nastavenie_systemu)
 Davky = ROZDELIT(Datumy, velkost_davky)
 
@@ -491,9 +479,9 @@ PRE KAZDU davku V Davky ROB
         AKTUALIZOVAT sablona.generated_until_date
     POTVRDIT TRANSAKCIU
 KONIEC PRE
-\end{minted}
-\caption{Algoritmus pre hromadné generovanie rezervácií}
-\label{alg:generate-reservations}
+    \end{minted}
+    \caption{Algoritmus pre hromadné generovanie rezervácií}
+    \label{alg:generate-reservations}
 \end{listing}
 
 
@@ -522,38 +510,16 @@ globálne sú určené pre administratívne role a majú celosystémový dosah.
 
 \subsection{Životný cyklus entít a ochrana dát}
 
-Pri odstránení vybraných entít, ako sú používatelia, hostia
-a skupiny, nedochádza k okamžitému fyzickému
-vymazaniu z databázy, ale iba k ich deaktivácii.
-
-Fyzické odstránenie týchto entít nastáva až po uplynutí
-ochrannej lehoty a po skončení doby uchovávania
-historických rezervácií, ktorá je konfigurovateľná
-v systémových nastaveniach.
-
-Tento prístup zabezpečuje konzistentnosť historických dát,
-najmä rezervácií naviazaných na tieto entity,
-pri súčasnom dodržaní princípu minimalizácie
-uchovávaných osobných údajov.
-
+Pri odstránení vybraných entít, ako sú používatelia, hostia a skupiny,
+nedochádza k okamžitému fyzickému vymazaniu z databázy, ale iba
+k ich deaktivácii. Fyzické odstránenie nastáva až po uplynutí
+konfigurovateľnej doby uchovávania historických rezervácií, čím sa
+zabezpečuje konzistentnosť historických dát pri súčasnom dodržaní
+princípu minimalizácie uchovávaných osobných údajov.
 
 \section{Zhrnutie kapitoly}
-
-V tejto kapitole bol predstavený návrh rezervačného systému pre športové centrum TJ Ochoz u Brna.
-Najprv boli zdôvodnené použité technológie, ktoré tvoria základ implementácie systému,
-následne bola popísaná jeho architektúra založená na klient-server princípe a rozšírenom MVC modeli so servisnou vrstvou.
-
-Ďalej bol navrhnutý databázový model systému, ktorý pokrýva potreby práce s rôznymi typmi rezervácií.
-Model umožňuje reprezentáciu individuálnych, skupinových aj kapacitných rezervácií,
-vrátane ich špecifických rozšírení a väzieb na ďalšie entity systému.
-
-Súčasťou návrhu bolo aj používateľské rozhranie, ktoré je navrhnuté s dôrazom na konzistentnosť,
-prehľadnosť a efektívnu prácu s dátami prostredníctvom kalendárového a tabuľkového zobrazenia.
-
-V závere kapitoly boli opísané kľúčové algoritmy systému,
-ktoré riešia súbežný prístup k dátam, generovanie opakovaných rezervácií a kontrolu kapacity.
-Posledná časť sa venovala návrhu bezpečnostných mechanizmov,
-ktoré zahŕňajú autentifikáciu, autorizáciu a pravidlá pre správu životného cyklu dát.
-
-Navrhnuté riešenie tvorí ucelený technický základ systému,
-ktorý bude priamo implementovaný v nasledujúcej kapitole.
+Kapitola predstavila návrh systému pokrývajúci výber technológií,
+architektúru založenú na rozšírenom MVC modeli, databázový model,
+používateľské rozhranie, kľúčové algoritmy a bezpečnostné mechanizmy.
+Navrhnuté riešenie tvorí základ pre implementáciu popísanú
+v nasledujúcej kapitole.
