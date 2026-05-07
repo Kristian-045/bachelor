@@ -1,41 +1,40 @@
 \chapter{Úvod}
 
-Športové centrá tvoria dôležitú súčasť voľnočasových aktivít tisícov ľudí.
-Efektívna správa a rezervácia ich kapacít je kľúčová pre spokojnosť
-klientov aj ekonomickú udržateľnosť prevádzky.
+Cieľom tejto bakalárskej práce je navrhnúť a implementovať rezervačný systém
+pre športové centrum TJ Ochoz u Brna, ktorý má slúžiť ako reálne nasaditeľná
+webová aplikácia a zároveň ako príklad skutočného informačného systému pre
+účely výučby testovania softvéru. Organizácia v súčasnosti využíva komerčný
+systém SuperSaaS, ktorý však nie je prispôsobený jej potrebám. Pri zmene
+otváracej doby systém nekontroluje konflikty s existujúcimi rezerváciami,
+chýba centrálne rozhranie pre správu viacerých športovísk a podpora
+skupinových rezervácií je nedostatočná. Alternatívne komerčné riešenia sú finančne náročné a dostupné open-source
+alternatívy nie sú dostatočne zamerané na správu športovísk, čo je podrobne
+zdokumentované v kapitole~\ref{ch:analyza}.
 
-Rezervácia športovísk sa ešte pred niekoľkými rokmi realizovala prevažne telefonicky alebo osobne,
-čo pri väčších centrách spôsobovalo značnú časovú záťaž a chaos v plánovaní.
-Efektívnejšie riešenie predstavovalo zavedenie online zdieľaných tabuliek,
-kde klienti videli voľné termíny a volali len kvôli vytvoreniu rezervácie.
-Toto riešenie bolo vhodné najmä pre menšie športoviská,
-avšak pri väčších centrách s vyšším počtom rezervácií
-stále predstavovalo významnú administratívnu záťaž pre prevádzkovateľov.
+Centrum disponuje troma hlavnými športoviskami: trávnatým ihriskom,
+multifunkčným ihriskom a športovou halou, pričom každé z nich má odlišný
+charakter prevádzky a špecifické požiadavky na rezervačný systém. Navrhnuté
+riešenie preto musí podporovať štyri typy aktérov: neprihlásených
+používateľov, prihlásených používateľov, vedúcich športových skupín
+a administrátorov, pričom každý disponuje odlišnou množinou oprávnení,
+ktorá je podrobne špecifikovaná v kapitole~\ref{ch:poziadavky}.
+Klienti môžu vytvárať rezervácie bez nutnosti registrácie, prihlásení používatelia majú prístup
+k osobnému kalendáru a histórii rezervácií, vedúci skupín organizujú
+aktivity svojich skupín a administrátori majú plný dohľad nad celým
+systémom a jeho nastaveniami.
 
-Práve z týchto dôvodov sa vyvinuli moderné rezervačné systémy,
-ktoré sa snažia čo najviac uľahčiť prácu nielen používateľom, ale aj prevádzkovateľom športovísk.
-Tieto systémy umožňujú efektívnu správu rezervácií, online platby, notifikácie a prehľad o obsadenosti,
-čím zjednodušujú administratívu a zvyšujú komfort klientov.
+Osobitný dôraz bol kladený na jednoduchosť nasadenia, pričom celé
+prostredie aplikácie je možné spustiť jediným príkazom pomocou Dockeru,
+čo je v súlade s nefunkčnými požiadavkami zadania. Systém bol
+implementovaný s komplexnou testovacou sadou, ktorá pokrýva servisnú
+vrstvu na~100~\% a zahŕňa end-to-end testy kľúčových používateľských
+scenárov, ktorých výsledky sú zhrnuté v kapitole~\ref{ch:testovanie}.
 
-Výber tejto témy bol motivovaný mojím záujmom o webové technológie,
-ako aj vlastnými skúsenosťami s komplikovanými rezervačnými systémami.
-Mnohé z nich napríklad vyžadujú stiahnutie samostatnej aplikácie alebo povinné prihlásenie,
-čo môže byť pre klienta nekomfortné, najmä v prípade, keď si chce vytvoriť iba jednorazovú rezerváciu.
-Na opačnej strane spektra sa nachádzajú športoviská, ktoré rezervačný systém vôbec nemajú,
-čo často vedie ku skomplikovaniu vytvárania rezervácie.
-
-Cieľom tejto bakalárskej práce je navrhnúť a implementovať webovú aplikáciu pre rezerváciu športovísk,
-ktorá umožní efektívnu správu rezervácií a zlepší komunikáciu medzi klientmi a prevádzkovateľmi.
-Analýza požiadaviek vychádza z potrieb konkrétnej športovej organizácie TJ Ochoz u Brna,
-no riešenie je univerzálne použiteľné pre väčšinu športových centier.
-
-Práca je rozdelená do niekoľkých kapitol.
-V druhej kapitole je predstavený prehľad existujúcich rezervačných systémov
-spolu s analýzou ich funkcií a vlastností.
-Tretia kapitola sa zameriava na analýzu požiadaviek rezervačného systému na
-základe špecifických potrieb športového centra TJ Ochoz u Brna.
-Štvrtá kapitola sa venuje návrhu architektúry systému, dátového modelu,
-používateľského rozhrania a kľúčových aspektov návrhu aplikácie.
-Piata kapitola sa zaoberá implementáciou systému a opisom jeho jednotlivých častí.
-Šiesta kapitola je venovaná testovaniu systému a použitej testovacej stratégii.
-Záverečná kapitola obsahuje zhodnotenie výsledkov práce a návrh možností ďalšieho rozvoja systému.
+Práca je štruktúrovaná nasledovne: kapitola~\ref{ch:analyza} analyzuje
+existujúce rezervačné systémy a ich nedostatky, kapitola~\ref{ch:poziadavky}
+definuje funkčné a nefunkčné požiadavky TJ Ochoz u Brna,
+kapitola~\ref{ch:navrh} popisuje návrh architektúry a dátového modelu,
+kapitola~\ref{ch:implementacia} sa venuje implementácii systému,
+kapitola~\ref{ch:testovanie} testovacej stratégii a výsledkom
+a kapitola~\ref{ch:zaver} obsahuje zhodnotenie výsledkov a návrh
+ďalšieho rozvoja systému.
