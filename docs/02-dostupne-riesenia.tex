@@ -1,4 +1,3 @@
-
 \chapter{Analýza dostupných rezervačných systémov pre športoviská}
 \label{ch:analyza}
 
@@ -8,6 +7,7 @@ identifikáciu osvedčených postupov v odvetví a definovanie požiadaviek pre 
 
 Analýza sa zameriava na detailné preskúmanie kľúčových vlastností, výhod a nevýhod vybraných systémov.
 Jedným z analyzovaných riešení je aj SuperSaaS, ktorý aktuálne využíva TJ Ochoz u Brna.
+
 
 \section{Výber analyzovaných systémov}
 
@@ -20,181 +20,124 @@ Easy!Appointments bol vybraný ako zástupca open-source riešení, pričom pri 
 V súčasnosti neexistuje žiadne dostatočne rozšírené open-source riešenie, ktoré by bolo špecificky zamerané na správu športovísk,
 preto bol zvolený tento univerzálnejší rezervačný systém.
 
+
 \section{SuperSaaS}
 
-Analýza systému SuperSaaS vychádza z informácií dostupných
-na oficiálnej webovej stránke SuperSaaS~\cite{supersaas}
-a z praktického testovania prostredníctvom bezplatnej verzie.
-Bezplatná verzia systému umožňuje vytvorenie administrátorského účtu
-a poskytuje prístup k väčšine funkcionalít systému.
-Vďaka tomu bolo možné overiť správanie systému
-z pohľadu administrátora aj koncového používateľa.
+Analýza systému SuperSaaS vychádza z informácií dostupných na oficiálnej
+webovej stránke SuperSaaS~\cite{supersaas} a z praktického testovania
+prostredníctvom bezplatnej verzie, ktorá poskytuje prístup k väčšine
+funkcionalít systému vrátane administrátorského rozhrania.
 
 \subsection{Základná charakteristika}
 
-SuperSaaS je komerčný cloudový rezervačný systém určený na online správu a rezerváciu služieb,
-ktoré je možné spravovať prostredníctvom jedného kalendára. Systém je vhodný najmä pre
-osobné služby, ako sú kaderníctva alebo masážne salóny.
-
+SuperSaaS je komerčný cloudový rezervačný systém určený na online správu
+a rezerváciu služieb, ktoré je možné spravovať prostredníctvom jedného
+kalendára. Systém je vhodný najmä pre jednoduché prevádzkové scenáre,
+ako sú rezervácie osobného tréningu alebo prenájom jedného športového
+zariadenia.
 
 \subsection{Správa rezervácií a pravidlá}
+Systém umožňuje vytváranie, úpravu a rušenie rezervácií prostredníctvom
+kalendárového rozhrania, pričom automaticky zabraňuje vzniku časových
+konfliktov. Podporuje opakované rezervácie, rezervácie s obmedzenou
+kapacitou aj čakacie zoznamy. Administrátor môže blokovať vybrané
+časové úseky napríklad pre účely údržby alebo špeciálnych podujatí.
 
-Systém poskytuje komplexnú podporu správy rezervácií prostredníctvom kalendárového rozhrania.
-Používatelia môžu vytvárať, upravovať a rušiť rezervácie v rámci dostupných časových slotov.
-Systém automaticky zabraňuje vzniku časových konfliktov.
-Umožňuje definovanie opakovaných rezervácií a podporuje aj rezervácie s obmedzenou kapacitou.
-
-SuperSaaS umožňuje blokovanie vybraných časových slotov.
-Administrátor môže označiť určité časy ako nedostupné pre rezervácie.
-Takto je možné zablokovať časové úseky pre údržbu, špeciálne podujatia alebo iné účely.
-
-Systém podporuje čakacie zoznamy.
-V prípade plne obsadeného termínu sa môže používateľ automaticky zaradiť do čakacieho zoznamu.
-
-Systém umožňuje detailnú konfiguráciu pravidiel rezervácií.
-Medzi podporované možnosti patrí nastavenie minimálnej a maximálnej dĺžky rezervácie.
-Možné je aj nastavenie časového odstupu medzi jednotlivými rezerváciami a obmedzenia rezervácií vopred.
-
-Systém zároveň umožňuje definovať časové obmedzenia pre úpravu a rušenie rezervácií.
-Napríklad zákaz zmien alebo zrušenia rezervácie v určitom časovom intervale pred jej začiatkom.
-
-Taktiež umožňuje detailné nastavenie oprávnení pre jednotlivé typy používateľov.
-Superuser môže určiť, kto má právo vytvárať rezervácie. Napríklad iba superuser, prihlásení používatelia alebo aj neprihlásení používatelia.
-Rovnako je možné definovať, kto môže existujúce rezervácie upravovať alebo rušiť.
+Systém poskytuje detailnú konfiguráciu pravidiel rezervácií, vrátane
+nastavenia minimálnej a maximálnej dĺžky rezervácie, časového odstupu
+medzi rezerváciami a obmedzení pre ich úpravu alebo zrušenie pred
+začiatkom termínu. Oprávnenia na vytváranie, úpravu a rušenie rezervácií
+sú konfigurovateľné samostatne pre každý typ používateľa.
 
 \subsection{Správa používateľov}
-Systém umožňuje správu používateľov s rozdelením základných rolí. Medzi ne patrí superuser a prihlásený používateľ.
-Systém podporuje aj blokovanie používateľov.
-Každý registrovaný používateľ má vlastný profil. V ňom sú uložené základné údaje a história rezervácií.
-
-SuperSaaS zároveň umožňuje vytváranie rezervácií aj neprihlásenými používateľmi. Tí však nemajú možnosť ich následnej správy.
-Oprávnenia na úpravu alebo rušenie rezervácií sú viazané na prihlásených používateľov alebo superusera.
-
-Systém neumožňuje definovanie vlastných používateľských rolí. Namiesto toho poskytuje možnosť vytvárania používateľských skupín.
-Pomocou nich je možné obmedzovať alebo rozširovať prístup k vybraným funkcionalitám.
+Systém rozlišuje dve základné roly: superusera a prihláseného používateľa,
+pričom každý registrovaný používateľ má vlastný profil s históriou
+rezervácií. Rezervácie je možné vytvárať aj bez registrácie, no správa
+týchto rezervácií je obmedzená len na prihlásených používateľov
+a superusera. Systém neumožňuje definovanie vlastných rolí, namiesto
+toho poskytuje používateľské skupiny, prostredníctvom ktorých je možné
+rozširovať prístup k vybraným funkcionalitám.
 
 \subsection{Notifikácie}
-
-Systém podporuje automatické notifikácie prostredníctvom e-mailovej komunikácie. Ich zasielanie je plne konfigurovateľné.
-Prevádzkovateľ systému môže určiť, či majú byť potvrdenia o vytvorení, zmene alebo zrušení rezervácie zasielané používateľom.
-Prípadne ich odosielanie obmedziť v závislosti od spôsobu vytvorenia rezervácie. Napríklad pri rezerváciách vytvorených superuserom.
-
-Zároveň umožňuje nastavenie e-mailových pripomienok pred začiatkom rezervácie. Rovnako podporuje následné oznámenia po jej skončení.
-Systém podporuje zasielanie kópií notifikácií na e-mailové adresy. Poskytuje možnosť rozšírenia komunikácie o SMS notifikácie.
+Systém podporuje automatické e-mailové notifikácie pri vytvorení, zmene
+alebo zrušení rezervácie, pričom ich zasielanie je plne konfigurovateľné.
+Umožňuje nastavenie pripomienok pred začiatkom rezervácie aj oznámení po jej skončení.
+Systém taktiež podporuje rozšírenie komunikácie o SMS notifikácie.
 
 \subsection{Platby}
-
-Systém podporuje integráciu online platieb prostredníctvom externých platobných brán.
-Umožňuje vyžadovať platbu vopred za rezerváciu. Eviduje informácie o stave platieb.
-Tým zvyšuje kontrolu nad rezerváciami spojenými s úhradou.
+Systém podporuje integráciu online platieb prostredníctvom externých
+platobných brán, pričom umožňuje vyžadovať platbu vopred za rezerváciu
+a evidovať informácie o stave platieb.
 
 \subsection{Používateľské rozhranie}
-
-Používateľské rozhranie systému SuperSaaS je prehľadné a responzívne,
-pričom je optimalizované pre desktopové aj mobilné zariadenia.
-Rezervácie je možné zobrazovať v dennom, týždennom alebo mesačnom kalendárovom zobrazení,
-ako aj formou prehľadu rezervácií konkrétneho používateľa
-alebo zoznamu voľných termínov.
-
-Systém podporuje úpravu formátu času, vizuálnych mierok a farebného rozlíšenia rozvrhu.
-Zároveň je možné konfigurovať, ktoré informácie o rezerváciách sa používateľom zobrazujú,
-napríklad meno používateľa, e-mailová adresa, telefónne číslo alebo čas začiatku a konca rezervácie.
+Používateľské rozhranie systému SuperSaaS je responzívne a optimalizované
+pre desktopové aj mobilné zariadenia. Rezervácie je možné zobrazovať
+v dennom, týždennom alebo mesačnom kalendárovom zobrazení, prípadne
+formou zoznamu voľných termínov. Systém umožňuje konfigurovať, ktoré
+informácie o rezerváciách sa používateľom zobrazujú.
 
 \subsection{Integrácie}
-
-SuperSaaS poskytuje rozsiahle možnosti integrácie s externými systémami a službami.
-Rezervačný kalendár je možné integrovať do existujúcich webových stránok a redakčných systémov.
-Rovnako ho možno prepojiť s kalendárovými aplikáciami na synchronizáciu dostupnosti.
-Systém podporuje integráciu platobných služieb, analytických služieb a nástrojov na e-mailovú a SMS komunikáciu.
-Prostredníctvom integračných platforiem je možné prepojenie aj s ďalšími podnikovými informačnými systémami.
-Napríklad so systémami na správu zákazníkov alebo fakturáciu.
+SuperSaaS podporuje integráciu rezervačného kalendára do existujúcich
+webových stránok a redakčných systémov, ako aj synchronizáciu
+s kalendárovými aplikáciami. Systém je možné prepojiť s platobnými
+bránami, nástrojmi na e-mailovú a SMS komunikáciu a prostredníctvom
+integračných platforiem aj s ďalšími podnikovými systémami, ako sú
+nástroje na správu zákazníkov alebo fakturáciu.
 
 
 \section{iSport system}
-
-Analýza systému iSport vychádza z informácií dostupných
-na oficiálnej webovej stránke iSport~\cite{isport}
-a z praktického testovania demo verzie systému~\cite{isport_demo}.
-Demo verzia je verejne dostupná iba z pohľadu koncového používateľa,
-pričom administrátorské rozhranie nie je voľne prístupné.
-Z tohto dôvodu je opis administrátorských funkcionalít
-založený predovšetkým na informáciách z oficiálnej stránky systému.
+Analýza systému iSport vychádza z informácií dostupných na oficiálnej
+webovej stránke iSport~\cite{isport} a z praktického testovania demo
+verzie systému~\cite{isport_demo}. Keďže demo verzia je verejne dostupná
+iba z pohľadu koncového používateľa, opis administrátorských funkcionalít
+vychádza predovšetkým z oficiálnej stránky systému.
 
 \subsection{Základná charakteristika}
-
-iSport je komerčný cloudový rezervačný systém českého pôvodu,
-ktorý je špecializovaný predovšetkým na správu športovísk, športových centier
-a voľnočasových aktivít.
-Systém je navrhnutý s dôrazom na vysokú variabilitu nastavení a podporu
-širokého spektra prevádzkových scenárov, od individuálnych rezervácií
-športových plôch až po skupinové lekcie, kurzy či wellness služby.
-
-Rezervačný systém iSport je dostupný ako responzívna webová aplikácia,
-optimalizovaná pre desktopové aj mobilné zariadenia.
+iSport je komerčný cloudový rezervačný systém českého pôvodu špecializovaný
+na správu športovísk, športových centier a voľnočasových aktivít. Podporuje
+široké spektrum prevádzkových scenárov, od individuálnych rezervácií
+športových plôch až po skupinové lekcie a kurzy.
 
 \subsection{Správa rezervácií a pravidlá}
+iSport podporuje individuálne aj skupinové rezervácie s možnosťou
+definovania rôznych cenových pásiem v závislosti od času alebo dĺžky
+rezervácie. Pri skupinových lekciách systém umožňuje nastavenie kapacity
+vrátane miest pre náhradníkov, ktorí sú automaticky informovaní
+v prípade uvoľnenia miesta. Možné je taktiež nastaviť minimálnu kapacitu
+účastníkov, pri ktorej systém lekciu automaticky zruší.
 
-iSport podporuje individuálne aj skupinové rezervácie.
-Individuálne rezervácie sú určené najmä pre športy ako tenis
-alebo prenájom športových hál a wellness priestorov.
-Systém umožňuje definovanie rôznych cenových pásiem,
-napríklad v závislosti od času rezervácie alebo dĺžky jej trvania.
-
-Pri skupinových lekciách a kurzoch systém umožňuje nastavenie kapacity vrátane
-miest pre náhradníkov.
-V prípade uvoľnenia miesta je náhradník automaticky informovaný prostredníctvom
-e-mailu alebo SMS.
-Zároveň je možné nastaviť minimálnu kapacitu účastníkov, pri ktorej systém
-automaticky zruší lekciu a informuje prihlásených používateľov aj inštruktora.
-
-Systém podporuje dlhodobé a opakované rezervácie.
-Administrátor môže jednoducho spravovať sezónne rezervácie,
-blokovať časové úseky pre školy, turnaje alebo údržbu a tieto rezervácie
-hromadne upravovať alebo kopírovať medzi sezónami.
-
-Súčasťou systému je detailné nastavenie storno podmienok,
-uzávierok prihlasovania a obmedzení počtu rezervácií na deň alebo týždeň.
-iSport zároveň eviduje neospravedlnené absencie používateľov
+Systém podporuje opakované rezervácie vrátane správy sezónnych termínov
+s možnosťou ich hromadnej úpravy alebo kopírovania medzi sezónami
+a blokovania časových úsekov pre turnaje alebo údržbu. Súčasťou sú
+konfigurovateľné storno podmienky, uzávierky prihlasovania a obmedzenia
+počtu rezervácií. Systém eviduje neospravedlnené absencie používateľov
 a umožňuje ich automatické blokovanie pri prekročení stanoveného limitu.
 
 \subsection{Správa používateľov}
+Systém podporuje prihlasovanie prostredníctvom e-mailu alebo sociálnych
+sietí, pričom každý používateľ má prístup k prehľadu svojich rezervácií,
+permanentiek, kreditov a histórie platieb. Používateľov je možné
+rozdeľovať do skupín s vlastnými cenovými podmienkami a obmedzeniami
+rezervácií. Systém taktiež eviduje deti pri detských lekciách vrátane
+kontroly vekových obmedzení.
 
-Systém poskytuje databázu registrovaných používateľov s možnosťou
-prihlasovania prostredníctvom e-mailu alebo sociálnych sietí.
-Používatelia majú prístup k prehľadu svojich rezervácií,
-permanentiek, kreditov a histórie platieb.
-
-Používateľov je možné rozdeľovať do skupín,
-pričom každá skupina môže mať vlastné cenové podmienky,
-obmedzenia rezervácií alebo zvýhodnenia.
-Systém podporuje aj evidenciu detí pri detských lekciách a kurzoch,
-vrátane kontroly vekových obmedzení.
-
-iSport umožňuje definovanie rôznych úrovní oprávnení pre administrátorov,
-obsluhu a inštruktorov.
-Administrátor má plný prístup k systému,
-obsluha disponuje obmedzenými právami pre bežnú prevádzku
-a inštruktori majú prístup k prehľadu účastníkov vlastných lekcií.
-
-Oficiálna dokumentácia systému iSport explicitne neuvádza,
-či je vytváranie rezervácií umožnené aj neprihláseným používateľom.
-Na základe analýzy dostupných referenčných implementácií však nebol identifikovaný žiadny systém,
-ktorý by umožňoval vytváranie rezervácií bez prihlásenia používateľa.
+iSport rozlišuje štyri úrovne oprávnení: administrátor má plný prístup
+k systému, obsluha disponuje obmedzenými právami pre bežnú prevádzku,
+inštruktori majú prístup k prehľadu účastníkov vlastných lekcií
+a prihlásený používateľ spravuje vlastné rezervácie a členstvá.
+Na základe analýzy dostupných referenčných implementácií sa predpokladá,
+že vytváranie rezervácií je podmienené registráciou a systém preto
+nepodporuje koncept neprihláseného používateľa.
 
 \subsection{Notifikácie}
-
-Systém podporuje automatické zasielanie e-mailových a SMS notifikácií.
-Používatelia sú informovaní o vytvorení, zmene alebo zrušení rezervácie,
-o uvoľnení miesta pre náhradníka alebo o zrušení lekcie z dôvodu
-nenaplnenia minimálnej kapacity.
-
-Texty notifikácií sú plne konfigurovateľné.
-Systém umožňuje aj hromadné zasielanie správ,
-newsletterov a automatických oznámení,
+Systém podporuje automatické zasielanie e-mailových a SMS notifikácií
+pri vytvorení, zmene alebo zrušení rezervácie, uvoľnení miesta pre
+náhradníka alebo zrušení lekcie z dôvodu nenaplnenia minimálnej
+kapacity. Texty notifikácií sú plne konfigurovateľné. Systém umožňuje
+aj hromadné zasielanie správ, newsletterov a automatických oznámení,
 napríklad narodeninových prianí spojených so zľavovým kupónom.
 
 \subsection{Platby}
-
 iSport podporuje online platby prostredníctvom externých platobných brán.
 Možná je aj platba bankovým prevodom,
 pričom systém umožňuje automatické párovanie platieb
@@ -206,30 +149,21 @@ Podporované sú kreditné, vstupové, časové aj neobmedzené permanentky,
 ako aj evidencia členstva s výhodnejšími cenami alebo prednostnou rezerváciou.
 
 \subsection{Používateľské rozhranie}
-
-Používateľské rozhranie systému iSport je dostupné prostredníctvom webového rozhrania.
-Rezervácie je možné zobrazovať v podobe rozvrhu alebo kalendára,
-prípadne filtrovať podľa typu lekcie pomocou grafických štítkov.
-Používateľ má zároveň k dispozícii prehľad vlastných rezervácií.
-
-Administrátorské rozhranie poskytuje prehľady obsadenosti lekcií,
-nezaplatených rezervácií a predaja permanentiek a kreditov.
-Všetky prehľady je možné exportovať do formátu XLS.
+Systém je dostupný ako responzívna webová aplikácia optimalizovaná
+pre desktopové aj mobilné zariadenia. Používateľské rozhranie ponúka
+tri režimy zobrazenia rezervácií: týždenný rozvrh, mesačný kalendár
+a štítkové zobrazenie, v ktorom je možné aktivity filtrovať podľa
+typu lekcie. Administrátorské rozhranie poskytuje prehľady obsadenosti
+lekcií, nezaplatených rezervácií a predaja permanentiek s možnosťou
+exportu do formátu XLS.
 
 \subsection{Integrácie a rozšírenia}
-
-iSport umožňuje integráciu s Google kalendárom,
-kde sa rezervácie automaticky zapisujú do prepojených kalendárov.
-Synchronizácia je jednosmerná.
-
-Systém podporuje prepojenie s elektronickými zámkami,
-čo umožňuje bezobslužnú prevádzku športovísk.
-Pri vytvorení rezervácie používateľ obdrží PIN kód na odomknutie dverí.
-
-Ďalšími rozšíreniami systému sú interný predaj tovaru a služieb,
-vystavovanie účteniek a faktúr
-a evidencia odpracovaných lekcií inštruktorov
-s možnosťou generovania podkladov pre vyúčtovanie odmien.
+iSport podporuje jednosmernú synchronizáciu s Google kalendárom
+a prepojenie s elektronickými zámkami, čo umožňuje bezobslužnú
+prevádzku športovísk prostredníctvom PIN kódu zaslaného pri vytvorení
+rezervácie. Systém ďalej umožňuje interný predaj tovaru a služieb,
+vystavovanie účteniek a faktúr a evidenciu odpracovaných lekcií
+inštruktorov s možnosťou generovania podkladov pre vyúčtovanie odmien.
 
 
 \section{Easy!Appointments}
@@ -241,150 +175,129 @@ a z praktického testovania prostredníctvom online demo verzie~\cite{easyappoin
 ktorá poskytuje prístup aj k administrátorskému rozhraniu.
 
 \subsection{Základná charakteristika}
-Easy!Appointments je open-source webový rezervačný systém určený
-na správu online rezervácií, ktorý je možné samostatne inštalovať
-na vlastný server. Vďaka tomu poskytuje plnú kontrolu nad údajmi
-a konfiguráciou systému.
-
-Systém je navrhnutý pre jednotlivcov aj menšie až stredne veľké tímy
-a umožňuje správu služieb, poskytovateľov  a ich časových
-rozvrhov. Vďaka open-source licencii je možné systém upravovať
-a prispôsobovať podľa špecifických potrieb prevádzky.
+Easy!Appointments je open-source webový rezervačný systém určený na správu
+online rezervácií s možnosťou samostatnej inštalácie na vlastný server
+vrátane kontajnerizácie pomocou Dockeru. Systém je navrhnutý pre
+jednotlivcov aj menšie až stredne veľké tímy a umožňuje správu služieb,
+poskytovateľov a ich časových rozvrhov. Vďaka open-source licencii je
+možné systém upravovať a prispôsobovať podľa špecifických potrieb
+prevádzky.
 
 \subsection{Správa rezervácií a pravidlá}
+Easy!Appointments je postavený na modeli poskytovateľov a služieb,
+kde každý poskytovateľ má definovaný vlastný pracovný rozvrh a pravidlá
+dostupnosti. Služby sú definované samostatne a ku každej je možné
+priradiť jedného alebo viacerých poskytovateľov. Systém umožňuje
+definovať pracovné hodiny, prestávky a časové obmedzenia pre vytváranie,
+úpravu alebo zrušenie rezervácie.
 
-Easy!Appointments slúži na správu rezervácií služieb
-poskytovaných konkrétnymi poskytovateľmi.
-Každý poskytovateľ má definovaný vlastný pracovný rozvrh
-a pravidlá dostupnosti, ktoré určujú, v akých časoch je možné
-vytvárať rezervácie.
-
-Systém umožňuje definovať pracovné hodiny, prestávky
-a časové obmedzenia pre vytváranie, úpravu alebo zrušenie rezervácie.
-Rezervácie sú zobrazované v prehľadnom kalendárnom rozhraní,
-ktoré je dostupné administrátorom, poskytovateľom
-a sekretárkam podľa nastavených oprávnení.
-
-Základným princípom systému je oddelenie služieb a poskytovateľov.
-Služby sú definované samostatne a ku každej službe je možné
-priradiť jedného alebo viacerých poskytovateľov.
-Poskytovateľ tak môže vykonávať viacero služieb
-a zároveň jedna služba môže byť dostupná u viacerých poskytovateľov.
-
-Pri definovaní služby je možné nastaviť maximálny počet súbežných rezervácií
-v rámci rovnakého časového úseku.
-Toto obmedzenie sa vzťahuje na službu ako celok,
-nie na jednotlivú rezerváciu,
-pričom každá rezervácia je vždy viazaná na jedného zákazníka.
-Nejde teda o skupinové rezervácie,
-ale o kapacitné obmedzenie služby v čase.
+Pri definovaní služby je možné nastaviť maximálny počet súbežných
+rezervácií v rovnakom časovom úseku. Toto obmedzenie sa vzťahuje
+na službu ako celok, nie na jednotlivú rezerváciu, nejde teda
+o kapacitné rezervácie, ale o kapacitné obmedzenie služby v čase.
 
 \subsection{Správa používateľov}
+Easy!Appointments rozlišuje tri úrovne používateľov: administrátor má
+plný prístup k systému vrátane správy služieb a poskytovateľov,
+poskytovateľ spravuje vlastný rozvrh a rezervácie, a sekretárka má
+obmedzený prístup k správe rezervácií vybraných poskytovateľov.
+Systém umožňuje evidenciu zákazníkov, ich kontaktných údajov a histórie
+rezervácií. Zákazníci však nemajú možnosť registrácie ani prihlásenia,
+rezervácie vytvárajú výhradne prostredníctvom verejného formulára.
 
-Easy!Appointments rozlišuje viaceré úrovne používateľov:
-\begin{itemize}
-\item Administrátor – plný prístup k systému, správa používateľov, konfigurácia nastavení, vytváranie a správa služieb a poskytovateľov.
-\item Poskytovateľ – správa vlastného rozvrhu, rezervácií a zákazníkov priradených k jeho službám, synchronizácia s Google Calendar.
-\item Sekretárka – obmedzený prístup k správe rezervácií vybraných poskytovateľov.
-\end{itemize}
-
-Systém umožňuje evidenciu zákazníkov, ich kontaktných údajov a histórie rezervácií.
-Easy!Appointments podporuje iba neprihlásených zákazníkov, ktorí vykonajú rezerváciu
-prostredníctvom verejného rezervačného formulára. Títo zákazníci sa do systému
-nemôžu prihlasovať.
 \subsection{Notifikácie}
-
-Systém poskytuje automatické e-mailové notifikácie pri vytvorení,
-zmene alebo zrušení rezervácie. Texty správ sú plne konfigurovateľné.
+Systém poskytuje automatické e-mailové notifikácie pri vytvorení, zmene
+alebo zrušení rezervácie s plne konfigurovateľnými textami správ.
 Notifikácie je možné kombinovať s webhooks a ďalšími externými systémami
 na automatizáciu upozornení.
 
 \subsection{Platby}
-
-Základná verzia Easy!Appointments neobsahuje integrované platobné brány,
-avšak umožňuje implementáciu vlastných riešení prostredníctvom integrácie s externými systémami.
-
+Easy!Appointments neobsahuje integrované platobné brány, umožňuje však
+implementáciu vlastných riešení prostredníctvom integrácie s externými
+systémami.
 
 \subsection{Používateľské rozhranie}
+Používateľské rozhranie je responzívne a optimalizované pre desktopové
+aj mobilné zariadenia. Kalendár ponúka dva režimy zobrazenia. Prvým je
+kalendárové zobrazenie s denným, týždenným alebo mesačným pohľadom,
+v ktorom je možné filtrovať rezervácie podľa jednej služby alebo jedného
+poskytovateľa. Druhým je detailné zobrazenie (v systéme označované ako
+tabuľkové), ktoré umožňuje zvoliť pohľad na jeden alebo tri dni
+a prepínať medzi kalendárovým a zoznamovým zobrazením rezervácií.
+Toto zobrazenie podporuje kombináciu filtrov podľa poskytovateľa
+aj služby súčasne.
 
-Používateľské rozhranie je responzívne a funguje na desktopoch aj mobiloch.
-Administrátori, poskytovatelia a sekretárky majú prístup k prehľadným zobrazeniam rezervácií.
-
-Kalendár umožňuje dve hlavné zobrazenia rezervácií:
-\begin{itemize}
-    \item \textbf{Normálny režim:} Denné, týždenné alebo mesačné zobrazenie, kde sú rezervácie všetkých poskytovateľov zobrazené spoločne.
-    \item \textbf{Tabuľkové zobrazenie:} Pre každého poskytovateľa sa generuje samostatný jednodňový kalendár, namiesto toho aby boli všetky rezervácie zobrazené spoločne.
-\end{itemize}
-
-\subsubsection*{Proces rezervácie pre zákazníka}
-
-Z pohľadu zákazníka prebieha rezervácia v 3 až 4 krokoch:
-\begin{enumerate}
-    \item Výber služby a poskytovateľa: Zákazník si vyberie službu a poskytovateľa, ktorých chce rezervovať. Ak je k dispozícii len jedna služba a jeden poskytovateľ, tento krok sa automaticky preskočí.
-    \item Výber dátumu a času: Zákazník zvolí voľný dátum a čas podľa dostupnosti služby a vybraného poskytovateľa.
-    \item Vyplnenie kontaktných údajov: Zákazník zadá svoje meno, e-mail a ďalšie požadované informácie. Pri tom nevzniká účet ani možnosť prihlásenia sa do systému.
-    \item Potvrdenie rezervácie: Po skontrolovaní údajov zákazník rezerváciu potvrdí.
-\end{enumerate}
-Zákazník nemá náhľad na kalendár ani prístup k historickým rezerváciám.
+Proces rezervácie pre zákazníka prebieha v niekoľkých krokoch: výber
+služby a poskytovateľa, výber dátumu a času, vyplnenie kontaktných
+údajov a potvrdenie rezervácie. Zákazník pri tom nevytvára účet
+a nemá prístup k histórii ani kalendáru rezervácií.
 
 \subsection{Integrácie}
-
-Easy!Appointments podporuje viacero možností integrácie:
-\begin{itemize}
-\item \textbf{Google Calendar Sync} – obojsmerná synchronizácia s účtami poskytovateľov.
-\item \textbf{CalDAV} – obojsmerná synchronizácia s CalDAV kalendármi.
-\item \textbf{Webhooks a API} – notifikácie externým systémom pri vytvorení, zmene alebo zrušení rezervácie.
-\item \textbf{LDAP} – autentifikácia zamestnancov a administrátorov cez centrálne účty.
-\end{itemize}
-
-Systém je možné nasadiť na vlastný server,
-pričom je podporovaná aj kontajnerizácia pomocou technológie Docker.
-
+Easy!Appointments podporuje obojsmernú synchronizáciu s Google kalendárom
+a CalDAV kalendármi. Pre integráciu s externými systémami poskytuje
+REST API a webhook mechanizmus, ktorý umožňuje automaticky notifikovať
+externé služby pri vytvorení, zmene alebo zrušení rezervácie. Systém
+taktiež podporuje autentifikáciu zamestnancov cez LDAP.
 
 \section{Zhrnutie analýzy a porovnanie vybraných systémov}
+Skúmané rezervačné systémy sa líšia najmä mierou špecializácie,
+rozsahom funkcionalít a možnosťami prispôsobenia potrebám športových
+centier.
 
-Na základe vykonanej analýzy možno konštatovať, že skúmané rezervačné systémy sa líšia
-najmä mierou špecializácie, rozsahom funkcionalít a možnosťami prispôsobenia konkrétnym
-potrebám športových centier.
+SuperSaaS predstavuje univerzálne cloudové riešenie vhodné pre široké
+spektrum služieb. Jeho silnou stránkou sú bohaté možnosti konfigurácie
+pravidiel rezervácií a jednoduchá integrácia do existujúcich webových
+stránok. Systém je však primárne navrhnutý pre prevádzky s jedným
+kalendárom a neposkytuje centrálne rozhranie pre správu viacerých
+športovísk. Pri zmene otváracej doby systém nekontroluje konflikty
+s existujúcimi rezerváciami, čo môže viesť k nesúladu medzi skutočnou
+dostupnosťou a evidovanými rezerváciami.
 
-SuperSaaS predstavuje univerzálne cloudové riešenie, ktoré je vhodné pre široké spektrum
-služieb vrátane športovísk. Jeho silnou stránkou je jednoduchá integrácia do existujúcich
-webových stránok, bohaté možnosti konfigurácie pravidiel rezervácií a dobrá používateľská
-prívetivosť. Systém je obzvlášť vhodný pre prevádzky, ktoré pracujú s jedným hlavným
-kalendárom, napríklad pri rezervácii jednej ľadovej plochy alebo jedného športového
-zariadenia.
+iSport je vysoko špecializované riešenie pre športové centrá
+s pokročilými funkciami ako správa permanentiek, kreditov, sezónnych
+rezervácií a integrácia s elektronickými zámkami. Nevýhodou je
+uzavretosť zdrojového kódu, ktorá neumožňuje implementáciu vlastných
+rozšírení, a vyššia cena, ktorá môže byť záťažou pre menšie prevádzky.
 
-Z praktického používania však vyplývajú aj určité obmedzenia. Systém v základnej konfigurácii
-neposkytuje centrálne rozhranie, ktoré by používateľovi umožňovalo
-jednoduché prepínanie medzi viacerými športoviskami alebo prevádzkami.
-Realizácia takejto funkcionality by si vyžadovala dodatočné riešenie
-na strane prevádzkovateľa, napríklad vytvorenie vlastnej webovej stránky,
-do ktorej by boli jednotlivé rezervačné kalendáre integrované samostatne.
+Easy!Appointments je open-source riešenie ponúkajúce plnú kontrolu
+nad dátami a možnosť úpravy systému podľa potrieb prevádzkovateľa.
+Rezervačný model založený na poskytovateľoch a službách však
+nezodpovedá potrebe správy športovísk. Systém neumožňuje vytváranie
+opakujúcich sa rezervácií a zákazníci si nemôžu vytvoriť účet ani
+spravovať svoje rezervácie.
 
-Pri zmene otváracej doby, ktorá je v konflikte s existujúcimi rezerváciami,
-systém neimplementuje mechanizmus upozornenia administrátora na vzniknutý konflikt.
-Rezervácie zostávajú evidované bez automatickej detekcie kolízií,
-čo môže viesť k nesúladu medzi skutočnou dostupnosťou a evidovanými rezerváciami.
+Prehľad kľúčových vlastností analyzovaných systémov je zhrnutý
+v tabuľke~\ref{tab:porovnanie}.
 
-Rezervačný systém iSport je vysoko špecializované riešenie určené primárne pre športové
-centrá a voľnočasové zariadenia. Poskytuje pokročilé funkcie, ako sú správa permanentiek,
-kreditov, sezónnych rezervácií, evidencie absencií a integrácia s elektronickými zámkami.
-Tieto vlastnosti z neho robia komplexné riešenie pre väčšie športové prevádzky.
-
-Medzi nevýhody systému patrí nemožnosť úpravy zdrojového kódu, čo obmedzuje možnosť
-implementácie vlastných funkcionalít alebo špecifických rozšírení podľa potrieb prevádzky.
-Ďalšou potenciálnou nevýhodou je cena. Podľa verejne dostupného cenníka systému iSport~\cite{isport}
-stojí najlacnejšia verzia systému 20 € mesačne, čo môže predstavovať vyššiu finančnú záťaž pre menšie prevádzky.
-
-Easy!Appointments je open-source rezervačný systém, ktorý ponúka základnú funkcionalitu
-online rezervácií s možnosťou vlastnej inštalácie a úprav zdrojového kódu. Výhodou tohto
-riešenia je plná kontrola nad dátami a možnosť úpravy a rozširenia systému podľa potrieb
-prevádzkovateľa.
-
-Na druhej strane systém nie je špecificky prispôsobený pre prevádzku športových centier. Rezervačný
-model je založený na poskytovateľoch, ktorí poskytujú konkrétne služby,
-čo nezodpovedá potrebe správy športovísk ako celku. Ďalším obmedzením je, že systém
-neumožňuje vytváranie opakujúcich sa rezervácií. Používateľ sa nemôže prihlásiť a
-vytvoriť si účet – pri každej rezervácii je povinné opätovné zadanie osobných údajov.
-Okrem toho chýbajú integrované funkcie, ako sú online platby, správa členstiev alebo
-kreditov, ktoré sú pre športové centrá často kľúčové.
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Vlastnosť} & \textbf{SuperSaaS} & \textbf{iSport} & \textbf{Easy!Appointments} \\
+        \hline
+        Typ licencie & komerčný & komerčný & open-source \\
+        \hline
+        Špecializácia na športoviská & čiastočná & áno & nie \\
+        \hline
+        Správa viacerých športovísk & obmedzená & áno & nie \\
+        \hline
+        Kapacitné rezervácie & áno & áno & čiastočne \\
+        \hline
+        Skupinové rezervácie & nie & áno & nie \\
+        \hline
+        Opakované rezervácie & áno & áno & nie \\
+        \hline
+        Rezervácia bez registrácie & áno & nie & áno \\
+        \hline
+        Správa účtu zákazníkom & áno & áno & nie \\
+        \hline
+        Synchronizácia s kalendárom & áno & áno & áno \\
+        \hline
+        Nasadenie na vlastný server & nie & nie & áno \\
+        \hline
+        Online platby & áno & áno & nie \\
+        \hline
+    \end{tabular}
+    \caption{Porovnanie analyzovaných rezervačných systémov}
+    \label{tab:porovnanie}
+\end{table}
