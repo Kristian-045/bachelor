@@ -148,7 +148,7 @@ metódy (\emph{Accessors}) a modifikačné metódy (\emph{Mutators}). Prepájaci
 vlastný model nevyžadujú, keďže ich správu zabezpečuje Eloquent priamo
 cez relácie nadradeného modelu.
 
-Modely sú rozšírené traitmi ako \texttt{SoftDeletes}, ktorý zabezpečuje
+Modely využívajú rozšírenia (traits) ako \texttt{SoftDeletes}, ktorý zabezpečuje
 mäkké mazanie záznamov, alebo \texttt{HasFactory} pre podporu generovania testovacích dát.
 
 Hromadné priraďovanie atribútov (\emph{mass assignment}) je v modeloch riadené
@@ -205,10 +205,8 @@ protected function isPublic(Builder $query): void {
 \subsection{Inicializácia dát (Seeders)}
 Seedery slúžia na naplnenie databázy počiatočnými dátami
 a sú uložené v adresári \texttt{database/\allowbreak seeders/}.
-
 Seedery je možné vykonať samostatne príkazom \texttt{php artisan db:seed},
 alebo spoločne s migráciami príkazom \texttt{php artisan migrate {-}{-}seed}.
-
 Každý seeder obsahuje metódu \texttt{run()}, ktorá definuje, aké dáta
 sa majú vytvoriť. Niektoré seedery zohľadňujú aktuálne prostredie aplikácie
 a podľa neho určujú, či sa majú vytvoriť iba základné dáta potrebné
@@ -242,17 +240,14 @@ alebo určiť či ide o minulú či budúcu rezerváciu.
 
 \begin{listing}[ht]
 \begin{minted}[startinline]{php}
-public function definition(): array {
-    return [
-        'name' => $this->faker->unique()->words(2, true),
-        'description' => $this->faker->text(),
-        'contact_information' => [
-            'name' => $this->faker->name(),
-            'phone' => $this->faker->phoneNumber(),
-            'email' => $this->faker->email(),
-        ],
-    ];
-}
+return [
+    'name' => $this->faker->unique()->words(2, true),
+    'contact_information' => [
+        'name' => $this->faker->name(),
+        'phone' => $this->faker->phoneNumber(),
+        'email' => $this->faker->email(),
+    ],
+];
 \end{minted}
 \caption{Čiastočná ukážka GroupFactory}
 \label{lst:factory-group}
@@ -262,7 +257,7 @@ public function definition(): array {
 Pre oddelenie logiky filtrovania, zoraďovania a načítavania vzťahov
 je využívaná vrstva query objektov implementovaná prostredníctvom
 balíčka \texttt{spatie/\allowbreak laravel-query-builder}~\cite{spatie_query_builder}.
-Každý model má vlastnú query triedu dediacu od abstraktnej triedy \texttt{BaseQuery},
+Väčšina modelov má vlastnú query triedu dediacu od abstraktnej triedy \texttt{BaseQuery},
 ktorá poskytuje spoločnú logiku pre zostavovanie dopytov a kontrolu oprávnení
 prostredníctvom metódy \texttt{applyPermissionScope()}.
 Konkrétne query triedy implementujú metódy \texttt{allowedFilters()},
@@ -307,9 +302,10 @@ dediacu od abstraktnej triedy \texttt{BaseService}.
 Tá poskytuje jednotné spracovanie výnimiek a logovania
 prostredníctvom metód \texttt{tryAction()} a \texttt{tryTransactionalAction()},
 a validáciu vstupných dát cez \texttt{validateWithRequest()} a \texttt{validateAfterWithRequest()}.
-Všetky servisné triedy sú registrované v kontajneri ako singletony,
-čo zaručuje existenciu jedinej inštancie počas celého HTTP požiadavku.
-Vybrané servisné triedy sú rozšírené o trait \texttt{HasServiceCache},
+Všetky servisné triedy sú registrované v kontajneri tak,
+aby sa počas spracovania jednej HTTP požiadavky používala
+iba jedna zdieľaná inštancia služby (singleton).
+Vybrané servisné triedy sú rozšírené o \texttt{HasServiceCache} (trait),
 ktorý zabezpečuje, že výsledky databázových dopytov sú počas
 spracovania požiadavku uložené v pamäti a pri opakovanom volaní
 nie je potrebný ďalší prístup k databáze.
@@ -384,8 +380,8 @@ v používateľskom rozhraní pre podmienené zobrazovanie prvkov pomocou \textt
 a na úrovni smerovania pomocou metódy \texttt{->can()}.
 
 Kontrola oprávnení je postavená nad vlastným systémom rolí,
-implementovaným v modeli používateľa prostredníctvom traitu \texttt{HasPermissions}.
-Ten poskytuje metódy \texttt{can\allowbreak Perform()} a \texttt{canPerformOnAnyGroup()},
+implementovaným v modeli používateľa prostredníctvom rozšírenia \texttt{HasPermissions} (trait).
+Ten poskytuje metódy ako \texttt{can\allowbreak Perform()} a \texttt{canPerformOnAnyGroup()},
 ktoré zapuzdrujú vyhodnocovanie oprávnení na globálnej aj skupinovej úrovni.
 
 \subsection{Sekvenčný diagram: Spracovanie požiadavky v servise}
@@ -835,7 +831,7 @@ Zmeny vykonané v externej aplikácii sa do systému neprenášajú.
 
 \subsection{Generovanie iCal feedu}
 
-Feed je generovaný kontrolérom \texttt{CalendarFeedController}
+iCal kanál generovaný kontrolérom \texttt{CalendarFeedController}
 s využitím knižnice \texttt{spatie/\allowbreak icalendar-generator}~\cite{spatie_icalendar}.
 Kontrolér najprv zhromaždí všetky rezervácie používateľa,
 ktoré zahŕňajú jeho vlastné rezervácie, rezervácie skupín

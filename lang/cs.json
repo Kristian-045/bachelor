@@ -451,5 +451,6 @@
     "Type: :type": "Typ: :type",
     "Price: :price": "Cena: :price",
     "Please wait :seconds seconds before trying again.": "Zkuste to prosím znovu za :seconds s.",
-    "Calendar token regenerated successfully.": "Token kalendáře byl úspěšně vygenerován."
+    "Calendar token regenerated successfully.": "Token kalendáře byl úspěšně vygenerován.",
+    "Guest": "Host"
 }
