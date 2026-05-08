@@ -9,11 +9,14 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v2
+
       - name: Install Heroku CLI
         run: |
           curl https://cli-assets.heroku.com/install.sh | sh
+
       - uses: akhileshns/heroku-deploy@v3.14.15
         with:
           heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
@@ -25,9 +28,24 @@ jobs:
           heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
         run: |
           heroku run "php artisan migrate:fresh --seed --force" -a bakalarka-kk-2
+
+      - name: Clear Laravel caches
+        env:
+          heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          heroku run "php artisan optimize:clear" -a bakalarka-kk-2
+
+      - name: Cache Laravel config/routes/views
+        env:
+          heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          heroku run "php artisan config:cache" -a bakalarka-kk-2
+          heroku run "php artisan route:cache" -a bakalarka-kk-2
+          heroku run "php artisan view:cache" -a bakalarka-kk-2
+          heroku run "php artisan event:cache" -a bakalarka-kk-2
+
       - name: Run build
         env:
           heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
         run: |
           heroku run "npm run build" -a bakalarka-kk-2
-
