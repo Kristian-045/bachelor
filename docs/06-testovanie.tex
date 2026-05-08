@@ -42,6 +42,8 @@ Jednotlivé vrstvy boli testované samostatne:
     \item \textbf{End-to-end testy} -- overujú správanie aplikácie
     pri interakcii s webovým rozhraním, ktoré nie je možné testovať na
     nižších vrstvách.
+    \item \textbf{Výkonnostné testy} -- výkonnostný (stress) test a meranie odozvy
+    webového rozhrania overujú správanie systému pri zaťažení.
 \end{itemize}
 
 
@@ -103,11 +105,8 @@ a neexistujúci rezervujúci subjekt. Vďaka datasetu jeden testovací
 prípad v skutočnosti overí päť scenárov, pričom Pest pri zlyhaní identifikuje konkrétny vstup.
 
 Uzamykanie športoviska pri vytváraní rezervácie nebolo pokryté
-automatizovanými testami, keďže testovacia sada využíva databázu
-SQLite, ktorej model zamykania neumožňuje realisticky simulovať
-súbežný prístup viacerých požiadaviek. Správnosť algoritmu bola
-preto overená manuálne a jeho návrh je popísaný v
-subsekcii~\ref{subsec:kl-alg-create-reservation}.
+automatizovanými testami, jeho manuálne overenie je popísané
+v subsekcii~\ref{subsec:manual-locking}.
 
 \subsection{Ostatné izolované testy}
 Okrem servisov sú izolovaným spôsobom testované aj ďalšie komponenty.
@@ -123,6 +122,27 @@ správ, čo umožňuje overiť správne vytvorenie a adresovanie e-mailov
 pri jednotlivých udalostiach. Konzolové príkazy a úlohy na pozadí sú
 testované priamym spustením a následnou kontrolou výsledného stavu
 systému.
+
+\subsection{Manuálne testovanie uzamykania}
+\label{subsec:manual-locking}
+Správnosť algoritmu uzamykania športoviska pri vytváraní rezervácie
+bola overená manuálne. Automatizované testovanie tohto scenára nie je
+prakticky realizovateľné, keďže si vyžaduje skutočne súbežné HTTP
+požiadavky v samostatných procesoch, čo testovací framework
+neumožňuje. Okrem toho testovacia sada využíva SQLite, ktorej model
+zamykania sa od MySQL líši a neodráža správanie v produkcii.
+
+Testovanie prebiehalo s databázou MySQL a dvoma samostatnými inštanciami
+vývojového servera (\texttt{php artisan serve}), čo umožnilo simulovať
+dve skutočne súbežné požiadavky. Do metódy \texttt{store}
+v \texttt{ReservationService} bolo dočasne vložené 10-sekundové
+čakanie medzi získaním zámku a zápisom do databázy.
+
+Scenár prebiehal nasledovne: prvý proces inicioval vytvorenie rezervácie
+a získal zámok na dané športovisko. Počas tohto čakania sa druhý proces
+pokúsil upraviť rezerváciu na tom istom športovisku. Druhý proces
+bol zablokovaný až do uvoľnenia zámku prvým procesom, čo potvrdilo
+správne správanie mechanizmu uzamykania pri súbežnom prístupe.
 
 
 \section{Integračné testovanie API}
@@ -210,12 +230,62 @@ vylúčené z dôvodu časovej náročnosti. Pri zlyhaní akéhokoľvek testu
 je merge do hlavnej vetvy zablokovaný.
 
 
+\section{Výkonnostné testovanie}
+Okrem funkčných testov bolo vykonané aj výkonnostné (stress) testovanie
+za účelom overenia správania systému pri súbežnom zaťažení. Na tento účel
+bol využitý nástroj Pest Stress Testing, ktorý interne využíva
+k6~\cite{k6_load_testing}.
+
+Testovaný bol endpoint zobrazenia detailu športoviska
+(\texttt{/sport-field/1/show}) nasadeného na platforme Heroku,
+pri 10 súbežných požiadavkách počas 5 sekúnd.
+Výsledky testu sú zhrnuté v tabuľke~\ref{tab:stress-test}.
+
+\begin{table}[ht]
+    \centering
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Metrika}           & \textbf{Hodnota}    \\
+        \midrule
+        Trvanie testu              & 5{,}63 s            \\
+        Súbežnosť (concurrency)    & 10                  \\
+        Počet požiadaviek          & 100 (17{,}77 req/s) \\
+        Úspešnosť                  & 100{,}0\,\%         \\
+        Priemerná dĺžka požiadavky & 504{,}16 ms         \\
+        TTFB (vrátane spracovania) & 395{,}02 ms         \\
+        Rýchlosť sťahovania        & 7{,}11 MB/s         \\
+        \bottomrule
+    \end{tabular}
+    \caption{Výsledky stress testu endpointu zobrazenia športoviska}
+    \label{tab:stress-test}
+\end{table}
+
+Všetky požiadavky boli úspešne spracované bez jedinej chyby. Priemerná
+doba odozvy 504\,ms odráža reálne podmienky produkčného nasadenia
+na platforme Heroku, kde každá požiadavka zahŕňa sieťovú latenciu,
+TLS handshake aj komunikáciu s databázou. Výsledky potvrdzujú,
+že systém zvláda súbežné zaťaženie bez degradácie dostupnosti.
+
+\subsection{Testovanie odozvy webového rozhrania}
+Odozva webového rozhrania bola meraná v prehliadači Chromium s vlastným
+throttling profilom simulujúcim bežné pripojenie: sťahovanie 10\,Mbit/s,
+nahrávanie 10\,Mbit/s, latencia 0\,ms, bez straty paketov.
+Merania boli vykonané na endpoint
+\texttt{/sport-field/1/show} nasadenom na platforme Heroku.
+
+Pri opakovanom načítaní (s využitím vyrovnávacej pamäte prehliadača)
+sa čas načítania pohyboval v rozsahu 1\,220--1\,375\,ms.
+Pri prvom načítaní (cold load, bez cache) sa čas konzistentne
+pohyboval v rozsahu 1\,900--2\,200\,ms.
+
+
 \section{Zhrnutie kapitoly}
-Testovacia stratégia pokrýva systém na viacerých úrovniach, od
-izolovaných testov servisnej vrstvy až po end-to-end testy webového
-rozhrania. Servisná vrstva je pokrytá na 100~\%, pričom testy
-využívajú parametrizované datasety pre efektívne overenie validačnej
+Testovacia stratégia pokrýva systém na viacerých úrovniach, od izolovaných
+testov servisnej vrstvy až po end-to-end testy webového rozhrania
+a výkonnostné testy. Servisná vrstva je pokrytá na 100~\%, pričom
+testy využívajú parametrizované datasety pre efektívne overenie validačnej
 logiky. Integračné API testy overujú správnosť HTTP odpovedí naprieč
-všetkými vrstvami aplikácie a 85 E2E testov pokrýva kľúčové
-používateľské scenáre v reálnom prehliadači. Celá testovacia sada
-je automaticky spúšťaná pri každom push pomocou GitHub Actions.
+všetkými vrstvami aplikácie a 85 E2E testov pokrýva kľúčové používateľské
+scenáre v reálnom prehliadači. Výkonnostný test pri 10 súbežných požiadavkách
+dosiahol 100\,\% úspešnosť so priemernou odozvou 504\,ms. Celá funkčná
+testovacia sada je automaticky spúšťaná pri každom push pomocou GitHub Actions.
