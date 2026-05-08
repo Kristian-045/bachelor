@@ -1,23 +1,47 @@
 \chapter{Záver}
 \label{ch:zaver}
 
-Cieľom tejto bakalárskej práce bolo navrhnúť a implementovať rezervačný
-systém pre TJ Ochoz u Brna, ktorý zároveň slúži ako referenčný
-príklad reálneho informačného systému pre účely výučby testovania softvéru.
-Tento cieľ sa podarilo úspešne naplniť.
+Cieľom tejto bakalárskej práce bolo navrhnúť a implementovať rezervačný systém
+pre TJ Ochoz u Brna, ktorý zároveň slúži ako referenčný príklad reálneho
+informačného systému pre účely výučby testovania softvéru.
 
-V rámci riešenia práce boli najprv analyzované dostupné rezervačné systémy
-a moderné technológie pre vývoj webových aplikácií. Tieto poznatky boli
-následne využité pri analýze požiadaviek športového centra TJ Ochoz u Brna.
-Na jej základe bol navrhnutý a implementovaný komplexný rezervačný systém.
+Práca sa začala analýzou existujúcich riešení, ktorá ukázala, že žiadny
+z dostupných systémov nevyhovuje potrebám TJ Ochoz u Brna. SuperSaaS
+postrádal centrálnu správu viacerých športovísk a nekontroloval konflikty
+pri zmene otváracej doby, iSport je finančne náročný pre malé športoviská
+a neumožňoval nasadenie na vlastný server
+a Easy!Appointments nepodporoval opakované rezervácie ani používateľské účty.
+Tieto nedostatky formovali požiadavky popísané v kapitole~\ref{ch:poziadavky}.
 
-V súlade s nefunkčnými požiadavkami bol kladený dôraz najmä na udržateľnosť kódu a jednoduchosť nasadenia,
-čo bolo dosiahnuté oddelením servisnej vrstvy a kontajnerizáciou aplikácie.
-Súčasťou riešenia je aj implementácia automatizovaných testov,
-vytvorenie návodu na nasadenie systému a vypracovanie používateľskej a administrátorskej príručky.
-Všetky požiadavky definované v analytickej časti práce boli implementáciou splnené.
+Výsledkom je funkčná webová aplikácia napísaná vo frameworku Laravel,
+nasaditeľná pomocou Dockeru jediným príkazom. Podarilo sa splniť všetky
+požiadavky kategórie \textit{Must have} a \textit{Should have}. Z kategórie
+\textit{Could have} boli implementované takmer všetky požiadavky vrátane
+drag \& drop interakcie s kalendárom a synchronizácie s externými kalendármi
+cez iCalendar. Za čiastočne splnenú možno považovať správu systémových
+nastavení, kde rozsah konfigurovateľných hodnôt by bolo možné v budúcnosti
+rozšíriť. Hlavné nefunkčné kritérium zadania, teda udržateľnosť
+a jednoduchosť nasadenia, bolo naplnené oddelením servisnej vrstvy
+od prezentačnej a kontajnerizáciou celého prostredia pomocou Dockeru.
 
-Navrhnutá architektúra vytvára pevný základ pre ďalší rozvoj systému.
-Implementované REST API umožňuje v budúcnosti rozšírenie systému o mobilné aplikácie.
-Dalšie rozšírenia môžu zahŕňať napríklad integráciu online platobných brán alebo
-zavedenie vernostného systému pre používateľov (napr. permanentky).
+Dôležitou súčasťou práce je testovacia sada pozostávajúca z 994 testov,
+ktorá pokrýva servisnú vrstvu na 100~\% a obsahuje 85 end-to-end testov
+kľúčových používateľských scenárov. Výkonnostné testy pri 10 súbežných
+požiadavkách preukázali 100~\% úspešnosť spracovania s priemernou odozvou
+504~ms. Kombinácia rôznych typov testov robí z výsledného systému
+použiteľný referenčný príklad pre výučbu testovania softvéru.
+
+Prínosom dôkladnej analytickej a návrhovej fázy bolo, že počas implementácie
+nebolo potrebné vykonávať zásadné architektonické zmeny ani rozsiahly
+refaktoring. Navrhnutá štruktúra servisnej vrstvy, databázový model
+aj systém oprávnení sa ukázali ako dostatočne flexibilné pre všetky
+implementované požiadavky.
+
+Prirodzeným pokračovaním práce by bola integrácia SMS notifikácií,
+ktoré by doplnili existujúci e-mailový notifikačný systém. Ďalšou
+možnosťou je obojsmerná synchronizácia s externými kalendármi, keďže
+súčasná jednostranná synchronizácia neprenáša zmeny vykonané v externom
+kalendári späť do systému. Integrácia platobnej brány by rozšírila
+systém o možnosť online platieb za rezervácie. Keďže systém poskytuje
+REST API s vygenerovanou dokumentáciou, bolo by možné nad ním postaviť
+aj natívnu mobilnú aplikáciu.
