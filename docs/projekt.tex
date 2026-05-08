@@ -127,24 +127,35 @@
   %keywords.en={Here, individual keywords separated by commas will be written in English.},
   % Abstrakt / Abstract
   abstract.cs={
-  Táto bakalárska práca sa zameriava na návrh a implementáciu rezervačného systému pre športové centrá.
-  V rámci práce boli analyzované požiadavky konkrétnej športovej organizácie TJ Ochoz u Brna,
-  pričom navrhnuté riešenie je zároveň prispôsobiteľné aj pre širšie použitie v iných športových zariadeniach.
-
-  Navrhnutý systém umožňuje používateľom prehľadnú správu a vytváranie rezervácií,
-  pričom administrátorom poskytuje nástroje pre správu športovísk, používateľov a prístupových práv.
-  Cieľom riešenia je zjednodušiť komunikáciu medzi prevádzkovateľmi športovísk a ich používateľmi
-  a zároveň zefektívniť administratívne procesy spojené s ich prevádzkou.
+      Existujúci rezervačný systém SuperSaaS nevyhovuje potrebám TJ Ochoz u Brna,
+      chýba centrálna správa viacerých športovísk a podpora skupinových rezervácií.
+      Práca navrhuje a implementuje webovú aplikáciu postavenú na frameworku Laravel,
+      nasadenú pomocou Dockeru jediným príkazom.
+      Systém podporuje štyri typy aktérov s hierarchiou oprávnení, správu opakujúcich
+      sa rezervácií, kapacitné tréningy a synchronizáciu s externými kalendármi.
+      Boli splnené všetky požiadavky kategórií Must have a Should have podľa metódy
+      MoSCoW.
+      Systém obsahuje 994 automatizovaných testov so 100~\% pokrytím servisnej vrstvy
+      a 85 end-to-end testov kľúčových používateľských scenárov.
+      Výsledná aplikácia slúži ako reálne nasaditeľné riešenie pre TJ Ochoz u Brna
+      a ako referenčný príklad pre výučbu testovania softvéru.
   }, % abstrakt v českém či slovenském jazyce / abstract in czech or slovak language
   abstract.en={
-  This bachelor thesis focuses on the design and implementation of a reservation system for sports centers.
-  As part of the thesis, the requirements of a specific sports organization, TJ Ochoz u Brna, were analyzed,
-  while the proposed solution is designed to be applicable to a wider range of sports facilities.
+      The existing reservation system SuperSaaS does not meet the needs of TJ Ochoz
+      u Brna, it lacks centralized management of multiple sports facilities and
+      support for group reservations.
+      This thesis proposes and implements a web application built on the Laravel
+      framework, deployable via Docker with a single command.
+      The system supports four actor types with a permission hierarchy, recurring
+      reservations, capacity-based training sessions, and external calendar
+      synchronization.
+      All Must~have and Should~have requirements defined by the MoSCoW method
+      were fulfilled.
+      The system includes 994 automated tests with 100~\% service layer coverage
+      and 85 end-to-end tests of key user scenarios.
+      The resulting application serves as a ready-to-deploy solution for TJ Ochoz
+      u Brna and as a reference example for software testing education.
 
-  The proposed system enables users to conveniently manage and create reservations,
-  while also providing administrators with tools for managing sports facilities, users, and access permissions.
-  The aim of the system is to improve communication between sports facility operators and users
-  and to streamline the administrative processes associated with their operation.
  },
   % Prohlášení (u anglicky psané práce anglicky, u slovensky psané práce slovensky; u projektové praxe lze zakomentovat). Pokud použijete nástroje umělé inteligence, uveďte je podobně jako v příkladu. / Declaration (for thesis in english should be in english; for project practice can be commented out). If you use any AI tools, acknowledge them like in the provided example.
   declaration={
