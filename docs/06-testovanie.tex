@@ -106,9 +106,9 @@ prípad v skutočnosti overí päť scenárov, pričom Pest pri zlyhaní identif
 
 Uzamykanie športoviska pri vytváraní rezervácie nebolo pokryté
 automatizovanými testami, jeho manuálne overenie je popísané
-v subsekcii~\ref{subsec:manual-locking}.
+nižšie v tejto podsekcii.
 
-\subsection{Ostatné izolované testy}
+\subsubsection{Ostatné izolované testy}
 Okrem servisov sú izolovaným spôsobom testované aj ďalšie komponenty.
 Policy triedy sa testujú priamym volaním ich metód, čo umožňuje
 efektívne pokryť komplexnú autorizačnú logiku vrátane prístupu
@@ -123,7 +123,7 @@ pri jednotlivých udalostiach. Konzolové príkazy a úlohy na pozadí sú
 testované priamym spustením a následnou kontrolou výsledného stavu
 systému.
 
-\subsection{Manuálne testovanie uzamykania}
+\subsubsection{Manuálne testovanie uzamykania}
 \label{subsec:manual-locking}
 Správnosť algoritmu uzamykania športoviska pri vytváraní rezervácie
 bola overená manuálne. Automatizované testovanie tohto scenára nie je
@@ -145,7 +145,7 @@ bol zablokovaný až do uvoľnenia zámku prvým procesom, čo potvrdilo
 správne správanie mechanizmu uzamykania pri súbežnom prístupe.
 
 
-\section{Integračné testovanie API}
+\subsection{Integračné testovanie API}
 Integračné testy sa zameriavajú na správanie API ako celku pri
 spracovaní HTTP požiadaviek naprieč všetkými vrstvami aplikácie až
 po výslednú odpoveď. Sledujú kombináciu smerovania, autentifikácie,
@@ -156,7 +156,7 @@ konzistentné z pohľadu klienta, najmä že odpovede majú očakávanú
 štruktúru a zodpovedajú správnym HTTP status kódom.
 
 
-\section{End-to-End testovanie}
+\subsection{End-to-End testovanie}
 End-to-End testy predstavujú najvyššiu úroveň testovania systému
 a sú zamerané na overenie reálnej interakcie používateľa s webovým
 rozhraním. Vykonávajú sa v skutočnom prehliadači pomocou nástroja
@@ -192,32 +192,6 @@ Testy dynamických prvkov ako filtre, kalendárové zobrazenia a modálne
 okná tvoria významnú časť E2E sady, keďže tieto komponenty závisia
 na vykreslení v prehliadači a nie je možné ich plnohodnotne overiť
 na nižších úrovniach testovania.
-
-\subsection{Ukážka end-to-end testu}
-Nasledujúca ukážka ilustruje testovanie interakcie drag \& drop
-v kalendári, ktorú nie je možné overiť na nižších úrovniach testovania:
-
-\begin{listing}[ht]
-    \begin{minted}[startinline]{php}
-it('can drag on calendar to create reservation', function () {
-    $browser = $this->visit(route('reservation.my-reservation'));
-
-    // Simulácia potiahnutia myšou od 10:00 do 11:00
-    // pomocou udalostí mousedown, mousemove a mouseup
-    $browser->script([...]);
-
-    $browser->assertSee(__('Create reservation'))
-        ->assertVisible('#create_reservation_modal');
-});
-    \end{minted}
-    \caption{Ukážka E2E testu simulácie drag \& drop v kalendári}
-\end{listing}
-
-Test simuluje stlačenie a potiahnutie myšou cez časový úsek
-v kalendári a overuje, že sa otvorí formulár pre vytvorenie rezervácie
-s predvyplneným časom. Tento scenár závisí na vykreslení v prehliadači
-a JavaScript udalostiach, preto ho nie je možné testovať na úrovni
-servisných ani API testov.
 
 
 \section{Automatizácia testovania}
@@ -267,7 +241,7 @@ TLS handshake aj komunikáciu s databázou. Výsledky potvrdzujú,
 že systém zvláda súbežné zaťaženie bez degradácie dostupnosti.
 
 \subsection{Testovanie odozvy webového rozhrania}
-Odozva webového rozhrania bola meraná v prehliadači Chromium s vlastným
+Odozva webového rozhrania bola meraná v Chromium prehliadači (konkrétne Brave) s vlastným
 throttling profilom simulujúcim bežné pripojenie: sťahovanie 10\,Mbit/s,
 nahrávanie 10\,Mbit/s, latencia 0\,ms, bez straty paketov.
 Merania boli vykonané na endpoint
